@@ -8,7 +8,7 @@ An agent can fix a task and pass Verify. The next agent may repeat the same mist
 
 The current engine stores failed attempts in [fail files](https://github.com/sonqh/spec-ctx/blob/main/src/loop/fails.ts). It stores passed runs and reopened records in [task evidence](https://github.com/sonqh/spec-ctx/blob/main/src/tasks/evidence.ts). A failed attempt stores a task ID, attempt number, Verify command, exit code, and error tail. It does not store the cause or the fix.
 
-ADR-011 reports about 560 bug IDs and 221 feedback IDs in VACIP. The 0.9 trial will test whether lessons from such records help an agent avoid repeated work.
+ADR-011 reports about 560 bug IDs and 221 feedback IDs in the reference project, a private project. The 0.9 trial will test whether lessons from such records help an agent avoid repeated work.
 
 ## Goals and limits
 
@@ -81,7 +81,7 @@ The engine will retrieve lessons through explicit ID edges and the declared scop
 
 The required spec bodies and pinned invariants keep priority. Lessons use only the space left in the configured budget. If no space remains, the engine may print a lesson ID when its card fits. It must report omissions through the existing budget rules.
 
-The default budget stays 8,000 characters for this repository. The VACIP bootstrap target stays 10,000 characters before the first edit. Learning must not increase either limit.
+The default budget stays 8,000 characters for this repository. The bootstrap target on the reference fork stays 10,000 characters before the first edit. Learning must not increase either limit.
 
 ### Trial interface
 
@@ -164,13 +164,13 @@ Run the same task snapshot with learning off and on. Use the same model version,
 | First pass rate | Tasks that pass the first Verify / attempted tasks | Higher than baseline |
 | Repeated failure rate | Recurrence of a labelled known failure / eligible tasks | Lower than baseline |
 | Body recall | Printed cited bodies / labelled cited bodies | No drop |
-| Recall | Retrieved labelled IDs / labelled IDs | At least 0.9 on VACIP |
+| Recall | Retrieved labelled IDs / labelled IDs | At least 0.9 on the reference fork |
 | Stale text | Cards with stale text in labelled tasks | Zero |
 | Query p95 | Time of context queries | Under 200 ms on the ADR-007 benchmark |
 | Bootstrap size | Spec characters read before first edit | At most 10,000 |
 | Regression | Independent tests that fail after the change | No new failures |
 
-Use the 20 labelled VACIP tasks in ADR-011 for retrieval checks. The sample size for agent replay, the number of repeats, and the minimum gain are TBD (owner, before the 0.9 trial). Report counts and denominators. Do not treat an omitted run as a pass.
+Use the 20 labelled tasks on the reference fork in ADR-011 for retrieval checks. The sample size for agent replay, the number of repeats, and the minimum gain are TBD (owner, before the 0.9 trial). Report counts and denominators. Do not treat an omitted run as a pass.
 
 A passed Verify proves the command passed. It does not prove that a lesson caused the result. Compare both arms before claiming a gain.
 
@@ -178,7 +178,7 @@ A passed Verify proves the command passed. It does not prove that a lesson cause
 
 The 0.8 work will test whether the native record model supports the fields and source checks. It will preserve the journal privacy rules.
 
-The 0.9 work will run the trial on the VACIP fork. Start with failure recovery and context retrieval. Leave the upstream VACIP repo unchanged.
+The 0.9 work will run the trial on the reference fork. Start with failure recovery and context retrieval. Leave the upstream reference repo unchanged.
 
 Turn learning off if recall falls, stale advice enters context, or a governance check fails. Keep the trial results and records for review. No automatic change to skill text or ranking rules will ship in this trial.
 

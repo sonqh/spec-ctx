@@ -12,7 +12,7 @@ Hermes Agent uses memory and skills to reuse experience. We will use the same id
 
 ## Decision
 
-We will test a learning loop on the VACIP fork after the native record model works.
+We will test a learning loop on the reference fork of ADR-011 after the native record model works.
 
 - Layer 1 will retrieve approved lessons by ID edges within the context budget.
 - Layer 2 will ask the coding agent to propose a lesson from evidence when a task ends or a change reaches review.
@@ -40,7 +40,7 @@ We choose native records. The cost of the trial is TBD (owner, before the 0.9 pl
 
 - 0.7: no learning work. Finish the native life cycle.
 - 0.8: keep the record model and query log in ADR-011. Test whether they can represent lesson sources without a new store.
-- 0.9: collect a baseline on the VACIP fork before the learning trial. Test lesson retrieval and review on separate tasks.
+- 0.9: collect a baseline on the reference fork before the learning trial. Test lesson retrieval and review on separate tasks.
 - 1.0: keep the contract in ADR-011. Learning stays experimental.
 - After 1.0: consider changes to skill text and retrieval rules if the trial shows a gain.
 

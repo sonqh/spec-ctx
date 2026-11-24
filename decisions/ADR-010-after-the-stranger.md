@@ -18,7 +18,7 @@ What the work found:
 - The scanner names every change `main` when the `changes` glob is not `openspec/changes/**`. Two tasks then share one ID. Found in change 060.
 - A file that a tag links to a cited requirement makes an earlier task stale when a later task edits it. The engineers hit this in 059, 060, 061, and 062. The one-file-per-task rule does not prevent it, because the citation graph reaches files that the tasks do not name.
 - `openspec archive` leaves a `TBD` purpose in a new capability, and `stats --write` rewrites old rows of the metrics file. Both cost a manual step at every archive.
-- The VACIP comparison left two ideas on the table: a query log with a miss class, and `impact <file>` with the Verify commands to run.
+- The owner built an earlier context engine. A comparison with it left two ideas: a query log with a miss class, and `impact <file>` with the Verify commands to run.
 
 ## Decision
 
@@ -37,4 +37,4 @@ What the work found:
 
 - The recall report gains one figure and the targets of ADR-007 item 6 stay.
 - Item 3 changes what `task done` writes. Evidence files of archived tasks do not change.
-- Item 5 and 6 are the two VACIP ideas with a clear measure. Pinned invariants wait until a user asks for them.
+- Item 5 and 6 are the two ideas from that comparison with a clear measure. Pinned invariants wait until a user asks for them.

@@ -13,7 +13,7 @@ The dogfood run in `docs/dogfood/openspec.md` ends with "Not ready for a strange
 
 The repo has no stars. The upstream issues Fission-AI/OpenSpec#1967 and #2157 have no maintainer reply. So the product must prove itself on the user's own repo.
 
-Another project, VACIP, switched off its context engine (`scripts/ctx.py`) for agents on 2026-09-27. The engine labelled stale text as "(verbatim, current)". An engine that loses trust once gets switched off. Trust in the output is a product feature.
+Another project switched off its context engine (`scripts/ctx.py`) for agents on 2026-09-27. The engine labelled stale text as "(verbatim, current)". An engine that loses trust once gets switched off. Trust in the output is a product feature.
 
 Change 050 is the first trust item. A requested block always prints, and `--json` reports `chars`, `budget`, and `complete`.
 
