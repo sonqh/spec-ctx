@@ -174,7 +174,7 @@ A task reaches the same delta entries and the design decisions that its line nam
 | `bundle <ID\|path\|change...>` | The answer of `context` for several inputs. Flags: `--budget`, `--depth`, `--all`, `--block`. |
 | `check` | ID and link integrity. `--strict` adds test coverage and evidence. For an active change, the coverage rules start when the change has a task and no open task. While a task is open, or when the change has no task, `--strict` prints `deferred: <change>  <n> untested delta items, <k> open tasks` for the delta items that have no test yet. A count of 1 is singular. `--strict --json` holds the same in a `deferred` array. A clean result with a `deferred:` line does not show that the tests are complete. A change with no task shows `0 open tasks`. `retitle-needs-renamed` names a retitled delta header that needs a RENAMED pair before `openspec archive`. `--strict` reports `delta-without-purpose` for a delta of a new capability with no `## Purpose` text, because `openspec archive` copies that section into the new main spec. `check` and `check --strict` warn `placeholder-purpose` for a main spec whose Purpose starts with `TBD` or `TODO`. `--strict` reports `spec-length` for a delta requirement over 500 characters, at the line of its header, with the count and the limit. |
 | `id new`, `id retire` | Allocate and retire IDs. |
-| `task next`, `start`, `verify`, `done`, `reopen` | The task state machine. `task done` writes the full output of each Verify run to `.ctx/local/verify.log`. After a failure it prints the last 20 lines and `full output: .ctx/local/verify.log`. `task verify` writes no log. |
+| `task next`, `start`, `verify`, `done`, `reopen` | The task state machine. `task done` writes the full output of each Verify run to `.ctx/local/verify.log`. After a failure it prints the last 20 lines and `full output: .ctx/local/verify.log`. `task verify` writes no log. `task reopen` deletes the evidence file and keeps the reason, the time, and the old `diff` in `.ctx/local/reopen/`. The next close adds them to the `reopens` list of the new evidence. It writes no `reopened-<n>` copy. |
 | `handoff write`, `ask`, `resolve` | The session handoff and its open questions in `.ctx/questions.json`. A plan or archive question needs `--approve` or `--reject`, and a rejection keeps the stop. |
 | `init` | Config file, ID templates and rules, and skills. Flags: `--schema`, `--skills`, `--all`, `--force`. |
 | `adopt` | IDs for a project without them. `--dry-run` writes nothing. |
@@ -264,6 +264,8 @@ With `[loop] commit = "task"` in `spec-ctx.toml`, the loop writes three kinds of
 - A failed commit, for example from a `pre-commit` hook, keeps the task done. The error names `specctx commit task <id>` for the retry.
 - A file that you edit outside the task while it runs joins the task commit when the diff holds it. The evidence holds it too.
 - spec-ctx never pushes, amends, or rebases.
+- With `"off"`, a reopen keeps only the time and the reason of the old evidence, in `reopens`. Commit before a reopen to keep the rest in git history.
+- The local record of a reopen lives on one machine. A close on another machine reads `reopens` from the evidence in `HEAD`, so only the last reason is lost.
 
 ## Markdown linters
 
