@@ -28,9 +28,12 @@ function project(): Project {
 
 describe("token match", () => {
   test("cwd joins and normalizes, quotes and flags drop", () => {
-    expect(verifyTokens("bun test 'tests/a.test.ts' --bail", undefined)).toEqual(["bun", "test", "tests/a.test.ts"]);
-    expect(verifyTokens("bun test . ../x", "pkg")).toEqual(["pkg/bun", "pkg/test", "pkg", "x"]);
-    expect(verifyTokens("bun test ../x", undefined)).toEqual(["bun", "test"]);
+    expect(verifyTokens("bun test 'tests/a.test.ts' --bail", undefined)).toEqual(["tests/a.test.ts"]);
+    expect(verifyTokens("bun test . ../x", "pkg")).toEqual(["pkg", "x"]);
+    expect(verifyTokens("bun test ../x /abs/y.ts", undefined)).toEqual([]);
+    // a bare word names no folder, and a quoted name with spaces is one token that names nothing
+    expect(verifyTokens('npm test -- -t "a test name" test', undefined)).toEqual([]);
+    expect(verifyTokens("vitest run tests/a.test.ts:12 tests/", undefined)).toEqual(["tests/a.test.ts", "tests"]);
     expect(verifyTokens("bun test .", undefined)).toContain(".");
     const files = ["tests/a.test.ts", "tests/sub/c.test.ts", "pkg/tests/d.test.ts"];
     expect(namedTestFiles(["tests"], files)).toEqual(["tests/a.test.ts", "tests/sub/c.test.ts"]);
@@ -52,7 +55,7 @@ describe("verify-misses-req rule", () => {
 
   test("SCN-CHK-013-2 a folder, a glob, or a cwd reaches the covering test", async () => {
     p = project();
-    p.append(TASKS, task("3", "`bun test tests`") + task("4", "`bun test tests/*.test.ts`") + task("5", "`cwd=tests bun test a.test.ts`") + task("6", "`cwd=tests bun test .`"));
+    p.append(TASKS, task("3", "`bun test tests/`") + task("4", "`bun test tests/*.test.ts`") + task("5", "`cwd=tests bun test a.test.ts`") + task("6", "`cwd=tests bun test .`"));
     const r = await check("--strict");
     expect(misses(r.out)).toEqual([]);
   });
@@ -83,6 +86,8 @@ describe("verify-misses-req rule", () => {
 
   test("SCN-CHK-013-5 no test file named, or no Covers line at all", async () => {
     p = project();
+    // a test/ folder whose file covers another REQ: the word test of npm test must not name it
+    p.write("test/x.test.ts", tag("REQ-BBB-001"));
     p.append(TASKS, task("3", "`npm test`") + task("4", "`node dist/cli.js lint tells README.md`") + task("5", "`true`"));
     expect(misses((await check("--strict")).out)).toEqual([]);
     p.cleanup();

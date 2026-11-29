@@ -16,15 +16,21 @@ export function coversByFile(entries: readonly Entry[]): Map<string, Set<string>
   return out;
 }
 
-/** 072/D1 the path tokens of a command, quotes and a trailing slash removed, joined to the cwd and normalized */
+/**
+ * 072/D1 the path tokens of a command. A quoted string stays one token. A token counts only when it holds `/` or `.`,
+ * so a bare word such as `test` in `npm test` never names a folder. A `:<line>` suffix, a trailing slash, and the
+ * quotes come off. The cwd joins in front, and the result is normalized.
+ */
 export function verifyTokens(command: string, cwd?: string): string[] {
   const out: string[] = [];
-  for (const raw of command.split(/[\s;&|()<>]+/)) {
-    let t = raw.replace(/["']/g, "").replace(/\/+$/, "");
-    if (!t || t.startsWith("-") || t.includes("$")) continue;
+  for (const m of command.matchAll(/"([^"]*)"|'([^']*)'|[^\s;&|()<>"']+/g)) {
+    let t = (m[1] ?? m[2] ?? m[0]).replace(/:\d+$/, "");
+    if (!t || t.startsWith("-") || t.includes("$") || /\s/.test(t)) continue;
+    if (!t.includes("/") && !t.includes(".")) continue;
+    t = t.replace(/\/+$/, "") || "/";
     t = posix.normalize(cwd ? posix.join(cwd, t) : t);
-    // a path above the root names no file of the index
-    if (t === ".." || t.startsWith("../")) continue;
+    // a path above the root, or an absolute path, names no file of the index
+    if (t === ".." || t.startsWith("../") || t.startsWith("/")) continue;
     out.push(t);
   }
   return out;
@@ -58,7 +64,7 @@ export function oracleFindings(entries: readonly Entry[], folder?: string): Find
   const out: Finding[] = [];
   for (const e of entries) {
     if (e.kind !== "task" || e.status !== "done" || e.change === "main" || e.file.includes("/archive/")) continue;
-    if (folder && !e.file.includes(`/changes/${folder}/`)) continue;
+    if (folder && e.change !== folder) continue;
     const f = oracleFinding(e, covers);
     if (f) out.push(f);
   }
