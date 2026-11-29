@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-29T09:18:56.667Z",
+  "bundle_chars": 7937,
+  "diff": [],
+  "files": {
+    "CHANGELOG.md": "f04e555f5aa2b465fd5005585cb3690bb9f9ac776ae7209c8e17d49d0608a021",
+    "docs/reference.md": "499ec49f7249b6b610e526ab3bc6d35fce922d3ca548e3b5ae8f45737adb542b",
+    "docs/verification/069.md": "4da10985e1003339baec046a882d6819f115f5998d7b91484775fff705f6cd60",
+    "tests/lint/parity.sh": "bc7805c78e7e41eb67a7d3c900396b2ed224b717b627d8b4f0ae6e4fefd0d9e7"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CLI-011",
+    "REQ-LINT-001"
+  ],
+  "started_at": "2026-11-29T09:18:52.676Z",
+  "task": "069/4.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/069.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation CHANGELOG.md docs/reference.md docs/verification/069.md && grep -q ORACLE_SHA docs/reference.md && bun test tests/gov",
+    "exit": 0,
+    "stderr_tail": "\n 38 pass\n 0 fail\n 272 expect() calls\nRan 38 tests across 12 files. [3.63s]",
+    "stdout_sha256": "991db756d47d4aa5f4b465dc9b9d7e80d8d169b18eeb369a8d896d9120ec808f"
+  }
+}

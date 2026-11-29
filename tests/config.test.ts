@@ -1,4 +1,4 @@
-// Covers: REQ-DIST-002, REQ-LOOP-003
+// Covers: REQ-DIST-002, REQ-LOOP-003, REQ-LOOP-020
 import { afterEach, describe, expect, test } from "vitest";
 import { existsSync } from "node:fs";
 import { defaults, loadConfig } from "../src/config.ts";
@@ -104,7 +104,7 @@ describe("config", () => {
         expect(lines[i - 1]!.startsWith("#"), l).toBe(true);
       }
     });
-    expect(keys).toBe(17);
+    expect(keys).toBe(18);
     // the written file parses to the defaults
     expect(loadConfig(p.root)).toEqual(defaults());
   });
@@ -119,9 +119,9 @@ describe("config", () => {
 
   test("SCN-LOOP-003-1 the loop section defaults to 3 attempts and ask", () => {
     p = new Project();
-    expect(loadConfig(p.root).loop).toEqual({ max_attempts: 3, archive: "ask" });
+    expect(loadConfig(p.root).loop).toEqual({ max_attempts: 3, archive: "ask", commit: "off" });
     p.write("spec-ctx.toml", "[loop]\nmax_attempts = 5\narchive = \"auto\"\n");
-    expect(loadConfig(p.root).loop).toEqual({ max_attempts: 5, archive: "auto" });
+    expect(loadConfig(p.root).loop).toEqual({ max_attempts: 5, archive: "auto", commit: "off" });
   });
 
   test("SCN-LOOP-003-2 a bad max_attempts exits 2 with the key name", async () => {
@@ -144,6 +144,18 @@ describe("config", () => {
     }
   });
 
+  test("SCN-LOOP-020-1 a bad loop.commit exits 2, and task turns it on", async () => {
+    p = new Project();
+    p.write("spec-ctx.toml", "[loop]\ncommit = \"task\"\n");
+    expect(loadConfig(p.root).loop.commit).toBe("task");
+    for (const v of ['"yes"', "true", "1"]) {
+      p.write("spec-ctx.toml", `[loop]\ncommit = ${v}\n`);
+      const r = await p.run("status");
+      expect(r.code, v).toBe(2);
+      expect(r.err, v).toContain('loop.commit must be "off" or "task".');
+    }
+  });
+
   test("SCN-LOOP-003-4 SCN-DIST-002-11 init writes the loop section with a comment above each key", async () => {
     p = new Project(null);
     process.env.SPECCTX_OPENSPEC = "npx -y @fission-ai/openspec@latest";
@@ -154,12 +166,12 @@ describe("config", () => {
     const lines = text.split("\n");
     const section = lines.indexOf("[loop]");
     expect(section).toBeGreaterThan(0);
-    for (const key of ["max_attempts = 3", "archive = \"ask\""]) {
+    for (const key of ["max_attempts = 3", "archive = \"ask\"", "commit = \"off\""]) {
       const i = lines.indexOf(key);
       expect(i, key).toBeGreaterThan(section);
       expect(lines[i - 1]!.startsWith("#"), key).toBe(true);
     }
-    expect(loadConfig(p.root).loop).toEqual({ max_attempts: 3, archive: "ask" });
+    expect(loadConfig(p.root).loop).toEqual({ max_attempts: 3, archive: "ask", commit: "off" });
     expect(loadConfig(p.root)).toEqual(defaults());
   });
 });

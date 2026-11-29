@@ -38,6 +38,15 @@ export function journalLine(sink: JournalSink, run: { exit: number; ms: number; 
   return line;
 }
 
+/** REQ-JRN-003 REQ-TASK-011 make .ctx/local/ with a .gitignore of `*`, so nothing in it reaches git. Returns the absolute folder. */
+export function ensureLocalDir(root: string): string {
+  const dir = join(root, JOURNAL_DIR);
+  mkdirSync(dir, { recursive: true });
+  const ignore = join(dir, ".gitignore");
+  if (!existsSync(ignore)) writeFileSync(ignore, "*\n");
+  return dir;
+}
+
 /** REQ-JRN-003 append one line. Any failure stays silent. */
 export function appendRun(sink: JournalSink, run: { exit: number; ms: number; version: string; at?: string }): void {
   try {
@@ -46,10 +55,7 @@ export function appendRun(sink: JournalSink, run: { exit: number; ms: number; ve
     if (!root) return;
     const os = join(root, "openspec");
     if (!existsSync(os) || !statSync(os).isDirectory()) return;
-    const dir = join(root, JOURNAL_DIR);
-    mkdirSync(dir, { recursive: true });
-    const ignore = join(dir, ".gitignore");
-    if (!existsSync(ignore)) writeFileSync(ignore, "*\n");
+    const dir = ensureLocalDir(root);
     const file = join(dir, JOURNAL_FILE);
     if (existsSync(file) && statSync(file).size > MAX_BYTES) renameSync(file, join(dir, ROTATED_FILE));
     appendFileSync(file, journalLine(sink, run) + "\n");

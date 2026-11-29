@@ -60,7 +60,14 @@ export function tasksOf(entries: Entry[]): Entry[] {
 export function findTask(root: string, entries: Entry[], id: string): Task {
   // REQ-IDX-005 the full folder name works as an alias of the key
   const want = resolveTaskId(entries, id);
-  const hits = tasksOf(entries).filter((e) => e.id === want);
+  let hits = tasksOf(entries).filter((e) => e.id === want);
+  // REQ-TASK-012 a number without a change key names the one active task that ends with it (069/D5)
+  if (hits.length === 0 && !id.includes("/")) {
+    const short = tasksOf(entries).filter((e) => !e.file.includes("/archive/") && e.id.endsWith(`/${id}`));
+    const ids = [...new Set(short.map((e) => e.id))].sort(cmpStr);
+    if (ids.length > 1) throw new UsageExit(`no task ${id}. Did you mean ${ids.slice(0, -1).join(", ")} or ${ids.at(-1)}?`);
+    hits = short;
+  }
   if (hits.length === 0) throw new UsageExit(`no task ${id}`);
   // an active copy wins over an archived one with the same number
   hits.sort((a, b) => Number(a.file.includes("/archive/")) - Number(b.file.includes("/archive/")));

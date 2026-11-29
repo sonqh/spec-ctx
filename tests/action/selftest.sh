@@ -3,6 +3,8 @@
 # Runs the action script on this repository, then on a temp copy with a planted semicolon.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/../.." && pwd)
+# a rerun of a Verify command inside the action inherits its inputs. Start from none, so the runs below set every input.
+unset INPUT_RERUN INPUT_BASE INPUT_STRICT INPUT_VERSION INPUT_SPECCTX INPUT_MARKDOWN
 [ -f "$here/dist/cli.js" ] || (cd "$here" && bun run build >/dev/null)
 grep -q 'using: composite' "$here/action.yml"
 for input in version strict rerun base; do grep -q "^  $input:" "$here/action.yml"; done

@@ -97,8 +97,9 @@ export const TABLE: CommandHelp[] = [
     exit: [["0", "No finding."], ["1", "One finding or more."], USAGE, INTERNAL], example: "specctx check --strict",
   },
   {
+    // REQ-CLI-011 the summary names the rule that the lint step skips (069/D7)
     name: "gate", group: "Read", args: "",
-    summary: "Run `check`, the baseline against the merge base of [gate] base, the markdown linters, `openspec validate` with the command in [gate] openspec, and the length check. Stop at the first failure.",
+    summary: "Run `check`, the baseline against the merge base of [gate] base, the markdown linters, `openspec validate` with the command in [gate] openspec, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. Stop at the first failure.",
     flags: [
       ["--strict", "Run `check` and `openspec validate` in strict mode."],
       ["--markdown <globs>", "Lint these markdown globs instead of [gate] markdown. Separate them with spaces."],
@@ -155,8 +156,21 @@ export const TABLE: CommandHelp[] = [
     exit: [OK, ["1", "The `Verify:` command failed. The task stays open."], USAGE, INTERNAL], example: "specctx task done 008/1.1",
   },
   {
-    name: "task reopen", group: "Write", args: "<task> <why>", summary: "Clear the checkbox and keep the old evidence.",
+    name: "task reopen", group: "Write", args: "<task> <why>", summary: "Clear the checkbox and keep the reason. Git history keeps the old evidence.",
     flags: [], exit: PLAIN, example: "specctx task reopen 008/1.1 the spec changed",
+  },
+  // REQ-LOOP-020 the three commit forms. With [loop] commit = "off" each prints `commit: off` (070/D7).
+  {
+    name: "commit task", group: "Write", args: "<task>", summary: "Commit the files of a done task again from its evidence. Use it after a failed commit. It does nothing when [loop] commit is \"off\".",
+    flags: [], exit: [OK, ["1", "Git did not write the commit."], USAGE, INTERNAL], example: "specctx commit task 008/1.1",
+  },
+  {
+    name: "commit plan", group: "Write", args: "<change>", summary: "Commit the change folder, the new or changed files under decisions/, and the session files. Run it after the human approves the plan.",
+    flags: [], exit: [OK, ["1", "Git did not write the commit."], USAGE, INTERNAL], example: "specctx commit plan 008",
+  },
+  {
+    name: "commit archive", group: "Write", args: "<change>", summary: "Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.",
+    flags: [], exit: [OK, ["1", "Git did not write the commit."], USAGE, INTERNAL], example: "specctx commit archive 008",
   },
   { name: "handoff write", group: "Write", args: "", summary: "Write .ctx/handoff.md from the index and the evidence.", flags: [], exit: PLAIN, example: "specctx handoff write" },
   {

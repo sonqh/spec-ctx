@@ -104,11 +104,17 @@ Refs: ADR-004
 - **THEN** evidence `files` does not hold `src/a.ts`, and a later edit of `src/a.ts` leaves the task fresh
 
 ### Requirement: REQ-TASK-005 Reopen
-`specctx task reopen <id> "<reason>"` SHALL change `[x]` to `[ ]`, move the evidence file to `.ctx/evidence/<change>/<task>.reopened-<n>.json`, and append the reason to `.ctx/handoff.md` under `reopened`.
+`specctx task reopen <id> "<reason>"` SHALL change `[x]` to `[ ]` and append the reason to `.ctx/handoff.md` under `reopened`. It SHALL write `.ctx/local/reopen/<change>/<task>.json` with the time, the reason, and the `diff` and `reopens` of the old evidence. Then it SHALL delete the evidence file. It SHALL write no `reopened-<n>` file. The next close of the task SHALL add `reopens`, the old list plus `{at, reason}`, to the new evidence and delete the record.
+
+Refs: ADR-004, ADR-012
 
 #### Scenario: SCN-TASK-005-1 Reopen after spec change
 - **WHEN** `task reopen 005/1.1 "REQ-APPLY-002 changed"` runs
-- **THEN** the task is open, the old evidence is kept under the new name, and the handoff lists the reason
+- **THEN** the task is open, `.ctx/evidence/005/1.1.json` and every `1.1.reopened-*` file are absent, the local record holds the reason, and the handoff lists the reason
+
+#### Scenario: SCN-TASK-005-2 Reopens fold into the evidence
+- **WHEN** a done task is reopened with `first` and closed, then reopened with `second` and closed
+- **THEN** its evidence has `reopens` with two entries in order, with the reasons `first` and `second`, and no record of the task stays under `.ctx/local/reopen/`
 
 ### Requirement: REQ-TASK-007 Next command
 `specctx task next --json` SHALL set `bundle_command` to the `context` command for the task, with the run prefix and the budget of the config. It names the answer that `task start` prints.
@@ -146,10 +152,86 @@ Refs: REQ-TASK-002, REQ-TASK-004
 - **THEN** `files` holds only the named and Verify files, and stderr has one note that names the cause
 
 ### Requirement: REQ-TASK-010 Carry the diff on repair
-When `task done` has no matching `base` and a `reopened-*` copy of the task holds a `diff` field, `task done` SHALL carry those paths into `files` and `diff`. It keeps only paths that still exist and pass the filters of REQ-TASK-009. Evidence with no `diff` field carries nothing. The note still prints when no path is carried.
+When `task done` has no matching `base`, it SHALL carry the `diff` paths of the local reopen record of the task into `files` and `diff`. With no record, it SHALL carry the `diff` of the newest `reopened-*` copy of the task. It keeps only paths that still exist and pass the filters of REQ-TASK-009. A source with no `diff` field carries nothing. The note still prints when no path is carried.
 
 Refs: REQ-TASK-009, REQ-TASK-005
 
 #### Scenario: SCN-TASK-010-1 Reopen then done
 - **WHEN** a task closed with `diff` of `src/b.ts`, then `task reopen` and `task done` run with no `task start`
 - **THEN** the new evidence holds `src/b.ts` in `files` and `diff`, and a reopened copy with no `diff` field carries nothing
+
+#### Scenario: SCN-TASK-010-2 An old copy still carries
+- **WHEN** no local record exists and `1.1.reopened-2.json` holds `diff` of `src/c.ts`
+- **THEN** `task done` with no `task start` holds `src/c.ts` in `files` and `diff`
+
+### Requirement: REQ-TASK-011 Full Verify output in a log
+`task done` SHALL write the stdout and stderr of each Verify run, in arrival order, to `.ctx/local/verify.log`, after a pass, a failure, or a timeout. Each run SHALL replace the file. The directory SHALL hold a `.gitignore` with `*`. On a failure or a timeout the text output SHALL add `full output: .ctx/local/verify.log` after the tail and before the refusal line. `--json` SHALL add the key `log`. `task verify` SHALL write no log.
+
+Refs: REQ-TASK-003, REQ-LOOP-002, REQ-JRN-003
+
+#### Scenario: SCN-TASK-011-1 Cause outside the tail
+- **WHEN** the Verify command prints `FAIL one` on stdout, then 30 lines on stderr, and exits 1
+- **THEN** the printed tail holds no `FAIL one`, `.ctx/local/verify.log` holds `FAIL one` and all 30 lines, the line before the refusal is `full output: .ctx/local/verify.log`, and the last line stays `Verify failed (exit 1). The task stays open.`
+
+#### Scenario: SCN-TASK-011-2 A new run replaces the log
+- **WHEN** a failing run is followed by a passing run that prints `ok`
+- **THEN** `.ctx/local/verify.log` holds `ok` and no line of the failing run, and the evidence file has no key that names the log
+
+#### Scenario: SCN-TASK-011-3 JSON, ignore file, and dry run
+- **WHEN** `task done --json` fails in a project with no `.ctx/local/`, and `task verify` runs after it
+- **THEN** the JSON has `log: ".ctx/local/verify.log"`, `.ctx/local/.gitignore` holds `*`, and `task verify` leaves the log unchanged
+
+### Requirement: REQ-TASK-012 Task number without a change key
+`task start`, `task done`, `task verify`, and `task reopen` SHALL accept a task number without a change key, such as `1.1`, when exactly one active change holds that task. When two or more active changes hold it, they SHALL exit 2 with `no task <n>. Did you mean <a> or <b>?`. The IDs go in code point order. An archived task SHALL never match a number without a key.
+
+Refs: REQ-IDX-005
+
+#### Scenario: SCN-TASK-012-1 One active change
+- **WHEN** only `006-reader-first` is active, it holds task 1.1, and `task start 1.1` runs
+- **THEN** it starts `006/1.1`
+
+#### Scenario: SCN-TASK-012-2 Two active changes
+- **WHEN** `add-mfa` and `add-sso` both hold task 1.1 and `task start 1.1` runs
+- **THEN** it exits 2 with `no task 1.1. Did you mean add-mfa/1.1 or add-sso/1.1?`
+
+### Requirement: REQ-TASK-013 Commit per task
+When `[loop] commit` is `"task"`, a passing `task done`, a `--manual` close, and a repair run SHALL commit the paths of the task with `git commit --only`. The paths are the evidence files and diff, the paths deleted since `task start`, the evidence files, and `tasks.md`. The subject SHALL be `<task id>: <task text>`, 72 characters at most. A failed commit SHALL print the git error on stderr, keep the task done, and exit 0.
+
+Refs: ADR-012, REQ-TASK-003, REQ-TASK-009
+
+#### Scenario: SCN-TASK-013-1 One commit per task
+- **WHEN** `[loop] commit = "task"`, `task start 002/2.1` ran, the task edits `src/a.ts`, and `task done 002/2.1` passes
+- **THEN** `HEAD` has the subject `002/2.1: <task text>` and holds `src/a.ts`, the evidence file, and `tasks.md`, and the output ends with `commit: <short sha>`
+
+#### Scenario: SCN-TASK-013-2 Other staged work stays
+- **WHEN** `notes.md` is staged before `task done 002/2.1`, and `.ctx/handoff.md` changed
+- **THEN** the task commit holds neither, and `notes.md` stays staged
+
+#### Scenario: SCN-TASK-013-3 Off by default
+- **WHEN** `spec-ctx.toml` has no `commit` key and `task done 002/2.1` passes
+- **THEN** no commit is written and the output has no `commit:` line
+
+#### Scenario: SCN-TASK-013-4 A failed commit keeps the task done
+- **WHEN** a `pre-commit` hook exits 1 and `task done 002/2.1` passes
+- **THEN** the box is `[x]`, the evidence exists, stderr holds `specctx: commit failed:` and `commit task 002/2.1`, and the exit code is 0
+
+#### Scenario: SCN-TASK-013-5 Deleted, renamed, and odd paths
+- **WHEN** the task deletes `src/old.ts`, renames `src/a.ts` to `src/b.ts`, and adds `src/:x`, in a project root that is a subfolder of the git repo
+- **THEN** the task commit deletes `src/old.ts`, holds both sides of the rename and `src/:x`, and holds no path outside the root
+
+#### Scenario: SCN-TASK-013-6 Revert reopens the task
+- **WHEN** the task commit of `002/2.1` is reverted with `git revert`
+- **THEN** the box of `002/2.1` is `[ ]`, its evidence file is gone, and `next --json` returns `start` for `002/2.1`
+
+### Requirement: REQ-TASK-014 Task done names a weak oracle
+After a passing `task done`, the command SHALL run the rule `verify-misses-req` for the closed task. It SHALL print a finding on stderr as `warning: verify-misses-req <task>: <hint>`. `--json` SHALL gain `warnings` with `rule` and `hint` only when a finding exists. Stdout and the exit code SHALL stay the same.
+
+Refs: REQ-TASK-002, REQ-CHK-013
+
+#### Scenario: SCN-TASK-014-1 Warning on close
+- **WHEN** `task done` passes for a task that cites REQ-AAA-001 with Verify: `bun test tests/b.test.ts`, and `tests/b.test.ts` covers only REQ-BBB-001
+- **THEN** stderr holds `warning: verify-misses-req <task>:` and the hint, stdout is the usual done line, and the exit code is 0
+
+#### Scenario: SCN-TASK-014-2 JSON and a clean close
+- **WHEN** the same close runs with `--json`, and then a second task closes with a Verify that runs a test covering its REQ
+- **THEN** the first JSON holds `warnings` with the rule and the hint, and the second JSON has no `warnings` key and stderr holds no warning

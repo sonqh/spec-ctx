@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-29T10:13:19.358Z",
+  "diff": [
+    "openspec/changes/071-one-evidence-file/design.md",
+    "openspec/changes/071-one-evidence-file/specs/metrics/spec.md",
+    "src/tasks/evidence.ts",
+    "tests/tasks/reopen-local.test.ts"
+  ],
+  "files": {
+    "docs/verification/071.md": "8397e6f12648a26211baf1225cfdabb185e628bcb7535a5f9a2eb6548d7d746f",
+    "openspec/changes/071-one-evidence-file/design.md": "ab9a9d7903cd9d054e08ff538ee5e562e5201f4b7beee202f157318dd33e0d24",
+    "openspec/changes/071-one-evidence-file/specs/metrics/spec.md": "7c8e386bdd673e03701bd42a287934042f75dc7ea129e1cf21ec094adf259a56",
+    "src/cli/help.ts": "2dd5466cfe25133d62e5bafc8627a864b7cbaf4f8364d259f42e6438d3e35f72",
+    "src/cli/workflow.ts": "87096b9a1be7f02b5ac08919224eecf7eb5239fa1fb85f6b9415cfdb9c7a2f4d",
+    "src/tasks/evidence.ts": "63e84d6928f13c0233a50ed45e807025d3a8ca63486cf6990e0dd82c1f6edf74",
+    "src/tasks/files.ts": "69f80a0ded172850a1d5ffc40478b1d62e387247fd69419092d63c1871342669",
+    "tests/parity/run.sh": "a8844107cc8c3527ce000f5fe1efd3961f36c28829140dec489f45168359e735",
+    "tests/tasks/commit.test.ts": "198bf499502331185cda0b0f8f91b6f1a2d906961fb7d2401541c181b1a42768",
+    "tests/tasks/reopen-local.test.ts": "2c4053e421bf887363fb27bfaf6c1d1107bd55dc3b94aaaa04e6f2c58bd21a6e",
+    "tests/tasks/reopen.test.ts": "b6dee34ca03af7a3e65cb161c0bdfd718026426a80ef40847d3b8390c27e10c2"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-29T10:12:02.714Z",
+      "reason": "architect diff review: a damaged record must not write empty reopens"
+    },
+    {
+      "at": "2026-11-29T10:12:59.695Z",
+      "reason": "stale evidence: docs/verification/071.md"
+    }
+  ],
+  "reqs": [
+    "REQ-TASK-005",
+    "REQ-TASK-010"
+  ],
+  "task": "071/1.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/tasks tests/loop tests/check tests/handoff tests/cli && bun run typecheck && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 371 pass\n 0 fail\n 1900 expect() calls\nRan 371 tests across 57 files. [17.29s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "f0fd2f56fea5316dcacd8f8f49393ae638f8c19678b6e5c4898501e58aa9279f"
+  }
+}

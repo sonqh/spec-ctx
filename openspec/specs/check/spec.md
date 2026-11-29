@@ -260,3 +260,41 @@ Refs: REQ-CHK-001, REQ-CHK-006
 #### Scenario: SCN-CHK-011-4 Archived delta
 - **WHEN** a delta without `## Purpose` sits under `openspec/changes/archive/`
 - **THEN** `check --strict` prints no `delta-without-purpose` finding
+
+### Requirement: REQ-CHK-012 Spec length rule
+`check --strict` SHALL report a `spec-length` finding for each requirement in the deltas of active changes whose text after the header is longer than 500 characters. The finding SHALL name the file and the line of the header. The finding SHALL carry the ID and the detail `<n> chars (limit 500)`.
+
+Refs: REQ-CHK-002, REQ-CLI-005
+
+#### Scenario: SCN-CHK-012-1 Long requirement
+- **WHEN** an active delta has a requirement of 510 characters at line 3 of its spec file
+- **THEN** `check --strict` prints a `spec-length` finding at that file and line 3 with the ID and `510 chars (limit 500)`, and exits 1
+
+#### Scenario: SCN-CHK-012-2 Plain check
+- **WHEN** the same tree runs `check` without `--strict`
+- **THEN** it prints no `spec-length` finding
+
+### Requirement: REQ-CHK-013 Verify misses the cited requirement
+`check` SHALL report `verify-misses-req` for a ticked task of an active change with a cited REQ and a Verify that is not weak. It SHALL fire when the Verify names indexed test files and none has a `Covers:` line for a cited REQ. A token with `/` or `.` names a test file by its path, a folder above it, or a glob. `check --strict` SHALL count it as hard. Plain `check` SHALL print it as a warning. `baseline write` SHALL record it.
+
+Refs: REQ-CHK-005, REQ-CHK-002, REQ-ADOPT-005
+
+#### Scenario: SCN-CHK-013-1 A test of another requirement
+- **WHEN** a ticked task cites REQ-AAA-001 with Verify: `bun test tests/b.test.ts`, and `tests/b.test.ts` has only `// Covers: REQ-BBB-001`
+- **THEN** `check --strict` prints `verify-misses-req` for the task at its `tasks.md` line with the detail `REQ-AAA-001`, and exits 1
+
+#### Scenario: SCN-CHK-013-2 A folder, a glob, or a cwd reaches the covering test
+- **WHEN** four ticked tasks cite REQ-AAA-001 with Verify: `bun test tests/`, Verify: `bun test tests/*.test.ts`, Verify: `cwd=tests bun test a.test.ts`, and Verify: `cwd=tests bun test .`, and `tests/a.test.ts` has `// Covers: REQ-AAA-001`
+- **THEN** `check --strict` prints no `verify-misses-req` finding
+
+#### Scenario: SCN-CHK-013-3 Open tasks and plain check
+- **WHEN** the task of SCN-CHK-013-1 is open, and then it is ticked and `check` runs without `--strict`
+- **THEN** the open task gives no finding, and plain `check` prints `warning: verify-misses-req <task> <file>:<line>` and exits 0
+
+#### Scenario: SCN-CHK-013-4 Baseline and hint
+- **WHEN** `baseline write` runs on the tree of SCN-CHK-013-1, and then a second ticked task gets the same finding
+- **THEN** `check --strict` reports only the second task, prints `baselined: 1`, and prints the hint `Run a test file with a Covers tag for a cited REQ, or cite the REQ that the test covers.`
+
+#### Scenario: SCN-CHK-013-5 No test file named
+- **WHEN** `test/x.test.ts` covers only REQ-BBB-001, and ticked tasks cite REQ-AAA-001 with Verify: `npm test`, `node dist/cli.js lint tells README.md`, and `true`. Or the repo has no `Covers:` line
+- **THEN** `check --strict` prints no `verify-misses-req` finding

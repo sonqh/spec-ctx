@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-29T09:16:26.511Z",
+  "diff": [
+    "src/cli/workflow.ts",
+    "src/journal/journal.ts",
+    "tests/loop/fails.test.ts",
+    "tests/tasks/done.test.ts",
+    "tests/tasks/verify-log.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "082c1020de47dfcf0604dbbf37ddbcb6f2bb00afbb7bd231464864420938f542",
+    "src/journal/journal.ts": "31e59a9faf9525208343ef6f820bfec7f6adbd3756f650e6b6091189da8f2c25",
+    "tests/loop/fails.test.ts": "740addec9532a013faff2cddbecb9ac69e7ec1ca79544a8f736621ba69684898",
+    "tests/tasks/done.test.ts": "8b34a52dbc8285c65b7c4b851daafe892a6acbb896e245f310d639fb7cbb0921",
+    "tests/tasks/verify-log.test.ts": "390362a3576d249da84b64fbb637d5fe57f7de52e67a7a342f7f61714da1bc44"
+  },
+  "kind": "command",
+  "reason": "architect review: a log that cannot be written must not stop task done",
+  "reqs": [
+    "REQ-TASK-011"
+  ],
+  "task": "069/1.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/tasks tests/verify tests/loop tests/journal && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 221 pass\n 0 fail\n 1116 expect() calls\nRan 221 tests across 36 files. [13.90s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

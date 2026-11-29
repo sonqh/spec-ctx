@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-29T09:41:04.793Z",
+  "bundle_chars": 6003,
+  "diff": [
+    ".agents/skills/specctx-run/SKILL.md",
+    "skills/specctx-run/SKILL.md",
+    "src/assets.generated.ts",
+    "tests/skills/overrides.test.ts"
+  ],
+  "files": {
+    ".agents/skills/specctx-run/SKILL.md": "6c7e8132c3d1d00d3038b4255b369591f84f0bea8c73d5b3b6df7d92fe505460",
+    "skills/specctx-run/SKILL.md": "6c7e8132c3d1d00d3038b4255b369591f84f0bea8c73d5b3b6df7d92fe505460",
+    "src/assets.generated.ts": "a9d598be5a8e37cbe3ae13212edddce69dffd8c49780be5e3b537f29dc159fa9",
+    "tests/skills/overrides.test.ts": "383cd55a0e5d00c3fb7bd40ebffe86ef4113f551c72b7205426130d349a98921"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-SKL-007"
+  ],
+  "started_at": "2026-11-29T09:40:41.017Z",
+  "task": "070/2.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/skills tests/init && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation skills/specctx-run/SKILL.md",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 60 pass\n 0 fail\n 428 expect() calls\nRan 60 tests across 10 files. [925.00ms]",
+    "stdout_sha256": "dd1a453c1fb67b5c439e1fc23dee2f605cfd69bd86d9b314e067cb5bd9c65ccb"
+  }
+}

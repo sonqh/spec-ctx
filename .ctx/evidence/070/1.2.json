@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-29T09:47:15.215Z",
+  "diff": [
+    "openspec/changes/070-commit-per-task/design.md",
+    "src/git/commit.ts",
+    "tests/tasks/commit.test.ts"
+  ],
+  "files": {
+    "openspec/changes/070-commit-per-task/design.md": "003c26eb450d521804e4030cfb6729d7f9ce65e30177caeb0bbf47fe99247b16",
+    "src/cli/workflow.ts": "472c7176a7abcf4fb90cc0e37cb077961258c77805ea104374aa601157e25bb5",
+    "src/git/commit.ts": "09dfe10c3ae0a640b9c703c69d3a16d724635edb27834072b8f3cf2f73e819dc",
+    "tests/tasks/commit.test.ts": "7258d40e31667a795e69531390d192b6217efb2e832b8b203895b59a0968ded2"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-013"
+  ],
+  "task": "070/1.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/tasks tests/loop && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 172 pass\n 0 fail\n 989 expect() calls\nRan 172 tests across 28 files. [11.31s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

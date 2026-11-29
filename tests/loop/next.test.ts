@@ -110,6 +110,7 @@ describe("specctx next walks the decision order", () => {
     p.write(".ctx/questions.json", JSON.stringify([{ n: 1, asked_at: "2026-10-28", task: "none", text: "Keep the 15 minute timeout?", status: "open" }]) + "\n");
     expect((await next()).action).toBe("plan");
     rmSync(p.path(".ctx/questions.json"));
+    rmSync(p.path(".ctx/handoff.md"), { force: true }); // no old handoff to migrate (069/D4)
   });
 
   test("SCN-LOOP-001-2 planning incomplete: plan with nextSteps[0]. A failed command: stop", async () => {
@@ -157,6 +158,7 @@ describe("specctx next walks the decision order", () => {
     expect((await p.run("handoff", "resolve", "1", "--approve", "yes")).code).toBe(0);
     expect(await next()).toEqual(base({ action: "start", command: `specctx task start ${CHANGE}/1.1`, state: "task_open", task: `${CHANGE}/1.1` }));
     rmSync(p.path(".ctx/questions.json"));
+    rmSync(p.path(".ctx/handoff.md"), { force: true }); // no old handoff to migrate (069/D4)
     p.write(TASKS, "# Tasks\n\n## 1. Second factor\n\n- [x] 1.1 Add the TOTP secret store [REQ-UA-001] Verify: `node -e 0`\n- [x] 1.2 Shorten the session timeout [REQ-UA-001] Verify: `node -e 0`\n- [ ] 1.3 Add the TOTP prompt to the login form [REQ-UA-001] Verify: `echo boom && exit 1`\n");
     p.touchForward(TASKS);
   });
@@ -192,6 +194,7 @@ describe("specctx next walks the decision order", () => {
     // without the question file the cap still stops the loop, and next names the question to ask
     const saved = p.read(".ctx/questions.json");
     rmSync(p.path(".ctx/questions.json"));
+    rmSync(p.path(".ctx/handoff.md"), { force: true }); // no old handoff to migrate (069/D4)
     expect(await next()).toEqual(base({
       action: "ask", attempt: 3, command: `specctx handoff ask "task ${CHANGE}/1.3 failed Verify 3 times. Last: boom. What should change?"`, human: true,
       reason: "Verify failed (exit 1): boom", state: "attempts_exhausted", task: `${CHANGE}/1.3`,

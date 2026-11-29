@@ -12,7 +12,7 @@ Read:
   `impact <path>`              Print the requirements a file touches, the tasks that cite them, and the commands that check them.
   `bundle <ID|path|change...>` Print the spec text for the IDs, files, or changes and their links.
   `check`                      Find ID and link errors.
-  `gate`                       Run `check`, the baseline against the merge base of [gate] base, the markdown linters, `openspec validate` with the command in [gate] openspec, and the length check. Stop at the first failure.
+  `gate`                       Run `check`, the baseline against the merge base of [gate] base, the markdown linters, `openspec validate` with the command in [gate] openspec, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. Stop at the first failure.
   `task next`                  Show the next open task.
   `task verify <task>`         Run the `Verify:` command of a task. Write nothing.
   `stats`                      Show five metrics for each change and the gate runs.
@@ -26,7 +26,10 @@ Write:
   `id retire <ID> <reason>`    Add an ID to decisions/retired-ids.md.
   `task start <task>`          Print the bundle of a task and set it as the current task.
   `task done <task>`           Run the `Verify:` command. On success, write the evidence and set the checkbox.
-  `task reopen <task> <why>`   Clear the checkbox and keep the old evidence.
+  `task reopen <task> <why>`   Clear the checkbox and keep the reason. Git history keeps the old evidence.
+  `commit task <task>`         Commit the files of a done task again from its evidence. Use it after a failed commit. It does nothing when [loop] commit is "off".
+  `commit plan <change>`       Commit the change folder, the new or changed files under decisions/, and the session files. Run it after the human approves the plan.
+  `commit archive <change>`    Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.
   `handoff write`              Write .ctx/handoff.md from the index and the evidence.
   `handoff ask <question>`     Add an open question to the handoff.
   `handoff resolve <n> <answer>`

@@ -168,7 +168,7 @@ Example:
   `specctx check --strict`
 
 == gate
-specctx gate: Run `check`, the baseline against the merge base of [gate] base, the markdown linters, `openspec validate` with the command in [gate] openspec, and the length check. Stop at the first failure.
+specctx gate: Run `check`, the baseline against the merge base of [gate] base, the markdown linters, `openspec validate` with the command in [gate] openspec, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. Stop at the first failure.
 
 Usage:
   `specctx gate [flags]`
@@ -413,7 +413,7 @@ Example:
   `specctx task done 008/1.1`
 
 == task reopen
-specctx task reopen: Clear the checkbox and keep the old evidence.
+specctx task reopen: Clear the checkbox and keep the reason. Git history keeps the old evidence.
 
 Usage:
   `specctx task reopen <task> <why> [flags]`
@@ -430,6 +430,66 @@ Exit codes:
 
 Example:
   `specctx task reopen 008/1.1 the spec changed`
+
+== commit task
+specctx commit task: Commit the files of a done task again from its evidence. Use it after a failed commit. It does nothing when [loop] commit is "off".
+
+Usage:
+  `specctx commit task <task> [flags]`
+
+Flags:
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `1` Git did not write the commit.
+  `2` A usage error.
+  `3` An internal error.
+
+Example:
+  `specctx commit task 008/1.1`
+
+== commit plan
+specctx commit plan: Commit the change folder, the new or changed files under decisions/, and the session files. Run it after the human approves the plan.
+
+Usage:
+  `specctx commit plan <change> [flags]`
+
+Flags:
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `1` Git did not write the commit.
+  `2` A usage error.
+  `3` An internal error.
+
+Example:
+  `specctx commit plan 008`
+
+== commit archive
+specctx commit archive: Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.
+
+Usage:
+  `specctx commit archive <change> [flags]`
+
+Flags:
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `1` Git did not write the commit.
+  `2` A usage error.
+  `3` An internal error.
+
+Example:
+  `specctx commit archive 008`
 
 == handoff write
 specctx handoff write: Write .ctx/handoff.md from the index and the evidence.

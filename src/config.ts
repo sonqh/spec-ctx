@@ -18,7 +18,8 @@ export interface Config {
   verify: { timeout_s: number };
   gate: { markdown: string[]; openspec: string; base: string };
   /** REQ-LOOP-003 the Verify failure cap and the archive stop (024/D6, ADR-006 item 4). */
-  loop: { max_attempts: number; archive: "ask" | "auto" };
+  /** REQ-LOOP-020 `commit` opts in to one git commit per task (ADR-012). */
+  loop: { max_attempts: number; archive: "ask" | "auto"; commit: "off" | "task" };
   /** REQ-CLI-010 the prefix of every command that spec-ctx prints for a person or agent to run (043/D1). */
   cli: { run: string };
 }
@@ -43,7 +44,7 @@ export function defaults(): Config {
     verify: { timeout_s: 600 },
     // REQ-DIST-002 the gate lints nothing unless the project opts in (022/D1, ADR-006 item 9)
     gate: { markdown: [], openspec: DEFAULT_OPENSPEC, base: "origin/main" },
-    loop: { max_attempts: 3, archive: "ask" },
+    loop: { max_attempts: 3, archive: "ask", commit: "off" },
     cli: { run: "specctx" },
   };
 }
@@ -134,6 +135,12 @@ export function loadConfig(root: string): Config {
     if (v !== "ask" && v !== "auto") throw new ConfigError(`${CONFIG_FILE}: loop.archive must be "ask" or "auto".`);
     cfg.loop.archive = v;
   }
+  // REQ-LOOP-020 off by default, so a tool that a stranger adopts writes no commit unasked (ADR-012 item 2)
+  if ("commit" in loop) {
+    const v = loop.commit;
+    if (v !== "off" && v !== "task") throw new ConfigError(`${CONFIG_FILE}: loop.commit must be "off" or "task".`);
+    cfg.loop.commit = v;
+  }
   // REQ-CLI-010 the run prefix of printed commands (043/D1)
   const cli = sec("cli");
   if ("run" in cli) {
@@ -195,4 +202,6 @@ base = "origin/main"
 max_attempts = 3
 # "ask" stops before archive for a human. "auto" lets the loop archive when the gate passes.
 archive = "ask"
+# "task" makes task done write one git commit per task. "off" writes no commit.
+commit = "off"
 `;

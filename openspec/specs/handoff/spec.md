@@ -19,7 +19,7 @@ Refs: ADR-004, ADR-006
 - **THEN** the file is byte-identical
 
 ### Requirement: REQ-HND-002 Open questions
-`.ctx/questions.json` SHALL hold a JSON list sorted by `n` of `{n, asked_at, task, text, status, answer?, resolved_at?}`. `status` is `open` or `resolved`. `handoff ask "<text>"` SHALL append an open question with the next `n`, the current task, and the time. `handoff resolve <n> "<answer>"` SHALL resolve question `n` with the answer and the time. No command SHALL read `handoff.md` for questions. `handoff write` SHALL migrate an old `handoff.md` once, when the file is absent.
+`.ctx/questions.json` SHALL hold a JSON list sorted by `n` of `{n, asked_at, task, text, status, answer?, resolved_at?}`. `handoff ask "<text>"` SHALL append an open question with the next `n`, the current task, and the time. `handoff resolve <n> "<answer>"` SHALL resolve question `n` with the answer and the time. Before the first write of `questions.json`, a command SHALL migrate an old `handoff.md`. No command SHALL read `handoff.md` for questions otherwise.
 
 Refs: ADR-006
 
@@ -39,14 +39,22 @@ Refs: ADR-006
 - **WHEN** `questions.json` is absent and `handoff.md` holds one `open_questions` item and two `resolved` items
 - **THEN** `handoff write` writes the three into `questions.json`, prints `migrated 3 question(s) to .ctx/questions.json`, and a second run prints no `migrated` line
 
+#### Scenario: SCN-HND-002-5 Ask before the first write
+- **WHEN** `questions.json` is absent, `handoff.md` holds three `resolved` items, and `handoff ask "new?"` runs
+- **THEN** it prints `migrated 3 question(s) to .ctx/questions.json`, `questions.json` holds the three as `resolved` and `new?` as question 4, and `handoff write` lists the three under `resolved`
+
 ### Requirement: REQ-HND-003 Status reads the handoff
-`specctx status` SHALL print the `current` task from the handoff when the file exists and the count of `open_questions` from `.ctx/questions.json`.
+`specctx status` SHALL print the `current` task from `.ctx/current.json` when it names a task, else from the handoff when the file exists, and the count of `open_questions` from `.ctx/questions.json`.
 
 Refs: REQ-CLI-001
 
 #### Scenario: SCN-HND-003-1 Status line
 - **WHEN** the handoff has one open question and current task `002/3.1`
 - **THEN** `status` prints `current: 002/3.1` and `open_questions: 1`
+
+#### Scenario: SCN-HND-003-2 Status after task start
+- **WHEN** `task start 002/3.1` ran, and the handoff names no current task or does not exist
+- **THEN** `status` prints `current: 002/3.1` in both cases
 
 ### Requirement: REQ-HND-004 Verdict on plan and archive questions
 `handoff resolve <n> --approve|--reject "<answer>"` SHALL store `verdict: approved` or `verdict: rejected`. For a question with `stage: plan` or `stage: archive`, a resolve with neither flag, or with both, SHALL exit 2 and print one line that names `--approve` and `--reject`. The question stays open. Questions of other stages SHALL resolve as before and store no verdict.

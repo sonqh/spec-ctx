@@ -56,7 +56,7 @@ describe("evidence shape", () => {
     }
   });
 
-  test("two runs with the same inputs differ only in at", async () => {
+  test("two runs with the same inputs differ only in at and the reopen list", async () => {
     p = setup();
     await p.run("task", "done", "002/2.1");
     const a = JSON.parse(p.read(".ctx/evidence/002/2.1.json"));
@@ -64,7 +64,9 @@ describe("evidence shape", () => {
     await new Promise((r) => setTimeout(r, 5));
     await p.run("task", "done", "002/2.1");
     const b = JSON.parse(p.read(".ctx/evidence/002/2.1.json"));
-    expect({ ...a, at: 0 }).toEqual({ ...b, at: 0 });
+    // REQ-TASK-005 the reopen between the two runs joins the second evidence (071/D2)
+    expect(b.reopens.map((x: { reason: string }) => x.reason)).toEqual(["again"]);
+    expect({ ...a, at: 0 }).toEqual({ ...b, at: 0, reopens: undefined });
     expect(a.at).not.toBe(b.at);
   });
 
