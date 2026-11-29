@@ -6,6 +6,7 @@ as_of: none
 done:
 reopened:
 open_questions:
+- Q128 plan ready for 073-native-validate. Approve to start the tasks? (task 073-native-validate, 2026-11-29)
 resolved:
 - Q118 archive 068-impact? (task 068-impact, 2026-11-07) answer: Architect archive review applied: namesMissingPath skips globs, redirects, regexes, jq paths and trailing dots; verifyFiles unchanged. Measure redone: 43 default-plan commands exit 0, p95 60 ms. Gate, parity, ci:local pass.
 - Q119 plan ready for 069-issue-fixes. Approve to start the tasks? (task 069-issue-fixes, 2026-11-29) answer: approved by the owner in session, 2026-11-29

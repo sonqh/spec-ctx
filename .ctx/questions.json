@@ -1266,5 +1266,13 @@
     "verdict": "approved",
     "answer": "Approve archive",
     "resolved_at": "2026-11-29T14:12:42.097Z"
+  },
+  {
+    "n": 128,
+    "asked_at": "2026-11-29T15:44:34.825Z",
+    "task": "073-native-validate",
+    "text": "plan ready for 073-native-validate. Approve to start the tasks?",
+    "status": "open",
+    "stage": "plan"
   }
 ]
