@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-29T09:43:24.197Z",
+  "bundle_chars": 7951,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/reference.md",
+    "docs/verification/070.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "11f885d22addc31e86cf8a4db45d3ab8abb0deb51a4cb39cc96bf845bf73a89f",
+    "decisions/ADR-012-commit-per-task.md": "d4009d54f8b8fee8f4c025a52e267488f2187771d10776e6dc7ac45ed775600d",
+    "docs/reference.md": "7da5368b5c96f7cd400c8bf173a8f5c1b5551581556e5cd2caa5697c171782f9",
+    "docs/verification/070.md": "c96e89a8ce7943b98e20bc4d5bf5faf203af7b5e4eb1d4ce85797edfc485d848"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-013",
+    "REQ-LOOP-020"
+  ],
+  "started_at": "2026-11-29T09:42:48.811Z",
+  "task": "070/3.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/070.md decisions/ADR-012-commit-per-task.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation CHANGELOG.md docs/reference.md docs/verification/070.md decisions/ADR-012-commit-per-task.md && bun test tests/gov",
+    "exit": 0,
+    "stderr_tail": "\n 38 pass\n 0 fail\n 272 expect() calls\nRan 38 tests across 12 files. [3.87s]",
+    "stdout_sha256": "d43600dc1305e31f02560828998bae6d07680464979bb6e5b3329136293bab13"
+  }
+}

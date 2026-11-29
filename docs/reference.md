@@ -179,6 +179,7 @@ A task reaches the same delta entries and the design decisions that its line nam
 | `init` | Config file, ID templates and rules, and skills. Flags: `--schema`, `--skills`, `--all`, `--force`. |
 | `adopt` | IDs for a project without them. `--dry-run` writes nothing. |
 | `baseline write`, `prune` | The debt ratchet in `.ctx/baseline.json`. |
+| `commit task`, `plan`, `archive` | One git commit for one scope of work, with `[loop] commit = "task"`. With `"off"` each prints `commit: off`. See [One commit per task](#one-commit-per-task). |
 | `gate` | `check`, the baseline against the merge base, both markdown linters, `openspec validate`, and the 500 character length check on active deltas. The lint step skips the rule `synonym-rotation` of `lint ste`, so a file that fails `lint ste` on that rule alone still passes the gate. |
 | `lint tells`, `lint ste` | The two markdown linters. Flags: `--baseline`, `--disable`, `--json`, `--selftest`. |
 | `stats` | The metrics of this repository. `--write` saves them to `docs/metrics/`. A second write on the same day keeps the old change rows and the gate rows, adds rows for new changes, and recomputes the total. It also sets the path and the total row under `## Measured` in `README.md`, when that section has both. |
@@ -229,6 +230,7 @@ base = "origin/main"  # the ref whose merge base holds the baseline that gate co
 [loop]
 max_attempts = 3                        # Verify failures on one task before task done writes a question
 archive = "ask"                         # "ask" stops before archive for a human. "auto" lets the loop archive.
+commit = "off"                          # "task" writes one git commit per task, plus a plan and an archive commit. See below.
 
 [cli]
 run = "specctx"                         # the prefix of every command that spec-ctx prints. init writes npx -y spec-ctx@<version> under npx.
@@ -244,6 +246,24 @@ Two environment variables change the engine:
 | --- | --- |
 | `SPECCTX_OPENSPEC` | The command that `gate` runs for `openspec validate` and `next` runs for `openspec status`. It overrides `[gate] openspec` for one run. `init` writes it into the file as it is, and no version detection runs. Tests and offline machines set it. |
 | `SPECCTX_BASELINE_SUBJECT` | The commit subject that the `baseline` step of `gate` tests for `baseline:`. It replaces the subject of `HEAD`. Tests set it. |
+
+## One commit per task
+
+With `[loop] commit = "task"` in `spec-ctx.toml`, the loop writes three kinds of commits for a change. ADR-012 records the decision. The default is `"off"`, so spec-ctx writes no commit until you opt in.
+
+| Commit | Who writes it | What it holds |
+| --- | --- | --- |
+| `plan: <change>` | `specctx commit plan <c>`, after the human approves the plan | The change folder, new or changed files under `decisions/`, `.ctx/handoff.md`, and `.ctx/questions.json`. |
+| `<task id>: <task text>` | `task done`, after a pass, a `--manual` close, or a repair run | The files of the evidence and its diff, the paths deleted since `HEAD`, the evidence files of the task, the changed skill copies under `.claude/skills/`, and `tasks.md`. |
+| `archive: <change>` | `specctx commit archive <c>`, after the archive steps | The changes under `openspec/`, `decisions/`, `docs/`, and `.ctx/`, plus `CHANGELOG.md` and `README.md`. Each other changed path prints as `left out: <path>`. |
+
+- A task commit uses `git commit --only`, so work that you staged before the task stays staged.
+- A task commit never holds `.ctx/handoff.md` or `.ctx/questions.json`. So a revert of one task commit does not conflict on them.
+- `git revert <sha>` of a task commit removes the code, the tests, the evidence, and the checkbox of that task. `next` then returns `start` for it.
+- The body of a task commit holds `Refs: <REQ IDs>` and `Verify: <command>`. `git log --grep REQ-TASK-013` lists the commits of one requirement.
+- A failed commit, for example from a `pre-commit` hook, keeps the task done. The error names `specctx commit task <id>` for the retry.
+- A file that you edit outside the task while it runs joins the task commit when the diff holds it. The evidence holds it too.
+- spec-ctx never pushes, amends, or rebases.
 
 ## Markdown linters
 
