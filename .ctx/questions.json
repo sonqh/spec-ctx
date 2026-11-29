@@ -1255,5 +1255,16 @@
     "verdict": "approved",
     "answer": "Approve, start tasks",
     "resolved_at": "2026-11-29T13:28:41.819Z"
+  },
+  {
+    "n": 127,
+    "asked_at": "2026-11-29T13:38:06.094Z",
+    "task": "072-verify-oracle",
+    "text": "archive 072-verify-oracle?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Approve archive",
+    "resolved_at": "2026-11-29T14:12:42.097Z"
   }
 ]
