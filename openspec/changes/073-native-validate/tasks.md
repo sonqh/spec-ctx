@@ -1,7 +1,7 @@
 ## 1. Goldens first
 
 - [x] 1.1 Write `scripts/record-validate-goldens.mjs` per D1 and the fixture repos under `tests/fixtures/validate/`, one failing and one passing repo for each rule of D3, the prose warning included. The script has `--list` and `--record` for the pinned run. `--list` prints the fixtures and exits 1 when a rule of D3 lacks a failing or a passing fixture. [REQ-CHK-014] Verify: `node scripts/record-validate-goldens.mjs --list`
-- [ ] 1.2 Run `node scripts/record-validate-goldens.mjs --record` once against the pinned OpenSpec 2.2.0 to save `expected.json` and `item-<id>.json`. Write `tests/validate/golden.ts` (the loader and the compare of D2) and `tests/validate/goldens.test.ts` for SCN-CHK-014-2 and SCN-CHK-014-3. [REQ-CHK-014] Verify: `bun run build && bun test tests/validate/goldens.test.ts && bun run typecheck`
+- [x] 1.2 Run `node scripts/record-validate-goldens.mjs --record` once against the pinned OpenSpec 2.2.0 to save `expected.json` and `item-<id>.json`. Write `tests/validate/golden.ts` (the loader and the compare of D2) and `tests/validate/goldens.test.ts` for SCN-CHK-014-2 and SCN-CHK-014-3. [REQ-CHK-014] Verify: `bun run build && bun test tests/validate/goldens.test.ts && bun run typecheck`
 
 ## 2. The rules
 

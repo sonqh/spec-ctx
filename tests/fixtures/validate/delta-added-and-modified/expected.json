@@ -1,0 +1,44 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "exit": 1,
+  "items": [
+    {
+      "id": "alpha",
+      "type": "spec",
+      "valid": true,
+      "issues": []
+    },
+    {
+      "id": "chg",
+      "type": "change",
+      "valid": false,
+      "issues": [
+        {
+          "level": "ERROR",
+          "path": "alpha/spec.md",
+          "message": "Requirement present in both MODIFIED and ADDED: \"REQ-VAL-003 Gamma rule\""
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "totals": {
+      "items": 2,
+      "passed": 1,
+      "failed": 1
+    },
+    "byType": {
+      "change": {
+        "items": 1,
+        "passed": 0,
+        "failed": 1
+      },
+      "spec": {
+        "items": 1,
+        "passed": 1,
+        "failed": 0
+      }
+    }
+  },
+  "version": "1.0"
+}
