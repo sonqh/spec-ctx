@@ -1,22 +1,11 @@
 # Handoff
 change: 074-native-archive
 current: none
-base: none
-as_of: 2026-11-29T16:49:57.998Z
+base: 2026-11-29T16:49:57.998Z
+as_of: 2026-11-29T16:56:40.902Z
 done:
-- 074/1.1
 - 074/1.2
-- 074/2.1
-- 074/2.2
-- 074/2.3
-- 074/2.4
-- 074/3.1
-- 074/3.2
-- 074/4.1
-- 074/4.2
 reopened:
-- 074/1.1 stale evidence: openspec/changes/074-native-archive/design.md (at 2026-11-29T16:39:56.214Z)
-- 074/4.1 stale evidence: tests/gov/archive-guidance.test.ts (at 2026-11-29T16:48:50.912Z)
 - 074/1.2 stale evidence: rules.json, open task forms fixture, task text (at 2026-11-29T16:56:35.180Z)
 open_questions:
 resolved:
