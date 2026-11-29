@@ -1305,7 +1305,10 @@
     "asked_at": "2026-11-29T16:10:51.604Z",
     "task": "073-native-validate",
     "text": "archive 073-native-validate?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "rejected",
+    "answer": "architect FAIL at archive review: placeholder Purpose dropped when the heading is not exact '## Purpose'; baseline key collides for messages with no requirement name",
+    "resolved_at": "2026-11-29T16:15:58.524Z"
   }
 ]
