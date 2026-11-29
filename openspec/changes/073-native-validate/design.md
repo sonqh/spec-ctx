@@ -3,7 +3,7 @@
 ## Context
 
 - The reference is `@fission-ai/openspec@2.2.0`. Its rules live in `core/validation/validator.js`, `constants.js`, `task-numbering.js`, `task-checkboxes.js`, `purpose-placeholder.js`, and `core/parsers/requirement-blocks.js`.
-- `validate --all --strict --json` reads each active change with `validateChangeDeltaSpecs` and each main spec with `validateSpec`. It does not read `proposal.md`. A direct `validate <change>` adds the `## Why` and `## What Changes` rules.
+- `validate --all --strict --json` reads each active change with `validateChangeDeltaSpecs` and each main spec with `validateSpec`. It does not read `proposal.md`. The proposal rules belong to a direct `validate <change>` and move to 074.
 - The verdict is `errors == 0 and warnings == 0` in strict mode. INFO issues never change it.
 - `check()` in `src/check/check.ts` joins the strict-only rules in one list (`spec-length`, `delta-without-purpose`, and others). Every caller (`runCheck`, `stats`, `next`, `adopt`) goes through it.
 - `tests/fixtures/` is in `[scan] ignore`, so fixture IDs stay out of the index.
@@ -21,6 +21,7 @@
     - a requirement with no scenario, and a scenario with no WHEN or THEN step
   - Delta rules:
     - the four section headers
+    - prose before the first requirement of a section, or in a non-delta `## X` section (a WARNING that fails strict)
     - a duplicate in one section, and a name in two sections
     - the RENAMED pairing
     - a missing scenario, a missing SHALL or MUST, the length, and scenario steps
@@ -30,7 +31,6 @@
   - Change rules:
     - no delta, `skip_specs`, and unknown `.openspec.yaml` keys
     - duplicate task numbers, and a task file with no checkbox
-  - Proposal rules, for the active change only: `## Why` of 50 to 1000 characters and a `## What Changes` with text. The active change is the one that `delta-without-purpose` and `next` select. With several active changes and none current, the proposal rules do not run.
 
   Not ported: INFO notes, the merge dry run that reports `Archive would refuse`, the nested change layout, schemas other than `spec-driven`, and the Chinese keyword forms. A rule that a fixture shows and the code lacks is a bug of this change. Refs: REQ-CHK-015, REQ-CHK-016, REQ-CHK-017
 - D4 Reuse. No second parser. `src/validate/` imports these:
@@ -40,10 +40,11 @@
   - `fenceToggle` and `blockRange` in `src/index/scan.ts` stay private to the index. They serve a different job, the range of a block for the index. Merging them with `fenceMask` would touch the index and the parity goldens, so the validator does not use them.
 
   Node 22 APIs only. No new dependency. Refs: ADR-001, REQ-CHK-015, REQ-CHK-016
-- D5 `check --strict` is the validator. `check()` adds `validateFindings(root)` to its strict-only list. Each ERROR or WARNING becomes a finding: `file` and `line` of the issue, rule `invalid-spec`, id `<type>/<item>`, and the message as detail. Plain `check` runs no validator rule, so plain `check` and the loop stay fast. `RULES` in `hints.ts` gets the hint. `BASELINE_RULES` and `DEBT_RULES` gain `invalid-spec`. The baseline key of this rule adds the detail. This is like the key of `missing-id`, which adds the file. A second fault in a baselined item still shows. Refs: REQ-CHK-018, REQ-CHK-002
-- D6 Ownership of overlapping faults. One fault prints once, under one rule:
-  - REQ-CHK-011 owns the placeholder or empty Purpose of a main spec. The wrapper drops the validator issue. REQ-CHK-011 changes: plain `check` warns, and `check --strict` reports `placeholder-purpose` as hard. Before, `gate --strict` failed on it through OpenSpec, so the verdict stays.
-  - REQ-CHK-012 owns the 500 character length of a requirement of an active delta, ADDED and MODIFIED. The wrapper drops both length issues of deltas. The length of a main spec requirement stays with `invalid-spec`.
+- D5 `check --strict` is the validator. `check()` adds `validateFindings(root)` to its strict-only list. Each ERROR or WARNING becomes a finding: `file` and `line` of the issue, rule `invalid-spec`, id `<type>/<item>`, and the message as detail. Plain `check` runs no validator rule, so plain `check` and the loop stay fast. `RULES` in `hints.ts` gets the hint. `BASELINE_RULES` and `DEBT_RULES` gain `invalid-spec`. The baseline key is `invalid-spec <file> <detail>`, like `missing-id` in `src/baseline/baseline.ts`. A second fault in a baselined item still shows. A baselined finding no longer fails `check` or the `validate` step of `gate`. Refs: REQ-CHK-018, REQ-CHK-002
+- D6 Ownership of overlapping faults. One fault prints once. The wrapper drops only WARNING-level overlaps:
+  - REQ-CHK-011 owns the placeholder Purpose of a main spec, which is a WARNING in OpenSpec. The wrapper drops that issue. REQ-CHK-011 changes: plain `check` warns, and `check --strict` reports `placeholder-purpose` as hard. Before, `gate --strict` failed on it through OpenSpec, so the verdict stays.
+  - An empty Purpose is an ERROR in OpenSpec. It stays under `invalid-spec`, so the plain gate step still fails on it. REQ-CHK-011 no longer names the empty Purpose.
+  - REQ-CHK-012 owns the 500 character length of ADDED and MODIFIED requirements in active deltas, a WARNING. The wrapper drops both. The length of a main spec requirement stays with `invalid-spec`.
   - `delta-without-purpose` has no OpenSpec rule. It stays as it is.
 
   Tests assert the drops. Refs: REQ-CHK-011, REQ-CHK-012, REQ-CHK-018

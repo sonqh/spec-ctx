@@ -12,7 +12,7 @@ spec-ctx 0.6.0 starts the OpenSpec CLI at run time. The validate step of `gate` 
 
 ## Layer and benefit
 
-- Layer 2, support work under item 4 of ADR-007 and ADR-009. It keeps the links true, and it serves the stranger goal of ADR-008. It adds no retrieval feature.
+- Neither layer. Link integrity (ADR-007 item 4), ADR-011 0.7 item 1. It serves the stranger goal of ADR-008 and adds no retrieval feature.
 - Benefit: `check` and `gate` run with no OpenSpec CLI and no network. A stranger on a bare machine gets the same verdict as the pinned OpenSpec.
 - Measure for 0.7: the parity goldens pass with no OpenSpec CLI on the machine. For this change, the validator matches every golden and `check --strict` stays at 0 findings on this repo.
 
@@ -20,4 +20,5 @@ spec-ctx 0.6.0 starts the OpenSpec CLI at run time. The validate step of `gate` 
 
 - Native archive (074), native `new change` and planning state (075), and removal of `[gate] openspec`, the version probe, and the root check (076).
 - A standalone `validate` command.
+- The proposal rules (`## Why` of 50 to 1000 characters, `## What Changes` not empty). They move to 074, the archive check. `validate --all` does not apply them either.
 - Any record model work of 0.8. No new runtime dependency and no LLM call.

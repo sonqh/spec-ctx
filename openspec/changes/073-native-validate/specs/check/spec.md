@@ -35,7 +35,7 @@ Refs: REQ-CHK-014, REQ-CHK-011
 - **THEN** the item is valid with no issue
 
 ### Requirement: REQ-CHK-016 Delta rules
-The validator SHALL check each delta spec of an active change like OpenSpec 2.2.0. It SHALL report a duplicate name in one section, a name in two sections, and an unpaired RENAMED FROM or TO. It SHALL report an ADDED or MODIFIED block with no scenario. It SHALL report a MODIFIED block that drops a scenario of its main spec. It SHALL warn on SHALL or MUST, length, and scenario steps.
+The validator SHALL check each delta spec of an active change like OpenSpec 2.2.0. It SHALL report a duplicate name in one section, a name in two sections, and an unpaired RENAMED FROM or TO. It SHALL report an ADDED or MODIFIED block with no scenario. It SHALL report a MODIFIED block that drops a scenario of its main spec. It SHALL warn on prose that no requirement carries. It SHALL warn on SHALL or MUST, length, and scenario steps.
 
 Refs: REQ-CHK-014, REQ-CHK-012
 
@@ -55,8 +55,12 @@ Refs: REQ-CHK-014, REQ-CHK-012
 - **WHEN** a delta has one ADDED, one MODIFIED, one REMOVED, and one RENAMED entry with no fault
 - **THEN** the item is valid
 
+#### Scenario: SCN-CHK-016-5 Prose outside a requirement
+- **WHEN** a delta section has prose before its first requirement, or a `## Notes` section holds text
+- **THEN** the validator gives a WARNING that names the line, and `--strict` fails
+
 ### Requirement: REQ-CHK-017 Change rules
-The validator SHALL fail a change with no delta, unless `.openspec.yaml` sets `skip_specs: true` and `specs/` holds no file. For the active change only, it SHALL fail a `## Why` under 50 or over 1000 characters and an empty `## What Changes`. It SHALL warn on duplicate task numbers and on a task file with no checkbox.
+The validator SHALL fail a change with no delta, unless `.openspec.yaml` sets `skip_specs: true` and `specs/` holds no file. It SHALL warn on duplicate task numbers and on a task file with no checkbox.
 
 Refs: REQ-CHK-014, REQ-CHK-016
 
@@ -64,18 +68,14 @@ Refs: REQ-CHK-014, REQ-CHK-016
 - **WHEN** a change has no delta file, and then it sets `skip_specs: true` with an empty `specs/`
 - **THEN** the first fails with `Change must have at least one delta`, and the second is valid
 
-#### Scenario: SCN-CHK-017-2 Proposal sections
-- **WHEN** the active change has a 20 character Why, or an empty What Changes, and an inactive change has the same fault
-- **THEN** the active change fails with the message of each, and the inactive change gives no proposal issue
-
 #### Scenario: SCN-CHK-017-3 Task files
 - **WHEN** a `tasks.md` under `## 1.` has two tasks `1.1`, or has bullets and no checkbox
 - **THEN** the validator gives a WARNING for each
 
 ### Requirement: REQ-CHK-018 invalid-spec rule
-`check --strict` SHALL report `invalid-spec` for each ERROR or WARNING of the validator, at its file and line, with the message as detail. Plain `check` SHALL run no validator rule. `baseline write` SHALL record `invalid-spec`. A fault that REQ-CHK-011 or REQ-CHK-012 owns SHALL print once, under that rule. Issues sort by path, level, then message.
+`check --strict` SHALL report `invalid-spec` for each ERROR or WARNING of the validator, at its file and line, with the message as detail. Plain `check` SHALL run no validator rule. `baseline write` SHALL record `invalid-spec`. A WARNING that REQ-CHK-011 or REQ-CHK-012 owns SHALL print once, under that rule. An empty Purpose stays an ERROR here. A baselined finding keys on the file and the detail. Issues sort by path, level, then message.
 
-Refs: REQ-CHK-014, REQ-CHK-015, REQ-CHK-016, REQ-CHK-017, REQ-CHK-002
+Refs: REQ-CHK-014, REQ-CHK-002
 
 #### Scenario: SCN-CHK-018-1 Strict only
 - **WHEN** a main spec has a requirement with no scenario, and `check` and `check --strict` run
@@ -96,7 +96,7 @@ Refs: REQ-CHK-014, REQ-CHK-015, REQ-CHK-016, REQ-CHK-017, REQ-CHK-002
 ## MODIFIED Requirements
 
 ### Requirement: REQ-CHK-011 Purpose rules
-`check --strict` SHALL report `delta-without-purpose <cap>` for a delta of an active change when the capability has no main spec and the delta has no `## Purpose` text. `check` SHALL warn `placeholder-purpose <cap>` for a main spec Purpose that is empty or reads as `TBD`, `TODO`, or the archive placeholder. `check --strict` SHALL report it as hard. Archived deltas are exempt.
+`check --strict` SHALL report `delta-without-purpose <cap>` for a delta of an active change when the capability has no main spec and the delta has no `## Purpose` text. `check` SHALL warn `placeholder-purpose <cap>` for a main spec Purpose that reads as `TBD`, `TODO`, or the archive placeholder. `check --strict` SHALL report it as hard. Archived deltas are exempt.
 
 Refs: REQ-CHK-001, REQ-CHK-006
 

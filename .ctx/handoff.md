@@ -6,6 +6,7 @@ as_of: none
 done:
 reopened:
 open_questions:
+- Q130 plan ready for 073-native-validate. Approve to start the tasks? (task 073-native-validate, 2026-11-29)
 resolved:
 - Q120 archive 069-issue-fixes? (task 069-issue-fixes, 2026-11-29) answer: approved by the owner in session, 2026-11-29
 - Q121 archive 069-issue-fixes? (task 069-issue-fixes, 2026-11-29) answer: approved by the owner in session, 2026-11-29

@@ -1288,5 +1288,13 @@
     "verdict": "rejected",
     "answer": "round 2 review fixes",
     "resolved_at": "2026-11-29T15:50:14.274Z"
+  },
+  {
+    "n": 130,
+    "asked_at": "2026-11-29T15:51:01.179Z",
+    "task": "073-native-validate",
+    "text": "plan ready for 073-native-validate. Approve to start the tasks?",
+    "status": "open",
+    "stage": "plan"
   }
 ]
