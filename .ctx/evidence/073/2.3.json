@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-29T15:58:40.629Z",
+  "bundle_chars": 7591,
+  "diff": [],
+  "files": {
+    "src/validate/change.ts": "82ea372e37ab180a4889ba5f78d06ec367f15ca1b9952f6023b927923cdc4bfc",
+    "src/validate/run.ts": "394186ba3c8755bc4c1c080fe39dce6aaba09674458e112120d3e1c375985aa5",
+    "tests/validate/change.test.ts": "ee182ef5aa1fcfafda135b464e47f0a7bceacc1bea5ef81ba809d1ba8567798a"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CHK-017"
+  ],
+  "started_at": "2026-11-29T15:58:34.233Z",
+  "task": "073/2.3",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/validate && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 19 pass\n 0 fail\n 331 expect() calls\nRan 19 tests across 4 files. [58.00ms]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}
