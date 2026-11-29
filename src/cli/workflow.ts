@@ -288,7 +288,6 @@ export async function runWorkflow(c: Ctx): Promise<number> {
   throw new UsageExit(`unknown command: ${c.p.command}`);
 }
 
-/** The current task file, or null when it is absent or damaged. */
 /**
  * REQ-TASK-013 with [loop] commit = "task", commit the paths of a closed task (070/D5, ADR-012).
  * Null when the key is off. A failed commit goes to stderr and never undoes the task.
@@ -363,6 +362,7 @@ async function commitCommand(c: Ctx): Promise<number> {
   return 0;
 }
 
+/** The current task file, or null when it is absent or damaged. */
 function readCurrent(root: string): { task?: string; verify?: unknown; base?: { head: string; files: Record<string, string> } } | null {
   const p = join(root, ".ctx/current.json");
   if (!existsSync(p)) return null;
