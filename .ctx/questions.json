@@ -1321,5 +1321,13 @@
     "verdict": "approved",
     "answer": "approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS after round 3, ci:local 14/14",
     "resolved_at": "2026-11-29T16:22:22.974Z"
+  },
+  {
+    "n": 133,
+    "asked_at": "2026-11-29T16:28:24.187Z",
+    "task": "074-native-archive",
+    "text": "plan ready for 074-native-archive. Approve to start the tasks?",
+    "status": "open",
+    "stage": "plan"
   }
 ]
