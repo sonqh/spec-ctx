@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-29T16:46:54.528Z",
+  "bundle_chars": 8013,
+  "diff": [
+    "src/cli/args.ts",
+    "src/cli/commands.ts",
+    "src/cli/help.ts",
+    "tests/archive/cli.test.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out"
+  ],
+  "files": {
+    "src/cli/args.ts": "886cabfb9259cfa7d2ac93a06932da4c15933dfbb9ddebdfca62e586c72312b1",
+    "src/cli/commands.ts": "c006a0efb639fecc4413ddc5b60dd9c28476bc04440839ef202718a13c057b37",
+    "src/cli/help.ts": "2e1d80ff6ff298cd7d39eacd96a7fca18b62c400f860170077d299b7a052d5a1",
+    "tests/archive/cli.test.ts": "dbf4a1bd4d56587114584f57ffc0e677136a343b33827b5222b832dfe8e46c0d",
+    "tests/cli/help.test.ts": "d641db83fb36c7c4f07626cf9be6987d57bdbcffec330b11c7d2911b04a681e5",
+    "tests/cli/root.test.ts": "93b71ac982379e779a8d94e436cce562ab95629409eafe0648bb53915d6b9ded",
+    "tests/fixtures/help-golden/help.out": "e712e7af2c9d73ed8bfd5274e422deb7bd6cc5bc05c0cc5767d022b9a7eb1bf1",
+    "tests/fixtures/help-golden/pages.out": "72c9dda548e7f30cf9d36987c5628268e9a3d303e628b11a453088e36fcb6eb0",
+    "tests/parity/run.sh": "a8844107cc8c3527ce000f5fe1efd3961f36c28829140dec489f45168359e735"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CLI-013",
+    "REQ-CHK-019",
+    "REQ-CLI-016"
+  ],
+  "started_at": "2026-11-29T16:44:26.429Z",
+  "task": "074/3.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test && bash tests/parity/run.sh && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 1050 pass\n 0 fail\n 6075 expect() calls\nRan 1050 tests across 166 files. [52.98s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "f0fd2f56fea5316dcacd8f8f49393ae638f8c19678b6e5c4898501e58aa9279f"
+  }
+}

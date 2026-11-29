@@ -36,6 +36,7 @@ export const COMMAND_FLAGS: Record<string, FlagSpec> = {
   "commit task": {},
   "commit plan": {},
   "commit archive": {},
+  archive: { yes: "bool" },
   init: { schema: "bool", skills: "bool", all: "bool", force: "bool" },
 };
 
@@ -51,7 +52,7 @@ export interface Parsed {
   flags: Record<string, string | number | boolean>;
 }
 
-const SHORT: Record<string, string> = { "-h": "help", "-V": "version" };
+const SHORT: Record<string, string> = { "-h": "help", "-V": "version", "-y": "yes" };
 
 export function parseArgs(argv: string[]): Parsed {
   const out: Parsed = { command: null, positional: [], flags: {} };

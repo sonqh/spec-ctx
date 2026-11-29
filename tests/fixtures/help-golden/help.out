@@ -30,6 +30,7 @@ Write:
   `commit task <task>`         Commit the files of a done task again from its evidence. Use it after a failed commit. It does nothing when [loop] commit is "off".
   `commit plan <change>`       Commit the change folder, the new or changed files under decisions/, and the session files. Run it after the human approves the plan.
   `commit archive <change>`    Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.
+  `archive <change>`           Merge the delta specs of a change into openspec/specs/, then move the change to openspec/changes/archive/ with the date. Write nothing when a check fails.
   `handoff write`              Write .ctx/handoff.md from the index and the evidence.
   `handoff ask <question>`     Add an open question to the handoff.
   `handoff resolve <n> <answer>`
@@ -69,6 +70,7 @@ Command flags:
   `id new --for <REQ-ID>`      Give the requirement of a new scenario.
   `id new --count <n>`         Print n IDs in sequence. Use it to get several IDs before `build`.
   `task done --manual <note>`  Record a manual note. A task with no `Verify:` command needs this flag.
+  `archive -y, --yes`          Archive although a task is open. Without it an open task stops the archive.
   `handoff ask --change <name>`
                                Give the question to this change, not to the current task. The key or the full folder name works.
   `handoff ask --plan`         Mark the question as the plan approval. Only this mark ends the plan stop. It needs --change.

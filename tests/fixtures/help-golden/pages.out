@@ -491,6 +491,27 @@ Exit codes:
 Example:
   `specctx commit archive 008`
 
+== archive
+specctx archive: Merge the delta specs of a change into openspec/specs/, then move the change to openspec/changes/archive/ with the date. Write nothing when a check fails.
+
+Usage:
+  `specctx archive <change> [flags]`
+
+Flags:
+  `-y, --yes`                  Archive although a task is open. Without it an open task stops the archive.
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `1` A check refused the archive. No file changed.
+  `2` A usage error.
+  `3` An internal error.
+
+Example:
+  `specctx archive 008-first-run-ux -y`
+
 == handoff write
 specctx handoff write: Write .ctx/handoff.md from the index and the evidence.
 

@@ -172,6 +172,12 @@ export const TABLE: CommandHelp[] = [
     name: "commit archive", group: "Write", args: "<change>", summary: "Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.",
     flags: [], exit: [OK, ["1", "Git did not write the commit."], USAGE, INTERNAL], example: "specctx commit archive 008",
   },
+  {
+    name: "archive", group: "Write", args: "<change>",
+    summary: "Merge the delta specs of a change into openspec/specs/, then move the change to openspec/changes/archive/ with the date. Write nothing when a check fails.",
+    flags: [["-y, --yes", "Archive although a task is open. Without it an open task stops the archive."]],
+    exit: [OK, ["1", "A check refused the archive. No file changed."], USAGE, INTERNAL], example: "specctx archive 008-first-run-ux -y",
+  },
   { name: "handoff write", group: "Write", args: "", summary: "Write .ctx/handoff.md from the index and the evidence.", flags: [], exit: PLAIN, example: "specctx handoff write" },
   {
     name: "handoff ask", group: "Write", args: "<question>", summary: "Add an open question to the handoff.",

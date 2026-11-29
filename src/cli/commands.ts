@@ -121,6 +121,24 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     else io.out(planLines(plan).join("\n") + `\nexit 1: ${plan.edits.length} headers need an ID. Next: ${runCommand(cfg.cli.run, "adopt")}\n`);
     return plan.edits.length ? 1 : 0;
   }
+  if (cmd === "archive") {
+    // REQ-CLI-013 the native archive. The plan reads and checks, and the apply step writes or restores (074/D8).
+    if (p.positional.length !== 1) throw new UsageExit("archive needs one change");
+    const { planArchive, ArchiveRefusal } = await import("../archive/plan.ts");
+    const { applyArchive } = await import("../archive/apply.ts");
+    try {
+      const plan = planArchive(root, p.positional[0]!, { yes: !!f.yes });
+      for (const w of plan.warnings) io.err(`warning: ${w}\n`);
+      const lines = applyArchive(plan);
+      if (json) print({ change: plan.change, archived: plan.archiveName, specs: plan.specs.filter((s) => s.write).map((s) => ({ capability: s.cap, ...s.counts })), warnings: plan.warnings });
+      else io.out(lines.map((l) => l + "\n").join(""));
+      return 0;
+    } catch (e) {
+      if (!(e instanceof ArchiveRefusal)) throw e;
+      io.err(`archive: ${e.message}\nNo files were changed.\n`);
+      return 1;
+    }
+  }
   if (cmd === "baseline write" || cmd === "baseline prune") {
     if (p.positional.length) throw new UsageExit(`${cmd} takes no arguments`);
     const { buildIndex } = await import("../index/build.ts");
