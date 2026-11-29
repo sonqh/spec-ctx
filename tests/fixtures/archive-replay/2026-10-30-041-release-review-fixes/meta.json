@@ -1,0 +1,14 @@
+{
+  "change": "041-release-review-fixes",
+  "folder": "2026-10-30-041-release-review-fixes",
+  "commit": "ca54a5459cb7e5ffe356d2edbf4d89e0464dc781",
+  "caps": [
+    "distribution",
+    "loop",
+    "verify-runner"
+  ],
+  "kinds": [
+    "added",
+    "modified"
+  ]
+}

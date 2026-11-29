@@ -1,0 +1,12 @@
+{
+  "change": "066-stale-by-tag",
+  "folder": "2026-11-07-066-stale-by-tag",
+  "commit": "a29a5a9f24958cc1a0c2e729f004a358cd6e7498",
+  "caps": [
+    "task-workflow"
+  ],
+  "kinds": [
+    "added",
+    "modified"
+  ]
+}

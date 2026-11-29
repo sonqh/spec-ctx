@@ -1,0 +1,12 @@
+{
+  "change": "062-trust-labels",
+  "folder": "2026-11-07-062-trust-labels",
+  "commit": "44b90a6924a6523df3253da4f1d513dc33d79440",
+  "caps": [
+    "query"
+  ],
+  "kinds": [
+    "added",
+    "modified"
+  ]
+}

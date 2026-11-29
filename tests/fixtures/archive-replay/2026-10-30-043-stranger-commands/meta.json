@@ -1,0 +1,13 @@
+{
+  "change": "043-stranger-commands",
+  "folder": "2026-10-30-043-stranger-commands",
+  "commit": "aae07a6e8f2205cd108d38d9feeabbf2037f6fbd",
+  "caps": [
+    "cli",
+    "distribution",
+    "spec-governance"
+  ],
+  "kinds": [
+    "added"
+  ]
+}

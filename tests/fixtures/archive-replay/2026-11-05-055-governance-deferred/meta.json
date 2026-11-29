@@ -1,0 +1,11 @@
+{
+  "change": "055-governance-deferred",
+  "folder": "2026-11-05-055-governance-deferred",
+  "commit": "b2a3e0ed397a4a43efa317a8e675999ee992a540",
+  "caps": [
+    "spec-governance"
+  ],
+  "kinds": [
+    "modified"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "change": "050-requested-context-always-kept",
+  "folder": "2026-11-03-050-requested-context-always-kept",
+  "commit": "a598826f9b9a5b865a052821d8c3f776db47f402",
+  "caps": [
+    "query"
+  ],
+  "kinds": [
+    "added",
+    "modified"
+  ]
+}

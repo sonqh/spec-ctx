@@ -1,0 +1,13 @@
+{
+  "change": "047-context",
+  "folder": "2026-10-30-047-context",
+  "commit": "9e88b92b3df6b7fe859398a8a681bb1c1a2797ce",
+  "caps": [
+    "query",
+    "task-workflow"
+  ],
+  "kinds": [
+    "added",
+    "modified"
+  ]
+}

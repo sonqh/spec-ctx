@@ -1,0 +1,11 @@
+{
+  "change": "063-readable-caps",
+  "folder": "2026-11-07-063-readable-caps",
+  "commit": "ce9733bf10e8aaf118edae25dbd3d0538ccd5610",
+  "caps": [
+    "adopt-existing"
+  ],
+  "kinds": [
+    "added"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "change": "036-gate-rerun",
+  "folder": "2026-10-30-036-gate-rerun",
+  "commit": "a007225a5f2968f5d5de44df40e744da21480837",
+  "caps": [
+    "cli",
+    "verify-runner"
+  ],
+  "kinds": [
+    "added"
+  ]
+}

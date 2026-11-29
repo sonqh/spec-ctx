@@ -1,0 +1,14 @@
+{
+  "change": "034-loop-stops",
+  "folder": "2026-10-30-034-loop-stops",
+  "commit": "0ccd7f06f3a67ca3a8712a86e5be9500222c3c53",
+  "caps": [
+    "loop",
+    "query",
+    "skills"
+  ],
+  "kinds": [
+    "added",
+    "modified"
+  ]
+}

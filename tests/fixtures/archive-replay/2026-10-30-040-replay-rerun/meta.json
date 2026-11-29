@@ -1,0 +1,11 @@
+{
+  "change": "040-replay-rerun",
+  "folder": "2026-10-30-040-replay-rerun",
+  "commit": "a61990a2b7201c3a1d320af36d914ce68bb5ecba",
+  "caps": [
+    "verify-runner"
+  ],
+  "kinds": [
+    "added"
+  ]
+}

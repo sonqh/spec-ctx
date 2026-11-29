@@ -1,0 +1,12 @@
+{
+  "change": "064-body-recall",
+  "folder": "2026-11-07-064-body-recall",
+  "commit": "c273e28a479a7c7c8373e464823b57078c7841cc",
+  "caps": [
+    "metrics",
+    "query"
+  ],
+  "kinds": [
+    "added"
+  ]
+}

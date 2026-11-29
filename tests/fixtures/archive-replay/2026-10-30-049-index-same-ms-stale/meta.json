@@ -1,0 +1,12 @@
+{
+  "change": "049-index-same-ms-stale",
+  "folder": "2026-10-30-049-index-same-ms-stale",
+  "commit": "d42d1c327a785311a19344fbbc9c088a65acad73",
+  "caps": [
+    "index"
+  ],
+  "kinds": [
+    "added",
+    "modified"
+  ]
+}

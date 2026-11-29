@@ -1,0 +1,53 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "entries": [
+    {
+      "change": "2026-11-05-057-run-journal",
+      "cap": "journal",
+      "reason": "The capability is new. The OpenSpec release that archived it wrote the placeholder Purpose with no blank line under `## Purpose`. OpenSpec 2.2.0 writes one blank line there. The rest of the bytes match.",
+      "openspec": "@fission-ai/openspec@2.2.0",
+      "exit": 0,
+      "sha256": "0a66c3f5db94d7f57b4b481e56c295f5ec79e516d35268640b5c84f2fa845cf0"
+    },
+    {
+      "change": "chain-check",
+      "cap": "check",
+      "reason": "The capability is new. The OpenSpec release that archived it wrote the placeholder Purpose with no blank line under `## Purpose`. OpenSpec 2.2.0 writes one blank line there. The rest of the bytes match.",
+      "openspec": "@fission-ai/openspec@2.2.0",
+      "exit": 0,
+      "sha256": "3c98641559121b7277e4476ab8d38a12892738339ea65a93260eadff8e7af6a2"
+    },
+    {
+      "change": "chain-distribution",
+      "cap": "distribution",
+      "reason": "The capability is new. The OpenSpec release that archived it wrote the placeholder Purpose with no blank line under `## Purpose`. OpenSpec 2.2.0 writes one blank line there. The rest of the bytes match.",
+      "openspec": "@fission-ai/openspec@2.2.0",
+      "exit": 0,
+      "sha256": "ba22a6111d95c86289b2ef67a86cfaef8b8451b697657915289aba27a0bbc336"
+    },
+    {
+      "change": "chain-schema-bundle",
+      "cap": "schema-bundle",
+      "reason": "The capability is new. The OpenSpec release that archived it wrote the placeholder Purpose with no blank line under `## Purpose`. OpenSpec 2.2.0 writes one blank line there. The rest of the bytes match.",
+      "openspec": "@fission-ai/openspec@2.2.0",
+      "exit": 0,
+      "sha256": "78a1436b4cdf1d2a2189698bb4668c26724102b51c8d61e6edf5c679eda67eb1"
+    },
+    {
+      "change": "chain-skills",
+      "cap": "skills",
+      "reason": "The capability is new. The OpenSpec release that archived it wrote the placeholder Purpose with no blank line under `## Purpose`. OpenSpec 2.2.0 writes one blank line there. The rest of the bytes match.",
+      "openspec": "@fission-ai/openspec@2.2.0",
+      "exit": 0,
+      "sha256": "7f5360144f295603ebf7f838b35e79e91cb8615285413a3a7965c7e8af13804a"
+    },
+    {
+      "change": "chain-task-workflow",
+      "cap": "task-workflow",
+      "reason": "The capability is new. The OpenSpec release that archived it wrote the placeholder Purpose with no blank line under `## Purpose`. OpenSpec 2.2.0 writes one blank line there. The rest of the bytes match.",
+      "openspec": "@fission-ai/openspec@2.2.0",
+      "exit": 0,
+      "sha256": "a470705419ab544fc9e075c5dc74adcf6d80d0c2eebdf4efeac1d9930d5fab57"
+    }
+  ]
+}
