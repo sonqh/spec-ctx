@@ -13,7 +13,7 @@ function sectionText(s: Section): string {
 }
 
 /** Structure issues: a delta header in a main spec, a requirement outside `## Requirements`, a duplicate name. */
-function structureIssues(lines: string[], mask: boolean[]): Issue[] {
+export function structureIssues(lines: string[], mask: boolean[]): Issue[] {
   const out: Issue[] = [];
   const at = lines.findIndex((l, i) => !mask[i] && REQUIREMENTS_SECTION.test(l));
   let end = lines.length;
