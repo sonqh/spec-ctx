@@ -1283,7 +1283,10 @@
     "asked_at": "2026-11-29T15:48:31.137Z",
     "task": "073-native-validate",
     "text": "plan ready for 073-native-validate. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "rejected",
+    "answer": "round 2 review fixes",
+    "resolved_at": "2026-11-29T15:50:14.274Z"
   }
 ]
