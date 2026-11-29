@@ -9,6 +9,8 @@ const TASKS = "openspec/changes/002-t/tasks.md";
 
 function setup(): Project {
   const pr = new Project();
+  // a change with no delta needs skip_specs, or the native validator fails it (073)
+  pr.write("openspec/changes/002-t/.openspec.yaml", "schema: spec-driven\nskip_specs: true\n");
   pr.write(TASKS, "# Tasks\n\n- [ ] 2.1 Do `src/a.ts`. [REQ-AAA-001] Verify: `node -e 0`\n- [ ] 2.2 Two. [REQ-AAA-002] Verify: `node -e 0`\n");
   return pr;
 }

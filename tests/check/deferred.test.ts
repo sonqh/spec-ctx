@@ -4,7 +4,7 @@ import { Project, COVERS, type Run } from "../helpers.ts";
 
 const DELTA = "openspec/changes/005-new/specs/alpha/spec.md";
 const TASKS = "openspec/changes/005-new/tasks.md";
-const ADDED = "## ADDED Requirements\n\n### Requirement: REQ-XX-050 New thing\nText.\n\n#### Scenario: SCN-XX-050-1 S\n- a\n";
+const ADDED = "## ADDED Requirements\n\n### Requirement: REQ-XX-050 New thing\nThe tool SHALL do it.\n\n#### Scenario: SCN-XX-050-1 S\n- **WHEN** a\n- **THEN** b\n";
 // the base fixture change 001-x also defers, so every case looks for the line of 005-new alone
 const LINE = /^deferred: 005-new {2}\d+ untested delta items?, \d+ open tasks?$/m;
 const ANY = /^deferred: /m;
@@ -66,7 +66,7 @@ describe("deferred notice", () => {
 
   test("SCN-CHK-010-5 the deferred lines come before the baselined line", async () => {
     p = new Project();
-    p.append("openspec/specs/alpha/spec.md", "\n### Requirement: REQ-AAA-003 A\nText.\n\n#### Scenario: SCN-AAA-003-1 S\n- a\n");
+    p.append("openspec/specs/alpha/spec.md", "\n### Requirement: REQ-AAA-003 A\nThe tool SHALL do it.\n\n#### Scenario: SCN-AAA-003-1 S\n- **WHEN** a\n- **THEN** b\n");
     p.write(".ctx/baseline.json", JSON.stringify(["scenario-untested SCN-AAA-003-1", "uncovered REQ-AAA-003"]) + "\n");
     p.write(DELTA, ADDED);
     p.write(TASKS, task(" "));

@@ -1,7 +1,7 @@
 # alpha
-
+## Purpose
+Alpha holds the lockfile rules that the sample project needs.
 ## Requirements
-
 ### Requirement: REQ-AAA-001 Lockfile writer
 The tool SHALL write a lockfile.
 

@@ -79,7 +79,7 @@ Refs: REQ-CHK-014, REQ-CHK-002
 
 #### Scenario: SCN-CHK-018-1 Strict only
 - **WHEN** a main spec has a requirement with no scenario, and `check` and `check --strict` run
-- **THEN** plain `check` prints no `invalid-spec` finding, and `check --strict` prints one at the header line and exits 1
+- **THEN** plain `check` prints no `invalid-spec` finding, and `check --strict` prints one at its file and exits 1
 
 #### Scenario: SCN-CHK-018-2 One fault, one rule
 - **WHEN** a delta requirement is over 500 characters, and a main spec has a placeholder Purpose

@@ -1,11 +1,20 @@
 # Handoff
-change: none
+change: 073-native-validate
 current: none
-base: 2026-11-29T13:37:59.072Z
-as_of: none
+base: none
+as_of: 2026-11-29T16:07:19.771Z
 done:
+- 073/1.1
+- 073/1.2
+- 073/2.1
+- 073/2.2
+- 073/2.3
+- 073/3.1
+- 073/3.2
+- 073/4.1
 reopened:
 open_questions:
+- Q131 archive 073-native-validate? (task 073-native-validate, 2026-11-29)
 resolved:
 - Q121 archive 069-issue-fixes? (task 069-issue-fixes, 2026-11-29) answer: approved by the owner in session, 2026-11-29
 - Q122 plan ready for 070-commit-per-task. Approve to start the tasks? (task 070-commit-per-task, 2026-11-29) answer: approved by the owner in session, 2026-11-29
@@ -19,4 +28,4 @@ resolved:
 - Q130 plan ready for 073-native-validate. Approve to start the tasks? (task 073-native-validate, 2026-11-29) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS after the 3.1 Verify fix, gate --strict exit 0
 - and 120 more in .ctx/questions.json
 next: no open task
-evidence: 0 task(s), 0 command, 0 manual
+evidence: 8 task(s), 8 command, 0 manual
