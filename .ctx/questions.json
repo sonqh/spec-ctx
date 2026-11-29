@@ -1338,7 +1338,10 @@
     "asked_at": "2026-11-29T16:30:59.044Z",
     "task": "074-native-archive",
     "text": "plan ready for 074-native-archive. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS round 2, gate --strict exit 0",
+    "resolved_at": "2026-11-29T16:31:44.433Z"
   }
 ]
