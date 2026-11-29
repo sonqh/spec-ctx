@@ -1211,5 +1211,16 @@
     "verdict": "approved",
     "answer": "approved by the owner in session, 2026-11-29",
     "resolved_at": "2026-11-29T09:33:53.280Z"
+  },
+  {
+    "n": 123,
+    "asked_at": "2026-11-29T09:45:28.128Z",
+    "task": "070-commit-per-task",
+    "text": "archive 070-commit-per-task?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "approved by the owner in session, 2026-11-29",
+    "resolved_at": "2026-11-29T09:48:39.947Z"
   }
 ]
