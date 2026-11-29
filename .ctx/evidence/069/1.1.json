@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-29T09:22:58.730Z",
+  "bundle_chars": 7734,
+  "diff": [],
+  "files": {
+    "src/cli/workflow.ts": "4e982b74939dfd7d81172116eb800bf82578a93897d697c990b0d0899cffe1b4",
+    "src/journal/journal.ts": "31e59a9faf9525208343ef6f820bfec7f6adbd3756f650e6b6091189da8f2c25",
+    "tests/tasks/verify-log.test.ts": "4043d1a9de68d5f29162b8a2f097bfda693e01e254b74a26f9577af3fac6c217"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-011"
+  ],
+  "started_at": "2026-11-29T09:22:44.718Z",
+  "task": "069/1.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/tasks tests/verify tests/loop tests/journal && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 222 pass\n 0 fail\n 1120 expect() calls\nRan 222 tests across 36 files. [12.23s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

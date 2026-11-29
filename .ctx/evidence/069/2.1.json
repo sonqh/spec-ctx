@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-29T09:22:44.262Z",
+  "bundle_chars": 7694,
+  "diff": [
+    "openspec/changes/069-issue-fixes/design.md",
+    "src/cli/workflow.ts",
+    "tests/tasks/verify-log.test.ts"
+  ],
+  "files": {
+    "openspec/changes/069-issue-fixes/design.md": "e27d2e07acca82c062f49a6f45f3a211d3abfc77e04d9de3c60dbf40621385db",
+    "src/cli/workflow.ts": "4e982b74939dfd7d81172116eb800bf82578a93897d697c990b0d0899cffe1b4",
+    "src/handoff/handoff.ts": "9155693705ca128c45e5282be684028b73ba0d964d296109ff180dc354507e9b",
+    "tests/handoff/handoff.test.ts": "2895b2d8ea041e17fa8fa090dbc66c4a060afdbef561fa21d452c2a3f26c881c",
+    "tests/tasks/verify-log.test.ts": "4043d1a9de68d5f29162b8a2f097bfda693e01e254b74a26f9577af3fac6c217"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-HND-002"
+  ],
+  "started_at": "2026-11-29T09:21:55.952Z",
+  "task": "069/2.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/handoff tests/loop tests/tasks && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 174 pass\n 0 fail\n 1003 expect() calls\nRan 174 tests across 27 files. [8.88s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

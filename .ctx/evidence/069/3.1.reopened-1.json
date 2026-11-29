@@ -1,0 +1,42 @@
+{
+  "at": "2026-11-29T09:15:03.179Z",
+  "bundle_chars": 7778,
+  "diff": [
+    "openspec/changes/069-issue-fixes/design.md",
+    "openspec/changes/069-issue-fixes/specs/check/spec.md",
+    "src/check/check.ts",
+    "src/check/hints.ts",
+    "src/check/length.ts",
+    "src/cli/gate.ts",
+    "src/util/markdown.ts",
+    "tests/check/spec-length.test.ts",
+    "tests/cli/gate-length.test.ts"
+  ],
+  "files": {
+    "openspec/changes/069-issue-fixes/design.md": "641e3cd4954ba8a1b318decf7bb05d9ea7ac96a6d8e991dbae247e205eb877b6",
+    "openspec/changes/069-issue-fixes/specs/check/spec.md": "85617cb5aa5edf0dbea907b2a66c10b25751ef26e0c133173830f298b37ee74c",
+    "src/check/check.ts": "9db8754e6dd6aa5332096e1f70664f0d1daff304338cc9c4e3d4348bfb794d78",
+    "src/check/hints.ts": "1a1cf24a0e2670511953aaa209fdadf625a2c80379ce8b0991e929be4da78aad",
+    "src/check/length.ts": "b3842a0552ddb11a7f16607e43fa1fc3d250bba2b1e8e79fc3b7807cb7641074",
+    "src/cli/gate.ts": "c91794eb5b780b3113f594af72c14e4da86c284f59f3609e3eb8aba191070d2b",
+    "src/util/markdown.ts": "4aa12abe1b41b723b96c55af59c1ff93332e86e4e15ddf59dd81f3b03d13b40b",
+    "tests/check/spec-length.test.ts": "d6d9053c979f7e17e1be79c33da9e661f014e189b14844d54ebce7279c0c64d8",
+    "tests/cli/gate-length.test.ts": "c1f3da4237398a182de2c10d7b1b4c2b30352862502b59f2cedf3c5d43c904ae",
+    "tests/parity/run.sh": "a8844107cc8c3527ce000f5fe1efd3961f36c28829140dec489f45168359e735"
+  },
+  "kind": "command",
+  "reason": "stale evidence: openspec/changes/069-issue-fixes/design.md",
+  "reqs": [
+    "REQ-CHK-012",
+    "REQ-CLI-005"
+  ],
+  "started_at": "2026-11-29T09:13:30.624Z",
+  "task": "069/3.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/check tests/gate tests/cli && bun run typecheck && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 220 pass\n 0 fail\n 916 expect() calls\nRan 220 tests across 34 files. [9.34s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "f0fd2f56fea5316dcacd8f8f49393ae638f8c19678b6e5c4898501e58aa9279f"
+  }
+}

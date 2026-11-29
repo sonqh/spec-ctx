@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { applyBaseline } from "../baseline/baseline.ts";
 import { check } from "../check/check.ts";
 import { deltaPurposeFindings } from "../check/purpose.ts";
+import { hintOf } from "../check/hints.ts";
+import { oracleFindings } from "../check/oracle.ts";
 import { staleOf } from "../check/evidence.ts";
 import type { Config } from "../config.ts";
 import { readQuestions, type Question } from "../handoff/questions.ts";
@@ -222,6 +224,18 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   // step 7: the next open task
   const open = nextTask(root, entries, folder);
   if (open) return done({ action: "start", command: rc(`task start ${open.id}`), state: "task_open", task: open.id });
+
+  // REQ-LOOP-021 step 7a: a ticked task whose Verify runs no test of a cited REQ opens again before the gate (072/D6)
+  const miss = applyBaseline(root, oracleFindings(entries, folder), []).findings[0];
+  if (miss) {
+    return done({
+      action: "repair",
+      command: rc(`task reopen ${miss.id} "verify-misses-req: ${miss.detail}"`),
+      reason: `verify-misses-req ${miss.id} cites ${miss.detail}, and no test file in its Verify covers it. ${hintOf("verify-misses-req", cfg.cli.run)}`,
+      state: "oracle_missing",
+      task: miss.id,
+    });
+  }
 
   // REQ-LOOP-019 step 7b: no archive while a new capability delta has no Purpose. The rule is the one of check (067/D3).
   const noPurpose = applyBaseline(root, deltaPurposeFindings(root, folder), []).findings[0];

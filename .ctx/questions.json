@@ -1167,5 +1167,104 @@
     "verdict": "approved",
     "answer": "Architect archive review applied: namesMissingPath skips globs, redirects, regexes, jq paths and trailing dots; verifyFiles unchanged. Measure redone: 43 default-plan commands exit 0, p95 60 ms. Gate, parity, ci:local pass.",
     "resolved_at": "2026-11-07T10:26:46.008Z"
+  },
+  {
+    "n": 119,
+    "asked_at": "2026-11-29T09:03:55.926Z",
+    "task": "069-issue-fixes",
+    "text": "plan ready for 069-issue-fixes. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "approved by the owner in session, 2026-11-29",
+    "resolved_at": "2026-11-29T09:07:55.681Z"
+  },
+  {
+    "n": 120,
+    "asked_at": "2026-11-29T09:21:00.037Z",
+    "task": "069-issue-fixes",
+    "text": "archive 069-issue-fixes?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "approved by the owner in session, 2026-11-29",
+    "resolved_at": "2026-11-29T09:25:30.431Z"
+  },
+  {
+    "n": 121,
+    "asked_at": "2026-11-29T09:26:05.780Z",
+    "task": "069-issue-fixes",
+    "text": "archive 069-issue-fixes?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "approved by the owner in session, 2026-11-29",
+    "resolved_at": "2026-11-29T09:26:15.096Z"
+  },
+  {
+    "n": 122,
+    "asked_at": "2026-11-29T09:30:55.328Z",
+    "task": "070-commit-per-task",
+    "text": "plan ready for 070-commit-per-task. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "approved by the owner in session, 2026-11-29",
+    "resolved_at": "2026-11-29T09:33:53.280Z"
+  },
+  {
+    "n": 123,
+    "asked_at": "2026-11-29T09:45:28.128Z",
+    "task": "070-commit-per-task",
+    "text": "archive 070-commit-per-task?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "approved by the owner in session, 2026-11-29",
+    "resolved_at": "2026-11-29T09:48:39.947Z"
+  },
+  {
+    "n": 124,
+    "asked_at": "2026-11-29T09:53:05.222Z",
+    "task": "071-one-evidence-file",
+    "text": "plan ready for 071-one-evidence-file. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "approved by the owner in session, 2026-11-29",
+    "resolved_at": "2026-11-29T10:01:50.149Z"
+  },
+  {
+    "n": 125,
+    "asked_at": "2026-11-29T10:09:07.093Z",
+    "task": "071-one-evidence-file",
+    "text": "archive 071-one-evidence-file?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "approved by the owner in session, 2026-11-29",
+    "resolved_at": "2026-11-29T10:15:48.772Z"
+  },
+  {
+    "n": 126,
+    "asked_at": "2026-11-29T12:42:40.391Z",
+    "task": "072-verify-oracle",
+    "text": "plan ready for 072-verify-oracle. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Approve, start tasks",
+    "resolved_at": "2026-11-29T13:28:41.819Z"
+  },
+  {
+    "n": 127,
+    "asked_at": "2026-11-29T13:38:06.094Z",
+    "task": "072-verify-oracle",
+    "text": "archive 072-verify-oracle?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Approve archive",
+    "resolved_at": "2026-11-29T14:12:42.097Z"
   }
 ]

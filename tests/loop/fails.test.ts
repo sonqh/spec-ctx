@@ -29,7 +29,7 @@ describe("fail files", () => {
     process.env.SPECCTX_NOW = "2026-10-28T10:01:00.000Z";
     const r = await p.run("task", "done", "002/2.2");
     expect(r.code).toBe(1);
-    expect(r.out).toBe("first\nbad\nVerify failed (exit 1). The task stays open.\n");
+    expect(r.out).toBe("first\nbad\nfull output: .ctx/local/verify.log\nVerify failed (exit 1). The task stays open.\n");
     expect(existsSync(p.path(".ctx/evidence/002/2.2.json"))).toBe(false);
     const f = JSON.parse(p.read(".ctx/evidence/002/2.2.fail-1.json"));
     expect(Object.keys(f)).toEqual(["at", "attempt", "stderr_tail", "task", "verify"]);
@@ -51,7 +51,7 @@ describe("fail files", () => {
     expect((await p.run("task", "done", "002/2.2")).out).not.toContain("blocked:");
     const r = await p.run("task", "done", "002/2.2");
     expect(r.code).toBe(1);
-    expect(r.out).toBe(`first\nbad\nVerify failed (exit 1). The task stays open.\n${BLOCKED(1)}\n`);
+    expect(r.out).toBe(`first\nbad\nfull output: .ctx/local/verify.log\nVerify failed (exit 1). The task stays open.\n${BLOCKED(1)}\n`);
     const qs = JSON.parse(p.read(".ctx/questions.json"));
     expect(qs).toHaveLength(1);
     expect(qs[0]).toMatchObject({ n: 1, task: "002/2.2", status: "open", text: "task 002/2.2 failed Verify 3 times. Last: bad. What should change?" });

@@ -30,7 +30,7 @@ Refs: REQ-TASK-002, REQ-TASK-004
 - **THEN** the evidence file has `bundle_chars: 4800`
 
 ### Requirement: REQ-STAT-003 Evidence and stale catches
-`evidence_ratio` SHALL be command evidence divided by all evidence for the change. `stale_catches` SHALL be the count of `.reopened-*.json` files whose `reason` contains `stale`. Both SHALL list the task IDs behind them in `--json`.
+`evidence_ratio` SHALL be command evidence divided by all evidence for the change. `stale_catches` SHALL be the count of reopens whose `reason` contains `stale`. A reopen is an entry of `reopens` in a live evidence file, or a `.reopened-*.json` file. A task whose reopen waits in a local record counts all its reopens after the next close. Both SHALL list the task IDs behind them in `--json`.
 
 Refs: REQ-TASK-005, REQ-CHK-003
 
@@ -41,6 +41,10 @@ Refs: REQ-TASK-005, REQ-CHK-003
 #### Scenario: SCN-STAT-003-2 Stale count
 - **WHEN** a change has two reopen files with reason `stale-evidence ...` and one with reason `spec changed`
 - **THEN** `stale_catches` is 2
+
+#### Scenario: SCN-STAT-003-3 Reopens in the evidence
+- **WHEN** a change has one reopen file with reason `stale-evidence a` and a live evidence file whose `reopens` holds `stale-evidence b` and `spec changed`
+- **THEN** `stale_catches` is `2 (of 3 reopens)`
 
 ### Requirement: REQ-STAT-004 Cycle time and debt
 `cycle_time_median_s` SHALL be the median of evidence `at` minus the `started_at` that `task start` wrote, over tasks with both. `debt` SHALL be the count of baseline entries plus the current `uncovered`, `scenario-untested`, `done-without-evidence`, `manual-evidence`, `task-without-verify`, and `weak-verify` findings not in the baseline.

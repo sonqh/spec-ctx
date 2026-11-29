@@ -72,13 +72,28 @@ describe("stats metrics", () => {
     expect(r.tasks).toEqual(["007/1.1", "007/1.2"]);
   });
 
-  test("task reopen keeps its reason in the old evidence", async () => {
+  test("task reopen keeps its reason, and the close folds it into the evidence", async () => {
     p = new Project();
     p.write(TASKS, "# Tasks\n\n- [ ] 1.1 T. [REQ-AAA-001] Verify: `true`\n");
     await p.run("task", "done", "007/1.1");
     await p.run("task", "reopen", "007/1.1", "stale-evidence 007/1.1 src/a.ts");
-    expect(JSON.parse(p.read(".ctx/evidence/007/1.1.reopened-1.json")).reason).toBe("stale-evidence 007/1.1 src/a.ts");
+    expect(JSON.parse(p.read(".ctx/local/reopen/007/1.1.json")).reason).toBe("stale-evidence 007/1.1 src/a.ts");
+    // a reopen that waits in the local record counts at the next close
+    // with its only evidence file gone, the change has no row yet
+    expect(row(await json(p), "007-m")?.stale_catches.value ?? 0).toBe(0);
+    await p.run("task", "done", "007/1.1");
     expect(row(await json(p), "007-m").stale_catches.value).toBe(1);
+  });
+
+  test("SCN-STAT-003-3 reopens in the evidence count with the old copies", async () => {
+    p = new Project();
+    evidence(p, 2, () => ({}));
+    p.write(".ctx/evidence/007/1.1.reopened-1.json", JSON.stringify({ task: "007/1.1", kind: "command", at: "x", reason: "stale-evidence a" }) + "\n");
+    const live = JSON.parse(p.read(".ctx/evidence/007/1.2.json"));
+    p.write(".ctx/evidence/007/1.2.json", JSON.stringify({ ...live, reopens: [{ at: "y", reason: "stale-evidence b" }, { at: "z", reason: "spec changed" }] }) + "\n");
+    const r = row(await json(p), "007-m").stale_catches;
+    expect(r.text).toBe("2 (of 3 reopens)");
+    expect(r.tasks).toEqual(["007/1.1", "007/1.2"]);
   });
 
   test("SCN-STAT-004-1 the cycle time is the median over tasks with a start time", async () => {

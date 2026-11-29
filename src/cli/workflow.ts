@@ -13,6 +13,10 @@ import { runCommand } from "../runcmd.ts";
 /** REQ-CLI-010 a command to print, with the run prefix of the config (043/D1). */
 const rc = (c: Ctx, args: string): string => runCommand(c.cfg.cli.run, args);
 
+/** REQ-TASK-011 the full output of the last Verify run of task done */
+const VERIFY_LOG_NAME = "verify.log";
+const VERIFY_LOG = `.ctx/local/${VERIFY_LOG_NAME}`;
+
 export interface Ctx {
   root: string;
   cfg: Config;
@@ -131,8 +135,9 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         const rel = writeEvidence(c.root, t, tf, { command: null, exit: null, stdout_sha256: null, stderr_tail: "" }, "manual", manual.trim());
         if (!t.done) setBox(c.root, t, true);
         clearCurrent(c.root, t.id);
-        if (c.json) print(c, { evidence: rel, kind: "manual", task: t.id });
-        else c.io.out(paint("ok", `done ${t.id} (manual). Evidence: ${rel}\n`, c.io.tty));
+        const commit = await taskCommit(c, t, rel, tf);
+        if (c.json) print(c, { ...(commit ? { commit: commit.sha } : {}), evidence: rel, kind: "manual", task: t.id });
+        else c.io.out(paint("ok", `done ${t.id} (manual). Evidence: ${rel}\n`, c.io.tty) + (commit?.line ?? ""));
         return 0;
       }
       // REQ-TASK-003 a ticked task with evidence is done. One without evidence gets the repair run (019/D2).
@@ -160,6 +165,17 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       }
       const r = await runVerify(t.verify.command, dir, c.cfg.verify.timeout_s);
       const outTail = tail(r.output);
+      // REQ-TASK-011 task done keeps the full output of the last run in .ctx/local/, which git never sees. task verify writes nothing.
+      let log: string | null = null;
+      if (!dry) {
+        const { ensureLocalDir } = await import("../journal/journal.ts");
+        try {
+          writeFileSync(join(ensureLocalDir(c.root), VERIFY_LOG_NAME), r.output);
+          log = VERIFY_LOG;
+        } catch {
+          // like the journal, a log that cannot be written never stops task done
+        }
+      }
       if (dry) {
         if (c.json) print(c, { command: t.verify.command, exit: r.exit, tail: outTail, timed_out: r.timedOut });
         else c.io.out(`${outTail ? outTail + "\n" : ""}exit ${r.timedOut ? "timeout" : r.exit}\n`);
@@ -170,6 +186,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         // REQ-LOOP-002 the fail file is the retry record. At the cap, one question stops the loop (024/D4, 024/D5).
         const { writeFail, openQuestionFor, capQuestion, blockedLine } = await import("../loop/fails.ts");
         const { addQuestion } = await import("../handoff/questions.ts");
+        // REQ-HND-002 an old handoff.md keeps its questions when the cap question is the first write (069/D4)
+        (await import("../handoff/handoff.ts")).ensureMigrated(c.root);
         // REQ-TASK-008 the fail file and the cap question hold no machine path. The printed tail stays as it is (056/D5).
         const { redactPaths } = await import("../util/redact.ts");
         const kept = redactPaths(outTail, c.root);
@@ -178,8 +196,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         if (question === null && fail.file.attempt >= c.cfg.loop.max_attempts) {
           question = addQuestion(c.root, t.id, capQuestion(t.id, fail.file.attempt, kept), "cap").n;
         }
-        if (c.json) print(c, { attempt: fail.file.attempt, command: t.verify.command, error: msg, exit: r.exit, fail: fail.rel, question, tail: outTail, task: t.id });
-        else c.io.out(outTail ? outTail + "\n" : "");
+        if (c.json) print(c, { attempt: fail.file.attempt, command: t.verify.command, error: msg, exit: r.exit, fail: fail.rel, log, question, tail: outTail, task: t.id });
+        else c.io.out((outTail ? outTail + "\n" : "") + (log ? `full output: ${log}\n` : ""));
         // REQ-VER-003 a timeout keeps its own line on stderr
         if (r.timedOut) c.io.err(`specctx: ${msg}. Task ${t.id} stays open.\n`);
         // REQ-TASK-003 the refusal is the last line of the output. REQ-CLI-008 it is red on a TTY.
@@ -208,8 +226,15 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       for (const q of readQuestions(c.root)) {
         if (isCapQuestion(q, t.id)) resolveQuestion(c.root, q.n, "Verify passed. Resolved by task done.");
       }
-      if (c.json) print(c, { evidence: rel, kind: "command", task: t.id });
-      else c.io.out(paint("ok", `done ${t.id}. Evidence: ${rel}\n`, c.io.tty)); // REQ-CLI-008
+      // REQ-TASK-014 a pass names a Verify that runs no test of a cited REQ. Stdout and the exit code stay (072/D5).
+      const { coversByFile, oracleFinding } = await import("../check/oracle.ts");
+      const { hintOf } = await import("../check/hints.ts");
+      const miss = oracleFinding(t.entry, coversByFile(c.data.entries));
+      const warnings = miss ? [{ rule: miss.rule, hint: hintOf(miss.rule, c.cfg.cli.run) }] : [];
+      if (!c.json) for (const w of warnings) c.io.err(`warning: ${w.rule} ${t.id}: ${w.hint}\n`);
+      const commit = await taskCommit(c, t, rel, tf);
+      if (c.json) print(c, { ...(commit ? { commit: commit.sha } : {}), evidence: rel, kind: "command", task: t.id, ...(warnings.length ? { warnings } : {}) });
+      else c.io.out(paint("ok", `done ${t.id}. Evidence: ${rel}\n`, c.io.tty) + (commit?.line ?? "")); // REQ-CLI-008
       return 0;
     }
     case "task reopen": {
@@ -219,13 +244,14 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       if (!reason) throw new UsageExit("task reopen needs a reason");
       if (!t.done) throw new UsageExit(`task ${t.id} is open`);
       if (t.archived) throw new UsageExit(`task ${t.id} is in an archived change`);
-      const { retireEvidence } = await import("../tasks/evidence.ts");
+      const { reopenEvidence } = await import("../tasks/evidence.ts");
       const { addReopened } = await import("../handoff/handoff.ts");
       setBox(c.root, t, false);
-      const moved = retireEvidence(c.root, t, reason);
+      // REQ-TASK-005 no reopened-<n> copy. Git history keeps the old evidence, the local record keeps the reason (071/D1).
+      reopenEvidence(c.root, t, reason);
       addReopened(c.root, entries, t.id, reason);
-      if (c.json) print(c, { evidence: moved, task: t.id });
-      else c.io.out(`reopened ${t.id}.${moved ? ` Old evidence: ${moved}` : ""}\n`);
+      if (c.json) print(c, { evidence: null, task: t.id });
+      else c.io.out(`reopened ${t.id}.\n`);
       return 0;
     }
     case "handoff write": {
@@ -246,7 +272,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       if (plan && c.p.flags.change === undefined) throw new UsageExit("--plan needs --change");
       const h = ask(c.root, entries, c.p.positional.join(" "), c.p.flags.change as string | undefined, plan);
       if (c.json) print(c, { open_questions: h.open_questions });
-      else c.io.out(`open question ${h.asked ?? h.open_questions.length} added\n`);
+      else c.io.out(`${h.migrated ? `migrated ${h.migrated} question(s) to .ctx/questions.json\n` : ""}open question ${h.asked ?? h.open_questions.length} added\n`);
       return 0;
     }
     case "handoff resolve": {
@@ -261,8 +287,86 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       else c.io.out(`resolved question ${n}\n`);
       return 0;
     }
+    case "commit task":
+    case "commit plan":
+    case "commit archive":
+      return commitCommand(c);
   }
   throw new UsageExit(`unknown command: ${c.p.command}`);
+}
+
+/**
+ * REQ-TASK-013 with [loop] commit = "task", commit the paths of a closed task (070/D5, ADR-012).
+ * Null when the key is off. A failed commit goes to stderr and never undoes the task.
+ */
+async function taskCommit(c: Ctx, t: { id: string; text: string; reqs: string[]; verify: { command: string | null }; entry: { file: string } }, rel: string, ev: { files: Record<string, string>; diff: string[] }): Promise<{ sha: string | null; line: string } | null> {
+  if (c.cfg.loop.commit !== "task") return null;
+  const { commitPaths, taskCommitPaths, taskMessage } = await import("../git/commit.ts");
+  const r = commitPaths(c.root, taskCommitPaths(c.root, ev, rel, t.entry.file), taskMessage(t.id, t.text, t.reqs, t.verify.command));
+  if (r.kind === "committed") return { sha: r.sha, line: `commit: ${r.sha.slice(0, 7)}\n` };
+  if (r.kind === "nothing") return { sha: null, line: "commit: nothing to commit\n" };
+  if (r.kind === "no-git") return { sha: null, line: "commit: skipped (no git repository)\n" };
+  c.io.err(`specctx: commit failed: ${r.error}. Run ${rc(c, `commit task ${t.id}`)} to retry.\n`);
+  return { sha: null, line: "" };
+}
+
+/** REQ-LOOP-020 `commit task <id>`, `commit plan <c>`, and `commit archive <c>` (070/D6, 070/D7, ADR-012). */
+async function commitCommand(c: Ctx): Promise<number> {
+  const what = (c.p.command ?? "").split(" ")[1]!;
+  const input = arg(c, 0, what === "task" ? "a task ID" : "a change");
+  noMore(c, 1);
+  if (c.cfg.loop.commit !== "task") {
+    if (c.json) print(c, { commit: null, off: true });
+    else c.io.out("commit: off\n");
+    return 0;
+  }
+  const g = await import("../git/commit.ts");
+  let paths: string[];
+  let message: string;
+  const leftOut: string[] = [];
+  if (what === "task") {
+    const { findTask, evidenceRel } = await import("../tasks/tasks.ts");
+    const t = findTask(c.root, c.data.entries, input);
+    const rel = evidenceRel(t);
+    if (!t.done || !existsSync(join(c.root, rel))) throw new UsageExit(`task ${t.id} has no evidence. Run ${rc(c, `task done ${t.id}`)} first.`);
+    const ev = JSON.parse(readFileSync(join(c.root, rel), "utf8")) as { files?: Record<string, string>; diff?: string[] };
+    paths = g.taskCommitPaths(c.root, ev, rel, t.entry.file);
+    message = g.taskMessage(t.id, t.text, t.reqs, t.verify.command);
+  } else {
+    const { matchesChange } = await import("../index/scan.ts");
+    const { readdirSync } = await import("node:fs");
+    const dirOf = (base: string): string[] => (existsSync(join(c.root, base)) ? readdirSync(join(c.root, base)) : []);
+    const changed = g.changedPaths(c.root);
+    if (what === "plan") {
+      const folder = dirOf("openspec/changes").find((f) => f !== "archive" && matchesChange(f, input));
+      if (folder === undefined) throw new UsageExit(`no active change ${input}`);
+      const keep = (p: string): boolean => p.startsWith(`openspec/changes/${folder}/`) || p.startsWith("decisions/") || p === ".ctx/handoff.md" || p === ".ctx/questions.json";
+      paths = changed.filter(keep);
+      message = `plan: ${folder}\n`;
+    } else {
+      const strip = (f: string): string => f.replace(/^\d{4}-\d{2}-\d{2}-/, "");
+      const archived = dirOf("openspec/changes/archive").find((f) => matchesChange(strip(f), input));
+      if (archived === undefined) throw new UsageExit(`no archived change ${input}`);
+      const keep = (p: string): boolean => ["openspec/", "decisions/", "docs/", ".ctx/"].some((d) => p.startsWith(d)) || p === "CHANGELOG.md" || p === "README.md";
+      paths = changed.filter(keep);
+      leftOut.push(...changed.filter((p) => !keep(p)));
+      message = `archive: ${strip(archived)}\n`;
+    }
+  }
+  const r = g.commitPaths(c.root, paths, message);
+  const sha = r.kind === "committed" ? r.sha : null;
+  if (c.json) print(c, { commit: sha, left_out: leftOut });
+  else {
+    if (r.kind === "committed") c.io.out(`commit: ${r.sha.slice(0, 7)}\n`);
+    else if (r.kind === "nothing") c.io.out("commit: nothing to commit\n");
+    else if (r.kind === "no-git") c.io.out("commit: skipped (no git repository)\n");
+    for (const p of leftOut) c.io.out(`left out: ${p}\n`);
+  }
+  if (r.kind === "failed") {
+    c.io.err(`specctx: commit failed: ${r.error}\n`);
+    return 1;
+  }
+  return 0;
 }
 
 /** The current task file, or null when it is absent or damaged. */

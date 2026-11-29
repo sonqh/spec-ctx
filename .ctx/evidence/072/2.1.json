@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-29T13:37:59.072Z",
+  "diff": [
+    "CHANGELOG.md",
+    "docs/reference.md",
+    "docs/verification/072.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "6d2c7bd5fd7b7998490f4439a1503c6d08e685722e7174783279a59aed1309ad",
+    "docs/reference.md": "4fbfd32e1375afa6d2c85d01cb605bacd41a2604e1925e6c046fdd0fc3e3e965",
+    "docs/verification/072.md": "86ba9377edd973d3ddf6adc9f47bba0ce4095cf2a6a683efff35fa7636b85607"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-29T13:37:58.736Z",
+      "reason": "stale evidence: docs/verification/072.md"
+    }
+  ],
+  "reqs": [
+    "REQ-CHK-013",
+    "REQ-TASK-014",
+    "REQ-LOOP-021"
+  ],
+  "task": "072/2.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/072.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation CHANGELOG.md docs/reference.md docs/verification/072.md",
+    "exit": 0,
+    "stderr_tail": "",
+    "stdout_sha256": "55f397e8d2c6f0181aab3e36e165a83264b3c455ce4b8359f3e01fe9ea1247c3"
+  }
+}

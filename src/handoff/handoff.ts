@@ -128,6 +128,11 @@ function migrateQuestions(root: string, prev: Handoff | null): number {
   return qs.length;
 }
 
+/** REQ-HND-002 migrate before the first write of questions.json, from any command (069/D4). Returns the count. */
+export function ensureMigrated(root: string): number {
+  return hasQuestions(root) ? 0 : migrateQuestions(root, readHandoff(root));
+}
+
 /** Generate the handoff. Two runs with no change in between write the same bytes. */
 export function writeHandoff(root: string, entries: Entry[]): Handoff {
   const prev = readHandoff(root);
@@ -185,9 +190,11 @@ export function ask(root: string, entries: Entry[], text: string, change?: strin
     task = folder;
     stage = stageOf(entries, folder, plan);
   }
+  const migrated = ensureMigrated(root);
   const q = addQuestion(root, task, text, stage);
   const h = refresh(root, entries);
   h.asked = q.n;
+  if (migrated) h.migrated = migrated;
   return h;
 }
 
@@ -201,6 +208,7 @@ export function stageOf(entries: Entry[], folder: string, plan = false): Questio
 
 /** REQ-HND-002 resolve question n in questions.json and render the handoff again (022/D6). */
 export function resolve(root: string, entries: Entry[], n: number, answer: string, verdict?: Verdict | "both"): Handoff {
+  ensureMigrated(root);
   resolveQuestion(root, n, answer, verdict);
   return refresh(root, entries);
 }

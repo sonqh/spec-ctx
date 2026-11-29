@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-29T09:17:15.340Z",
+  "bundle_chars": 7748,
+  "diff": [
+    "tests/gov/governance.test.ts"
+  ],
+  "files": {
+    "package.json": "e9b5d5e09fbf5fbc9952a9cf8fb492bb727b393e544bfde4eedb8d45c4c32b88",
+    "tests/gov/bin.test.ts": "4e06be2d4155c443990e71f625f437c6bcc03403f7f27662b32cf629c7f03330",
+    "tests/gov/governance.test.ts": "3b35e07149f3986d9298771ba3c958a7f07ebdbc509466e02c609c464b0c47c9"
+  },
+  "kind": "command",
+  "reason": "stale evidence: tests/gov/governance.test.ts",
+  "reqs": [
+    "REQ-DIST-019"
+  ],
+  "started_at": "2026-11-29T09:16:26.775Z",
+  "task": "069/4.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/gov && npm pack --dry-run 2>&1 | grep -q dist/cli.js",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 38 pass\n 0 fail\n 272 expect() calls\nRan 38 tests across 12 files. [3.49s]",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

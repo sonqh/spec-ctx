@@ -1,0 +1,39 @@
+{
+  "at": "2026-11-29T13:37:47.964Z",
+  "bundle_chars": 7673,
+  "diff": [
+    "openspec/changes/072-verify-oracle/design.md",
+    "openspec/changes/072-verify-oracle/specs/check/spec.md",
+    "src/check/oracle.ts",
+    "tests/check/verify-oracle.test.ts"
+  ],
+  "files": {
+    "openspec/changes/072-verify-oracle/design.md": "5f96cd23cffc38b8b9210c243e0dcc72743408fdc1c5979121560f6139c09635",
+    "openspec/changes/072-verify-oracle/specs/check/spec.md": "b82ab362755968962421c66a0966dac5d2eaa4bb532e71279bb21c8464e6a495",
+    "src/check/check.ts": "ca91cd35340dc5dc25c8173a793fb589ca936c34e94ffeaf9b5b13e5c2fd3589",
+    "src/check/hints.ts": "cfaa32c0f87d872e04c3aceae0c32a809ecb5cc89ae76561168935872bb42860",
+    "src/check/oracle.ts": "2d53a640d50e90b410f97cccb9cce0097dfa47683fafb3bd872a18a5ce58fd88",
+    "src/cli/commands.ts": "7f0b081c5627b15cd3da177d6fe6753acd45b9a37b6e723392a498e3de83b64d",
+    "src/stats/stats.ts": "a54d2cfbdf8de582200b60165bc84c6e23a905749f9f5dc5259d38b204b6e242",
+    "tests/check/verify-oracle.test.ts": "49605a81b6a9b1a0f326f64f51f9cafa04e744b9b6a45f4949c263a949ddce9d"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-29T13:35:30.401Z",
+      "reason": "architect review: a bare word such as test in npm test matched a test/ folder"
+    }
+  ],
+  "reqs": [
+    "REQ-CHK-013"
+  ],
+  "started_at": "2026-11-29T13:35:30.615Z",
+  "task": "072/1.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/check/verify-oracle.test.ts && bun run ci:local",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 6 pass\n 0 fail\n 25 expect() calls\nRan 6 tests across 1 file. [60.00ms]\n$ bash scripts/ci-local.sh",
+    "stdout_sha256": "6ba682725747070bfc38a47782b315de2783c58717a920617f90406a994391f3"
+  }
+}

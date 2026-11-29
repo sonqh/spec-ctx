@@ -1,6 +1,7 @@
 // Covers: REQ-TASK-009, REQ-TASK-010, REQ-TASK-004, SCN-TASK-009-1, SCN-TASK-009-2, SCN-TASK-010-1, SCN-TASK-004-2
 import { afterEach, describe, expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
+import { rmSync } from "node:fs";
 import { Project, TAG, cleanEnv } from "../helpers.ts";
 
 let p: Project;
@@ -107,6 +108,8 @@ describe("stale by tag", () => {
     expect(Object.keys(ev("2.1").files)).toEqual(["src/new.ts"]);
     // a copy from before change 066 holds files and no diff field
     await p.run("task", "reopen", "002/2.1", "old");
+    // REQ-TASK-010 with no local record, the newest old copy decides (071/D3)
+    rmSync(p.path(".ctx/local/reopen/002/2.1.json"));
     p.write(".ctx/evidence/002/2.1.reopened-2.json", JSON.stringify({ files: { "src/f.ts": "x" } }));
     const old = await p.run("task", "done", "002/2.1");
     expect(old.code).toBe(0);

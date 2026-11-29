@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-29T09:15:34.879Z",
+  "bundle_chars": 7627,
+  "diff": [
+    "src/cli/help.ts",
+    "tests/cli/help.test.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out"
+  ],
+  "files": {
+    "src/cli/help.ts": "4534e6899ed6ff47298717341d796e283a5516f691faad5386f574d8d30a8c44",
+    "tests/cli/help.test.ts": "d641db83fb36c7c4f07626cf9be6987d57bdbcffec330b11c7d2911b04a681e5",
+    "tests/fixtures/help-golden/help.out": "a47242abb27d6d44bd927086442360e76cc1555a0b3a5fe8815e37cb4ab8ac77",
+    "tests/fixtures/help-golden/pages.out": "3166d4638c972b6dce5591f1b9ce2aa6d7d82908ecb70ed1b9ffd894b11c6bea"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CLI-011",
+    "REQ-CLI-006"
+  ],
+  "started_at": "2026-11-29T09:15:08.423Z",
+  "task": "069/3.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/cli && node dist/cli.js help gate | grep -q synonym-rotation",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 99 pass\n 0 fail\n 532 expect() calls\nRan 99 tests across 15 files. [4.04s]",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

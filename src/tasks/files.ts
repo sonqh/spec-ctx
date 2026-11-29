@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { childEnv, GIT_REPO_VARS } from "../util/env.ts";
 import { fileSha256 } from "../util/hash.ts";
+import { readRecord } from "./evidence.ts";
 import { evidenceRel, type Task } from "./tasks.ts";
 
 export interface Base {
@@ -164,8 +165,10 @@ export function namesMissingPath(root: string, dir: string, command: string): bo
   return false;
 }
 
-/** REQ-TASK-010 the `diff` paths of the newest reopened copy, or none when it has no such field. */
+/** REQ-TASK-010 the `diff` paths of the local reopen record, else of the newest reopened copy, or none (071/D3). */
 function carried(root: string, t: { id: string }): string[] {
+  const rec = readRecord(root, t);
+  if (rec) return Array.isArray(rec.diff) ? keep(root, rec.diff.filter((x): x is string => typeof x === "string")) : [];
   const rel = evidenceRel(t).replace(/\.json$/, "");
   const dir = join(root, rel.slice(0, rel.lastIndexOf("/")));
   const stem = rel.slice(rel.lastIndexOf("/") + 1) + ".reopened-";

@@ -347,3 +347,45 @@ Refs: REQ-LOOP-001, REQ-LOOP-007, REQ-CHK-011
 #### Scenario: SCN-LOOP-019-2 Archive allowed
 - **WHEN** the delta gains a `## Purpose` with one sentence
 - **THEN** `next --json` prints `action: archive` again
+
+### Requirement: REQ-LOOP-020 Commit config and the stop commits
+`[loop] commit` SHALL take `"off"` or `"task"`, default `"off"`. Another value SHALL exit 2. `init` SHALL write the key. `specctx commit task <id>`, `commit plan <c>`, and `commit archive <c>` SHALL commit the paths of a done task, of a planned change, and of an archived change. The archive form SHALL print `left out: <path>` for each other changed path. With `"off"` each SHALL print `commit: off`.
+
+Refs: ADR-012, REQ-LOOP-003
+
+#### Scenario: SCN-LOOP-020-1 Bad value
+- **WHEN** `[loop] commit` is `"yes"`
+- **THEN** every command exits 2 with `loop.commit must be "off" or "task".`
+
+#### Scenario: SCN-LOOP-020-2 Plan commit
+- **WHEN** `[loop] commit = "task"` and `specctx commit plan 070` runs with the change folder new and `src/b.ts` changed
+- **THEN** `HEAD` has the subject `plan: 070-commit-per-task`, holds the change folder, a new `decisions/ADR-099-x.md`, and the session files, and `src/b.ts` stays out
+
+#### Scenario: SCN-LOOP-020-3 Archive commit
+- **WHEN** `[loop] commit = "task"`, the change sits under `archive/`, and `specctx commit archive 070` runs
+- **THEN** `HEAD` has the subject `archive: 070-commit-per-task`, and `openspec/` and `.ctx/` are clean
+
+#### Scenario: SCN-LOOP-020-4 Off
+- **WHEN** `[loop] commit = "off"` and `specctx commit plan 070` runs
+- **THEN** it prints `commit: off`, exits 0, and writes no commit
+
+#### Scenario: SCN-LOOP-020-5 Retry a task commit
+- **WHEN** the commit of `002/2.1` failed, the hook is gone, and `specctx commit task 002/2.1` runs
+- **THEN** `HEAD` has the subject `002/2.1: <task text>` and holds the files of the task
+
+#### Scenario: SCN-LOOP-020-6 Archive leaves stray files out
+- **WHEN** the untracked `.claude/worktrees/w/a.txt` and a changed `src/c.ts` exist and `specctx commit archive 070` runs
+- **THEN** neither is in `HEAD`, and the output holds `left out: .claude/worktrees/w/a.txt` and `left out: src/c.ts`
+
+### Requirement: REQ-LOOP-021 Next reopens a task whose Verify misses its requirement
+When no task of the change is open, `next` SHALL run `verify-misses-req` on the change with the baseline applied, before the gate. For the first finding it SHALL return `repair`, the state `oracle_missing`, the task, and the command `task reopen <task> "verify-misses-req: <REQs>"`. The reason SHALL name the rule, the task, the REQs, and the hint.
+
+Refs: REQ-LOOP-008, REQ-CHK-013
+
+#### Scenario: SCN-LOOP-021-1 Repair before the gate
+- **WHEN** every task of the change is ticked and one task has a `verify-misses-req` finding
+- **THEN** `next --json` returns `action` `repair`, `state` `oracle_missing`, that task, and the reopen command, and after the reopen it returns `start` for the task
+
+#### Scenario: SCN-LOOP-021-2 Baselined finding
+- **WHEN** the finding of SCN-LOOP-021-1 is in `.ctx/baseline.json`
+- **THEN** `next --json` does not return `oracle_missing`

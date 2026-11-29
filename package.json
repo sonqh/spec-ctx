@@ -5,7 +5,8 @@
   "type": "module",
   "license": "MIT",
   "bin": {
-    "specctx": "dist/cli.js"
+    "specctx": "dist/cli.js",
+    "spec-ctx": "dist/cli.js"
   },
   "files": [
     "dist",

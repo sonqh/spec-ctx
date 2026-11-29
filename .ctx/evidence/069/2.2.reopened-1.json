@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-29T09:12:07.754Z",
+  "bundle_chars": 7832,
+  "diff": [],
+  "files": {
+    "src/cli/status.ts": "653b8354357119aa27cbbf21f1b88fb451bbc44768b7d5060011fa3622bf6ec3",
+    "tests/handoff/handoff.test.ts": "3c83bd9765774a630d102025b19b29d0d26dd8c11caa26ba61d2989b58a7bec4"
+  },
+  "kind": "command",
+  "reason": "closed by mistake before the work, the status fix is not written yet",
+  "reqs": [
+    "REQ-HND-003"
+  ],
+  "started_at": "2026-11-29T09:11:54.211Z",
+  "task": "069/2.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/handoff tests/cli && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 113 pass\n 0 fail\n 608 expect() calls\nRan 113 tests across 16 files. [4.35s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

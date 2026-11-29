@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-29T09:11:53.130Z",
+  "bundle_chars": 7969,
+  "diff": [
+    "src/cli/workflow.ts",
+    "src/handoff/handoff.ts",
+    "tests/handoff/handoff.test.ts",
+    "tests/loop/next.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "082c1020de47dfcf0604dbbf37ddbcb6f2bb00afbb7bd231464864420938f542",
+    "src/handoff/handoff.ts": "9155693705ca128c45e5282be684028b73ba0d964d296109ff180dc354507e9b",
+    "tests/handoff/handoff.test.ts": "3c83bd9765774a630d102025b19b29d0d26dd8c11caa26ba61d2989b58a7bec4",
+    "tests/loop/next.test.ts": "2a2dfa8ad74574a59aaf1c43153a20b69c9cae5fadc49d6da1763cabdcd27a2a"
+  },
+  "kind": "command",
+  "reason": "stale evidence: tests/handoff/handoff.test.ts",
+  "reqs": [
+    "REQ-HND-002"
+  ],
+  "started_at": "2026-11-29T09:10:35.389Z",
+  "task": "069/2.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/handoff tests/loop tests/tasks && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 172 pass\n 0 fail\n 993 expect() calls\nRan 172 tests across 27 files. [9.23s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}
