@@ -62,6 +62,8 @@ describe("spec governance", () => {
     p.write(
       "openspec/changes/zz-open/specs/spec-governance/spec.md",
       "## MODIFIED Requirements\n\n### Requirement: REQ-GOV-001 ID on every artifact\nEvery requirement SHALL carry an ID.\n\nRefs: ADR-002\n\n" +
+        // a MODIFIED block keeps every scenario of its main requirement, or the native validator fails it (073)
+        "#### Scenario: SCN-GOV-001-1 Check passes\n- **WHEN** a test runs\n- **THEN** it passes\n\n#### Scenario: SCN-GOV-001-2 Check passes with an open change\n- **WHEN** a test runs\n- **THEN** it passes\n\n" +
         `#### Scenario: ${untested} Open\n- **WHEN** a test runs\n- **THEN** it passes\n`,
     );
     await p.build();

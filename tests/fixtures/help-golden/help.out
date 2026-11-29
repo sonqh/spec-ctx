@@ -12,7 +12,7 @@ Read:
   `impact <path>`              Print the requirements a file touches, the tasks that cite them, and the commands that check them.
   `bundle <ID|path|change...>` Print the spec text for the IDs, files, or changes and their links.
   `check`                      Find ID and link errors.
-  `gate`                       Run `check`, the baseline against the merge base of [gate] base, the markdown linters, `openspec validate` with the command in [gate] openspec, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. Stop at the first failure.
+  `gate`                       Run `check`, the baseline against the merge base of [gate] base, the markdown linters, the spec rules of OpenSpec 2.2.0, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. Stop at the first failure.
   `task next`                  Show the next open task.
   `task verify <task>`         Run the `Verify:` command of a task. Write nothing.
   `stats`                      Show five metrics for each change and the gate runs.
@@ -58,8 +58,8 @@ Command flags:
   `bundle --depth <n>`         Follow links n steps. The default is 1.
   `bundle --all`               Show all copies of an ID.
   `bundle --block`             Print only the requirement block, as it sits in the spec file. Each ID must be a requirement.
-  `check --strict`             Also find gaps in tests and evidence.
-  `gate --strict`              Run `check` and `openspec validate` in strict mode.
+  `check --strict`             Also find gaps in tests and evidence, and faults in spec files.
+  `gate --strict`              Run `check` and the spec rules in strict mode.
   `gate --markdown <globs>`    Lint these markdown globs instead of [gate] markdown. Separate them with spaces.
   `gate --rerun`               Run only the rerun step. Run the command of each task that the range closed. Compare its exit code with the evidence.
   `gate --base <ref>`          With --rerun, take the merge base with this ref. The default is [gate] base.

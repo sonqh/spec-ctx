@@ -1,9 +1,7 @@
 // REQ-LOOP-011 REQ-STAT-005 REQ-CLI-009 REQ-CLI-004 specctx gate: check, the baseline against the merge base, both linters, openspec validate, spec length. Stops at the first failure.
-import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import type { Io } from "../main.ts";
-import { childEnv } from "../util/env.ts";
 
 // REQ-CHK-012 the walk and the length rule moved out, so check reads them with no import of the gate (069/D6)
 export { markdownFiles } from "../util/markdown.ts";
@@ -15,7 +13,7 @@ export interface GateOpts {
   markdown: string;
   /** With --json the lint detail is not cut at LINT_DETAIL_CAP. */
   json?: boolean;
-  /** REQ-DIST-002 the command that runs OpenSpec, from [gate] openspec or SPECCTX_OPENSPEC (018/D2). */
+  /** REQ-DIST-002 the command that runs OpenSpec, from [gate] openspec or SPECCTX_OPENSPEC (018/D2). The validate step no longer reads it. Change 076 removes it. */
   openspec: string;
   /** REQ-ADOPT-008 the ref whose merge base with HEAD holds the baseline to compare with, from [gate] base (020/D2). */
   base: string;
@@ -87,11 +85,14 @@ async function gateSteps(root: string, o: GateOpts, io: Io, ran: Step[]): Promis
   io.out(`linters: ok (${files} file(s)${baselined ? `, ${baselined} baselined` : ""})\n`);
 
   ran.push("validate");
-  // gate 4: openspec validate with the command the caller resolved (018/D2)
-  const v = spawnSync("/bin/sh", ["-c", `${o.openspec} validate --all${o.strict ? " --strict" : ""} --no-interactive`], { cwd: root, encoding: "utf8", env: childEnv() /* REQ-DIST-016 */ });
-  if (v.status !== 0) {
-    io.out("validate: fail\n" + (v.stdout ?? "") + (v.stderr ?? ""));
-    return "validate";
+  // gate 4: REQ-CLI-004 the native validator. No OpenSpec process starts, and [gate] openspec is not read here (073/D7).
+  // In strict mode the check step ran it already and failed on any finding, so this step runs no second pass.
+  if (!o.strict) {
+    const bad = await validateErrors(root);
+    if (bad.length) {
+      io.out("validate: fail\n" + bad.map((f) => `${f.file}:${f.line}  ${f.rule}  ${f.id}  ${f.detail}\n`).join(""));
+      return "validate";
+    }
   }
   io.out(`validate: ok${o.strict ? " (strict)" : ""}\n`);
 
@@ -104,6 +105,17 @@ async function gateSteps(root: string, o: GateOpts, io: Io, ran: Step[]): Promis
   }
   io.out("spec-length: ok\n");
   return null;
+}
+
+/** REQ-CLI-004 the ERROR findings of the native validator that the baseline does not hold, for the gate without --strict. */
+async function validateErrors(root: string): Promise<import("../check/check.ts").Finding[]> {
+  const { invalidSpecFindings } = await import("../validate/findings.ts");
+  const { validateRepo } = await import("../validate/run.ts");
+  const { applyBaseline } = await import("../baseline/baseline.ts");
+  const errors = new Set<string>();
+  for (const item of validateRepo(root, false)) for (const i of item.issues) if (i.level === "ERROR") errors.add(`${item.type}/${item.id}|${i.message.split("\n")[0]!.trim()}`);
+  const found = invalidSpecFindings(root).filter((f) => errors.has(`${f.id}|${f.detail}`));
+  return applyBaseline(root, found, []).findings;
 }
 
 /** REQ-ADOPT-008 the baseline step: skipped, ok, or fail with the new entries (020/D3). */

@@ -11,6 +11,8 @@ afterEach(() => p?.cleanup());
 const TASKS = "openspec/changes/007-m/tasks.md";
 
 function evidence(pr: Project, n: number, fields: (i: number) => Record<string, unknown>): void {
+  // a change with no delta needs skip_specs, or the native validator counts it as debt (073)
+  pr.write("openspec/changes/007-m/.openspec.yaml", "schema: spec-driven\nskip_specs: true\n");
   pr.write(TASKS, "# Tasks\n\n" + Array.from({ length: n }, (_, i) => `- [x] 1.${i + 1} T. [REQ-AAA-001] Verify: \`true\`\n`).join(""));
   for (let i = 0; i < n; i++) {
     pr.write(`.ctx/evidence/007/1.${i + 1}.json`, JSON.stringify({ task: `007/1.${i + 1}`, kind: "command", at: "2026-10-24T10:00:00.000Z", files: {}, reqs: ["REQ-AAA-001"], verify: {}, ...fields(i) }) + "\n");
@@ -108,7 +110,7 @@ describe("stats metrics", () => {
   test("SCN-STAT-004-2 debt is the baseline plus new debt findings", async () => {
     p = new Project();
     p.write(".ctx/baseline.json", JSON.stringify(Array.from({ length: 19 }, (_, i) => `uncovered REQ-OLD-${String(i + 1).padStart(3, "0")}`)) + "\n");
-    p.append("openspec/specs/alpha/spec.md", "\n### Requirement: REQ-AAA-003 New one\nText.\n\n#### Scenario: SCN-AAA-003-1 S\n- a\n\n### Requirement: REQ-AAA-004 New two\nText.\n\n#### Scenario: SCN-AAA-004-1 S\n- a\n");
+    p.append("openspec/specs/alpha/spec.md", "\n### Requirement: REQ-AAA-003 New one\nThe tool SHALL do it.\n\n#### Scenario: SCN-AAA-003-1 S\n- **WHEN** a\n- **THEN** b\n\n### Requirement: REQ-AAA-004 New two\nThe tool SHALL do it.\n\n#### Scenario: SCN-AAA-004-1 S\n- **WHEN** a\n- **THEN** b\n");
     p.write("tests/new.cases.ts", "// SCN-AAA-003-1 SCN-AAA-004-1\n");
     // the base fixture also holds manual evidence for the active task 001/1.1
     p.write(".ctx/evidence/001/1.1.json", p.read(".ctx/evidence/001/1.1.json").replace('"manual"', '"command"'));
