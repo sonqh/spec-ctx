@@ -33,3 +33,7 @@ markdown = ["*.md", "decisions/*.md", "openspec/**/*.md", "docs/**/*.md", "skill
 [cli]
 # In this repository specctx is node dist/cli.js. Printed commands start with this prefix.
 run = "node dist/cli.js"
+
+[loop]
+# This repository writes one git commit per task (ADR-012). init writes "off" for a new project.
+commit = "task"
