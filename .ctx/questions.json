@@ -1349,7 +1349,10 @@
     "asked_at": "2026-11-29T16:52:58.519Z",
     "task": "074-native-archive",
     "text": "archive 074-native-archive?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "rejected",
+    "answer": "PM and architect PASS with changes: fix open-task count and rollback report before archive",
+    "resolved_at": "2026-11-29T16:55:41.560Z"
   }
 ]

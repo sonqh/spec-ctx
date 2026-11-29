@@ -18,9 +18,7 @@ reopened:
 - 074/1.1 stale evidence: openspec/changes/074-native-archive/design.md (at 2026-11-29T16:39:56.214Z)
 - 074/4.1 stale evidence: tests/gov/archive-guidance.test.ts (at 2026-11-29T16:48:50.912Z)
 open_questions:
-- Q135 archive 074-native-archive? (task 074-native-archive, 2026-11-29)
 resolved:
-- Q125 archive 071-one-evidence-file? (task 071-one-evidence-file, 2026-11-29) answer: approved by the owner in session, 2026-11-29
 - Q126 plan ready for 072-verify-oracle. Approve to start the tasks? (task 072-verify-oracle, 2026-11-29) answer: Approve, start tasks
 - Q127 archive 072-verify-oracle? (task 072-verify-oracle, 2026-11-29) answer: Approve archive
 - Q128 plan ready for 073-native-validate. Approve to start the tasks? (task 073-native-validate, 2026-11-29) answer: plan revised after PM and architect FAIL
@@ -30,6 +28,7 @@ resolved:
 - Q132 archive 073-native-validate? (task 073-native-validate, 2026-11-29) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS after round 3, ci:local 14/14
 - Q133 plan ready for 074-native-archive. Approve to start the tasks? (task 074-native-archive, 2026-11-29) answer: round 1: architect FAIL (rebuilt specs not validated; replay oracle accepts old OpenSpec bytes), PM PASS with wording fixes
 - Q134 plan ready for 074-native-archive. Approve to start the tasks? (task 074-native-archive, 2026-11-29) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS round 2, gate --strict exit 0
-- and 124 more in .ctx/questions.json
+- Q135 archive 074-native-archive? (task 074-native-archive, 2026-11-29) answer: PM and architect PASS with changes: fix open-task count and rollback report before archive
+- and 125 more in .ctx/questions.json
 next: no open task
 evidence: 10 task(s), 10 command, 0 manual
