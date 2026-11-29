@@ -1,41 +1,14 @@
 // REQ-LOOP-011 REQ-STAT-005 REQ-CLI-009 REQ-CLI-004 specctx gate: check, the baseline against the merge base, both linters, openspec validate, spec length. Stops at the first failure.
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import type { Io } from "../main.ts";
 import { childEnv } from "../util/env.ts";
-import { anyMatch, globRe } from "../util/glob.ts";
-import { cmpStr } from "../util/pystr.ts";
 
-const SKIP = new Set(["node_modules", ".git", ".ctx", "dist", "build"]);
-
-export function markdownFiles(root: string, globs: string): string[] {
-  const res = globs.split(/\s+/).filter(Boolean).map(globRe);
-  const out: string[] = [];
-  const walk = (abs: string, rel: string): void => {
-    let names: string[];
-    try {
-      names = readdirSync(abs).sort(cmpStr);
-    } catch {
-      return;
-    }
-    for (const n of names) {
-      const p = join(abs, n);
-      const r = rel ? `${rel}/${n}` : n;
-      let dir = false;
-      try {
-        dir = statSync(p).isDirectory();
-      } catch {
-        continue;
-      }
-      if (dir) {
-        if (!SKIP.has(n)) walk(p, r);
-      } else if (anyMatch(res, r)) out.push(r);
-    }
-  };
-  walk(root, "");
-  return out;
-}
+// REQ-CHK-012 the walk and the length rule moved out, so check reads them with no import of the gate (069/D6)
+export { markdownFiles } from "../util/markdown.ts";
+export { MAX_REQUIREMENT_CHARS, longRequirements, requirementText } from "../check/length.ts";
+import { longRequirements } from "../check/length.ts";
 
 export interface GateOpts {
   strict: boolean;
@@ -150,72 +123,6 @@ async function baselineStep(root: string, o: GateOpts): Promise<{ ok: boolean; t
     ok: false,
     text: `baseline: fail, ${fresh.length} new entr${fresh.length === 1 ? "y" : "ies"}\n` + shown.map((l) => l + "\n").join("") + (more ? `... ${more} more line(s)\n` : ""),
   };
-}
-
-// REQ-CLI-005 the limit strict validate applies to a requirement after archive
-export const MAX_REQUIREMENT_CHARS = 500;
-
-/** Lines inside a fenced code block, fence lines included. Same rule as OpenSpec. */
-function fenceMask(lines: string[]): boolean[] {
-  const mask = new Array<boolean>(lines.length).fill(false);
-  let open: { ch: string; len: number } | null = null;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    if (!open) {
-      const m = /^\s*(`{3,}|~{3,})/.exec(line);
-      if (m) {
-        open = { ch: m[1]![0]!, len: m[1]!.length };
-        mask[i] = true;
-      }
-      continue;
-    }
-    mask[i] = true;
-    const c = /^\s*(`{3,}|~{3,})\s*$/.exec(line);
-    if (c && c[1]![0] === open.ch && c[1]!.length >= open.len) open = null;
-  }
-  return mask;
-}
-
-/**
- * The requirement text as OpenSpec counts it: the trimmed, non-blank lines after the header,
- * up to the first header line, joined with a newline. Metadata lines count only when nothing else is there.
- */
-export function requirementText(body: string[]): string {
-  const mask = fenceMask(body);
-  const text: string[] = [];
-  const meta: string[] = [];
-  for (let i = 0; i < body.length; i++) {
-    if (mask[i]) continue;
-    if (/^#{1,6}\s/.test(body[i]!)) break;
-    const t = body[i]!.trim();
-    if (!t) continue;
-    if (/^\*\*[^*]+\*\*:/.test(t)) meta.push(t);
-    else text.push(t);
-  }
-  return (text.length ? text : meta).join("\n");
-}
-
-/** Every requirement over the limit in openspec/changes/<active>/specs/** /spec.md. */
-export function longRequirements(root: string): { id: string; chars: number; file: string }[] {
-  const out: { id: string; chars: number; file: string }[] = [];
-  const changes = join(root, "openspec", "changes");
-  if (!existsSync(changes)) return out;
-  for (const c of readdirSync(changes).sort(cmpStr)) {
-    if (c === "archive" || !statSync(join(changes, c)).isDirectory()) continue;
-    for (const rel of markdownFiles(join(changes, c), "specs/**/spec.md")) {
-      const lines = readFileSync(join(changes, c, rel), "utf8").split(/\r?\n/);
-      const mask = fenceMask(lines);
-      for (let i = 0; i < lines.length; i++) {
-        const h = mask[i] ? null : /^###\s+Requirement:\s*(.*)$/.exec(lines[i]!);
-        if (!h) continue;
-        let end = i + 1;
-        while (end < lines.length && (mask[end] || !/^#{1,3}\s/.test(lines[end]!))) end++;
-        const chars = requirementText(lines.slice(i + 1, end)).length; // UTF-16 units, as OpenSpec counts
-        if (chars > MAX_REQUIREMENT_CHARS) out.push({ id: h[1]!.trim().split(/\s+/)[0]!, chars, file: `openspec/changes/${c}/${rel}` });
-      }
-    }
-  }
-  return out;
 }
 
 export interface RerunOpts {

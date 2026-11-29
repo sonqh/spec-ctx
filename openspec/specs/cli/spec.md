@@ -67,7 +67,7 @@ Refs: REQ-CLI-004
 
 #### Scenario: SCN-CLI-005-1 Long requirement caught
 - **WHEN** an active delta has a requirement of 535 characters
-- **THEN** `gate --strict` prints `spec-length: fail <ID> 535 chars` and exits 1
+- **THEN** `gate` prints `spec-length: fail <ID> 535 chars` and exits 1, and `gate --strict` stops at the `check` step with a `spec-length` finding
 
 #### Scenario: SCN-CLI-005-2 Short requirements pass
 - **WHEN** every active delta requirement is at most 500 characters
@@ -222,3 +222,12 @@ Refs: REQ-CLI-007, REQ-LOOP-001
 #### Scenario: SCN-CLI-010-5 New print cannot skip the function
 - **WHEN** a source file outside the help text, the lint usage text, and the two report texts holds `specctx ` followed by a word in a string
 - **THEN** the source test fails and names the file and line
+
+### Requirement: REQ-CLI-011 Gate names the skipped lint rule
+The summary of `help gate` and the gate section of `docs/reference.md` SHALL say that the lint step of `gate` skips the rule `ste:synonym-rotation`.
+
+Refs: REQ-CLI-004, REQ-ADOPT-007
+
+#### Scenario: SCN-CLI-011-1 Help names the skip
+- **WHEN** `specctx help gate` runs
+- **THEN** the output holds `synonym-rotation`

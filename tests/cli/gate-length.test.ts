@@ -1,4 +1,4 @@
-// Covers: REQ-CLI-005
+// Covers: REQ-CLI-005, REQ-CHK-012
 import { afterEach, describe, expect, test } from "vitest";
 import { requirementText } from "../../src/cli/gate.ts";
 import { Project } from "../helpers.ts";
@@ -22,9 +22,15 @@ describe("gate spec length", () => {
     p = new Project();
     p.write(DELTA, delta(535));
     process.env.SPECCTX_OPENSPEC = "true";
-    const r = await p.run("gate", "--strict", "--markdown", "decisions/*.md");
-    expect(r.out).toContain("validate: ok (strict)\nspec-length: fail REQ-AAA-009 535 chars\n");
+    const r = await p.run("gate", "--markdown", "decisions/*.md");
+    expect(r.out).toContain("validate: ok\nspec-length: fail REQ-AAA-009 535 chars\n");
     expect(r.code).toBe(1);
+    // REQ-CHK-012 the strict gate stops at check, which reports the same requirement (069/D6)
+    const s = await p.run("gate", "--strict", "--markdown", "decisions/*.md");
+    expect(s.code).toBe(1);
+    expect(s.out).toContain("check: fail");
+    expect(s.out).toContain("spec-length  REQ-AAA-009  535 chars (limit 500)");
+    expect(s.out).not.toContain("validate:");
   });
 
   test("SCN-CLI-005-2 requirements of at most 500 characters pass", async () => {

@@ -1,8 +1,8 @@
 // Covers: REQ-GOV-001, REQ-GOV-003, REQ-DIST-003, REQ-DIST-007, REQ-QRY-020
 import { afterEach, describe, expect, test } from "vitest";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { Project, REPO } from "../helpers.ts";
 
 let p: Project;
@@ -10,12 +10,33 @@ afterEach(() => p?.cleanup());
 
 describe("spec governance", () => {
   /** A copy of this repository in a temp project, for check --strict. */
+  function evidenceFiles(): string[] {
+    const dir = join(REPO, ".ctx/evidence");
+    const out = new Set<string>();
+    if (!existsSync(dir)) return [];
+    for (const c of readdirSync(dir)) {
+      if (!statSync(join(dir, c)).isDirectory()) continue;
+      for (const n of readdirSync(join(dir, c))) {
+        if (!n.endsWith(".json")) continue;
+        const files = (JSON.parse(readFileSync(join(dir, c, n), "utf8")) as { files?: Record<string, string> }).files ?? {};
+        for (const f of Object.keys(files)) if (existsSync(join(REPO, f))) out.add(f);
+      }
+    }
+    return [...out].sort();
+  }
+
   function copyRepo(): Project {
     const pr = new Project(null);
     // files that evidence names (docs, CHANGELOG.md, and README.md, which task 4.1 names) must exist, or their digests read as stale
     for (const d of ["openspec", "decisions", "src", "docs", "spec-ctx.toml", "CHANGELOG.md", "README.md"]) cpSync(join(REPO, d), pr.path(d), { recursive: true });
     if (existsSync(join(REPO, ".ctx/evidence"))) cpSync(join(REPO, ".ctx/evidence"), pr.path(".ctx/evidence"), { recursive: true });
     cpSync(join(REPO, "tests"), pr.path("tests"), { recursive: true, filter: (s) => !s.includes("/tests/fixtures") });
+    // any other file that evidence names, such as a help golden or package.json, must exist too, or its digest reads as stale (069)
+    for (const f of evidenceFiles()) {
+      if (existsSync(pr.path(f))) continue;
+      mkdirSync(dirname(pr.path(f)), { recursive: true });
+      cpSync(join(REPO, f), pr.path(f));
+    }
     return pr;
   }
 

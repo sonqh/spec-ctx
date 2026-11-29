@@ -21,6 +21,16 @@ export interface StatusReport {
   open_questions: string[];
 }
 
+/** REQ-HND-003 the current task from .ctx/current.json, which task start writes, as next reads it (069/D3). */
+function startedTask(root: string): string | null {
+  try {
+    const v = JSON.parse(readFileSync(join(root, ".ctx/current.json"), "utf8")) as { task?: unknown };
+    return typeof v.task === "string" && v.task !== "" ? v.task : null;
+  } catch {
+    return null;
+  }
+}
+
 /** REQ-HND-003 the current task from the handoff file. */
 function handoffCurrent(root: string): string | null {
   const p = join(root, HANDOFF_PATH);
@@ -70,7 +80,7 @@ export function statusReport(root: string, entries: Entry[]): StatusReport {
     last_archived: last ? last.replace(/^\d{4}-\d{2}-\d{2}-/, "") : null,
     uncovered: uncovered.length,
     handoff,
-    current: handoff ? handoffCurrent(root) : null,
+    current: startedTask(root) ?? (handoff ? handoffCurrent(root) : null),
     open_questions: openQuestions(root),
   };
 }
@@ -86,9 +96,10 @@ export function statusLines(r: StatusReport, next: string | null): string[] {
     if (r.last_archived !== null) out.push(`last archived: ${r.last_archived}`);
   }
   out.push(`uncovered active REQs in main: ${r.uncovered}`);
+  if (r.handoff) out.push(`handoff: ${HANDOFF_PATH} (read it first)`);
+  // REQ-HND-003 the current task shows with or without a handoff file
+  if (r.current !== null) out.push(`current: ${r.current}`);
   if (r.handoff) {
-    out.push(`handoff: ${HANDOFF_PATH} (read it first)`);
-    if (r.current !== null) out.push(`current: ${r.current}`);
     out.push(`open_questions: ${r.open_questions.length}`);
     // with no active change the questions are the agenda, so status prints them
     if (!r.changes.length) for (const q of r.open_questions) out.push(`- ${q}`);

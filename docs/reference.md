@@ -25,7 +25,7 @@ Install the skill alone with `npx skills add sonqh/spec-ctx` or `specctx init --
 - It adds the spec-ctx `rules` and `operations` to `openspec/config.yaml`. Upstream OpenSpec injects the rules into every artifact instruction.
 - It installs the `specctx-run` skill and its three aliases into `.claude/skills/` and `.agents/skills/`.
 - It pins the OpenSpec version it finds in `[gate] openspec`.
-- It adds four lines to `.gitignore`: `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, and `.ctx/gate-log.jsonl`. The rest of `.ctx/` is meant for git, `questions.json` included.
+- It adds four lines to `.gitignore`: `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, and `.ctx/gate-log.jsonl`. The rest of `.ctx/` is meant for git, `questions.json` included. `.ctx/local/` holds the run journal and `verify.log`, and its own `.gitignore` keeps it out of git.
 
 ## Two paths
 
@@ -165,26 +165,26 @@ A task reaches the same delta entries and the design decisions that its line nam
 | Command | Use |
 | --- | --- |
 | `build` | Write `.ctx/index.json`. Every other command rebuilds a stale index first. |
-| `status` | Active changes with task counts, the current task, and open questions. |
+| `status` | Active changes with task counts, the current task, and open questions. The current task comes from `.ctx/current.json`, which `task start` writes, as in `next`. |
 | `next` | The next action of the loop from the files on disk: `plan`, `cite`, `start`, `work`, `fix`, `repair`, `gate`, `archive`, `ask`, or `stop`. `--json` prints one object. Flag: `--change`. |
 | `query <term...>` | Entries that hold every term. Flags: `--kind`, `--change`, `--limit`, `--all`. |
 | `context <task\|ID\|path\|change>` | The spec text, code lines, and test lines that relate to one input, in a budget. `task start` prints the same answer. Flags: `--budget`, `--depth`. |
 | `related <ID\|path\|change>` | Linked entries with the reason for each link. A file path or a change works too. Flags: `--depth`, `--all`. |
 | `impact <path>` | The requirements that a file touches, the tasks that cite them with their state, and the `Verify:` commands as a plan. Flags: `--archived`, `--all`. |
 | `bundle <ID\|path\|change...>` | The answer of `context` for several inputs. Flags: `--budget`, `--depth`, `--all`, `--block`. |
-| `check` | ID and link integrity. `--strict` adds test coverage and evidence. For an active change, the coverage rules start when the change has a task and no open task. While a task is open, or when the change has no task, `--strict` prints `deferred: <change>  <n> untested delta items, <k> open tasks` for the delta items that have no test yet. A count of 1 is singular. `--strict --json` holds the same in a `deferred` array. A clean result with a `deferred:` line does not show that the tests are complete. A change with no task shows `0 open tasks`. `retitle-needs-renamed` names a retitled delta header that needs a RENAMED pair before `openspec archive`. `--strict` reports `delta-without-purpose` for a delta of a new capability with no `## Purpose` text, because `openspec archive` copies that section into the new main spec. `check` and `check --strict` warn `placeholder-purpose` for a main spec whose Purpose starts with `TBD` or `TODO`. |
+| `check` | ID and link integrity. `--strict` adds test coverage and evidence. For an active change, the coverage rules start when the change has a task and no open task. While a task is open, or when the change has no task, `--strict` prints `deferred: <change>  <n> untested delta items, <k> open tasks` for the delta items that have no test yet. A count of 1 is singular. `--strict --json` holds the same in a `deferred` array. A clean result with a `deferred:` line does not show that the tests are complete. A change with no task shows `0 open tasks`. `retitle-needs-renamed` names a retitled delta header that needs a RENAMED pair before `openspec archive`. `--strict` reports `delta-without-purpose` for a delta of a new capability with no `## Purpose` text, because `openspec archive` copies that section into the new main spec. `check` and `check --strict` warn `placeholder-purpose` for a main spec whose Purpose starts with `TBD` or `TODO`. `--strict` reports `spec-length` for a delta requirement over 500 characters, at the line of its header, with the count and the limit. |
 | `id new`, `id retire` | Allocate and retire IDs. |
-| `task next`, `start`, `verify`, `done`, `reopen` | The task state machine. |
+| `task next`, `start`, `verify`, `done`, `reopen` | The task state machine. `task done` writes the full output of each Verify run to `.ctx/local/verify.log`. After a failure it prints the last 20 lines and `full output: .ctx/local/verify.log`. `task verify` writes no log. |
 | `handoff write`, `ask`, `resolve` | The session handoff and its open questions in `.ctx/questions.json`. A plan or archive question needs `--approve` or `--reject`, and a rejection keeps the stop. |
 | `init` | Config file, ID templates and rules, and skills. Flags: `--schema`, `--skills`, `--all`, `--force`. |
 | `adopt` | IDs for a project without them. `--dry-run` writes nothing. |
 | `baseline write`, `prune` | The debt ratchet in `.ctx/baseline.json`. |
-| `gate` | `check`, the baseline against the merge base, both markdown linters, `openspec validate`, and the 500 character length check on active deltas. |
+| `gate` | `check`, the baseline against the merge base, both markdown linters, `openspec validate`, and the 500 character length check on active deltas. The lint step skips the rule `synonym-rotation` of `lint ste`, so a file that fails `lint ste` on that rule alone still passes the gate. |
 | `lint tells`, `lint ste` | The two markdown linters. Flags: `--baseline`, `--disable`, `--json`, `--selftest`. |
 | `stats` | The metrics of this repository. `--write` saves them to `docs/metrics/`. A second write on the same day keeps the old change rows and the gate rows, adds rows for new changes, and recomputes the total. It also sets the path and the total row under `## Measured` in `README.md`, when that section has both. |
 | `help <command>` | The page of one command. `specctx <command> --help` prints the same page. |
 
-Every command takes `--root <path>` and `--json`. A task ID takes the change key, such as `008/1.1` or `add-mfa/1.1`, or the full folder name. Outside an OpenSpec project every command but `init` exits 2.
+Every command takes `--root <path>` and `--json`. A task ID takes the change key, such as `008/1.1` or `add-mfa/1.1`, or the full folder name. A number without a key, such as `1.1`, works when one active change holds that task. Outside an OpenSpec project every command but `init` exits 2.
 
 Exit codes:
 
@@ -247,7 +247,7 @@ Two environment variables change the engine:
 
 ## Markdown linters
 
-`specctx lint tells` and `specctx lint ste` replace `scripts/tells-lint.py` and `scripts/ste-lint.py` from the ste-humanize skill. They take the same flags and give the same output and exit codes. They need Node only.
+`specctx lint tells` and `specctx lint ste` replace `scripts/tells-lint.py` and `scripts/ste-lint.py` from the ste-humanize skill. They take the same flags and give the same output and exit codes as the scripts at one commit of ste-humanize-skill. `ORACLE_SHA` in `tests/lint/parity.sh` names that commit, `60bc25a`. Later versions of the skill added rules that the port does not hold, such as the three advisory shape rules `long-paragraph`, `inline-list`, and `buried-sequence`. So the two tools can give different advisory findings for one file. The exit codes still match, because those rules are advisory. They need Node only.
 
 ```bash
 # before

@@ -13,6 +13,10 @@ import { runCommand } from "../runcmd.ts";
 /** REQ-CLI-010 a command to print, with the run prefix of the config (043/D1). */
 const rc = (c: Ctx, args: string): string => runCommand(c.cfg.cli.run, args);
 
+/** REQ-TASK-011 the full output of the last Verify run of task done */
+const VERIFY_LOG_NAME = "verify.log";
+const VERIFY_LOG = `.ctx/local/${VERIFY_LOG_NAME}`;
+
 export interface Ctx {
   root: string;
   cfg: Config;
@@ -160,6 +164,17 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       }
       const r = await runVerify(t.verify.command, dir, c.cfg.verify.timeout_s);
       const outTail = tail(r.output);
+      // REQ-TASK-011 task done keeps the full output of the last run in .ctx/local/, which git never sees. task verify writes nothing.
+      let log: string | null = null;
+      if (!dry) {
+        const { ensureLocalDir } = await import("../journal/journal.ts");
+        try {
+          writeFileSync(join(ensureLocalDir(c.root), VERIFY_LOG_NAME), r.output);
+          log = VERIFY_LOG;
+        } catch {
+          // like the journal, a log that cannot be written never stops task done
+        }
+      }
       if (dry) {
         if (c.json) print(c, { command: t.verify.command, exit: r.exit, tail: outTail, timed_out: r.timedOut });
         else c.io.out(`${outTail ? outTail + "\n" : ""}exit ${r.timedOut ? "timeout" : r.exit}\n`);
@@ -170,6 +185,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         // REQ-LOOP-002 the fail file is the retry record. At the cap, one question stops the loop (024/D4, 024/D5).
         const { writeFail, openQuestionFor, capQuestion, blockedLine } = await import("../loop/fails.ts");
         const { addQuestion } = await import("../handoff/questions.ts");
+        // REQ-HND-002 an old handoff.md keeps its questions when the cap question is the first write (069/D4)
+        (await import("../handoff/handoff.ts")).ensureMigrated(c.root);
         // REQ-TASK-008 the fail file and the cap question hold no machine path. The printed tail stays as it is (056/D5).
         const { redactPaths } = await import("../util/redact.ts");
         const kept = redactPaths(outTail, c.root);
@@ -178,8 +195,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         if (question === null && fail.file.attempt >= c.cfg.loop.max_attempts) {
           question = addQuestion(c.root, t.id, capQuestion(t.id, fail.file.attempt, kept), "cap").n;
         }
-        if (c.json) print(c, { attempt: fail.file.attempt, command: t.verify.command, error: msg, exit: r.exit, fail: fail.rel, question, tail: outTail, task: t.id });
-        else c.io.out(outTail ? outTail + "\n" : "");
+        if (c.json) print(c, { attempt: fail.file.attempt, command: t.verify.command, error: msg, exit: r.exit, fail: fail.rel, log, question, tail: outTail, task: t.id });
+        else c.io.out((outTail ? outTail + "\n" : "") + (log ? `full output: ${log}\n` : ""));
         // REQ-VER-003 a timeout keeps its own line on stderr
         if (r.timedOut) c.io.err(`specctx: ${msg}. Task ${t.id} stays open.\n`);
         // REQ-TASK-003 the refusal is the last line of the output. REQ-CLI-008 it is red on a TTY.
@@ -246,7 +263,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       if (plan && c.p.flags.change === undefined) throw new UsageExit("--plan needs --change");
       const h = ask(c.root, entries, c.p.positional.join(" "), c.p.flags.change as string | undefined, plan);
       if (c.json) print(c, { open_questions: h.open_questions });
-      else c.io.out(`open question ${h.asked ?? h.open_questions.length} added\n`);
+      else c.io.out(`${h.migrated ? `migrated ${h.migrated} question(s) to .ctx/questions.json\n` : ""}open question ${h.asked ?? h.open_questions.length} added\n`);
       return 0;
     }
     case "handoff resolve": {

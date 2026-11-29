@@ -139,6 +139,35 @@ describe("handoff", () => {
     expect(JSON.parse(p.read(".ctx/questions.json"))).toHaveLength(12);
   });
 
+  test("SCN-HND-002-5 handoff ask before the first handoff write keeps the old questions", async () => {
+    p = setup();
+    const old = [
+      "# Handoff", "change: 002-t", "current: none", "base: none", "as_of: none", "done:", "reopened:", "open_questions:",
+      "resolved:",
+      "- One? (task none, 2026-10-20) answer: a",
+      "- Two? (task none, 2026-10-21) answer: b",
+      "- Three? (task none, 2026-10-22) answer: c",
+      "next: x", "evidence: x", "",
+    ].join("\n");
+    p.write(".ctx/handoff.md", old);
+    const r = await p.run("handoff", "ask", "new?");
+    expect(r.code, r.err).toBe(0);
+    expect(r.out).toBe("migrated 3 question(s) to .ctx/questions.json\nopen question 4 added\n");
+    const qs = JSON.parse(p.read(".ctx/questions.json"));
+    expect(qs.map((q: { text: string; status: string }) => [q.text, q.status])).toEqual([["One?", "resolved"], ["Two?", "resolved"], ["Three?", "resolved"], ["new?", "open"]]);
+    const w = await p.run("handoff", "write");
+    expect(w.out).toBe("wrote .ctx/handoff.md\n");
+    expect(p.read(".ctx/handoff.md")).toContain("resolved:\n- Q1 One? (task none, 2026-10-20) answer: a\n- Q2 Two?");
+  });
+
+  test("handoff resolve and the cap question migrate first too", async () => {
+    p = setup();
+    p.write(".ctx/handoff.md", ["# Handoff", "change: 002-t", "current: none", "base: none", "as_of: none", "done:", "reopened:", "open_questions:", "- Old? (task none, 2026-10-20)", "resolved:", "next: x", "evidence: x", ""].join("\n"));
+    const r = await p.run("handoff", "resolve", "1", "yes");
+    expect(r.code, r.err).toBe(0);
+    expect(JSON.parse(p.read(".ctx/questions.json"))[0]).toMatchObject({ n: 1, text: "Old?", status: "resolved", answer: "yes" });
+  });
+
   test("SCN-HND-002-4 handoff write migrates the questions of an old handoff.md once (022/D8)", async () => {
     p = setup();
     await p.run("task", "done", "002/3.1");
@@ -194,6 +223,20 @@ describe("handoff", () => {
     await p.run("handoff", "write");
     const h = p.read(".ctx/handoff.md");
     expect(h).toMatch(/open_questions:\n- Q1 first\? \(task none, \S+\)\n- Q2 second\? \(task none, \S+\)\n/);
+  });
+
+  test("SCN-HND-003-2 status reads the current task from current.json, with or without a handoff", async () => {
+    p = setup();
+    await p.run("handoff", "write");
+    expect(p.read(".ctx/handoff.md")).toContain("current: none\n");
+    expect((await p.run("task", "start", "002/3.1")).code).toBe(0);
+    expect((await p.run("status")).out).toContain("current: 002/3.1\n");
+    const { rmSync } = await import("node:fs");
+    rmSync(p.path(".ctx/handoff.md"));
+    const r = await p.run("status");
+    expect(r.out).toContain("current: 002/3.1\n");
+    expect(r.out).not.toContain("handoff:");
+    expect(JSON.parse((await p.run("status", "--json")).out).current).toBe("002/3.1");
   });
 
   test("SCN-HND-003-1 status prints the current task and the question count", async () => {

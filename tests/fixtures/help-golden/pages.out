@@ -168,7 +168,7 @@ Example:
   `specctx check --strict`
 
 == gate
-specctx gate: Run `check`, the baseline against the merge base of [gate] base, the markdown linters, `openspec validate` with the command in [gate] openspec, and the length check. Stop at the first failure.
+specctx gate: Run `check`, the baseline against the merge base of [gate] base, the markdown linters, `openspec validate` with the command in [gate] openspec, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. Stop at the first failure.
 
 Usage:
   `specctx gate [flags]`

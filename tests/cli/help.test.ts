@@ -1,4 +1,4 @@
-// Covers: REQ-CLI-001, REQ-CLI-006
+// Covers: REQ-CLI-001, REQ-CLI-006, REQ-CLI-011
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -126,6 +126,17 @@ describe("per command help", () => {
       const h = await p.run("help", "frobnicate");
       expect(h.code).toBe(2);
       expect(h.err).toContain("commands: ");
+    } finally {
+      p.cleanup();
+    }
+  });
+
+  test("SCN-CLI-011-1 help gate names the skipped lint rule", async () => {
+    const p = new Project(null);
+    try {
+      const r = await p.run("help", "gate");
+      expect(r.code).toBe(0);
+      expect(r.out.replace(/\s+/g, " ")).toContain("The lint step skips the rule `synonym-rotation` of `lint ste`.");
     } finally {
       p.cleanup();
     }

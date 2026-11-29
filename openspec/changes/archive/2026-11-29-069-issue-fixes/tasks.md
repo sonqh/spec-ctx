@@ -1,0 +1,19 @@
+## 1. Loop fixes
+
+- [x] 1.1 Write `tests/tasks/verify-log.test.ts` first for SCN-TASK-011-1, SCN-TASK-011-2, and SCN-TASK-011-3 with a temp project. In `src/journal/journal.ts`, export the helper that makes `.ctx/local/` and its ignore file. In `src/cli/workflow.ts`, `task done` writes `r.output` to `.ctx/local/verify.log` after each run, also on a timeout. On a failure or a timeout print `full output: .ctx/local/verify.log` after the tail and before the refusal line, and add `log` to the JSON. `task verify` writes no log. [REQ-TASK-011] Verify: `bun run build && bun test tests/tasks tests/verify tests/loop tests/journal && bun run typecheck`
+- [x] 1.2 Write `tests/tasks/short-id.test.ts` first for SCN-TASK-012-1 and SCN-TASK-012-2, plus three matches and `task reopen 1.1`. In `findTask` of `src/tasks/tasks.ts`, resolve an ID without `/` to the one active task that ends with `/<id>`. Two or more matches exit 2 with `no task <id>. Did you mean <a> or <b>?`. [REQ-TASK-012] Verify: `bun run build && bun test tests/tasks tests/index tests/query && bun run typecheck`
+
+## 2. Handoff and status
+
+- [x] 2.1 Add SCN-HND-002-5 to `tests/handoff/handoff.test.ts`. Export `ensureMigrated` from `src/handoff/handoff.ts` and call it first in `askQuestion` and `resolve`. Print the `migrated` line in `handoff ask`. Call it in `task done` before it adds a cap question. [REQ-HND-002] Verify: `bun run build && bun test tests/handoff tests/loop tests/tasks && bun run typecheck`
+- [x] 2.2 Add SCN-HND-003-2 to `tests/handoff/handoff.test.ts`, with and without `handoff.md`. In `src/cli/status.ts`, read `current` from `.ctx/current.json` first, then from the handoff, and print the `current:` line outside the handoff block. [REQ-HND-003] Verify: `bun run build && bun test tests/handoff tests/cli && bun run typecheck`
+
+## 3. Check and gate
+
+- [x] 3.1 Write `tests/check/spec-length.test.ts` first for SCN-CHK-012-1 and SCN-CHK-012-2. Move `longRequirements` from `src/cli/gate.ts` to `src/check/length.ts` with the line of the header. Add the `spec-length` rule to `check --strict` with a hint. Change the gate test of SCN-CLI-005-1 to plain `gate`, and assert that `gate --strict` stops at `check`. [REQ-CHK-012, REQ-CLI-005] Verify: `bun run build && bun test tests/check tests/gate tests/cli && bun run typecheck && bash tests/parity/run.sh`
+- [x] 3.2 Add one sentence on the skip of `ste:synonym-rotation` to the summary of `gate` in `src/cli/help.ts`. Add a test for SCN-CLI-011-1 to `tests/cli/help.test.ts` that also asserts the summary passes `lint ste --baseline 0`. Record the help golden with `SPECCTX_HELP_RECORD=1 bun test tests/cli/help.test.ts`. The golden diff is the gate summary only. [REQ-CLI-011, REQ-CLI-006] Verify: `bun run build && bun test tests/cli && node dist/cli.js help gate | grep -q synonym-rotation`
+
+## 4. Package and docs
+
+- [x] 4.1 Add `"spec-ctx": "dist/cli.js"` to `bin` in `package.json`. Add `tests/gov/bin.test.ts` for SCN-DIST-019-1. It reads `bin` and runs `node <path> --version` for each name. [REQ-DIST-019] Verify: `bun run build && bun test tests/gov && npm pack --dry-run 2>&1 | grep -q dist/cli.js`
+- [x] 4.2 In `docs/reference.md`, name the gate skip of `ste:synonym-rotation` and name `ORACLE_SHA` of `tests/lint/parity.sh` as the commit of ste-humanize-skill that the lint port matches. Say that the port lacks the shape rules of later skill versions. Add the CHANGELOG entry under `## Unreleased` with the issue numbers. Write `docs/verification/069.md`. [REQ-CLI-011, REQ-LINT-001] Verify: `node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/069.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation CHANGELOG.md docs/reference.md docs/verification/069.md && grep -q ORACLE_SHA docs/reference.md && bun test tests/gov`
