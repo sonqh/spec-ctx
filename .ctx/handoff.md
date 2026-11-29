@@ -6,9 +6,7 @@ as_of: none
 done:
 reopened:
 open_questions:
-- Q133 plan ready for 074-native-archive. Approve to start the tasks? (task 074-native-archive, 2026-11-29)
 resolved:
-- Q123 archive 070-commit-per-task? (task 070-commit-per-task, 2026-11-29) answer: approved by the owner in session, 2026-11-29
 - Q124 plan ready for 071-one-evidence-file. Approve to start the tasks? (task 071-one-evidence-file, 2026-11-29) answer: approved by the owner in session, 2026-11-29
 - Q125 archive 071-one-evidence-file? (task 071-one-evidence-file, 2026-11-29) answer: approved by the owner in session, 2026-11-29
 - Q126 plan ready for 072-verify-oracle. Approve to start the tasks? (task 072-verify-oracle, 2026-11-29) answer: Approve, start tasks
@@ -18,6 +16,7 @@ resolved:
 - Q130 plan ready for 073-native-validate. Approve to start the tasks? (task 073-native-validate, 2026-11-29) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS after the 3.1 Verify fix, gate --strict exit 0
 - Q131 archive 073-native-validate? (task 073-native-validate, 2026-11-29) answer: architect FAIL at archive review: placeholder Purpose dropped when the heading is not exact '## Purpose'; baseline key collides for messages with no requirement name
 - Q132 archive 073-native-validate? (task 073-native-validate, 2026-11-29) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS after round 3, ci:local 14/14
-- and 122 more in .ctx/questions.json
+- Q133 plan ready for 074-native-archive. Approve to start the tasks? (task 074-native-archive, 2026-11-29) answer: round 1: architect FAIL (rebuilt specs not validated; replay oracle accepts old OpenSpec bytes), PM PASS with wording fixes
+- and 123 more in .ctx/questions.json
 next: 074/1.1  Write `scripts/record-replay-goldens.mjs` per D2, D3, and D4, and run its `--record` once. It saves `tests/fixtures/archive-replay/<change>/` with `before`, `delta`, `after`, and `meta.json`. It also saves `tests/fixtures/archive-replay/known-diffs.json`. The script has `--list`, `--record`, `--oracle`, and `--check`. `--list` exits 1 in three cases. The set has under 20 changes. No MODIFIED, REMOVED, RENAMED, or new capability case exists. The total passes 4 MB.
 evidence: 0 task(s), 0 command, 0 manual
