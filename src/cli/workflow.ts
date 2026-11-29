@@ -135,8 +135,9 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         const rel = writeEvidence(c.root, t, tf, { command: null, exit: null, stdout_sha256: null, stderr_tail: "" }, "manual", manual.trim());
         if (!t.done) setBox(c.root, t, true);
         clearCurrent(c.root, t.id);
-        if (c.json) print(c, { evidence: rel, kind: "manual", task: t.id });
-        else c.io.out(paint("ok", `done ${t.id} (manual). Evidence: ${rel}\n`, c.io.tty));
+        const commit = await taskCommit(c, t, rel, tf);
+        if (c.json) print(c, { ...(commit ? { commit: commit.sha } : {}), evidence: rel, kind: "manual", task: t.id });
+        else c.io.out(paint("ok", `done ${t.id} (manual). Evidence: ${rel}\n`, c.io.tty) + (commit?.line ?? ""));
         return 0;
       }
       // REQ-TASK-003 a ticked task with evidence is done. One without evidence gets the repair run (019/D2).
@@ -225,8 +226,9 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       for (const q of readQuestions(c.root)) {
         if (isCapQuestion(q, t.id)) resolveQuestion(c.root, q.n, "Verify passed. Resolved by task done.");
       }
-      if (c.json) print(c, { evidence: rel, kind: "command", task: t.id });
-      else c.io.out(paint("ok", `done ${t.id}. Evidence: ${rel}\n`, c.io.tty)); // REQ-CLI-008
+      const commit = await taskCommit(c, t, rel, tf);
+      if (c.json) print(c, { ...(commit ? { commit: commit.sha } : {}), evidence: rel, kind: "command", task: t.id });
+      else c.io.out(paint("ok", `done ${t.id}. Evidence: ${rel}\n`, c.io.tty) + (commit?.line ?? "")); // REQ-CLI-008
       return 0;
     }
     case "task reopen": {
@@ -278,11 +280,89 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       else c.io.out(`resolved question ${n}\n`);
       return 0;
     }
+    case "commit task":
+    case "commit plan":
+    case "commit archive":
+      return commitCommand(c);
   }
   throw new UsageExit(`unknown command: ${c.p.command}`);
 }
 
 /** The current task file, or null when it is absent or damaged. */
+/**
+ * REQ-TASK-013 with [loop] commit = "task", commit the paths of a closed task (070/D5, ADR-012).
+ * Null when the key is off. A failed commit goes to stderr and never undoes the task.
+ */
+async function taskCommit(c: Ctx, t: { id: string; text: string; reqs: string[]; verify: { command: string | null }; entry: { file: string } }, rel: string, ev: { files: Record<string, string>; diff: string[] }): Promise<{ sha: string | null; line: string } | null> {
+  if (c.cfg.loop.commit !== "task") return null;
+  const { commitPaths, taskCommitPaths, taskMessage } = await import("../git/commit.ts");
+  const r = commitPaths(c.root, taskCommitPaths(c.root, ev, rel, t.entry.file), taskMessage(t.id, t.text, t.reqs, t.verify.command));
+  if (r.kind === "committed") return { sha: r.sha, line: `commit: ${r.sha.slice(0, 7)}\n` };
+  if (r.kind === "nothing") return { sha: null, line: "commit: nothing to commit\n" };
+  if (r.kind === "no-git") return { sha: null, line: "commit: skipped (no git repository)\n" };
+  c.io.err(`specctx: commit failed: ${r.error}. Run ${rc(c, `commit task ${t.id}`)} to retry.\n`);
+  return { sha: null, line: "" };
+}
+
+/** REQ-LOOP-020 `commit task <id>`, `commit plan <c>`, and `commit archive <c>` (070/D6, 070/D7, ADR-012). */
+async function commitCommand(c: Ctx): Promise<number> {
+  const what = (c.p.command ?? "").split(" ")[1]!;
+  const input = arg(c, 0, what === "task" ? "a task ID" : "a change");
+  noMore(c, 1);
+  if (c.cfg.loop.commit !== "task") {
+    if (c.json) print(c, { commit: null, off: true });
+    else c.io.out("commit: off\n");
+    return 0;
+  }
+  const g = await import("../git/commit.ts");
+  let paths: string[];
+  let message: string;
+  const leftOut: string[] = [];
+  if (what === "task") {
+    const { findTask, evidenceRel } = await import("../tasks/tasks.ts");
+    const t = findTask(c.root, c.data.entries, input);
+    const rel = evidenceRel(t);
+    if (!t.done || !existsSync(join(c.root, rel))) throw new UsageExit(`task ${t.id} has no evidence. Run ${rc(c, `task done ${t.id}`)} first.`);
+    const ev = JSON.parse(readFileSync(join(c.root, rel), "utf8")) as { files?: Record<string, string>; diff?: string[] };
+    paths = g.taskCommitPaths(c.root, ev, rel, t.entry.file);
+    message = g.taskMessage(t.id, t.text, t.reqs, t.verify.command);
+  } else {
+    const { matchesChange } = await import("../index/scan.ts");
+    const { readdirSync } = await import("node:fs");
+    const dirOf = (base: string): string[] => (existsSync(join(c.root, base)) ? readdirSync(join(c.root, base)) : []);
+    const changed = g.changedPaths(c.root);
+    if (what === "plan") {
+      const folder = dirOf("openspec/changes").find((f) => f !== "archive" && matchesChange(f, input));
+      if (folder === undefined) throw new UsageExit(`no active change ${input}`);
+      const keep = (p: string): boolean => p.startsWith(`openspec/changes/${folder}/`) || p.startsWith("decisions/") || p === ".ctx/handoff.md" || p === ".ctx/questions.json";
+      paths = changed.filter(keep);
+      message = `plan: ${folder}\n`;
+    } else {
+      const strip = (f: string): string => f.replace(/^\d{4}-\d{2}-\d{2}-/, "");
+      const archived = dirOf("openspec/changes/archive").find((f) => matchesChange(strip(f), input));
+      if (archived === undefined) throw new UsageExit(`no archived change ${input}`);
+      const keep = (p: string): boolean => ["openspec/", "decisions/", "docs/", ".ctx/"].some((d) => p.startsWith(d)) || p === "CHANGELOG.md" || p === "README.md";
+      paths = changed.filter(keep);
+      leftOut.push(...changed.filter((p) => !keep(p)));
+      message = `archive: ${strip(archived)}\n`;
+    }
+  }
+  const r = g.commitPaths(c.root, paths, message);
+  const sha = r.kind === "committed" ? r.sha : null;
+  if (c.json) print(c, { commit: sha, left_out: leftOut });
+  else {
+    if (r.kind === "committed") c.io.out(`commit: ${r.sha.slice(0, 7)}\n`);
+    else if (r.kind === "nothing") c.io.out("commit: nothing to commit\n");
+    else if (r.kind === "no-git") c.io.out("commit: skipped (no git repository)\n");
+    for (const p of leftOut) c.io.out(`left out: ${p}\n`);
+  }
+  if (r.kind === "failed") {
+    c.io.err(`specctx: commit failed: ${r.error}\n`);
+    return 1;
+  }
+  return 0;
+}
+
 function readCurrent(root: string): { task?: string; verify?: unknown; base?: { head: string; files: Record<string, string> } } | null {
   const p = join(root, ".ctx/current.json");
   if (!existsSync(p)) return null;

@@ -1,0 +1,108 @@
+// REQ-TASK-013 REQ-LOOP-020 one git commit for one scope of work: a task, a plan, or an archive (ADR-012).
+import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { childEnv, GIT_REPO_VARS } from "../util/env.ts";
+import { cmpStr } from "../util/pystr.ts";
+
+interface GitRun {
+  status: number | null;
+  out: string;
+  err: string;
+}
+
+/** 070/D3 every call takes paths literally, so `:x` is a file name, and the repo variables of a hook stay out. */
+function git(root: string, args: string[], input?: string): GitRun {
+  const env = childEnv();
+  for (const k of GIT_REPO_VARS) delete env[k];
+  const r = spawnSync("git", ["--literal-pathspecs", ...args], { cwd: root, env, input, maxBuffer: 256 * 1024 * 1024 });
+  if (r.error) return { status: null, out: "", err: r.error.message };
+  return { status: r.status, out: r.stdout.toString("utf8"), err: r.stderr.toString("utf8") };
+}
+
+const zlist = (s: string): string[] => s.split("\0").filter(Boolean);
+
+export type CommitResult =
+  | { kind: "committed"; sha: string }
+  | { kind: "nothing" }
+  | { kind: "no-git" }
+  | { kind: "failed"; error: string };
+
+/** true when the root sits in a git work tree */
+export function inGitRepo(root: string): boolean {
+  const r = git(root, ["rev-parse", "--is-inside-work-tree"]);
+  return r.status === 0 && r.out.trim() === "true";
+}
+
+/** 070/D2 the tracked paths under the root that the work tree lost since HEAD. A rename gives its old side here. */
+export function deletedSinceHead(root: string): string[] {
+  const r = git(root, ["diff", "-z", "--name-only", "--relative", "--diff-filter=D", "HEAD", "--", "."]);
+  return r.status === 0 ? zlist(r.out) : [];
+}
+
+/**
+ * 070/D3 commit these paths alone. Untracked paths that exist and that git does not ignore get `git add` first.
+ * A path that is neither tracked nor added drops. Other staged work stays staged, because of `--only`.
+ */
+export function commitPaths(root: string, paths: string[], message: string): CommitResult {
+  if (!inGitRepo(root)) return { kind: "no-git" };
+  const uniq = [...new Set(paths.map((p) => p.replace(/^(\.\/)+/, "")).filter((p) => p && !p.startsWith("../")))].sort(cmpStr);
+  if (uniq.length === 0) return { kind: "nothing" };
+  const untracked = zlist(git(root, ["ls-files", "-z", "-o", "--exclude-standard", "--", ...uniq]).out).filter((p) => existsSync(join(root, p)));
+  if (untracked.length) {
+    const a = git(root, ["add", "--", ...untracked]);
+    if (a.status !== 0) return { kind: "failed", error: firstLine(a.err) };
+  }
+  const tracked = new Set(zlist(git(root, ["ls-files", "-z", "--", ...uniq]).out));
+  const take = uniq.filter((p) => tracked.has(p));
+  if (take.length === 0) return { kind: "nothing" };
+  // nothing changed against HEAD on these paths: git would refuse the commit
+  const head = git(root, ["rev-parse", "--verify", "-q", "HEAD"]);
+  if (head.status === 0 && git(root, ["diff", "--quiet", "HEAD", "--", ...take]).status === 0) return { kind: "nothing" };
+  const c = git(root, ["commit", "-q", "--only", "-F", "-", "--", ...take], message);
+  if (c.status !== 0) return { kind: "failed", error: firstLine(c.err || c.out) || `git commit exited ${c.status}` };
+  const sha = git(root, ["rev-parse", "HEAD"]).out.trim();
+  return { kind: "committed", sha };
+}
+
+function firstLine(s: string): string {
+  return s.split("\n").map((l) => l.trim()).find(Boolean) ?? "";
+}
+
+/** 070/D4 the subject `<task id>: <first sentence of the task text>`, 72 characters in all. */
+export function taskSubject(id: string, text: string): string {
+  const first = text.split(/(?<=\.)\s/)[0]!.trim().replace(/\.$/, "");
+  return cut(`${id}: ${first}`, 72);
+}
+
+export function cut(s: string, n: number): string {
+  return s.length <= n ? s : s.slice(0, n - 3).trimEnd() + "...";
+}
+
+/** 070/D4 the body lines. `git log --grep REQ-X` finds the commits of a requirement. */
+export function taskMessage(id: string, text: string, reqs: readonly string[], verify: string | null): string {
+  const body = [`Refs: ${reqs.length ? reqs.join(", ") : "none"}`];
+  if (verify !== null) body.push(`Verify: ${verify}`);
+  return `${taskSubject(id, text)}\n\n${body.join("\n")}\n`;
+}
+
+/**
+ * 070/D2 the paths of a task: the evidence files and diff, the deleted paths since HEAD, the evidence
+ * file and the reopened copies of the task, and the tasks.md of the change. Fail files are gitignored.
+ */
+export function taskCommitPaths(root: string, ev: { files?: Record<string, string>; diff?: string[] }, evidenceRel: string, tasksFile: string): string[] {
+  const out = new Set<string>([...Object.keys(ev.files ?? {}), ...(ev.diff ?? []), ...deletedSinceHead(root), evidenceRel, tasksFile]);
+  const dir = evidenceRel.slice(0, evidenceRel.lastIndexOf("/"));
+  const base = evidenceRel.slice(dir.length + 1).replace(/\.json$/, "");
+  if (existsSync(join(root, dir))) {
+    for (const n of readdirSync(join(root, dir))) if (n.startsWith(`${base}.reopened-`)) out.add(`${dir}/${n}`);
+  }
+  return [...out].filter((p) => p === evidenceRel || !(p === ".ctx" || p.startsWith(".ctx/")) || p.startsWith(`${dir}/${base}.`));
+}
+
+/** 070/D7 the changed and untracked paths, not ignored, under the root. */
+export function changedPaths(root: string): string[] {
+  const d = git(root, ["diff", "-z", "--name-only", "--relative", "HEAD", "--", "."]);
+  const u = git(root, ["ls-files", "-z", "-o", "--exclude-standard", "--", "."]);
+  return [...new Set([...zlist(d.out), ...zlist(u.out)])].sort(cmpStr);
+}
