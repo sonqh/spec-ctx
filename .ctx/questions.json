@@ -1233,5 +1233,16 @@
     "verdict": "approved",
     "answer": "approved by the owner in session, 2026-11-29",
     "resolved_at": "2026-11-29T10:01:50.149Z"
+  },
+  {
+    "n": 125,
+    "asked_at": "2026-11-29T10:09:07.093Z",
+    "task": "071-one-evidence-file",
+    "text": "archive 071-one-evidence-file?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "approved by the owner in session, 2026-11-29",
+    "resolved_at": "2026-11-29T10:15:48.772Z"
   }
 ]

@@ -104,11 +104,17 @@ Refs: ADR-004
 - **THEN** evidence `files` does not hold `src/a.ts`, and a later edit of `src/a.ts` leaves the task fresh
 
 ### Requirement: REQ-TASK-005 Reopen
-`specctx task reopen <id> "<reason>"` SHALL change `[x]` to `[ ]`, move the evidence file to `.ctx/evidence/<change>/<task>.reopened-<n>.json`, and append the reason to `.ctx/handoff.md` under `reopened`.
+`specctx task reopen <id> "<reason>"` SHALL change `[x]` to `[ ]` and append the reason to `.ctx/handoff.md` under `reopened`. It SHALL write `.ctx/local/reopen/<change>/<task>.json` with the time, the reason, and the `diff` and `reopens` of the old evidence. Then it SHALL delete the evidence file. It SHALL write no `reopened-<n>` file. The next close of the task SHALL add `reopens`, the old list plus `{at, reason}`, to the new evidence and delete the record.
+
+Refs: ADR-004, ADR-012
 
 #### Scenario: SCN-TASK-005-1 Reopen after spec change
 - **WHEN** `task reopen 005/1.1 "REQ-APPLY-002 changed"` runs
-- **THEN** the task is open, the old evidence is kept under the new name, and the handoff lists the reason
+- **THEN** the task is open, `.ctx/evidence/005/1.1.json` and every `1.1.reopened-*` file are absent, the local record holds the reason, and the handoff lists the reason
+
+#### Scenario: SCN-TASK-005-2 Reopens fold into the evidence
+- **WHEN** a done task is reopened with `first` and closed, then reopened with `second` and closed
+- **THEN** its evidence has `reopens` with two entries in order, with the reasons `first` and `second`, and no record of the task stays under `.ctx/local/reopen/`
 
 ### Requirement: REQ-TASK-007 Next command
 `specctx task next --json` SHALL set `bundle_command` to the `context` command for the task, with the run prefix and the budget of the config. It names the answer that `task start` prints.
@@ -146,13 +152,17 @@ Refs: REQ-TASK-002, REQ-TASK-004
 - **THEN** `files` holds only the named and Verify files, and stderr has one note that names the cause
 
 ### Requirement: REQ-TASK-010 Carry the diff on repair
-When `task done` has no matching `base` and a `reopened-*` copy of the task holds a `diff` field, `task done` SHALL carry those paths into `files` and `diff`. It keeps only paths that still exist and pass the filters of REQ-TASK-009. Evidence with no `diff` field carries nothing. The note still prints when no path is carried.
+When `task done` has no matching `base`, it SHALL carry the `diff` paths of the local reopen record of the task into `files` and `diff`. With no record, it SHALL carry the `diff` of the newest `reopened-*` copy of the task. It keeps only paths that still exist and pass the filters of REQ-TASK-009. A source with no `diff` field carries nothing. The note still prints when no path is carried.
 
 Refs: REQ-TASK-009, REQ-TASK-005
 
 #### Scenario: SCN-TASK-010-1 Reopen then done
 - **WHEN** a task closed with `diff` of `src/b.ts`, then `task reopen` and `task done` run with no `task start`
 - **THEN** the new evidence holds `src/b.ts` in `files` and `diff`, and a reopened copy with no `diff` field carries nothing
+
+#### Scenario: SCN-TASK-010-2 An old copy still carries
+- **WHEN** no local record exists and `1.1.reopened-2.json` holds `diff` of `src/c.ts`
+- **THEN** `task done` with no `task start` holds `src/c.ts` in `files` and `diff`
 
 ### Requirement: REQ-TASK-011 Full Verify output in a log
 `task done` SHALL write the stdout and stderr of each Verify run, in arrival order, to `.ctx/local/verify.log`, after a pass, a failure, or a timeout. Each run SHALL replace the file. The directory SHALL hold a `.gitignore` with `*`. On a failure or a timeout the text output SHALL add `full output: .ctx/local/verify.log` after the tail and before the refusal line. `--json` SHALL add the key `log`. `task verify` SHALL write no log.
