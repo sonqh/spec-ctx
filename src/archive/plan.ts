@@ -49,7 +49,8 @@ export interface PlanOpts {
 }
 
 const DATE_PREFIX = /^\d{4}-\d{2}-\d{2}-/;
-const TASK = /^\s*[-*+]\s*\[( |x|X)\]/;
+/** The task line pattern of OpenSpec 2.2.0. A numbered item counts, and so does a checkbox inside a fence. */
+const TASK_LINE = /^\s*(?:[-*+]|\d{1,9}[.)])\s*\[(?:\s*([^\]\s]?)\s*\](?![([])|\s+\])\s*(.*)/;
 
 /** The local date as YYYY-MM-DD, as OpenSpec names the archive folder. */
 export function localDate(d: Date): string {
@@ -62,12 +63,16 @@ function activeChanges(changesDir: string): string[] {
   return readdirSync(changesDir).filter((n) => n !== "archive" && !n.startsWith(".") && statSync(join(changesDir, n)).isDirectory()).sort();
 }
 
+/** The tasks that are not done. Only an `x` or `X` mark is done. Any other mark is open. */
 function openTasks(changeDir: string): number {
   const file = join(changeDir, "tasks.md");
   if (!existsSync(file)) return 0;
-  const lines = normalize(readFileSync(file, "utf8")).split("\n");
-  const mask = fenceMask(lines);
-  return lines.filter((l, i) => !mask[i] && TASK.exec(l)?.[1] === " ").length;
+  let open = 0;
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    const m = TASK_LINE.exec(line);
+    if (m && (m[1] ?? "").toLowerCase() !== "x") open++;
+  }
+  return open;
 }
 
 const refuse = (head: string, issues: string[], detail?: string): ArchiveRefusal =>
@@ -104,6 +109,14 @@ export function planArchive(root: string, change: string, opts: PlanOpts): Plan 
   const archiveName = DATE_PREFIX.test(change) ? change : `${localDate(opts.today ?? new Date())}-${change}`;
   const archivePath = join(archiveDir, archiveName);
 
+  // the checks run in the order of OpenSpec: tasks, then the folder, then the merge
+  const open = openTasks(changeDir);
+  if (open > 0) {
+    if (!opts.yes) throw new ArchiveRefusal(`${open} incomplete task(s) found for change '${change}'. Complete the tasks or rerun with -y.`, `${open} incomplete task(s) found`);
+    warnings.push(`${open} incomplete task(s) found. Continuing because of -y.`);
+  }
+  if (existsSync(archivePath)) throw new ArchiveRefusal(`Archive '${archiveName}' already exists.`, `Archive '${archiveName}' already exists.`);
+
   const specs: PlannedSpec[] = [];
   for (const { id: cap, file } of discoverSpecFiles(join(changeDir, "specs"))) {
     const target = join(specsDir, ...cap.split("/"), "spec.md");
@@ -129,11 +142,5 @@ export function planArchive(root: string, change: string, opts: PlanOpts): Plan 
     specs.push({ cap, target, before, rebuilt: merged.rebuilt, counts: c, write: c.added + c.modified + c.removed + c.renamed > 0 });
   }
 
-  if (existsSync(archivePath)) throw new ArchiveRefusal(`Archive '${archiveName}' already exists.`, `Archive '${archiveName}' already exists.`);
-  const open = openTasks(changeDir);
-  if (open > 0) {
-    if (!opts.yes) throw new ArchiveRefusal(`${open} incomplete task(s) found for change '${change}'. Complete the tasks or rerun with -y.`, `${open} incomplete task(s) found`);
-    warnings.push(`${open} incomplete task(s) found. Continuing because of -y.`);
-  }
   return { root, change, changeDir, archiveDir, archiveName, archivePath, specs, warnings, openTasks: open };
 }

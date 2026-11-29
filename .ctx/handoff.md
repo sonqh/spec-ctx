@@ -17,6 +17,7 @@ done:
 reopened:
 - 074/1.1 stale evidence: openspec/changes/074-native-archive/design.md (at 2026-11-29T16:39:56.214Z)
 - 074/4.1 stale evidence: tests/gov/archive-guidance.test.ts (at 2026-11-29T16:48:50.912Z)
+- 074/1.2 stale evidence: rules.json, open task forms fixture, task text (at 2026-11-29T16:56:35.180Z)
 open_questions:
 resolved:
 - Q126 plan ready for 072-verify-oracle. Approve to start the tasks? (task 072-verify-oracle, 2026-11-29) answer: Approve, start tasks
