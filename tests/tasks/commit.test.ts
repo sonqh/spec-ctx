@@ -139,6 +139,22 @@ describe("commit per task", () => {
     expect(git(top, "status", "--porcelain")).toContain("out.txt");
   });
 
+  test("tracked skill copies under .claude/skills join the commit, other .claude files stay out", async () => {
+    const { pr } = repo("task");
+    p = pr;
+    p.write(".claude/skills/x/SKILL.md", "v1\n");
+    git(p.root, "add", "-A");
+    git(p.root, "commit", "-q", "-m", "skill");
+    await p.run("task", "start", "002/2.1");
+    p.write("src/a.ts", "export const a = 1;\n");
+    p.write(".claude/skills/x/SKILL.md", "v2\n");
+    p.write(".claude/settings.local.json", "{}\n");
+    expect((await p.run("task", "done", "002/2.1")).code).toBe(0);
+    const files = names(p.root);
+    expect(files).toContain(".claude/skills/x/SKILL.md");
+    expect(files).not.toContain(".claude/settings.local.json");
+  });
+
   test("SCN-TASK-013-6 git revert of a task commit opens the task again", async () => {
     const { pr } = repo("task");
     p = pr;

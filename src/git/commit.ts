@@ -86,12 +86,18 @@ export function taskMessage(id: string, text: string, reqs: readonly string[], v
   return `${taskSubject(id, text)}\n\n${body.join("\n")}\n`;
 }
 
+/** 070/D2 the tracked skill copies that `init --skills` writes. The evidence skips `.claude/` (066/D5), so they come from git. */
+export function changedSkillCopies(root: string): string[] {
+  const r = git(root, ["diff", "-z", "--name-only", "--relative", "HEAD", "--", ".claude/skills"]);
+  return r.status === 0 ? zlist(r.out) : [];
+}
+
 /**
  * 070/D2 the paths of a task: the evidence files and diff, the deleted paths since HEAD, the evidence
  * file and the reopened copies of the task, and the tasks.md of the change. Fail files are gitignored.
  */
 export function taskCommitPaths(root: string, ev: { files?: Record<string, string>; diff?: string[] }, evidenceRel: string, tasksFile: string): string[] {
-  const out = new Set<string>([...Object.keys(ev.files ?? {}), ...(ev.diff ?? []), ...deletedSinceHead(root), evidenceRel, tasksFile]);
+  const out = new Set<string>([...Object.keys(ev.files ?? {}), ...(ev.diff ?? []), ...deletedSinceHead(root), ...changedSkillCopies(root), evidenceRel, tasksFile]);
   const dir = evidenceRel.slice(0, evidenceRel.lastIndexOf("/"));
   const base = evidenceRel.slice(dir.length + 1).replace(/\.json$/, "");
   if (existsSync(join(root, dir))) {

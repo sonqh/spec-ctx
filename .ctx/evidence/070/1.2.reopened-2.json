@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-29T09:40:36.183Z",
+  "diff": [
+    "src/cli/workflow.ts",
+    "src/git/commit.ts",
+    "tests/tasks/commit.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "b338f9b1d96cb61b531a7061e76caf82916ce4668f8add9d4e6516ace5dfe6e1",
+    "src/git/commit.ts": "3924ac17e5940aa167742a65364d265ee7cdad79c8b7a9f7a8e510ad8810384e",
+    "tests/tasks/commit.test.ts": "fb7bb0d962a7aa8e32864128ee35d1151281b2d01279fe1ed510ae717afeb655"
+  },
+  "kind": "command",
+  "reason": "the task commit leaves out the tracked skill copies under .claude/skills/",
+  "reqs": [
+    "REQ-TASK-013"
+  ],
+  "task": "070/1.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/tasks tests/loop && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 171 pass\n 0 fail\n 986 expect() calls\nRan 171 tests across 28 files. [10.42s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}
