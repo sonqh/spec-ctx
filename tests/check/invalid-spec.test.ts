@@ -24,7 +24,7 @@ describe("invalid-spec", () => {
     expect(plain.out).not.toContain("invalid-spec");
     const strict = await check("--strict");
     expect(strict.code).toBe(1);
-    expect(invalid(strict.out).some((l) => l.startsWith(`${SPEC}:`) && l.includes("spec/alpha  Requirement must have at least one scenario"))).toBe(true);
+    expect(invalid(strict.out).some((l) => l.startsWith(`${SPEC}:`) && l.includes("spec/alpha  requirements.2.scenarios: Requirement must have at least one scenario"))).toBe(true);
   });
 
   test("SCN-CHK-018-2 a placeholder Purpose and a long delta requirement print once, under their own rules", async () => {
@@ -43,7 +43,7 @@ describe("invalid-spec", () => {
     await p.build();
     expect((await p.run("baseline", "write")).code).toBe(0);
     const list = JSON.parse(p.read(".ctx/baseline.json")) as string[];
-    expect(list.filter((e) => e.startsWith("invalid-spec "))).toEqual([`invalid-spec ${SPEC} Requirement must have at least one scenario`, `invalid-spec ${SPEC} Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:`].sort());
+    expect(list.filter((e) => e.startsWith("invalid-spec "))).toEqual([`invalid-spec ${SPEC} requirements.2.scenarios: Requirement must have at least one scenario`, `invalid-spec ${SPEC} requirements[2].scenarios: Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:`].sort());
     const same = await check("--strict");
     expect(invalid(same.out)).toEqual([]);
     expect(same.out).toMatch(/baselined: \d+/);
@@ -70,7 +70,31 @@ describe("invalid-spec", () => {
     p = new Project();
     p.write("openspec/specs/newcap/spec.md", "# newcap\n\n## Purpose\n\n## Requirements\n### Requirement: REQ-NEW-009 Thing\nThe system SHALL do a thing.\n\n#### Scenario: SCN-NEW-009-1 Works\n- **WHEN** a\n- **THEN** b\n");
     const r = await check("--strict");
-    expect(r.out).toContain("spec/newcap  Spec must have a Purpose section");
+    expect(r.out).toContain("spec/newcap  file: Spec must have a Purpose section");
     expect(r.out).not.toContain("placeholder-purpose");
+  });
+
+  test("SCN-CHK-018-3 two requirements with no scenario have two keys, and one baselined leaves the other", async () => {
+    p = new Project();
+    p.append(SPEC, NO_SCENARIO);
+    await p.build();
+    expect((await p.run("baseline", "write")).code).toBe(0);
+    p.append(SPEC, "\n### Requirement: REQ-AAA-005 Bare two\nThe tool SHALL do more.\n");
+    const r = await check("--strict");
+    const lines = invalid(r.out);
+    expect(lines.length).toBe(2);
+    expect(lines.every((l) => l.includes("requirements.3.scenarios") || l.includes("requirements[3].scenarios"))).toBe(true);
+  });
+
+  test("SCN-CHK-011-3 a lowercase or level-3 Purpose heading with a placeholder is a placeholder-purpose finding", async () => {
+    for (const head of ["## purpose", "### Purpose"]) {
+      p = new Project();
+      p.write("openspec/specs/newcap/spec.md", `# newcap\n\n${head}\nTBD.\n\n## Requirements\n### Requirement: REQ-NEW-009 Thing\nThe system SHALL do a thing.\n\n#### Scenario: SCN-NEW-009-1 Works\n- **WHEN** a\n- **THEN** b\n`);
+      const r = await check("--strict");
+      expect(r.out, head).toContain("  placeholder-purpose  newcap");
+      expect(r.out, head).not.toContain("invalid-spec");
+      expect(r.code, head).toBe(1);
+      p.cleanup();
+    }
   });
 });

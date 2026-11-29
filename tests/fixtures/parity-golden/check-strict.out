@@ -1,10 +1,10 @@
 .ctx/evidence/007/1.1.json:1  stale-evidence  007/1.1 src/cli/commands.ts
 .ctx/evidence/007/1.2.json:1  evidence-without-done  007/1.2
 openspec/changes/007-parity-plant/specs/plant/spec.md:1  delta-without-purpose  plant
-openspec/changes/007-parity-plant/specs/plant/spec.md:1  invalid-spec  change/007-parity-plant  ADDED "Missing identifier" must include at least one scenario
-openspec/changes/007-parity-plant/specs/plant/spec.md:1  invalid-spec  change/007-parity-plant  ADDED "REQ-APPLY-099 Ünïcode títle ✓ with 𝄞" must include at least one scenario
-openspec/changes/007-parity-plant/specs/plant/spec.md:1  invalid-spec  change/007-parity-plant  ADDED "Missing identifier" should contain SHALL or MUST (RFC 2119 best practice for English specs)
-openspec/changes/007-parity-plant/specs/plant/spec.md:1  invalid-spec  change/007-parity-plant  ADDED "REQ-APPLY-100 Lone carriage return" should contain SHALL or MUST (RFC 2119 best practice for English specs)
+openspec/changes/007-parity-plant/specs/plant/spec.md:1  invalid-spec  change/007-parity-plant  plant/spec.md: ADDED "Missing identifier" must include at least one scenario
+openspec/changes/007-parity-plant/specs/plant/spec.md:1  invalid-spec  change/007-parity-plant  plant/spec.md: ADDED "REQ-APPLY-099 Ünïcode títle ✓ with 𝄞" must include at least one scenario
+openspec/changes/007-parity-plant/specs/plant/spec.md:1  invalid-spec  change/007-parity-plant  plant/spec.md: ADDED "Missing identifier" should contain SHALL or MUST (RFC 2119 best practice for English specs)
+openspec/changes/007-parity-plant/specs/plant/spec.md:1  invalid-spec  change/007-parity-plant  plant/spec.md: ADDED "REQ-APPLY-100 Lone carriage return" should contain SHALL or MUST (RFC 2119 best practice for English specs)
 openspec/changes/007-parity-plant/specs/plant/spec.md:5  dangling-ref  REQ-NOPE-001
 openspec/changes/007-parity-plant/specs/plant/spec.md:5  reused-id  REQ-ZZZ-001
 openspec/changes/007-parity-plant/specs/plant/spec.md:5  unknown-cap  REQ-ZZZ-001

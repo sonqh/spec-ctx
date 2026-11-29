@@ -1,15 +1,12 @@
 // REQ-CHK-018 REQ-CHK-011 the validator as findings of `check --strict`. One fault prints once, under one rule (D6).
 import type { Finding } from "../check/check.ts";
-import { placeholderPurposeWarnings } from "../check/purpose.ts";
 import type { Issue } from "./blocks.ts";
 import { M } from "./messages.ts";
 import { validateRepo } from "./run.ts";
 
-/** REQ-CHK-011 the placeholder Purpose owns this WARNING. REQ-CHK-012 owns the length WARNING of an ADDED or MODIFIED block. */
-function ownedElsewhere(i: Issue): boolean {
-  if (i.level !== "WARNING") return false;
-  if (i.message === M.PURPOSE_IS_PLACEHOLDER) return true;
-  return /^(ADDED|MODIFIED) "/.test(i.message) && i.message.endsWith(M.REQUIREMENT_TOO_LONG);
+/** REQ-CHK-012 owns the length WARNING of an ADDED or MODIFIED block. */
+function lengthOwned(i: Issue): boolean {
+  return i.level === "WARNING" && /^(ADDED|MODIFIED) "/.test(i.message) && i.message.endsWith(M.REQUIREMENT_TOO_LONG);
 }
 
 /** The file that a finding of an item points at. A change issue names its path under `specs/`, or the change folder. */
@@ -21,25 +18,30 @@ function fileOf(type: "spec" | "change", id: string, path: string): string {
   return `${base}/specs/${path}`;
 }
 
-/** REQ-CHK-018 one `invalid-spec` finding for each ERROR or WARNING of the validator that no other rule owns. */
-export function invalidSpecFindings(root: string): Finding[] {
-  const out: Finding[] = [];
+export interface Leveled {
+  finding: Finding;
+  level: "ERROR" | "WARNING";
+}
+
+/**
+ * REQ-CHK-018 one pass of the validator, as findings with their level.
+ * REQ-CHK-011 the placeholder Purpose becomes `placeholder-purpose`, read by the same section finder as the validator.
+ * The baseline key of `invalid-spec` is the file and the detail, so the detail starts with the path of the issue (073/D5).
+ */
+export function validatorFindings(root: string): Leveled[] {
+  const out: Leveled[] = [];
   for (const item of validateRepo(root, true)) {
     for (const i of item.issues) {
-      if (i.level === "INFO" || ownedElsewhere(i)) continue;
-      out.push({ file: fileOf(item.type, item.id, i.path), line: i.line ?? 1, rule: "invalid-spec", id: `${item.type}/${item.id}`, detail: i.message.split("\n")[0]!.trim() });
+      if (i.level === "INFO" || lengthOwned(i)) continue;
+      const file = fileOf(item.type, item.id, i.path);
+      if (item.type === "spec" && i.message === M.PURPOSE_IS_PLACEHOLDER) {
+        out.push({ level: "WARNING", finding: { file, line: i.line ?? 1, rule: "placeholder-purpose", id: item.id } });
+        continue;
+      }
+      out.push({ level: i.level, finding: { file, line: i.line ?? 1, rule: "invalid-spec", id: `${item.type}/${item.id}`, detail: `${i.path}: ${i.message.split("\n")[0]!.trim()}` } });
     }
   }
   return out;
 }
 
-/** REQ-CHK-011 in strict mode a placeholder Purpose is a hard finding, as it was for `openspec validate --strict`. */
-export function placeholderFindings(root: string): Finding[] {
-  return placeholderPurposeWarnings(root).map((w) => {
-    const [, cap, at] = w.split(" ");
-    const m = /^(.*):(\d+)$/.exec(at!)!;
-    return { file: m[1]!, line: Number(m[2]), rule: "placeholder-purpose", id: cap! };
-  });
-}
-
-export const validateFindings = (root: string): Finding[] => [...invalidSpecFindings(root), ...placeholderFindings(root)];
+export const validateFindings = (root: string): Finding[] => validatorFindings(root).map((l) => l.finding);

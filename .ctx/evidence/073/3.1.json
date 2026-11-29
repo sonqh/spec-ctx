@@ -1,33 +1,45 @@
 {
-  "at": "2026-11-29T16:03:17.712Z",
+  "at": "2026-11-29T16:16:54.233Z",
   "bundle_chars": 8138,
-  "diff": [],
+  "diff": [
+    "src/cli/gate.ts",
+    "src/validate/findings.ts",
+    "tests/check/invalid-spec.test.ts",
+    "tests/fixtures/parity-golden/check-strict.out"
+  ],
   "files": {
     "src/baseline/baseline.ts": "87f66c2ed57fe6b8210dd823bbff17daeca8b5e657c354c37852e3916a8958dd",
     "src/check/check.ts": "353c185f2a033b3ca06a5b769a969eef82798c8ccc23ae9dbb89178506ec1e73",
     "src/check/hints.ts": "09c9d69be75da709cc4502e07a061dba81ac4687cab2ad82edfb0cb223ecb06c",
     "src/cli/commands.ts": "262d06a672078374f47ea47cb74ba0cd23dcc068bf387641a7fa6d9255247d86",
+    "src/cli/gate.ts": "b77c522e241fd7ee444904e799c0832a3ce31cfe15beda91fea0dedb223eb7f6",
     "src/stats/stats.ts": "c431c85e705bb124d86a29459dd3d2c6ea37b007e62e98baa23c73fc47aca29c",
-    "src/validate/findings.ts": "53074dd068b7fedb89570df404e96dd3c76217c8bb50785453afc626d538e6a4",
+    "src/validate/findings.ts": "0597b90c37d09df6f6c78ee0b1ae3a849718e62fa30a27c37248f7a8b6994092",
     "tests/baseline/baseline.test.ts": "e039691bafd3ca3a8dd41c1bfd30bb8be5e763fd9f4083dbfc1981ea88914c94",
-    "tests/check/invalid-spec.test.ts": "9b11d8eef52b822322c87c0287dde36ed311c2a1772f622dad3e522572cf53cb",
+    "tests/check/invalid-spec.test.ts": "8cae43af4d27d205037f02848a05192f40c0f8a9d791af8a7a63b052a163a570",
     "tests/check/purpose.test.ts": "f648614196039c9a95d445db3f9b732f608d45b48bf09906d265bf087e534c97",
     "tests/check/strict.test.ts": "3a8a61208930d1df4751800ae6de6fb75734a65988e94aeaf33f6e5e2d430644",
-    "tests/fixtures/parity-golden/check-strict.out": "83e16cba6548ce6b9742a476885d65014d9cb3a1522d0146377cddaf53949093",
+    "tests/fixtures/parity-golden/check-strict.out": "7a681c9447267b6b74a6585f43c596f7cb2ce8e03ca037b2ea2228809ba692bc",
     "tests/parity/run.sh": "a8844107cc8c3527ce000f5fe1efd3961f36c28829140dec489f45168359e735"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-29T16:16:10.221Z",
+      "reason": "architect fixes: placeholder via validator, baseline key with path, one validator pass"
+    }
+  ],
   "reqs": [
     "REQ-CHK-018",
     "REQ-CHK-011"
   ],
-  "started_at": "2026-11-29T16:03:08.765Z",
+  "started_at": "2026-11-29T16:16:20.085Z",
   "task": "073/3.1",
   "tool_version": "0.6.0",
   "verify": {
     "command": "bun run build && bun test tests/check tests/baseline && bash tests/parity/run.sh && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 108 pass\n 0 fail\n 377 expect() calls\nRan 108 tests across 16 files. [1.66s]\n$ tsc -p tsconfig.json",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 110 pass\n 0 fail\n 386 expect() calls\nRan 110 tests across 16 files. [1.65s]\n$ tsc -p tsconfig.json",
     "stdout_sha256": "f0fd2f56fea5316dcacd8f8f49393ae638f8c19678b6e5c4898501e58aa9279f"
   }
 }

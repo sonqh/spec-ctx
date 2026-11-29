@@ -109,13 +109,10 @@ async function gateSteps(root: string, o: GateOpts, io: Io, ran: Step[]): Promis
 
 /** REQ-CLI-004 the ERROR findings of the native validator that the baseline does not hold, for the gate without --strict. */
 async function validateErrors(root: string): Promise<import("../check/check.ts").Finding[]> {
-  const { invalidSpecFindings } = await import("../validate/findings.ts");
-  const { validateRepo } = await import("../validate/run.ts");
+  const { validatorFindings } = await import("../validate/findings.ts");
   const { applyBaseline } = await import("../baseline/baseline.ts");
-  const errors = new Set<string>();
-  for (const item of validateRepo(root, false)) for (const i of item.issues) if (i.level === "ERROR") errors.add(`${item.type}/${item.id}|${i.message.split("\n")[0]!.trim()}`);
-  const found = invalidSpecFindings(root).filter((f) => errors.has(`${f.id}|${f.detail}`));
-  return applyBaseline(root, found, []).findings;
+  const errors = validatorFindings(root).filter((l) => l.level === "ERROR").map((l) => l.finding);
+  return applyBaseline(root, errors, []).findings;
 }
 
 /** REQ-ADOPT-008 the baseline step: skipped, ok, or fail with the new entries (020/D3). */
