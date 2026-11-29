@@ -33,10 +33,13 @@ export const COMMAND_FLAGS: Record<string, FlagSpec> = {
   adopt: { "dry-run": "bool" },
   "baseline write": {},
   "baseline prune": {},
+  "commit task": {},
+  "commit plan": {},
+  "commit archive": {},
   init: { schema: "bool", skills: "bool", all: "bool", force: "bool" },
 };
 
-export const GROUPS = ["id", "task", "handoff", "baseline"];
+export const GROUPS = ["id", "task", "handoff", "baseline", "commit"];
 export const COMMANDS = Object.keys(COMMAND_FLAGS);
 
 export class UsageError extends Error {}
