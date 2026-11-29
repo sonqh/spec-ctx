@@ -24,7 +24,7 @@ export interface Unpaired {
   line: number;
 }
 
-function frontmatterEnd(lines: string[]): number {
+export function frontmatterEnd(lines: string[]): number {
   if (lines[0]!.trimEnd() !== "---") return 0;
   let sawKey = false;
   let sawComment = false;
@@ -105,6 +105,32 @@ export function readRenamed(content: string): { pairs: { from: string; to: strin
   return { pairs, unpaired };
 }
 
+export interface DeltaPlan {
+  added: Block[];
+  modified: Block[];
+  removed: string[];
+  renamed: { from: string; to: string }[];
+  unpaired: Unpaired[];
+}
+
+/** REQ-CLI-014 the operations of one delta file, in document order. The merge of `archive` reads this and the validator reads the same blocks. */
+export function readDelta(content: string): DeltaPlan {
+  const lines = normalize(content).split("\n");
+  lines.fill("", 0, frontmatterEnd(lines));
+  const tops = splitTop(lines, fenceMask(lines));
+  const pick = (t: string): Top[] => bodiesOf(tops, t);
+  const unpaired: Unpaired[] = [];
+  const renamed = pick("renamed requirements").flatMap((t) => renamedPairs(t.body, unpaired));
+  unpaired.sort((a, b) => a.line - b.line);
+  return {
+    added: pick("added requirements").flatMap((t) => blocksOf(t.body)),
+    modified: pick("modified requirements").flatMap((t) => blocksOf(t.body)),
+    removed: pick("removed requirements").flatMap((t) => removedNames(t.body)),
+    renamed,
+    unpaired,
+  };
+}
+
 function maskComments(lines: string[], mask: boolean[]): string[] {
   const text = lines.map((l, i) => (mask[i] ? "" : l)).join("\n").replace(/<!--[\s\S]*?(?:--!?>|$)/g, (m) => m.replace(/[^\n]/g, " ")).split("\n");
   return lines.map((l, i) => (mask[i] ? l : text[i]!));
@@ -165,7 +191,7 @@ function orphans(lines: string[], mask: boolean[]): { name: string; section: str
 }
 
 /** The blocks of the `## Requirements` section of a main spec, by name. */
-function mainBlocks(content: string): Map<string, Block> {
+export function mainBlocks(content: string): Map<string, Block> {
   const lines = normalize(content).split("\n");
   const mask = fenceMask(lines);
   const out = new Map<string, Block>();
@@ -177,7 +203,7 @@ function mainBlocks(content: string): Map<string, Block> {
   return out;
 }
 
-function scenarioDiff(current: Block, incoming: Block): { missing: string[]; added: string[]; currentCount: number; incomingCount: number } {
+export function scenarioDiff(current: Block, incoming: Block): { missing: string[]; added: string[]; currentCount: number; incomingCount: number } {
   const cur = scenarioBlocks(current.raw).map((s) => s.name);
   const inc = scenarioBlocks(incoming.raw).map((s) => s.name);
   const unmatched = (names: string[], against: string[]): string[] => {
@@ -194,7 +220,7 @@ function scenarioDiff(current: Block, incoming: Block): { missing: string[]; add
   return { missing: unmatched(cur, inc), added: unmatched(inc, cur), currentCount: cur.length, incomingCount: inc.length };
 }
 
-function balance(d: { added: string[]; currentCount: number; incomingCount: number }): string {
+export function scenarioBalance(d: { added: string[]; currentCount: number; incomingCount: number }): string {
   const count = (v: number): string => `${v} ${v === 1 ? "scenario" : "scenarios"}`;
   const scale = `The modified block has ${count(d.incomingCount)}; the current spec has ${count(d.currentCount)}.`;
   if (d.added.length === 0) return `${scale} It adds none.`;
@@ -329,7 +355,7 @@ function mainIssues(modified: Block[], renamed: { from: string; to: string }[], 
     if (next && next.length > MAX_REQUIREMENT_TEXT && next.length > curLen) out.push({ level: "WARNING", path: entry, message: `MODIFIED "${b.name}": ${M.REQUIREMENT_TOO_LONG}` });
     const d = scenarioDiff(cur, b);
     if (d.missing.length === 0) continue;
-    out.push({ level: "ERROR", path: entry, message: `MODIFIED "${b.name}" omits scenario(s) the current spec still has: ${d.missing.map((n) => `"${n}"`).join(", ")}. ${balance(d)} Copy the omitted scenarios into the MODIFIED block (a MODIFIED requirement replaces the whole block, so archive refuses to drop them).` });
+    out.push({ level: "ERROR", path: entry, message: `MODIFIED "${b.name}" omits scenario(s) the current spec still has: ${d.missing.map((n) => `"${n}"`).join(", ")}. ${scenarioBalance(d)} Copy the omitted scenarios into the MODIFIED block (a MODIFIED requirement replaces the whole block, so archive refuses to drop them).` });
   }
   return out;
 }
