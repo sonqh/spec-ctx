@@ -1200,5 +1200,16 @@
     "verdict": "approved",
     "answer": "approved by the owner in session, 2026-11-29",
     "resolved_at": "2026-11-29T09:26:15.096Z"
+  },
+  {
+    "n": 122,
+    "asked_at": "2026-11-29T09:30:55.328Z",
+    "task": "070-commit-per-task",
+    "text": "plan ready for 070-commit-per-task. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "approved by the owner in session, 2026-11-29",
+    "resolved_at": "2026-11-29T09:33:53.280Z"
   }
 ]
