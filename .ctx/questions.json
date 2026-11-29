@@ -1272,6 +1272,17 @@
     "asked_at": "2026-11-29T15:44:34.825Z",
     "task": "073-native-validate",
     "text": "plan ready for 073-native-validate. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "rejected",
+    "answer": "plan revised after PM and architect FAIL",
+    "resolved_at": "2026-11-29T15:48:27.813Z"
+  },
+  {
+    "n": 129,
+    "asked_at": "2026-11-29T15:48:31.137Z",
+    "task": "073-native-validate",
+    "text": "plan ready for 073-native-validate. Approve to start the tasks?",
     "status": "open",
     "stage": "plan"
   }
