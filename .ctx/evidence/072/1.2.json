@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-29T13:32:35.610Z",
+  "bundle_chars": 5563,
+  "diff": [
+    "src/cli/workflow.ts",
+    "tests/tasks/oracle-warn.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "770faddb732abfc386df7a468bff14dd22c08d67a70e3f49fba3530097a88fe5",
+    "tests/tasks/oracle-warn.test.ts": "bbcdcd673d9025b3f4e18d3e3420d8a860526372918a160229cd70069a729c55"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-014"
+  ],
+  "started_at": "2026-11-29T13:32:00.441Z",
+  "task": "072/1.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/tasks/oracle-warn.test.ts tests/tasks tests/cli && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 199 pass\n 0 fail\n 969 expect() calls\nRan 199 tests across 29 files. [11.18s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

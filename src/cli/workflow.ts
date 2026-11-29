@@ -226,8 +226,14 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       for (const q of readQuestions(c.root)) {
         if (isCapQuestion(q, t.id)) resolveQuestion(c.root, q.n, "Verify passed. Resolved by task done.");
       }
+      // REQ-TASK-014 a pass names a Verify that runs no test of a cited REQ. Stdout and the exit code stay (072/D5).
+      const { coversByFile, oracleFinding } = await import("../check/oracle.ts");
+      const { hintOf } = await import("../check/hints.ts");
+      const miss = oracleFinding(t.entry, coversByFile(c.data.entries));
+      const warnings = miss ? [{ rule: miss.rule, hint: hintOf(miss.rule, c.cfg.cli.run) }] : [];
+      if (!c.json) for (const w of warnings) c.io.err(`warning: ${w.rule} ${t.id}: ${w.hint}\n`);
       const commit = await taskCommit(c, t, rel, tf);
-      if (c.json) print(c, { ...(commit ? { commit: commit.sha } : {}), evidence: rel, kind: "command", task: t.id });
+      if (c.json) print(c, { ...(commit ? { commit: commit.sha } : {}), evidence: rel, kind: "command", task: t.id, ...(warnings.length ? { warnings } : {}) });
       else c.io.out(paint("ok", `done ${t.id}. Evidence: ${rel}\n`, c.io.tty) + (commit?.line ?? "")); // REQ-CLI-008
       return 0;
     }
