@@ -6,10 +6,15 @@ import { lintLine, parseLintLine } from "../lint/counts.ts";
 import { cmpStr } from "../util/pystr.ts";
 
 export const BASELINE_PATH = ".ctx/baseline.json";
-export const BASELINE_RULES = ["uncovered", "scenario-untested", "done-without-evidence", "manual-evidence", "task-without-req", "task-without-verify", "weak-verify", "verify-misses-req", "missing-id"];
+export const BASELINE_RULES = ["uncovered", "scenario-untested", "done-without-evidence", "manual-evidence", "task-without-req", "task-without-verify", "weak-verify", "verify-misses-req", "missing-id", "invalid-spec", "placeholder-purpose"];
 
-/** REQ-ADOPT-005 a missing-id finding has no ID. Its key carries the file and the header title. */
-const key = (f: Pick<Finding, "rule" | "id" | "file">): string => (f.rule === "missing-id" ? `${f.rule} ${f.file} ${f.id}` : `${f.rule} ${f.id}`);
+/**
+ * REQ-ADOPT-005 a missing-id finding has no ID. Its key carries the file and the header title.
+ * REQ-CHK-018 an invalid-spec finding has no own ID. Its key carries the file and the detail (073/D5).
+ */
+export const findingKey = (f: Pick<Finding, "rule" | "id" | "file" | "detail">): string =>
+  f.rule === "missing-id" ? `${f.rule} ${f.file} ${f.id}` : f.rule === "invalid-spec" ? `${f.rule} ${f.file} ${f.detail ?? ""}` : `${f.rule} ${f.id}`;
+const key = findingKey;
 /**
  * A warning line reads "manual-evidence <task>" or "weak-verify <task> <file>:<line>".
  * REQ-ADOPT-005 the key keeps the rule and the task, so a weak-verify warning matches its strict finding (028/D10).

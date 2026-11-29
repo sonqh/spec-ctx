@@ -54,16 +54,19 @@ describe("Purpose rules", () => {
     expect((await run("--strict")).out).not.toContain("delta-without-purpose");
   });
 
-  test("SCN-CHK-011-3 a placeholder Purpose in a main spec is a warning in both modes and keeps exit 0", async () => {
+  test("SCN-CHK-011-3 a placeholder Purpose in a main spec warns in plain check and is a hard finding in strict", async () => {
     p = new Project();
     fixBeta();
-    p.write("openspec/specs/newcap/spec.md", "# newcap Specification\n\n## Purpose\nTBD - created by archiving change demo. Update Purpose after archive.\n\n## Requirements\n");
-    for (const flags of [[], ["--strict"]]) {
-      const r = await run(...flags);
-      expect(r.out, flags.join()).toContain("warning: placeholder-purpose newcap openspec/specs/newcap/spec.md:3");
-      expect(r.out).not.toContain("delta-without-purpose");
-      expect(r.code, r.out).toBe(0);
-    }
+    p.write("openspec/specs/newcap/spec.md", "# newcap Specification\n\n## Purpose\nTBD - created by archiving change demo. Update Purpose after archive.\n\n## Requirements\n### Requirement: REQ-NEW-009 Thing\nThe system SHALL do a thing.\n\n#### Scenario: SCN-NEW-009-1 Works\n- **WHEN** a\n- **THEN** b\n");
+    const plain = await run();
+    expect(plain.out).toContain("warning: placeholder-purpose newcap openspec/specs/newcap/spec.md:3");
+    expect(plain.code, plain.out).toBe(0);
+    const strict = await run("--strict");
+    expect(strict.out).toContain("openspec/specs/newcap/spec.md:3  placeholder-purpose  newcap");
+    expect(strict.out).not.toContain("warning: placeholder-purpose");
+    expect(strict.out).not.toContain("invalid-spec");
+    expect(strict.out).not.toContain("delta-without-purpose");
+    expect(strict.code, strict.out).toBe(1);
   });
 
   test("SCN-CHK-011-4 an archived delta without Purpose is ignored", async () => {

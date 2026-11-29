@@ -10,6 +10,8 @@ import { cmpTuple } from "../util/pystr.ts";
 import { evidenceFindings } from "./evidence.ts";
 import { deltaPurposeFindings } from "./purpose.ts";
 import { specLengthFindings } from "./length.ts";
+import { readRenamed } from "../validate/delta.ts";
+import { validateFindings } from "../validate/findings.ts";
 import { oracleFindings } from "./oracle.ts";
 import { isWeakVerify, parseVerify } from "../verify/parse.ts";
 
@@ -64,23 +66,15 @@ export interface Finding {
   hint?: string;
 }
 
-// REQ-ADOPT-010 the ID of a TO line is bare or in square brackets (027/D4)
-const TO_LINE = /^-\s*TO:\s*`###\s+Requirement:\s*(?:(REQ-[A-Z]{2,6}-\d{3})|\[(REQ-[A-Z]{2,6}-\d{3})\](?=\s|`))?\s*(.*?)`\s*$/;
+// REQ-ADOPT-010 the ID of a TO header is bare or in square brackets (027/D4)
+const TO_HEADER = /^(?:(REQ-[A-Z]{2,6}-\d{3})|\[(REQ-[A-Z]{2,6}-\d{3})\](?=\s|$))?\s*(.*)$/;
 
-/** The headers that the TO lines of the RENAMED blocks of one delta file name: [id or null, title]. */
+/** The headers that the TO lines of the RENAMED blocks of one delta file name: [id or null, title]. REQ-CHK-016 the pair reader is the one of the validator (073/D4). */
 function renamedTargets(root: string, file: string): [string | null, string][] {
-  const out: [string | null, string][] = [];
-  let section = "";
-  for (const line of readFileSync(join(root, file), "utf8").split(/\r?\n/)) {
-    if (line.startsWith("## ")) {
-      section = line.slice(3).trim().split(" ")[0]!.toUpperCase();
-      continue;
-    }
-    if (section !== "RENAMED") continue;
-    const m = TO_LINE.exec(line.trim());
-    if (m) out.push([m[1] ?? m[2] ?? null, m[3]!.trim()]);
-  }
-  return out;
+  return readRenamed(readFileSync(join(root, file), "utf8")).pairs.map(({ to }) => {
+    const m = TO_HEADER.exec(to)!;
+    return [m[1] ?? m[2] ?? null, m[3]!.trim()];
+  });
 }
 
 /** REQ-CHK-006 the header line of an entry as its file writes it, without the line end. */
@@ -263,6 +257,7 @@ export function check(root: string, cfg: Config, data: Index, strict: boolean): 
   // REQ-CHK-011 a new capability delta needs a Purpose before archive. Strict mode only (067/D2).
   // REQ-CHK-013 verify-misses-req is hard only in strict mode, like weak-verify (072/D3).
   // REQ-CHK-012 a requirement over 500 characters fails strict validate after archive. Strict mode only (069/D6).
-  const all = [...plain, ...retitleFindings(root, entries), ...(strict ? [...weakVerifyFindings(entries), ...oracleFindings(entries), ...deltaPurposeFindings(root), ...specLengthFindings(root)] : [])];
+  // REQ-CHK-018 the native validator and the hard placeholder Purpose. Strict mode only (073/D5, D6).
+  const all = [...plain, ...retitleFindings(root, entries), ...(strict ? [...weakVerifyFindings(entries), ...oracleFindings(entries), ...deltaPurposeFindings(root), ...specLengthFindings(root), ...validateFindings(root)] : [])];
   return all.sort((a, b) => cmpTuple([a.file, a.line, a.rule, a.id], [b.file, b.line, b.rule, b.id]));
 }

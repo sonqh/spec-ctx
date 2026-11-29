@@ -29,7 +29,8 @@ async function runCheck(root: string, cfg: import("../config.ts").Config, data: 
   }
   // REQ-CHK-011 a placeholder Purpose is a warning in both modes
   const { placeholderPurposeWarnings } = await import("../check/purpose.ts");
-  warnings = [...warnings, ...placeholderPurposeWarnings(root)];
+  // REQ-CHK-011 strict mode reports it as a hard finding from check(), so the warning stays in plain mode only
+  if (!strict) warnings = [...warnings, ...placeholderPurposeWarnings(root)];
   return applyBaseline(root, findings, warnings);
 }
 
