@@ -67,6 +67,19 @@ describe("reopen in place", () => {
     expect(ev().reopens!.map((x) => x.reason)).toEqual(["first"]);
   });
 
+  test("a damaged record adds no entry", async () => {
+    p = setup();
+    await p.run("task", "done", "005/1.1");
+    await p.run("task", "reopen", "005/1.1", "again");
+    p.write(REC, JSON.stringify({ task: "005/1.1" }) + "\n");
+    expect((await p.run("task", "done", "005/1.1")).code).toBe(0);
+    expect(ev()).not.toHaveProperty("reopens");
+    await p.run("task", "reopen", "005/1.1", "again");
+    p.write(REC, "42\n");
+    expect((await p.run("task", "done", "005/1.1")).code).toBe(0);
+    expect(ev()).not.toHaveProperty("reopens");
+  });
+
   test("SCN-TASK-010-1 the record carries the diff of the old evidence", async () => {
     p = setup();
     await p.run("task", "done", "005/1.1");

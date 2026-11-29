@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: REQ-STAT-003 Evidence and stale catches
-`evidence_ratio` SHALL be command evidence divided by all evidence for the change. `stale_catches` SHALL be the count of reopens whose `reason` contains `stale`. A reopen is an entry of `reopens` in a live evidence file, or a `.reopened-*.json` file. A reopen in a local record counts after the next close. Both SHALL list the task IDs behind them in `--json`.
+`evidence_ratio` SHALL be command evidence divided by all evidence for the change. `stale_catches` SHALL be the count of reopens whose `reason` contains `stale`. A reopen is an entry of `reopens` in a live evidence file, or a `.reopened-*.json` file. A task whose reopen waits in a local record counts all its reopens after the next close. Both SHALL list the task IDs behind them in `--json`.
 
 Refs: REQ-TASK-005, REQ-CHK-003
 

@@ -59,7 +59,11 @@ const reopenList = (v: unknown): Reopen[] =>
 
 /** REQ-TASK-005 the local record of a task, or null */
 export function readRecord(root: string, t: { id: string }): ReopenRecord | null {
-  return readJson<ReopenRecord>(join(root, recordRel(t)));
+  // a damaged record counts as none, so the close falls back to HEAD (071/D2)
+  const v = readJson<Record<string, unknown>>(join(root, recordRel(t)));
+  if (!v || typeof v !== "object" || Array.isArray(v) || typeof v.at !== "string" || typeof v.reason !== "string") return null;
+  const diff = Array.isArray(v.diff) ? v.diff.filter((x): x is string => typeof x === "string") : undefined;
+  return { task: t.id, at: v.at, reason: v.reason, reopens: reopenList(v.reopens), ...(diff !== undefined ? { diff } : {}) };
 }
 
 /** REQ-TASK-005 the `reopens` of the evidence in HEAD, when no record holds them (071/D2). One git call. */
@@ -118,7 +122,7 @@ export function reopenEvidence(root: string, t: Task, reason: string): ReopenRec
   const rel = evidenceRel(t);
   const old = readJson<{ diff?: unknown; reopens?: unknown }>(join(root, rel));
   const prev = readRecord(root, t);
-  const reopens = old ? reopenList(old.reopens) : prev ? reopenList(prev.reopens) : [];
+  const reopens = old ? reopenList(old.reopens) : prev ? reopenList(prev.reopens) : reopensAtHead(root, t);
   if (prev) reopens.push({ at: prev.at, reason: prev.reason });
   const diff = old && Array.isArray(old.diff) ? old.diff.filter((x): x is string => typeof x === "string") : prev?.diff;
   const rec: ReopenRecord = { task: t.id, at: isoNow(), reason, reopens, ...(diff !== undefined ? { diff } : {}) };
