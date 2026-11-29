@@ -1,6 +1,6 @@
 # Learn from task evidence
 
-Status: proposed. Date: 2026-11-24. Review with ADR-012 before the 0.9 plan. All commands, fields, and targets on this page are proposals.
+Status: proposed. Date: 2026-11-24. Review with ADR-013 before the 0.9 plan. All commands, fields, and targets on this page are proposals.
 
 ## Problem
 
@@ -197,6 +197,6 @@ After 1.0, the owner may approve a separate change for skill evolution or rankin
 ## References
 
 - [Native roadmap proposal](../decisions/ADR-011-native-specs-and-1-0.md)
-- [Learning decision](../decisions/ADR-012-learn-from-evidence.md)
+- [Learning decision](../decisions/ADR-013-learn-from-evidence.md)
 - [Query priority](../decisions/ADR-007-query-first.md)
 - [Hermes Agent](https://github.com/NousResearch/hermes-agent)

@@ -1,4 +1,4 @@
-# ADR-012 Learn from evidence in the project
+# ADR-013 Learn from evidence in the project
 
 Status: proposed. Date: 2026-11-24. The owner decides at the review of PR #41. This record depends on the acceptance of ADR-011.
 

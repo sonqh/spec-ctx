@@ -1,6 +1,6 @@
 # ADR-011 Native specs and the road to 1.0
 
-Status: proposed. Date: 2026-11-17. The owner agreed to the direction in chat on 2026-11-17. He accepts the text when he merges it. The lead drafted it for the owner. It replaces items 1, 3, 8, and 10 of ADR-006 where they make spec-ctx an add-on on the OpenSpec CLI. ADR-003 and the two layers of ADR-007 stay in force.
+Status: accepted. Date: 2026-11-17. The owner accepted it in session on 2026-11-29. ADR-013 stays proposed until the 0.9 plan. The lead drafted it for the owner. It replaces items 1, 3, 8, and 10 of ADR-006 where they make spec-ctx an add-on on the OpenSpec CLI. ADR-003 and the two layers of ADR-007 stay in force.
 
 ## Context
 
