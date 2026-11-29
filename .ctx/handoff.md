@@ -6,9 +6,7 @@ as_of: none
 done:
 reopened:
 open_questions:
-- Q130 plan ready for 073-native-validate. Approve to start the tasks? (task 073-native-validate, 2026-11-29)
 resolved:
-- Q120 archive 069-issue-fixes? (task 069-issue-fixes, 2026-11-29) answer: approved by the owner in session, 2026-11-29
 - Q121 archive 069-issue-fixes? (task 069-issue-fixes, 2026-11-29) answer: approved by the owner in session, 2026-11-29
 - Q122 plan ready for 070-commit-per-task. Approve to start the tasks? (task 070-commit-per-task, 2026-11-29) answer: approved by the owner in session, 2026-11-29
 - Q123 archive 070-commit-per-task? (task 070-commit-per-task, 2026-11-29) answer: approved by the owner in session, 2026-11-29
@@ -18,6 +16,7 @@ resolved:
 - Q127 archive 072-verify-oracle? (task 072-verify-oracle, 2026-11-29) answer: Approve archive
 - Q128 plan ready for 073-native-validate. Approve to start the tasks? (task 073-native-validate, 2026-11-29) answer: plan revised after PM and architect FAIL
 - Q129 plan ready for 073-native-validate. Approve to start the tasks? (task 073-native-validate, 2026-11-29) answer: round 2 review fixes
-- and 119 more in .ctx/questions.json
+- Q130 plan ready for 073-native-validate. Approve to start the tasks? (task 073-native-validate, 2026-11-29) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS after the 3.1 Verify fix, gate --strict exit 0
+- and 120 more in .ctx/questions.json
 next: no open task
 evidence: 0 task(s), 0 command, 0 manual
