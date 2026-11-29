@@ -1,7 +1,7 @@
 ## 1. Reopen in place
 
 - [x] 1.1 Write `tests/tasks/reopen-local.test.ts` first for SCN-TASK-005-1, SCN-TASK-005-2, SCN-TASK-010-1, and SCN-TASK-010-2. Replace `retireEvidence` in `src/tasks/evidence.ts` with a function that writes the local record and deletes the evidence file. Fold the record into `writeEvidence`. Read it first in `carried` of `src/tasks/files.ts`. Read `reopens` from `git show HEAD:<evidence path>` when no record exists. Update `task reopen` in `src/cli/workflow.ts`, its summary in `src/cli/help.ts`, and the old reopen tests in `tests/tasks/reopen.test.ts`. Record the help golden with `SPECCTX_HELP_RECORD=1 bun test tests/cli/help.test.ts`. One case in `tests/tasks/commit.test.ts` expects `2.1.reopened-1.json`. Change it to assert one modified evidence file and no `reopened-*` path. A parity golden change needs `tests/parity/run.sh --record` and a note in `docs/verification/071.md`. [REQ-TASK-005, REQ-TASK-010] Verify: `bun run build && bun test tests/tasks tests/loop tests/check tests/handoff tests/cli && bun run typecheck && bash tests/parity/run.sh`
-- [ ] 1.2 Add SCN-STAT-003-3 to the stats tests. Count the entries of `reopens` in `readEvidence` of `src/stats/stats.ts`. Run `node dist/cli.js stats --change 069 --json` before and after, and keep both outputs for the record. [REQ-STAT-003] Verify: `bun run build && bun test tests/stats tests/stat && bun run typecheck`
+- [x] 1.2 Add SCN-STAT-003-3 to the stats tests. Count the entries of `reopens` in `readEvidence` of `src/stats/stats.ts`. Run `node dist/cli.js stats --change 069 --json` before and after, and keep both outputs for the record. [REQ-STAT-003] Verify: `bun run build && bun test tests/stats tests/stat && bun run typecheck`
 
 ## 2. Docs and record
 

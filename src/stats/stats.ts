@@ -20,6 +20,8 @@ interface Ev {
   bundle_chars?: number;
   started_at?: string;
   reason?: string;
+  /** REQ-STAT-003 the reopens that a close folded into the evidence (071/D4) */
+  reopens?: { at?: unknown; reason?: unknown }[];
 }
 
 export interface Metric {
@@ -73,6 +75,10 @@ function readEvidence(root: string): { live: Ev[]; reopened: Ev[] } {
         const ev = JSON.parse(readFileSync(join(dir, c, n), "utf8")) as Ev;
         if (typeof ev.task !== "string") continue;
         (n.includes(".reopened-") ? reopened : live).push(ev);
+        // REQ-STAT-003 each folded reopen counts as one reopen of the task, as an old copy does (071/D4)
+        if (!n.includes(".reopened-") && Array.isArray(ev.reopens)) {
+          for (const r of ev.reopens) reopened.push({ task: ev.task, kind: ev.kind, at: typeof r?.at === "string" ? r.at : ev.at, ...(typeof r?.reason === "string" ? { reason: r.reason } : {}) });
+        }
       } catch {
         // a damaged file is a check finding
       }
