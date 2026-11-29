@@ -255,7 +255,8 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   }
 
   // step 9: archive, with the human stop from [loop] archive
-  const archive = `${openspec} archive ${folder} -y`;
+  // REQ-LOOP-022 the native archive command, through the run prefix (074/D11)
+  const archive = rc(`archive ${folder} -y`);
   if (cfg.loop.archive !== "ask") return done({ action: "archive", command: archive, human: false, state: "gate_passed" });
   // REQ-LOOP-007 a resolved archive question after the newest evidence is the approval. The stage field decides, not the text (031/D2).
   const newest = newestEvidenceAt(root, key);

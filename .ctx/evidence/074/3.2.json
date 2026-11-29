@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-29T16:48:18.731Z",
+  "bundle_chars": 7265,
+  "diff": [
+    "src/loop/next.ts",
+    "tests/cli/nextstep.test.ts",
+    "tests/loop/archive-command.test.ts",
+    "tests/loop/archive-stop.test.ts",
+    "tests/loop/next.test.ts"
+  ],
+  "files": {
+    "src/loop/next.ts": "036be6ade6260b98c3f9e1e9ee8eb9d1b0c5adba1074b9aaac6ce4d408cc322a",
+    "tests/cli/nextstep.test.ts": "af3b364bb780d63f3300ae3fc8d6abe60cb54765cbd74785dca4ddad5d7f8002",
+    "tests/loop/archive-command.test.ts": "a4bd06a3c6c3f3beb8bbf39ab995c7ff1203821f39dd83cdb2aa59e5e6724816",
+    "tests/loop/archive-stop.test.ts": "28df64564b6ac73244c1b83472037c89b5d94a8fda76736b62a01bb3af03e407",
+    "tests/loop/next.test.ts": "40582b496c70958d32062379ea0cca322756111e057e05bd6f60b3446796d7ac",
+    "tests/parity/run.sh": "a8844107cc8c3527ce000f5fe1efd3961f36c28829140dec489f45168359e735"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-022"
+  ],
+  "started_at": "2026-11-29T16:46:56.726Z",
+  "task": "074/3.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test && bash tests/parity/run.sh && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 1052 pass\n 0 fail\n 6081 expect() calls\nRan 1052 tests across 167 files. [52.08s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "f0fd2f56fea5316dcacd8f8f49393ae638f8c19678b6e5c4898501e58aa9279f"
+  }
+}

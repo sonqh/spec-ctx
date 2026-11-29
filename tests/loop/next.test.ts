@@ -224,7 +224,7 @@ describe("specctx next walks the decision order", () => {
     // REQ-LOOP-007 the archive stop under ask names the archive question (031/D2)
     expect(await next()).toEqual(base({ action: "archive", command: `specctx handoff ask --change ${CHANGE} "archive ${CHANGE}?"`, human: true, state: "gate_passed" }));
     p.write("spec-ctx.toml", "[loop]\narchive = \"auto\"\n");
-    expect(await next()).toEqual(base({ action: "archive", command: `${OS} archive ${CHANGE} -y`, human: false, state: "gate_passed" }));
+    expect(await next()).toEqual(base({ action: "archive", command: `specctx archive ${CHANGE} -y`, human: false, state: "gate_passed" }));
     rmSync(p.path("spec-ctx.toml"));
   });
 

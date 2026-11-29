@@ -64,7 +64,7 @@ describe("next step lines", () => {
     expect(r.status).toBe(r.next);
     p.write("spec-ctx.toml", "[loop]\narchive = \"auto\"\n");
     r = await both(p);
-    expect(r.status).toBe(`next: ${OPENSPEC_STUB} archive 001-x -y`);
+    expect(r.status).toBe(`next: specctx archive 001-x -y`);
     expect(r.status).toBe(r.next);
   });
 
