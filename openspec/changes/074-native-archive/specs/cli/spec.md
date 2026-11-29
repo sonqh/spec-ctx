@@ -35,7 +35,7 @@ Refs: REQ-CLI-013, ADR-011
 - **THEN** the new `spec.md` holds the OpenSpec placeholder Purpose with the change name
 
 ### Requirement: REQ-CLI-015 Archive refusals
-`archive` SHALL exit 1 and write nothing when a delta fails a pre-check of OpenSpec 2.2.0. The checks cover an unpaired RENAMED line, a duplicate name, and a name in two sections. They cover MODIFIED or RENAMED on a missing spec, a missing source or target, and an ADDED name with other text. They cover a dropped scenario, no delta without `skip_specs`, and a validator ERROR. It SHALL stage every file before the first write.
+`archive` SHALL exit 1 and write nothing when a pre-check of OpenSpec 2.2.0 fails. The checks cover an unpaired RENAMED line, a duplicate name, and a name in two sections. They cover a missing source or target, a dropped scenario, no delta without `skip_specs`, and a validator ERROR. A malformed target spec refuses. So does a rebuilt spec with an ERROR, such as an emptied one. It SHALL stage every file first.
 
 Refs: REQ-CLI-013, REQ-CHK-016
 
@@ -52,8 +52,12 @@ Refs: REQ-CLI-013, REQ-CHK-016
 - **THEN** the first run exits 1 with `Change must have at least one delta`. The second moves the folder and writes no spec
 
 #### Scenario: SCN-CLI-015-4 Write fails
-- **WHEN** the write of the second of two spec files fails
-- **THEN** the first spec file has its old bytes, the change folder stays, and `archive` exits 1
+- **WHEN** the write of the second of two spec files fails, and the second is a new capability
+- **THEN** the first spec file has its old bytes. No new capability folder or archive parent folder remains. The change folder stays, and `archive` exits 1
+
+#### Scenario: SCN-CLI-015-5 Invalid result
+- **WHEN** a delta removes the last requirement of a main spec, or the main spec has a duplicate requirement name before the merge
+- **THEN** `archive` exits 1 with the validator message and writes nothing
 
 ### Requirement: REQ-CLI-016 Archive goldens
 `scripts/record-archive-goldens.mjs --record` SHALL save the result of the pinned OpenSpec 2.2.0 `archive -y` on fixture repos. `scripts/record-replay-goldens.mjs --record` SHALL save the inputs and the git result of at least 20 archived changes of this repo. They SHALL include a MODIFIED, a REMOVED, a RENAMED, and a new capability. Tests SHALL read the saved files and start no OpenSpec and no git process.
@@ -66,7 +70,11 @@ Refs: REQ-CLI-013, REQ-CHK-014
 
 #### Scenario: SCN-CLI-016-2 Replay set
 - **WHEN** the test reads `tests/fixtures/archive-replay/`
-- **THEN** it holds at least 20 changes. Each has the before, delta, and after files. The set has a MODIFIED, a REMOVED, a RENAMED, and a new capability. The native merge gives the bytes of the after file. Else `known-diffs.json` lists the change with a reason and the hash of the OpenSpec 2.2.0 result
+- **THEN** it holds at least 20 changes. Each has the before, delta, and after files. The set has a MODIFIED, a REMOVED, a RENAMED, and a new capability. The native merge gives the bytes of the after file. For a change in `known-diffs.json` it gives the OpenSpec 2.2.0 bytes, and the entry has a reason and the hash
+
+#### Scenario: SCN-CLI-016-3 No OpenSpec
+- **WHEN** the archive tests run with no `openspec` or `npx` on `PATH`
+- **THEN** they pass
 
 ## MODIFIED Requirements
 

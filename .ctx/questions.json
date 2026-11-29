@@ -1332,5 +1332,13 @@
     "verdict": "rejected",
     "answer": "round 1: architect FAIL (rebuilt specs not validated; replay oracle accepts old OpenSpec bytes), PM PASS with wording fixes",
     "resolved_at": "2026-11-29T16:30:08.834Z"
+  },
+  {
+    "n": 134,
+    "asked_at": "2026-11-29T16:30:59.044Z",
+    "task": "074-native-archive",
+    "text": "plan ready for 074-native-archive. Approve to start the tasks?",
+    "status": "open",
+    "stage": "plan"
   }
 ]
