@@ -1,0 +1,23 @@
+{
+  "checks": {
+    "unpaired RENAMED line": { "fail": ["bad-unpaired-renamed"], "pass": ["ok-renamed"] },
+    "duplicate name in a section": { "fail": ["bad-dup-added"], "pass": ["ok-added"] },
+    "name in two sections": { "fail": ["bad-modified-and-removed"], "pass": ["ok-order"] },
+    "MODIFIED on a missing spec": { "fail": ["bad-modified-no-spec"], "pass": ["ok-modified"] },
+    "RENAMED on a missing spec": { "fail": ["bad-renamed-no-spec"], "pass": ["ok-renamed"] },
+    "no delta without skip_specs": { "fail": ["bad-no-deltas"], "pass": ["ok-skip-specs"] },
+    "ADDED name that exists with other text": { "fail": ["bad-added-exists"], "pass": ["ok-synced"] },
+    "MODIFIED name that is missing": { "fail": ["bad-modified-missing"], "pass": ["ok-modified"] },
+    "dropped scenario": { "fail": ["bad-scenario-loss"], "pass": ["ok-modified"] },
+    "emptied spec": { "fail": ["bad-emptied"], "pass": ["ok-removed"] },
+    "malformed target spec": { "fail": ["bad-main-malformed"], "pass": ["ok-added"] },
+    "archive folder exists": { "fail": ["bad-dest-exists"], "pass": ["ok-date-prefix"] },
+    "validator error": { "fail": ["bad-no-scenario"], "pass": ["ok-added"] },
+    "proposal Why length": { "fail": ["proposal-why-short", "proposal-why-long", "proposal-no-why"], "pass": ["proposal-ok"] },
+    "proposal What Changes": { "fail": ["proposal-what-empty"], "pass": ["proposal-ok"] }
+  },
+  "operations": ["ok-added", "ok-modified", "ok-removed", "ok-renamed", "ok-order", "ok-newcap-purpose", "ok-newcap-nopurpose", "ok-skip-specs", "ok-synced", "ok-date-prefix", "ok-open-task", "ok-two-caps"],
+  "deviations": {
+    "bad-no-deltas": "OpenSpec 2.2.0 archives a change with no delta and prints a non-blocking warning. The native archive refuses, as REQ-CLI-015 says."
+  }
+}

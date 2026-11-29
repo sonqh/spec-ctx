@@ -1,0 +1,12 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "exit": 0,
+  "output": "Task status: No tasks\n\nSpecs to update:\n  cap: update\nApplying changes to openspec/specs/cap/spec.md:\n  + 1 added\nTotals: + 1, ~ 0, - 0, → 0\nSpecs updated successfully.\nChange 'chg' archived as 'DATE-chg'.",
+  "archive": [
+    "DATE-chg"
+  ],
+  "active": false,
+  "specs": {
+    "cap/spec.md": "# cap Specification\n\n## Purpose\n\nThis capability holds the fixture requirements for the archive tests of this project.\n\n## Requirements\n\n### Requirement: Alpha\nThe system SHALL do alpha.\n\n#### Scenario: Alpha works\n- **WHEN** a user acts\n- **THEN** the system does alpha\n\n### Requirement: Beta\nThe system SHALL do beta.\n\n#### Scenario: Beta works\n- **WHEN** a user acts\n- **THEN** the system does beta\n\n### Requirement: Gamma\nThe system SHALL do gamma.\n\n#### Scenario: Gamma works\n- **WHEN** a user acts\n- **THEN** the system does gamma\n"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "exit": 1,
+  "output": "Task status: No tasks\n\nSpecs to update:\n  cap: update\ncap MODIFIED failed for header \"### Requirement: Alpha\" - current spec contains scenario(s) not present in the modified block: \"Second case\". The modified block has 1 scenario; the current spec has 2 scenarios. It adds none. Refresh the change spec before archiving to avoid dropping scenarios.\nAborted. No files were changed.",
+  "archive": [],
+  "active": true,
+  "specs": {
+    "cap/spec.md": "# cap Specification\n\n## Purpose\n\nThis capability holds the fixture requirements for the archive tests of this project.\n\n## Requirements\n\n### Requirement: Alpha\nThe system SHALL do alpha.\n\n#### Scenario: Alpha works\n- **WHEN** a user acts\n- **THEN** the system does alpha\n\n#### Scenario: Second case\n- **WHEN** b\n- **THEN** c\n"
+  }
+}

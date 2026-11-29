@@ -1,0 +1,12 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "exit": 0,
+  "output": "Task status: No tasks\n\nSpecs to update:\n  fresh: create\nApplying changes to openspec/specs/fresh/spec.md:\n  + 1 added\nTotals: + 1, ~ 0, - 0, → 0\nSpecs updated successfully.\nChange 'chg' archived as 'DATE-chg'.",
+  "archive": [
+    "DATE-chg"
+  ],
+  "active": false,
+  "specs": {
+    "fresh/spec.md": "# fresh Specification\n\n## Purpose\n\nTBD - created by archiving change chg. Update Purpose after archive.\n\n## Requirements\n\n### Requirement: Alpha\nThe system SHALL do alpha.\n\n#### Scenario: Alpha works\n- **WHEN** a user acts\n- **THEN** the system does alpha\n"
+  }
+}
