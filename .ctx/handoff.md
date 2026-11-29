@@ -1,19 +1,18 @@
 # Handoff
 change: 073-native-validate
 current: none
-base: none
-as_of: 2026-11-29T16:07:19.771Z
+base: 2026-11-29T16:07:19.771Z
+as_of: 2026-11-29T16:19:01.031Z
 done:
-- 073/1.1
-- 073/1.2
-- 073/2.1
-- 073/2.2
-- 073/2.3
 - 073/3.1
 - 073/3.2
 - 073/4.1
 reopened:
+- 073/3.1 architect fixes: placeholder via validator, baseline key with path, one validator pass (at 2026-11-29T16:16:10.223Z)
+- 073/3.2 architect fixes: placeholder via validator, baseline key with path, one validator pass (at 2026-11-29T16:16:10.552Z)
+- 073/4.1 architect fixes: placeholder via validator, baseline key with path, one validator pass (at 2026-11-29T16:16:10.879Z)
 open_questions:
+- Q132 archive 073-native-validate? (task 073-native-validate, 2026-11-29)
 resolved:
 - Q122 plan ready for 070-commit-per-task. Approve to start the tasks? (task 070-commit-per-task, 2026-11-29) answer: approved by the owner in session, 2026-11-29
 - Q123 archive 070-commit-per-task? (task 070-commit-per-task, 2026-11-29) answer: approved by the owner in session, 2026-11-29

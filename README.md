@@ -247,7 +247,7 @@ The newest file is `docs/metrics/2026-11-29.md`. Its total row:
 
 | change | context_ratio | evidence_ratio | stale_catches | cycle_time_median_s | debt |
 | --- | --- | --- | --- | --- | --- |
-| total | 0.0134 (n=198) | 0.95 (334/350) | 99 (of 186 reopens) | 49 (n=198) | 0 (0 baselined + 0 new) |
+| total | 0.0134 (n=198) | 0.95 (334/350) | 99 (of 189 reopens) | 49 (n=198) | 0 (0 baselined + 0 new) |
 
 - `context_ratio`: the size of one task bundle divided by the size of all spec text. Lower is better. Change 047 on 2026-10-30 made the bundle hold more, so older values do not compare.
 - `evidence_ratio`: done tasks with a passed Verify command, divided by all done tasks. Higher is better.

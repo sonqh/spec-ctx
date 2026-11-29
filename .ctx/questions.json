@@ -1310,5 +1310,13 @@
     "verdict": "rejected",
     "answer": "architect FAIL at archive review: placeholder Purpose dropped when the heading is not exact '## Purpose'; baseline key collides for messages with no requirement name",
     "resolved_at": "2026-11-29T16:15:58.524Z"
+  },
+  {
+    "n": 132,
+    "asked_at": "2026-11-29T16:21:51.883Z",
+    "task": "073-native-validate",
+    "text": "archive 073-native-validate?",
+    "status": "open",
+    "stage": "archive"
   }
 ]
