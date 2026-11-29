@@ -1316,7 +1316,10 @@
     "asked_at": "2026-11-29T16:21:51.883Z",
     "task": "073-native-validate",
     "text": "archive 073-native-validate?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS after round 3, ci:local 14/14",
+    "resolved_at": "2026-11-29T16:22:22.974Z"
   }
 ]
