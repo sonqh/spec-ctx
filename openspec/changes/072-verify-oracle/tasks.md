@@ -6,4 +6,4 @@
 
 ## 2. Docs and record
 
-- [ ] 2.1 Name the rule in the `check` row, the `task done` text, and the `next` states of `docs/reference.md`. Add the CHANGELOG entry under `## Unreleased`. Write `docs/verification/072.md` with the counts of the proposal, run again on this repo after the change. [REQ-CHK-013, REQ-TASK-014, REQ-LOOP-021] Verify: `node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/072.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation CHANGELOG.md docs/reference.md docs/verification/072.md`
+- [x] 2.1 Name the rule in the `check` row, the `task done` text, and the `next` states of `docs/reference.md`. Add the CHANGELOG entry under `## Unreleased`. Write `docs/verification/072.md` with the counts of the proposal, run again on this repo after the change. [REQ-CHK-013, REQ-TASK-014, REQ-LOOP-021] Verify: `node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/072.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation CHANGELOG.md docs/reference.md docs/verification/072.md`
