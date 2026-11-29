@@ -1,12 +1,11 @@
 {
-  "at": "2026-11-29T09:34:26.783Z",
-  "bundle_chars": 7279,
+  "at": "2026-11-29T09:42:41.812Z",
   "diff": [
     "src/config.ts",
     "tests/config.test.ts"
   ],
   "files": {
-    "spec-ctx.toml": "d9fdcfa6d9a2394ed0212b9b8fa6305bdb76657a6a5c3bb2473b6db1f47915d4",
+    "spec-ctx.toml": "3ac6697dc2d88c1be16af505203f61f00b7ebaad45a0430b8a8b310e4471c2e1",
     "src/config.ts": "14a324eecfca0abce834f106c04f5ddc14eef81d0d54e5b168157f3b0cea6eec",
     "tests/config.test.ts": "7ef3a768c3ebcbcac2faa7b1473efacfb5c3013243aef25bdf7814caf2b219ec"
   },
@@ -14,13 +13,12 @@
   "reqs": [
     "REQ-LOOP-020"
   ],
-  "started_at": "2026-11-29T09:33:54.365Z",
   "task": "070/1.1",
   "tool_version": "0.6.0",
   "verify": {
     "command": "bun run build && bun test tests/config.test.ts tests/init && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 58 pass\n 0 fail\n 438 expect() calls\nRan 58 tests across 9 files. [794.00ms]\n$ tsc -p tsconfig.json",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 58 pass\n 0 fail\n 438 expect() calls\nRan 58 tests across 9 files. [837.00ms]\n$ tsc -p tsconfig.json",
     "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
   }
 }
