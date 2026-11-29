@@ -5,7 +5,7 @@
 
 ## 2. The rules
 
-- [ ] 2.1 Write `tests/validate/main-spec.test.ts` for SCN-CHK-015-1 to SCN-CHK-015-3 and SCN-CHK-014-1 on the spec fixtures. Add `src/validate/blocks.ts` and `src/validate/spec.ts` per D3 and D4. Export `fenceMask` from `src/check/length.ts`. Move the placeholder test into `src/check/purpose.ts` per D4. [REQ-CHK-015] Verify: `bun run build && bun test tests/validate/main-spec.test.ts tests/check && bun run typecheck`
+- [x] 2.1 Write `tests/validate/main-spec.test.ts` for SCN-CHK-015-1 to SCN-CHK-015-3 and SCN-CHK-014-1 on the spec fixtures. Add `src/validate/blocks.ts` and `src/validate/spec.ts` per D3 and D4. Export `fenceMask` from `src/check/length.ts`. Move the placeholder test into `src/check/purpose.ts` per D4. [REQ-CHK-015] Verify: `bun run build && bun test tests/validate/main-spec.test.ts tests/check && bun run typecheck`
 - [ ] 2.2 Write `tests/validate/delta.test.ts` for SCN-CHK-016-1 to SCN-CHK-016-5 on the delta fixtures. Add `src/validate/delta.ts` with the RENAMED pair reader per D3 and D4. [REQ-CHK-016] Verify: `bun run build && bun test tests/validate/delta.test.ts && bun run typecheck`
 - [ ] 2.3 Write `tests/validate/change.test.ts` for SCN-CHK-017-1 and SCN-CHK-017-3 and a whole-fixture compare against every `expected.json` and `item-<id>.json`, sorted per D2. Add `src/validate/change.ts` and `src/validate/run.ts` per D3. [REQ-CHK-017] Verify: `bun run build && bun test tests/validate && bun run typecheck`
 

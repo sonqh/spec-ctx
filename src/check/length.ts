@@ -8,15 +8,16 @@ import type { Finding } from "./check.ts";
 // REQ-CLI-005 the limit strict validate applies to a requirement after archive
 export const MAX_REQUIREMENT_CHARS = 500;
 
-/** Lines inside a fenced code block, fence lines included. Same rule as OpenSpec. */
-function fenceMask(lines: string[]): boolean[] {
+/** REQ-CHK-015 lines inside a fenced code block, fence lines included. The rule of OpenSpec 2.2.0, and the one fence reader of the validator and the length check. */
+export function fenceMask(lines: string[]): boolean[] {
   const mask = new Array<boolean>(lines.length).fill(false);
   let open: { ch: string; len: number } | null = null;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
     if (!open) {
-      const m = /^\s*(`{3,}|~{3,})/.exec(line);
-      if (m) {
+      const m = /^\s*(`{3,}|~{3,})(.*)/.exec(line);
+      // a backtick fence whose info string holds a backtick is inline code, not a fence
+      if (m && !(m[1]![0] === "`" && m[2]!.includes("`"))) {
         open = { ch: m[1]![0]!, len: m[1]!.length };
         mask[i] = true;
       }
