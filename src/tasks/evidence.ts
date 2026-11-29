@@ -1,10 +1,13 @@
 // REQ-TASK-004 REQ-TASK-009 evidence files under .ctx/evidence/<change key>/<task>.json.
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { childEnv, GIT_REPO_VARS } from "../util/env.ts";
 import { dumps } from "../util/json.ts";
 import { isoNow } from "../util/time.ts";
 import { VERSION } from "../version.ts";
 import { evidenceRel, type Task } from "./tasks.ts";
+import { ensureLocalDir } from "../journal/journal.ts";
 
 export interface Evidence {
   task: string;
@@ -20,6 +23,56 @@ export interface Evidence {
   bundle_chars?: number;
   started_at?: string;
   cwd?: string;
+  /** REQ-TASK-005 the reopens of the task, oldest first (071/D2). Absent when the task never reopened. */
+  reopens?: Reopen[];
+}
+
+export interface Reopen {
+  at: string;
+  reason: string;
+}
+
+/** REQ-TASK-005 the local record of a reopen, in .ctx/local/, which git never sees (071/D1). */
+export interface ReopenRecord {
+  task: string;
+  at: string;
+  reason: string;
+  diff?: string[];
+  reopens: Reopen[];
+}
+
+/** REQ-TASK-005 `.ctx/local/reopen/<key>/<task>.json` */
+export function recordRel(t: { id: string }): string {
+  return evidenceRel(t).replace(/^\.ctx\/evidence\//, ".ctx/local/reopen/");
+}
+
+function readJson<T>(abs: string): T | null {
+  try {
+    return JSON.parse(readFileSync(abs, "utf8")) as T;
+  } catch {
+    return null;
+  }
+}
+
+const reopenList = (v: unknown): Reopen[] =>
+  Array.isArray(v) ? v.filter((x): x is Reopen => !!x && typeof x.at === "string" && typeof x.reason === "string").map((x) => ({ at: x.at, reason: x.reason })) : [];
+
+/** REQ-TASK-005 the local record of a task, or null */
+export function readRecord(root: string, t: { id: string }): ReopenRecord | null {
+  return readJson<ReopenRecord>(join(root, recordRel(t)));
+}
+
+/** REQ-TASK-005 the `reopens` of the evidence in HEAD, when no record holds them (071/D2). One git call. */
+function reopensAtHead(root: string, t: { id: string }): Reopen[] {
+  const env = childEnv();
+  for (const k of GIT_REPO_VARS) delete env[k];
+  const r = spawnSync("git", ["show", `HEAD:./${evidenceRel(t)}`], { cwd: root, env, encoding: "utf8" });
+  if (r.error || r.status !== 0) return [];
+  try {
+    return reopenList((JSON.parse(r.stdout) as { reopens?: unknown }).reopens);
+  } catch {
+    return [];
+  }
 }
 
 export function writeEvidence(root: string, t: Task, fl: { files: Record<string, string>; diff: string[] }, verify: Evidence["verify"], kind: Evidence["kind"], note?: string, cwd?: string): string {
@@ -46,33 +99,35 @@ export function writeEvidence(root: string, t: Task, fl: { files: Record<string,
   } catch {
     // no current task
   }
+  // REQ-TASK-005 the record of a reopen folds into the new evidence. With no record, HEAD keeps the list (071/D2).
+  const rec = readRecord(root, t);
+  const reopens = rec ? [...reopenList(rec.reopens), { at: rec.at, reason: rec.reason }] : reopensAtHead(root, t);
+  if (reopens.length) ev.reopens = reopens;
   const rel = evidenceRel(t);
   mkdirSync(dirname(join(root, rel)), { recursive: true });
   writeFileSync(join(root, rel), dumps(ev) + "\n");
+  if (rec) rmSync(join(root, recordRel(t)), { force: true });
   return rel;
 }
 
-/** Move the evidence of a reopened task to <task>.reopened-<n>.json. */
-export function retireEvidence(root: string, t: Task, reason?: string): string | null {
+/**
+ * REQ-TASK-005 reopen in place: write the local record, then delete the evidence file (071/D1).
+ * Git history keeps the old evidence. An older record of the task merges into the new one.
+ */
+export function reopenEvidence(root: string, t: Task, reason: string): ReopenRecord {
   const rel = evidenceRel(t);
-  const abs = join(root, rel);
-  if (!existsSync(abs)) return null;
-  const base = rel.slice(0, -".json".length);
-  let n = 1;
-  while (existsSync(join(root, `${base}.reopened-${n}.json`))) n++;
-  const target = `${base}.reopened-${n}.json`;
-  renameSync(abs, join(root, target));
-  if (reason !== undefined) {
-    // REQ-STAT-003 the reopen reason stays with the old evidence, so stats can count stale catches
-    try {
-      const ev = JSON.parse(readFileSync(join(root, target), "utf8")) as Record<string, unknown>;
-      ev.reason = reason;
-      writeFileSync(join(root, target), dumps(ev) + "\n");
-    } catch {
-      // a damaged file moves as it is
-    }
-  }
-  return target;
+  const old = readJson<{ diff?: unknown; reopens?: unknown }>(join(root, rel));
+  const prev = readRecord(root, t);
+  const reopens = old ? reopenList(old.reopens) : prev ? reopenList(prev.reopens) : [];
+  if (prev) reopens.push({ at: prev.at, reason: prev.reason });
+  const diff = old && Array.isArray(old.diff) ? old.diff.filter((x): x is string => typeof x === "string") : prev?.diff;
+  const rec: ReopenRecord = { task: t.id, at: isoNow(), reason, reopens, ...(diff !== undefined ? { diff } : {}) };
+  ensureLocalDir(root);
+  const abs = join(root, recordRel(t));
+  mkdirSync(dirname(abs), { recursive: true });
+  writeFileSync(abs, dumps(rec) + "\n");
+  rmSync(join(root, rel), { force: true });
+  return rec;
 }
 
 /** REQ-LOOP-002 the file name pattern of a fail file. Every evidence reader skips it (024/D4). */

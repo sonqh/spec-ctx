@@ -413,7 +413,7 @@ Example:
   `specctx task done 008/1.1`
 
 == task reopen
-specctx task reopen: Clear the checkbox and keep the old evidence.
+specctx task reopen: Clear the checkbox and keep the reason. Git history keeps the old evidence.
 
 Usage:
   `specctx task reopen <task> <why> [flags]`

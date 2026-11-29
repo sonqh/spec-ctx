@@ -238,13 +238,14 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       if (!reason) throw new UsageExit("task reopen needs a reason");
       if (!t.done) throw new UsageExit(`task ${t.id} is open`);
       if (t.archived) throw new UsageExit(`task ${t.id} is in an archived change`);
-      const { retireEvidence } = await import("../tasks/evidence.ts");
+      const { reopenEvidence } = await import("../tasks/evidence.ts");
       const { addReopened } = await import("../handoff/handoff.ts");
       setBox(c.root, t, false);
-      const moved = retireEvidence(c.root, t, reason);
+      // REQ-TASK-005 no reopened-<n> copy. Git history keeps the old evidence, the local record keeps the reason (071/D1).
+      reopenEvidence(c.root, t, reason);
       addReopened(c.root, entries, t.id, reason);
-      if (c.json) print(c, { evidence: moved, task: t.id });
-      else c.io.out(`reopened ${t.id}.${moved ? ` Old evidence: ${moved}` : ""}\n`);
+      if (c.json) print(c, { evidence: null, task: t.id });
+      else c.io.out(`reopened ${t.id}.\n`);
       return 0;
     }
     case "handoff write": {

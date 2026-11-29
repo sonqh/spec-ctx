@@ -26,7 +26,7 @@ Write:
   `id retire <ID> <reason>`    Add an ID to decisions/retired-ids.md.
   `task start <task>`          Print the bundle of a task and set it as the current task.
   `task done <task>`           Run the `Verify:` command. On success, write the evidence and set the checkbox.
-  `task reopen <task> <why>`   Clear the checkbox and keep the old evidence.
+  `task reopen <task> <why>`   Clear the checkbox and keep the reason. Git history keeps the old evidence.
   `commit task <task>`         Commit the files of a done task again from its evidence. Use it after a failed commit. It does nothing when [loop] commit is "off".
   `commit plan <change>`       Commit the change folder, the new or changed files under decisions/, and the session files. Run it after the human approves the plan.
   `commit archive <change>`    Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.

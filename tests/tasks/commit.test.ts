@@ -192,7 +192,9 @@ describe("commit per task", () => {
     p.write("src/a.ts", "export const a = 2;\n");
     const r = await p.run("task", "done", "002/2.1");
     expect(r.code, r.err).toBe(0);
-    expect(names(p.root)).toContain(".ctx/evidence/002/2.1.reopened-1.json");
+    // REQ-TASK-005 a reopen and a close give one modified evidence file and no copy (071/D5)
+    const st = git(p.root, "show", "--name-status", "--format=", "HEAD").split("\n").filter((l) => l.includes(".ctx/evidence/"));
+    expect(st).toEqual(["M\t.ctx/evidence/002/2.1.json"]);
   });
 
   test("the subject holds the first sentence and 72 characters at most", () => {

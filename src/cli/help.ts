@@ -156,7 +156,7 @@ export const TABLE: CommandHelp[] = [
     exit: [OK, ["1", "The `Verify:` command failed. The task stays open."], USAGE, INTERNAL], example: "specctx task done 008/1.1",
   },
   {
-    name: "task reopen", group: "Write", args: "<task> <why>", summary: "Clear the checkbox and keep the old evidence.",
+    name: "task reopen", group: "Write", args: "<task> <why>", summary: "Clear the checkbox and keep the reason. Git history keeps the old evidence.",
     flags: [], exit: PLAIN, example: "specctx task reopen 008/1.1 the spec changed",
   },
   // REQ-LOOP-020 the three commit forms. With [loop] commit = "off" each prints `commit: off` (070/D7).
