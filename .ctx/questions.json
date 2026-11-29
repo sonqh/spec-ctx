@@ -1167,5 +1167,38 @@
     "verdict": "approved",
     "answer": "Architect archive review applied: namesMissingPath skips globs, redirects, regexes, jq paths and trailing dots; verifyFiles unchanged. Measure redone: 43 default-plan commands exit 0, p95 60 ms. Gate, parity, ci:local pass.",
     "resolved_at": "2026-11-07T10:26:46.008Z"
+  },
+  {
+    "n": 119,
+    "asked_at": "2026-11-29T09:03:55.926Z",
+    "task": "069-issue-fixes",
+    "text": "plan ready for 069-issue-fixes. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "approved by the owner in session, 2026-11-29",
+    "resolved_at": "2026-11-29T09:07:55.681Z"
+  },
+  {
+    "n": 120,
+    "asked_at": "2026-11-29T09:21:00.037Z",
+    "task": "069-issue-fixes",
+    "text": "archive 069-issue-fixes?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "approved by the owner in session, 2026-11-29",
+    "resolved_at": "2026-11-29T09:25:30.431Z"
+  },
+  {
+    "n": 121,
+    "asked_at": "2026-11-29T09:26:05.780Z",
+    "task": "069-issue-fixes",
+    "text": "archive 069-issue-fixes?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "approved by the owner in session, 2026-11-29",
+    "resolved_at": "2026-11-29T09:26:15.096Z"
   }
 ]
