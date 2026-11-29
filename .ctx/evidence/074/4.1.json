@@ -1,6 +1,5 @@
 {
-  "at": "2026-11-29T16:48:44.439Z",
-  "bundle_chars": 7997,
+  "at": "2026-11-29T16:49:06.639Z",
   "diff": [
     ".agents/skills/specctx-run/SKILL.md",
     "openspec/config.yaml",
@@ -13,19 +12,24 @@
     "openspec/config.yaml": "21f7d7b93fbea5d0212520d0c141388b8ec30ca1679ab7f5809a082116c615e9",
     "skills/specctx-run/SKILL.md": "dd2c52ebf8bdc491163c2519002bf31bf5a1b71cb4407e055545de1b058f4bbe",
     "src/assets.generated.ts": "520f5ac0370abdeb8ff05d05023b6a1a8233e72aeeac52a45bd695e66a13aaba",
-    "tests/gov/archive-guidance.test.ts": "b51558fb394cbc0111222980b25fab49e5760a9173d13781fee483c8e393b177"
+    "tests/gov/archive-guidance.test.ts": "5d5fba82037257ba600787edec1d955573b0405367123d269b3142b9c5b7eab3"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-29T16:48:50.911Z",
+      "reason": "stale evidence: tests/gov/archive-guidance.test.ts"
+    }
+  ],
   "reqs": [
     "REQ-LOOP-022"
   ],
-  "started_at": "2026-11-29T16:48:20.878Z",
   "task": "074/4.1",
   "tool_version": "0.6.0",
   "verify": {
     "command": "bun run build && bun test tests/skills tests/gov tests/init && node dist/cli.js lint tells --baseline 0 skills/specctx-run/SKILL.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation skills/specctx-run/SKILL.md && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 98 pass\n 0 fail\n 702 expect() calls\nRan 98 tests across 22 files. [8.08s]\n$ tsc -p tsconfig.json",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 98 pass\n 0 fail\n 702 expect() calls\nRan 98 tests across 22 files. [8.78s]\n$ tsc -p tsconfig.json",
     "stdout_sha256": "0fd26e0ab29e8eef47332765591a569eb7d317d172dc1d2163d7e407772e0281"
   }
 }

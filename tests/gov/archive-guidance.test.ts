@@ -1,4 +1,4 @@
-// Covers: REQ-GOV-009
+// Covers: REQ-GOV-009, REQ-LOOP-022
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
