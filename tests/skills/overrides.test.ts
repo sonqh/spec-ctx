@@ -1,4 +1,4 @@
-// Covers: REQ-SKL-005, REQ-SKL-006, REQ-IDS-006
+// Covers: REQ-SKL-005, REQ-SKL-006, REQ-IDS-006, REQ-SKL-007
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -20,6 +20,14 @@ describe("specctx-run overrides", () => {
   test("SCN-IDS-006-2 the plan item says a repeat call returns the same ID and names --count", () => {
     const plan = text.split("\n").find((l) => l.startsWith("- `plan`"))!;
     for (const s of ["A second call before `specctx build` returns the same ID", "specctx id new --count <n>"]) expect(plan, s).toContain(s);
+  });
+
+  test("SCN-SKL-007-1 the skill commits at the two stops and runs no git commit", () => {
+    const plan = text.split("\n").find((l) => l.startsWith("- `plan`"))!;
+    const archive = text.split("\n").find((l) => l.startsWith("- `archive`"))!;
+    expect(plan).toContain("specctx commit plan <c>");
+    expect(archive).toContain("specctx commit archive <c>");
+    expect(text).not.toContain("git commit");
   });
 
   test("SCN-SKL-005-3 the packaged copy equals the file", () => {
