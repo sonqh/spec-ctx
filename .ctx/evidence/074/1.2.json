@@ -1,6 +1,5 @@
 {
-  "at": "2026-11-29T16:39:39.350Z",
-  "bundle_chars": 7671,
+  "at": "2026-11-29T16:56:40.902Z",
   "diff": [
     "scripts/record-archive-goldens.mjs",
     "tests/archive/golden.ts",
@@ -365,19 +364,24 @@
     "tests/fixtures/archive/proposal-why-short/openspec/changes/chg/proposal.md": "b1f8edb327563db54a04f4acfdecdf6618679c489949d27cf320136bf3182165",
     "tests/fixtures/archive/proposal-why-short/openspec/changes/chg/specs/cap/spec.md": "95bb5f1969bf0890db25277197fa5a49df679f463775ed86cb75df5f99b70b47",
     "tests/fixtures/archive/proposal-why-short/openspec/specs/cap/spec.md": "34e7976f7528afae1bac63ac09bca2a237ace574dce41c5842a98ba3e364afdf",
-    "tests/fixtures/archive/rules.json": "ca5659ba1ae08ff541cea813bdfaf4b5afa52980e6bbddc4fc305ccdf998e518"
+    "tests/fixtures/archive/rules.json": "a1de3b705c30389f35f717e58c633ea1c9612b49da0de788e49e589f28104c2f"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-29T16:56:35.177Z",
+      "reason": "stale evidence: rules.json, open task forms fixture, task text"
+    }
+  ],
   "reqs": [
     "REQ-CLI-016"
   ],
-  "started_at": "2026-11-29T16:36:27.992Z",
   "task": "074/1.2",
   "tool_version": "0.6.0",
   "verify": {
     "command": "bun run build && node scripts/record-archive-goldens.mjs --list && bun test tests/archive/goldens.test.ts && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 4 pass\n 0 fail\n 182 expect() calls\nRan 4 tests across 1 file. [10.00ms]\n$ tsc -p tsconfig.json",
-    "stdout_sha256": "6a12ad6b5746f4158d9124fe0b842f6fcc3b58282ff15e3ce4f239ceff2be77f"
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 4 pass\n 0 fail\n 185 expect() calls\nRan 4 tests across 1 file. [10.00ms]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "04c9508e64dfb945230d0aa09ca73fde445cba0c3b72a667aab55b4899fe5678"
   }
 }
