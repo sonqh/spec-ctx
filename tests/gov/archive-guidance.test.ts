@@ -36,6 +36,9 @@ describe("archive guidance of this repository", () => {
     // 067/D6 one line runs stats --write and names the README total row, so no hand step stays
     expect(g.some((l) => l.includes("`node dist/cli.js stats --write`") && l.includes("`## Measured`") && l.includes("README.md"))).toBe(true);
     expect(g.some((l) => l.startsWith("Update the total row"))).toBe(false);
+    // REQ-LOOP-022 the Purpose line names the native archive, not the OpenSpec one
+    expect(g.some((l) => l.includes("`specctx archive` copies it"))).toBe(true);
+    expect(g.some((l) => l.includes("`openspec archive`"))).toBe(false);
     // the three lines from before 030 stay
     expect(has("check --strict")).toBe(true);
     expect(has("Rebuild the index")).toBe(true);
