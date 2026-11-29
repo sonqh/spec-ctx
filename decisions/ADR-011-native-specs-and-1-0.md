@@ -61,6 +61,19 @@ The shipped `specctx-bootstrap` skill is a six line alias of `specctx-run`. The 
    - Freeze the `--json` output, the exit codes, and the config schema. Each gets a version.
    - Move `lint` to its own package, as ADR-006 item 9 planned. Mark `stats` and `journal` as experimental.
 
+## Delivery
+
+The owner set these rules in session on 2026-11-29.
+
+- 0.7 has four changes, in this order.
+  - 073 native validate. Record the goldens of OpenSpec 2.2.0 first. The validate rules move into `check`.
+  - 074 native archive. `specctx archive` merges the deltas. A replay of the archived changes of this repository is the parity test.
+  - 075 native planning. `specctx new change` and the planning state of `next` need no `openspec status`.
+  - 076 no OpenSpec CLI. Remove the root check, the version probe of `init`, and `[gate] openspec`. Update the README and `CLAUDE.md`.
+- The native archive keeps the OpenSpec layout. The dated archive folder and `.openspec.yaml` stay as they are.
+- The owner delegates the plan stop and the archive stop to the lead. The lead approves a stop when the product manager and the architect both pass and `gate --strict` exits 0. The question records the delegation. A fail or a scope question goes to the owner.
+- 0.9 and 1.0 wait for the reference fork. The owner attaches it or runs it.
+
 ## Measures
 
 - 0.7: the parity goldens pass with no OpenSpec CLI on the machine.
