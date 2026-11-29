@@ -7,7 +7,7 @@ Refs: REQ-CHK-017, REQ-CLI-013
 
 #### Scenario: SCN-CHK-019-1 Proposal faults
 - **WHEN** a proposal has a 10 character `## Why`, or a 1001 character one, or an empty `## What Changes`, or no `## Why`
-- **THEN** the validator reports the message of OpenSpec 2.2.0 `validate <change> --strict --json` for each, and a proposal with a 50 character `## Why` and a `## What Changes` list reports none
+- **THEN** the validator reports the message that OpenSpec 2.2.0 `archive` prints as a proposal warning for each. A proposal with a 50 character `## Why` and a `## What Changes` list reports none
 
 #### Scenario: SCN-CHK-019-2 Archive warns
 - **WHEN** `archive` runs on a change with a 10 character `## Why`
