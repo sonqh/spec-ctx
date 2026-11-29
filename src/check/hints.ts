@@ -27,6 +27,8 @@ export const RULES: Record<string, { level: "hard" | "advisory"; hint: string }>
   "evidence-without-done": { level: "hard", hint: "Run {run} task done, or remove the evidence file." },
   // REQ-CHK-005 advisory in plain check. check --strict reports it as a hard finding (028/D5).
   "weak-verify": { level: "advisory", hint: "Name a test file or a command whose exit code proves the task." },
+  // REQ-CHK-013 advisory in plain check. check --strict reports it as a hard finding (072/D3).
+  "verify-misses-req": { level: "advisory", hint: "Run a test file with a Covers tag for a cited REQ, or cite the REQ that the test covers." },
   // REQ-CHK-011 the hint names the section and the place (067/D1)
   "delta-without-purpose": { level: "hard", hint: "Add a ## Purpose section with one sentence before ## ADDED Requirements in the delta. Archive copies it into the new main spec." },
   // REQ-CHK-012 the limit of strict validate after archive (069/D6)

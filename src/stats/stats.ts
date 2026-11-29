@@ -9,9 +9,9 @@ import { isFailFile } from "../tasks/evidence.ts";
 import { cmpStr, cpLen } from "../util/pystr.ts";
 
 // REQ-STAT-004 the two Verify rules count as debt too, the same rules the baseline can hold (029/D5)
-export const DEBT_RULES = ["uncovered", "scenario-untested", "done-without-evidence", "manual-evidence", "task-without-verify", "weak-verify"];
+export const DEBT_RULES = ["uncovered", "scenario-untested", "done-without-evidence", "manual-evidence", "task-without-verify", "weak-verify", "verify-misses-req"];
 /** The debt rules whose ID is a task. A change row counts them. */
-const TASK_DEBT_RULES = ["done-without-evidence", "manual-evidence", "task-without-verify", "weak-verify"];
+const TASK_DEBT_RULES = ["done-without-evidence", "manual-evidence", "task-without-verify", "weak-verify", "verify-misses-req"];
 
 interface Ev {
   task: string;
