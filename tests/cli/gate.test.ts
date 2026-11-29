@@ -115,7 +115,7 @@ describe("gate", () => {
     p.write("openspec/specs/gamma/spec.md", "# gamma\n\n## Purpose\n\n## Requirements\n");
     const plain = await p.run("gate", "--markdown", "openspec/**/*.md");
     expect(plain.code).toBe(1);
-    expect(plain.out).toContain("validate: fail\nopenspec/specs/gamma/spec.md:1  invalid-spec  spec/gamma  Spec must have a Purpose section");
+    expect(plain.out).toContain("validate: fail\nopenspec/specs/gamma/spec.md:1  invalid-spec  spec/gamma  file: Spec must have a Purpose section");
     const strict = await p.run("gate", "--strict", "--markdown", "openspec/**/*.md");
     expect(strict.code).toBe(1);
     expect(strict.out).toContain("check: fail");
