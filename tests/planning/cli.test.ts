@@ -64,12 +64,13 @@ describe("specctx new change", () => {
     }
   });
 
-  test("SCN-CLI-017-5 a root with no openspec folder exits 2 and writes nothing", async () => {
+  test("SCN-CLI-017-5 a root with no project marker exits 2 and writes nothing", async () => {
     const p = new Project(null);
     try {
       const r = await p.run("new", "change", "001-x");
       expect(r.code).toBe(2);
-      expect(r.err).toContain("not an OpenSpec project");
+      expect(r.err).toContain("not a spec-ctx project");
+      expect(r.err).toContain("Run specctx init first.");
       expect(existsSync(p.path("openspec"))).toBe(false);
     } finally {
       p.cleanup();
