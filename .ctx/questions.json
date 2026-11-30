@@ -1387,5 +1387,13 @@
     "verdict": "approved",
     "answer": "approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS round 2, architect PASS round 2, gate --strict exit 0",
     "resolved_at": "2026-11-30T02:42:10.968Z"
+  },
+  {
+    "n": 139,
+    "asked_at": "2026-11-30T02:57:03.061Z",
+    "task": "075-native-planning",
+    "text": "archive 075-native-planning?",
+    "status": "open",
+    "stage": "archive"
   }
 ]

@@ -1,11 +1,19 @@
 # Handoff
 change: 075-native-planning
 current: none
-base: 2026-11-30T02:23:04.802Z
-as_of: none
+base: none
+as_of: 2026-11-30T02:54:21.567Z
 done:
+- 075/1.1
+- 075/2.1
+- 075/2.2
+- 075/3.1
+- 075/3.2
+- 075/4.1
+- 075/4.2
 reopened:
 open_questions:
+- Q139 archive 075-native-planning? (task 075-native-planning, 2026-11-30)
 resolved:
 - Q129 plan ready for 073-native-validate. Approve to start the tasks? (task 073-native-validate, 2026-11-29) answer: round 2 review fixes
 - Q130 plan ready for 073-native-validate. Approve to start the tasks? (task 073-native-validate, 2026-11-29) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS after the 3.1 Verify fix, gate --strict exit 0
@@ -18,5 +26,5 @@ resolved:
 - Q137 plan ready for 075-native-planning. Approve to start the tasks? (task 075-native-planning, 2026-11-30) answer: round 1: PM FAIL (layer label, weak process measure), architect PASS with changes
 - Q138 plan ready for 075-native-planning. Approve to start the tasks? (task 075-native-planning, 2026-11-30) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS round 2, architect PASS round 2, gate --strict exit 0
 - and 128 more in .ctx/questions.json
-next: 075/1.1  Write `scripts/record-planning-goldens.mjs` per D1 and D2, and run its `--record` once against the pinned `npx -y @fission-ai/openspec@2.2.0`. Add the fixtures `tests/fixtures/planning/new-<case>/` and `tests/fixtures/planning/status-<case>/`, each with an `expected.json`. `--list` prints the cases, `new-config-yml` among them, and exits 1 when a case of D2 is missing. The recorder writes the temp root as `<root>` (D1). The script sets `OPENSPEC_TELEMETRY=0` and a temp `HOME`. Tests never start OpenSpec.
-evidence: 0 task(s), 0 command, 0 manual
+next: no open task
+evidence: 7 task(s), 7 command, 0 manual
