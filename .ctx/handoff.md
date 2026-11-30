@@ -1,18 +1,18 @@
 # Handoff
 change: 075-native-planning
 current: none
-base: none
-as_of: 2026-11-30T02:54:21.567Z
+base: 2026-11-30T02:54:21.567Z
+as_of: 2026-11-30T03:01:28.648Z
 done:
-- 075/1.1
 - 075/2.1
-- 075/2.2
-- 075/3.1
 - 075/3.2
 - 075/4.1
-- 075/4.2
 reopened:
+- 075/2.1 stale evidence: src/planning/state.ts (at 2026-11-30T02:59:24.915Z)
+- 075/3.2 stale evidence: tests/loop/planning.test.ts (at 2026-11-30T02:59:31.242Z)
+- 075/4.1 stale evidence: skills/specctx-run/SKILL.md (at 2026-11-30T03:00:25.810Z)
 open_questions:
+- Q140 archive 075-native-planning? (task 075-native-planning, 2026-11-30)
 resolved:
 - Q130 plan ready for 073-native-validate. Approve to start the tasks? (task 073-native-validate, 2026-11-29) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS after the 3.1 Verify fix, gate --strict exit 0
 - Q131 archive 073-native-validate? (task 073-native-validate, 2026-11-29) answer: architect FAIL at archive review: placeholder Purpose dropped when the heading is not exact '## Purpose'; baseline key collides for messages with no requirement name
