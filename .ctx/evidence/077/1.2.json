@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-30T10:25:12.115Z",
+  "bundle_chars": 7966,
+  "diff": [
+    "src/git/commit.ts",
+    "tests/tasks/commit.test.ts"
+  ],
+  "files": {
+    "src/git/commit.ts": "3240bd79da2a1a8e0703744db31c06222fe518449b700d714fe00b8f06d7fa5c",
+    "tests/loop/commit-stop.test.ts": "4f994486e75d4f6cc19accd7922c14dfc97089e3a5100c9d7eb202e51749abd8",
+    "tests/tasks/commit.test.ts": "d14bbe5dd7a215d6b781caa41d694a912746892142d128c1468e60a153bbd384"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-015",
+    "REQ-TASK-017",
+    "REQ-TASK-013"
+  ],
+  "started_at": "2026-11-30T10:24:39.565Z",
+  "task": "077/1.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/tasks/commit.test.ts tests/loop/commit-stop.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 19 pass\n 0 fail\n 87 expect() calls\nRan 19 tests across 2 files. [4.70s]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}
