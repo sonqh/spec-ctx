@@ -14,8 +14,8 @@ Refs: REQ-LOOP-001, ADR-011
 - **THEN** `specs` stays open for the first. It counts as done for the second and the third, so `design` is next for the third. Each equals the golden
 
 #### Scenario: SCN-LOOP-023-3 No OpenSpec process
-- **WHEN** `SPECCTX_OPENSPEC` names a script that writes a marker file, and `next --json` runs on a change with open planning
-- **THEN** the object has `state: planning` and the marker file does not exist
+- **WHEN** `SPECCTX_OPENSPEC` names a script that writes a marker file under a temp dir. Then `new change`, `next` at each planning stage, `check --strict`, and `gate --strict` run
+- **THEN** the marker file does not exist at the end, and `next` shows `state: planning` before the last artifact
 
 ### Requirement: REQ-LOOP-024 Planning step and schema
 While planning is open, `next` SHALL print `action: plan`, `human: true`, and a command `Write <path> of <c>, the <artifact> artifact. See the plan action of specctx-run.` for the first artifact in order whose needs have a file. OpenSpec 2.2.0 names the same artifact. A schema other than `spec-driven` SHALL give `action: stop` and `state: planning_unsupported`.
