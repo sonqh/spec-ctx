@@ -241,9 +241,9 @@ Refs: REQ-DIST-002, REQ-CLI-010
 - **THEN** the file keeps its bytes and the `next:` line starts with `bunx spec-ctx`
 
 ### Requirement: REQ-DIST-016 Child environment under npx
-A child that may run `npx` SHALL get a copy of the environment without `npm_config_package` and `npm_config_call`. One pure function SHALL make the copy. It applies to the `gate` validate step, the `init` version probe, the status probe of `next`, and the Verify runner, also for an env that a caller passes. Every other variable stays. The git spawns of `gate --rerun` SHALL not change.
+A child that may run `npx` SHALL get a copy of the environment without `npm_config_package` and `npm_config_call`. One pure function SHALL make the copy. It applies to the `gate` validate step, the `init` version probe, and the Verify runner, also for an env that a caller passes. Every other variable stays. The git spawns of `gate --rerun` SHALL not change.
 
-Refs: REQ-DIST-002, REQ-CLI-004, REQ-LOOP-001, REQ-VER-001
+Refs: REQ-DIST-002, REQ-CLI-004, REQ-LOOP-023, REQ-VER-001
 
 #### Scenario: SCN-DIST-016-1 Gate under nested npx
 - **WHEN** the environment holds `npm_config_package` and `npm_config_call`, and `[gate] openspec` names a script that exits 1 when its own environment holds `npm_config_package`
@@ -254,8 +254,8 @@ Refs: REQ-DIST-002, REQ-CLI-004, REQ-LOOP-001, REQ-VER-001
 - **THEN** `spec-ctx.toml` has `openspec = "npx -y @fission-ai/openspec@9.9.9"` and the output has no `note:` line
 
 #### Scenario: SCN-DIST-016-3 Status probe under nested npx
-- **WHEN** the environment holds both variables and the OpenSpec command is a script. The script exits 1 when its own environment holds `npm_config_package`. Otherwise it prints a complete plan
-- **THEN** the status probe of `next` returns `ok: true` with `isPlanningComplete: true`
+- **WHEN** the environment holds both variables and `SPECCTX_OPENSPEC` names a script that writes a marker file. Then `next` runs
+- **THEN** `next` returns the planning state and the marker file does not exist, because `next` starts no OpenSpec process
 
 #### Scenario: SCN-DIST-016-4 Verify under nested npx
 - **WHEN** the environment holds both variables and a Verify command is `test -z "$npm_config_package" && test -z "$npm_config_call"`
