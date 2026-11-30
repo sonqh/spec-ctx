@@ -43,7 +43,9 @@ describe("archive guidance of this repository", () => {
     expect(has("check --strict")).toBe(true);
     expect(has("Rebuild the index")).toBe(true);
     expect(g.some((l) => l.includes("Rebuild the index") && l.includes("`node dist/cli.js build`"))).toBe(true);
-    expect(g.filter((l) => l.includes("openspec validate --all --strict")).length).toBe(2);
+    // REQ-GOV-009 no line names the OpenSpec CLI, and three lines name check --strict
+    expect(g.some((l) => l.includes("openspec validate"))).toBe(false);
+    expect(g.filter((l) => l.includes("`node dist/cli.js check --strict`")).length).toBe(3);
     expect(g.length).toBe(9);
   });
 });

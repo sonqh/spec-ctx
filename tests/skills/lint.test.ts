@@ -62,10 +62,12 @@ describe("skills", () => {
     expect(text).not.toContain("plan ready for");
   });
 
-  test("SCN-SKL-003-2 the archive action runs the guidance and the command field, with the default OpenSpec command", () => {
+  test("SCN-SKL-003-2 the archive action runs the guidance and the command field, and names no OpenSpec command", () => {
     const text = readFileSync(file(RUN), "utf8");
-    for (const c of ["operations.archive.guidance", "the command in the `command` field", "npx -y @fission-ai/openspec@latest"]) expect(text, c).toContain(c);
+    for (const c of ["operations.archive.guidance", "the command in the `command` field", "specctx archive"]) expect(text, c).toContain(c);
     expect(text).not.toContain("openspec-archive-change");
+    expect(text).not.toContain("fission-ai");
+    expect(text).not.toContain("openspec validate");
   });
 
   const bullet = (text: string, a: string): string => text.split("\n").find((l) => l.startsWith(`- \`${a}\`:`)) ?? "";
