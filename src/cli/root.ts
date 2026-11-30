@@ -1,14 +1,15 @@
 // REQ-CLI-001 root discovery: --root, else the nearest parent with spec-ctx.toml or openspec/.
-// REQ-CLI-007 a root without openspec/ is no OpenSpec project. The command stops before it writes.
+// REQ-CLI-018 a root with neither spec-ctx.toml nor openspec/ is no project. The command stops before it writes.
 import { existsSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { UsageExit } from "./errors.ts";
 
-/** REQ-CLI-007 exit 2 with the fixed message when the root has no openspec/ folder. */
-export function requireOpenSpec(root: string): void {
+/** REQ-CLI-018 exit 2 with the fixed message when the root holds neither spec-ctx.toml nor an openspec/ folder. */
+export function requireProject(root: string): void {
+  if (existsSync(join(root, "spec-ctx.toml"))) return;
   const os = join(root, "openspec");
   if (existsSync(os) && statSync(os).isDirectory()) return;
-  throw new UsageExit(`not an OpenSpec project (no openspec/ under ${root}). Run npx -y @fission-ai/openspec@latest init first.`);
+  throw new UsageExit(`not a spec-ctx project (no spec-ctx.toml or openspec/ under ${root}). Run specctx init first.`);
 }
 
 export function findRoot(cwd: string, explicit?: string): string {

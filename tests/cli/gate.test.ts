@@ -1,4 +1,4 @@
-// Covers: REQ-CLI-004, REQ-LINT-003, REQ-ADOPT-007, REQ-ADOPT-008, REQ-DIST-002
+// Covers: REQ-CLI-004, REQ-LINT-003, REQ-ADOPT-007, REQ-ADOPT-008, REQ-DIST-002, REQ-DIST-020, SCN-DIST-002-12
 import { afterEach, describe, expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync } from "node:fs";
@@ -98,7 +98,7 @@ describe("gate", () => {
     expect(o.out).toContain("linters: fail");
   });
 
-  test("SCN-CLI-004-6 SCN-DIST-002-9 the validate step starts no OpenSpec command and reads no [gate] openspec (073/D7)", async () => {
+  test("SCN-CLI-004-6 SCN-DIST-002-12 the validate step starts no OpenSpec command and [gate] openspec has no effect (073/D7)", async () => {
     p = new Project();
     // a stand-in for openspec that records that it ran
     p.write("fake-openspec.sh", "#!/bin/sh\necho ran > ran.txt\n");
@@ -106,6 +106,7 @@ describe("gate", () => {
     const r = await p.run("gate", "--markdown", "openspec/**/*.md");
     expect(r.code, r.out).toBe(0);
     expect(r.out).toContain("validate: ok");
+    expect(r.err).toContain("note: [gate] openspec has no effect. Remove the key.\n");
     expect(existsSync(p.path("ran.txt"))).toBe(false);
     p.write("spec-ctx.toml", '[gate]\nopenspec = "/bin/false"\n');
     const f = await p.run("gate", "--markdown", "openspec/**/*.md");

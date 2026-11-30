@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: REQ-DIST-020 No OpenSpec process
-spec-ctx SHALL start no OpenSpec process and read no OpenSpec command from the environment. `SPECCTX_OPENSPEC` SHALL have no effect. A `spec-ctx.toml` with `[gate] openspec` SHALL load with any value of the key. `gate` SHALL then print `note: [gate] openspec is ignored. Remove the key.` on stderr and keep stdout and `--json` as they are.
+spec-ctx SHALL start no OpenSpec process and read no OpenSpec command from the environment. `SPECCTX_OPENSPEC` SHALL have no effect. A `spec-ctx.toml` with `[gate] openspec` SHALL load with any value of the key. `gate` SHALL then print `note: [gate] openspec has no effect. Remove the key.` on stderr and keep stdout and `--json` as they are.
 
 Refs: ADR-011, REQ-DIST-002, REQ-CLI-004
 

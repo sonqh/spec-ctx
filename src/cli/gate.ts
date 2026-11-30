@@ -13,8 +13,6 @@ export interface GateOpts {
   markdown: string;
   /** With --json the lint detail is not cut at LINT_DETAIL_CAP. */
   json?: boolean;
-  /** REQ-DIST-002 the command that runs OpenSpec, from [gate] openspec or SPECCTX_OPENSPEC (018/D2). The validate step no longer reads it. Change 076 removes it. */
-  openspec: string;
   /** REQ-ADOPT-008 the ref whose merge base with HEAD holds the baseline to compare with, from [gate] base (020/D2). */
   base: string;
   /** REQ-ADOPT-008 the commit subject to test for `baseline:`. Absent, the step reads git (020/D4). */

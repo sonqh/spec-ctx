@@ -50,7 +50,7 @@ Refs: REQ-CHK-001, REQ-ADOPT-008
 
 #### Scenario: SCN-CLI-004-6 OpenSpec command from config
 - **WHEN** `spec-ctx.toml` sets `[gate] openspec = "/bin/false"` and the specs are valid
-- **THEN** `gate` prints `validate: ok`, runs no process for it, and prints `note: [gate] openspec is ignored. Remove the key.` on stderr, and a spec with an empty `## Purpose` makes `gate --strict` fail at `check`, and plain `gate` fail at `validate: fail`
+- **THEN** `gate` prints `validate: ok`, runs no process for it, and prints `note: [gate] openspec has no effect. Remove the key.` on stderr, and a spec with an empty `## Purpose` makes `gate --strict` fail at `check`, and plain `gate` fail at `validate: fail`
 
 #### Scenario: SCN-CLI-004-7 Step order with the baseline
 - **WHEN** `gate` runs on a project with no `.git` and passes

@@ -1,12 +1,10 @@
 // REQ-DIST-002 REQ-SCH-003 REQ-SKL-002 specctx init: config file, ID templates and config rules, skills.
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { ASSETS } from "../assets.generated.ts";
 import { UsageExit } from "../cli/errors.ts";
-import { CONFIG_FILE, DEFAULT_OPENSPEC, INIT_TEXT } from "../config.ts";
+import { CONFIG_FILE, INIT_TEXT } from "../config.ts";
 import { loadConfigOrExit } from "../cli/config.ts";
-import { childEnv } from "../util/env.ts";
 import { VERSION } from "../version.ts";
 
 export const SCHEMA = "spec-driven-ids";
@@ -39,36 +37,15 @@ function asset(rel: string): Buffer {
   return Buffer.from(b64, "base64");
 }
 
-/** REQ-DIST-002 the note when the OpenSpec version is unknown (022/D2). Strict mode. */
-export const OPENSPEC_NOTE = "note: could not read the OpenSpec version. [gate] openspec uses @latest.";
-export const DETECT_TIMEOUT_MS = 60_000;
-
-/**
- * REQ-DIST-002 the OpenSpec command that init writes into [gate] openspec (022/D2, ADR-006 item 10).
- * The env var SPECCTX_OPENSPEC wins. Else `npx -y @fission-ai/openspec@latest --version` gives the pin.
- * A failure, a timeout, or output without a version keeps @latest and adds the note.
- */
-export function detectOpenspec(timeoutMs = DETECT_TIMEOUT_MS): { command: string; note?: string } {
-  const env = process.env.SPECCTX_OPENSPEC;
-  if (env !== undefined && env.trim()) return { command: env };
-  const [cmd, ...args] = DEFAULT_OPENSPEC.split(" ");
-  const r = spawnSync(cmd!, [...args, "--version"], { encoding: "utf8", timeout: timeoutMs, stdio: ["ignore", "pipe", "ignore"], env: childEnv() /* REQ-DIST-016 */ });
-  const m = r.status === 0 && !r.error ? /\d+\.\d+\.\d+/.exec(r.stdout ?? "") : null;
-  if (!m) return { command: DEFAULT_OPENSPEC, note: OPENSPEC_NOTE };
-  return { command: `npx -y @fission-ai/openspec@${m[0]}` };
-}
-
 /**
  * REQ-DIST-002 the config text for one project (017/D4). `tests/**` becomes `test/**` when only `test/`
  * exists at the root. `src/**` becomes `lib/**` when only `lib/` exists. The comments stay.
- * `openspec` replaces the default command on the `openspec = ` line (022/D2).
  */
-export function configText(root: string, openspec = DEFAULT_OPENSPEC, run: string | null = null): string {
+export function configText(root: string, run: string | null = null): string {
   const isDir = (d: string): boolean => existsSync(join(root, d)) && statSync(join(root, d)).isDirectory();
   let text = INIT_TEXT;
   if (!isDir("tests") && isDir("test")) text = text.replace('\ntests = ["tests/**"]\n', '\ntests = ["test/**"]\n');
   if (!isDir("src") && isDir("lib")) text = text.replace('\ncode = ["src/**"]\n', '\ncode = ["lib/**"]\n');
-  if (openspec !== DEFAULT_OPENSPEC) text = text.replace(`\nopenspec = "${DEFAULT_OPENSPEC}"\n`, `\nopenspec = ${JSON.stringify(openspec)}\n`);
   // REQ-DIST-015 a run prefix adds the [cli] section at the end (043/D3)
   if (run !== null) text += `\n[cli]\n# The prefix of every command that spec-ctx prints for you to run. init wrote it because it ran under npx.\nrun = ${JSON.stringify(run)}\n`;
   return text;
@@ -108,8 +85,8 @@ export function bracketsOf(root: string): boolean {
 }
 
 /** Target path relative to the project root for every file that init installs, with its bytes. */
-export function plan(o: InitOpts, root: string, openspec = DEFAULT_OPENSPEC, brackets = false, run: string | null = null): [string, Buffer][] {
-  const out: [string, Buffer][] = [[CONFIG_FILE, Buffer.from(configText(root, openspec, run))]];
+export function plan(o: InitOpts, root: string, brackets = false, run: string | null = null): [string, Buffer][] {
+  const out: [string, Buffer][] = [[CONFIG_FILE, Buffer.from(configText(root, run))]];
   for (const rel of Object.keys(ASSETS).sort()) {
     // REQ-SCH-003 only the four templates land in the project. The fragment merges into config.yaml. No schema folder (025/D3)
     if (o.schema && rel.startsWith(TEMPLATES_SRC)) {
@@ -430,26 +407,43 @@ export function ignoredNote(root: string): string | null {
 /** REQ-SCH-003 where the templates with the ID placeholders are. Printed after the schema step (018/D5, 025/D4). */
 export const TEMPLATES_NOTE = `templates: ${TEMPLATES_DIR}/ (spec.md, tasks.md hold the ID placeholders)`;
 
+/** REQ-DIST-002 REQ-DIST-020 the parts of the OpenSpec layout that the project lacks, as paths under the root. */
+export function layoutMissing(root: string): string[] {
+  const out: string[] = [];
+  if (!existsSync(join(root, "openspec/specs"))) out.push("openspec/specs/");
+  if (!existsSync(join(root, "openspec/changes/archive"))) out.push("openspec/changes/archive/");
+  if (!existsSync(join(root, "openspec/config.yaml")) && !existsSync(join(root, "openspec/config.yml"))) out.push("openspec/config.yaml");
+  return out;
+}
+
+/** REQ-DIST-020 create the missing layout, as `new change` scaffolds it. No OpenSpec process runs. */
+function ensureLayout(root: string): string[] {
+  const made = layoutMissing(root);
+  for (const rel of made) {
+    if (rel.endsWith("/")) mkdirSync(join(root, rel), { recursive: true });
+    else {
+      mkdirSync(join(root, "openspec"), { recursive: true });
+      writeFileSync(join(root, rel), "schema: spec-driven\n");
+    }
+  }
+  return made;
+}
+
 export function runInit(root: string, o: InitOpts): InitResult {
   const res: InitResult = { written: [], kept: [], changed: [], merged: [], notes: [] };
-  // REQ-DIST-002 the detection runs only when init writes spec-ctx.toml. An existing file stays (022/D2).
-  let openspec = DEFAULT_OPENSPEC;
-  if (!existsSync(join(root, CONFIG_FILE))) {
-    const d = detectOpenspec();
-    openspec = d.command;
-    if (d.note) res.notes.push(d.note);
-  }
   // REQ-SCH-006 the form of the templates and the rules follows [ids] brackets (032/D2)
   const brackets = bracketsOf(root);
   const fragment = fragmentText(brackets);
   const otherFragment = fragmentText(!brackets);
-  let files = plan(o, root, openspec, brackets, runPrefixFor(process.env));
+  let files = plan(o, root, brackets, runPrefixFor(process.env));
   // REQ-CLI-007 every file present with the same bytes and no config key to add: nothing to do
   // an existing spec-ctx.toml counts as present, because the user owns it (014/D4)
   const same = files.every(([rel, data]) => existsSync(join(root, rel)) && (rel === CONFIG_FILE || readFileSync(join(root, rel)).equals(data)));
   // REQ-DIST-013 a skills refresh in a project with spec-ctx.toml touches only the skill folders (038/D3)
   const skillsOnly = o.skills && !o.schema && existsSync(join(root, CONFIG_FILE));
-  const ignoreDone = skillsOnly || existsSync(join(root, GITIGNORE)) && GITIGNORE_LINES.every((l) => ignoreLines(readFileSync(join(root, GITIGNORE), "utf8")).has(l));
+  // REQ-DIST-002 REQ-DIST-020 the OpenSpec layout is part of what init sets up
+  const layoutDone = skillsOnly || layoutMissing(root).length === 0;
+  const ignoreDone = layoutDone && (skillsOnly || existsSync(join(root, GITIGNORE)) && GITIGNORE_LINES.every((l) => ignoreLines(readFileSync(join(root, GITIGNORE), "utf8")).has(l)));
   if (same && ignoreDone && !o.force) {
     const cfgPath = join(root, "openspec/config.yaml");
     const cur = existsSync(cfgPath) ? readFileSync(cfgPath, "utf8") : null;
@@ -470,7 +464,7 @@ export function runInit(root: string, o: InitOpts): InitResult {
   }
   if (!o.force) {
     // REQ-SCH-007 a template that holds the other bracket form is unchanged, so it gets the current form (032/D3)
-    const other = new Map(plan(o, root, openspec, !brackets).filter(([rel]) => rel.startsWith(`${TEMPLATES_DIR}/`)));
+    const other = new Map(plan(o, root, !brackets).filter(([rel]) => rel.startsWith(`${TEMPLATES_DIR}/`)));
     const differs = (rel: string, data: Buffer): boolean => {
       const have = readFileSync(join(root, rel));
       return !have.equals(data) && !(other.get(rel)?.equals(have) ?? false);
@@ -485,6 +479,8 @@ export function runInit(root: string, o: InitOpts): InitResult {
     writeFileSync(p, data);
     res.written.push(rel);
   }
+  // REQ-DIST-020 the layout comes before the config merge, so --schema merges into the file that init made
+  if (!skillsOnly) res.written.push(...ensureLayout(root));
   if (o.schema) {
     const cfgPath = join(root, "openspec/config.yaml");
     const cur = existsSync(cfgPath) ? readFileSync(cfgPath, "utf8") : null;
