@@ -54,7 +54,7 @@ describe("warn on untracked files left out", () => {
     p.write("stray.txt", "x\n");
     const r = await p.run("task", "done", "002/2.1");
     expect(r.code, r.err).toBe(0);
-    expect(r.err).toContain(`${WARN}stray.txt. Name each in the task line that made it, then run task done again.`);
+    expect(r.err).toContain(`${WARN}stray.txt. Name each in the task line, then run task reopen 002/2.1 "<why>" and task done 002/2.1.`);
     expect(r.err.split("\n").filter((l) => l.includes(WARN)).length).toBe(1);
     expect(git(p.root, "show", "--name-only", "--format=", "HEAD")).not.toContain("stray.txt");
     expect(git(p.root, "status", "--porcelain")).toContain("?? stray.txt");
@@ -97,6 +97,22 @@ describe("warn on untracked files left out", () => {
     expect(r.code, r.err).toBe(0);
     expect(r.err).toContain(`${WARN}stray.txt.`);
     expect(git(p.root, "show", "--name-only", "--format=", "HEAD")).not.toContain("stray.txt");
+  });
+
+  test("the printed fix commits the file", async () => {
+    p = repo();
+    p.write("src/a.ts", "export const a = 1;\n");
+    p.write("src/unnamed.ts", "u\n");
+    const first = await p.run("task", "done", "002/2.1");
+    expect(first.err).toContain("task reopen 002/2.1");
+    expect((await p.run("task", "done", "002/2.1")).err).toContain("is done");
+    p.write(TASKS, p.read(TASKS).replace("Add the a module.", "Add `src/unnamed.ts`."));
+    expect((await p.run("task", "reopen", "002/2.1", "name the file")).code).toBe(0);
+    const r = await p.run("task", "done", "002/2.1");
+    expect(r.code, r.err).toBe(0);
+    expect(r.err).not.toContain(WARN);
+    expect(git(p.root, "show", "--name-only", "--format=", "HEAD")).toContain("src/unnamed.ts");
+    expect(git(p.root, "status", "--porcelain")).not.toContain("unnamed");
   });
 
   test("a task with a diff base commits the new file and gives no warning", async () => {

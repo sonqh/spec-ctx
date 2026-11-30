@@ -308,7 +308,7 @@ async function taskCommit(c: Ctx, t: { id: string; text: string; reqs: string[];
     const left = untrackedLeft(c.root);
     if (left.length) {
       const list = left.slice(0, 5).join(", ") + (left.length > 5 ? ` and ${left.length - 5} more` : "");
-      c.io.err(`warning: untracked files left out of the commit: ${list}. Name each in the task line that made it, then run task done again.\n`);
+      c.io.err(`warning: untracked files left out of the commit: ${list}. Name each in the task line, then run task reopen ${t.id} "<why>" and task done ${t.id}.\n`);
     }
   }
   if (r.kind === "committed") return { sha: r.sha, line: `commit: ${r.sha.slice(0, 7)}\n` };
