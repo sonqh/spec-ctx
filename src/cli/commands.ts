@@ -121,6 +121,21 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     else io.out(planLines(plan).join("\n") + `\nexit 1: ${plan.edits.length} headers need an ID. Next: ${runCommand(cfg.cli.run, "adopt")}\n`);
     return plan.edits.length ? 1 : 0;
   }
+  if (cmd === "new change") {
+    // REQ-CLI-017 the native new change. It writes the folder and .openspec.yaml of OpenSpec 2.2.0 and refuses --json (075/D7).
+    if (json) throw new UsageExit("new change has no --json");
+    if (p.positional.length !== 1) throw new UsageExit("new change needs one name");
+    const { newChange, NewChangeError } = await import("../planning/newchange.ts");
+    try {
+      const r = newChange(root, p.positional[0]!);
+      io.out(`Created change '${p.positional[0]}' at ${r.path}/\nnext: ${runCommand(cfg.cli.run, "next")}\n`);
+      return 0;
+    } catch (e) {
+      if (!(e instanceof NewChangeError)) throw e;
+      io.err(`new change: ${e.message}\nNo files were changed.\n`);
+      return 1;
+    }
+  }
   if (cmd === "archive") {
     // REQ-CLI-013 the native archive. The plan reads and checks, and the apply step writes or restores (074/D8).
     if (p.positional.length !== 1) throw new UsageExit("archive needs one change");

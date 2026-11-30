@@ -37,10 +37,11 @@ export const COMMAND_FLAGS: Record<string, FlagSpec> = {
   "commit plan": {},
   "commit archive": {},
   archive: { yes: "bool" },
+  "new change": {},
   init: { schema: "bool", skills: "bool", all: "bool", force: "bool" },
 };
 
-export const GROUPS = ["id", "task", "handoff", "baseline", "commit"];
+export const GROUPS = ["id", "task", "handoff", "baseline", "commit", "new"];
 export const COMMANDS = Object.keys(COMMAND_FLAGS);
 
 export class UsageError extends Error {}

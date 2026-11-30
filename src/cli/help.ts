@@ -173,6 +173,12 @@ export const TABLE: CommandHelp[] = [
     flags: [], exit: [OK, ["1", "Git did not write the commit."], USAGE, INTERNAL], example: "specctx commit archive 008",
   },
   {
+    name: "new change", group: "Write", args: "<name>",
+    summary: "Create openspec/changes/<name>/ with .openspec.yaml. Add openspec/specs/, openspec/changes/archive/, and a config when none exists. It has no --json. Write nothing when a check fails.",
+    flags: [],
+    exit: [OK, ["1", "The name is bad, the change exists, or the schema is not spec-driven. No file changed."], USAGE, INTERNAL], example: "specctx new change 009-add-login",
+  },
+  {
     name: "archive", group: "Write", args: "<change>",
     summary: "Merge the delta specs of a change into openspec/specs/, then move the change to openspec/changes/archive/ with the date. Write nothing when a check fails.",
     flags: [["-y, --yes", "Archive although a task is open. Without it an open task stops the archive."]],

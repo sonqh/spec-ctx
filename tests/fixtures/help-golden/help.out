@@ -30,6 +30,7 @@ Write:
   `commit task <task>`         Commit the files of a done task again from its evidence. Use it after a failed commit. It does nothing when [loop] commit is "off".
   `commit plan <change>`       Commit the change folder, the new or changed files under decisions/, and the session files. Run it after the human approves the plan.
   `commit archive <change>`    Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.
+  `new change <name>`          Create openspec/changes/<name>/ with .openspec.yaml. Add openspec/specs/, openspec/changes/archive/, and a config when none exists. It has no --json. Write nothing when a check fails.
   `archive <change>`           Merge the delta specs of a change into openspec/specs/, then move the change to openspec/changes/archive/ with the date. Write nothing when a check fails.
   `handoff write`              Write .ctx/handoff.md from the index and the evidence.
   `handoff ask <question>`     Add an open question to the handoff.

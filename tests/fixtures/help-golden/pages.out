@@ -491,6 +491,26 @@ Exit codes:
 Example:
   `specctx commit archive 008`
 
+== new change
+specctx new change: Create openspec/changes/<name>/ with .openspec.yaml. Add openspec/specs/, openspec/changes/archive/, and a config when none exists. It has no --json. Write nothing when a check fails.
+
+Usage:
+  `specctx new change <name> [flags]`
+
+Flags:
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `1` The name is bad, the change exists, or the schema is not spec-driven. No file changed.
+  `2` A usage error.
+  `3` An internal error.
+
+Example:
+  `specctx new change 009-add-login`
+
 == archive
 specctx archive: Merge the delta specs of a change into openspec/specs/, then move the change to openspec/changes/archive/ with the date. Write nothing when a check fails.
 
