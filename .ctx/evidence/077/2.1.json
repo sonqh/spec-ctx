@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-30T10:26:39.803Z",
+  "bundle_chars": 7950,
+  "diff": [
+    "src/cli/workflow.ts",
+    "tests/tasks/commit-left.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "96c02284cdf7a71a0c8097195122076df2c42da1ccdc46eb811329d1dd63982b",
+    "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b",
+    "tests/tasks/commit-left.test.ts": "621b4caedf56efa8121e979e5923f6221fd4e5400096847c02a05d05a9db1a67"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-016",
+    "REQ-TASK-013"
+  ],
+  "started_at": "2026-11-30T10:25:12.705Z",
+  "task": "077/2.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 1145 pass\n 0 fail\n 6398 expect() calls\nRan 1145 tests across 180 files. [53.34s]",
+    "stdout_sha256": "9322b1b307f6510bf50f51921b0d4fff8c1904be412f7e967d31bce386735086"
+  }
+}

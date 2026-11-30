@@ -296,13 +296,21 @@ export async function runWorkflow(c: Ctx): Promise<number> {
 }
 
 /**
- * REQ-TASK-013 with [loop] commit = "task", commit the paths of a closed task (070/D5, ADR-012).
+ * REQ-TASK-013 REQ-TASK-016 with [loop] commit = "task", commit the paths of a closed task (070/D5, ADR-012).
  * Null when the key is off. A failed commit goes to stderr and never undoes the task.
  */
 async function taskCommit(c: Ctx, t: { id: string; text: string; reqs: string[]; verify: { command: string | null }; entry: { file: string } }, rel: string, ev: { files: Record<string, string>; diff: string[] }): Promise<{ sha: string | null; line: string } | null> {
   if (c.cfg.loop.commit !== "task") return null;
-  const { commitPaths, taskCommitPaths, taskMessage } = await import("../git/commit.ts");
+  const { commitPaths, taskCommitPaths, taskMessage, untrackedLeft } = await import("../git/commit.ts");
   const r = commitPaths(c.root, taskCommitPaths(c.root, ev, rel, t.entry.file), taskMessage(t.id, t.text, t.reqs, t.verify.command));
+  // REQ-TASK-016 one warning for the untracked files that no commit holds. It adds nothing and keeps the exit code (077/D3).
+  if ((r.kind === "committed" || r.kind === "nothing") && !c.json) {
+    const left = untrackedLeft(c.root);
+    if (left.length) {
+      const list = left.slice(0, 5).join(", ") + (left.length > 5 ? ` and ${left.length - 5} more` : "");
+      c.io.err(`warning: untracked files left out of the commit: ${list}. Name each in the task line that made it, then run task done again.\n`);
+    }
+  }
   if (r.kind === "committed") return { sha: r.sha, line: `commit: ${r.sha.slice(0, 7)}\n` };
   if (r.kind === "nothing") return { sha: null, line: "commit: nothing to commit\n" };
   if (r.kind === "no-git") return { sha: null, line: "commit: skipped (no git repository)\n" };
