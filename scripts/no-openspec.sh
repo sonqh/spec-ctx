@@ -2,7 +2,8 @@
 # REQ-GOV-015 a shim for the OpenSpec CLI. The shim directory goes first on the PATH.
 # A call to openspec, or to npx with openspec or fission-ai in its arguments, writes a marker and exits 127.
 # Any other npx call goes to the real npx.
-#   setup [dir]       make the shim directory, print its path, and add it to GITHUB_PATH when that is set
+#   fresh [dir]       remove the directory and its markers, then do setup. A run starts with fresh.
+#   setup [dir]       make the shim directory, keep any marker, print its path, and add it to GITHUB_PATH when that is set
 #   assert [dir]      exit 1 and name the calls when a marker exists
 #   selftest          prove the shim with its own temp directories
 # The marker directory is <dir>/markers. The default dir is $TMPDIR/specctx-no-openspec.
@@ -12,7 +13,8 @@ default_dir() { printf '%s/specctx-no-openspec' "${TMPDIR:-/tmp}"; }
 
 make_shim() {
   local dir=$1
-  rm -rf "$dir"
+  # a marker that an earlier call wrote stays, so a second setup never hides a call
+  rm -rf "$dir/bin"
   mkdir -p "$dir/bin" "$dir/markers"
   # the real npx is the first one on the PATH that is not the shim
   cat > "$dir/bin/openspec" <<SHIM
@@ -45,6 +47,12 @@ assert_clean() {
 }
 
 case "${1:-}" in
+  fresh)
+    dir=${2:-$(default_dir)}
+    rm -rf "$dir"
+    make_shim "$dir"
+    printf '%s\n' "$dir/bin"
+    ;;
   setup)
     dir=${2:-$(default_dir)}
     make_shim "$dir"
@@ -66,6 +74,11 @@ case "${1:-}" in
     n=$(ls "$dir/markers" | wc -l | tr -d ' ')
     [ "$n" = 2 ] || { echo "no-openspec: selftest: $n markers, want 2" >&2; exit 1; }
     if ( assert_clean "$dir" ) >/dev/null 2>&1; then echo "no-openspec: selftest: assert passed with markers" >&2; exit 1; fi
+    # a marker that exists before a second setup survives it
+    echo early > "$dir/markers/early"
+    make_shim "$dir"
+    [ -f "$dir/markers/early" ] || { echo "no-openspec: selftest: setup wiped a marker" >&2; exit 1; }
+    rm -f "$dir"/markers/*
     # a plain npx call passes through. It may fail on a machine with no npx, so only a marker counts.
     rm -f "$dir"/markers/*
     npx --version >/dev/null 2>&1 || true
@@ -73,7 +86,7 @@ case "${1:-}" in
     echo "no-openspec: selftest ok"
     ;;
   *)
-    echo "usage: no-openspec.sh setup [dir] | assert [dir] | selftest" >&2
+    echo "usage: no-openspec.sh fresh [dir] | setup [dir] | assert [dir] | selftest" >&2
     exit 2
     ;;
 esac

@@ -38,4 +38,15 @@ describe("the OpenSpec shim", () => {
     const ok = spawnSync("bash", [SCRIPT, "assert", dir], { encoding: "utf8" });
     expect(ok.status, ok.stderr).toBe(0);
   });
+
+  test("SCN-GOV-015-2 a second setup keeps a marker that a call wrote before it", () => {
+    p = new Project(null);
+    const dir = p.path("shim");
+    spawnSync("bash", [SCRIPT, "setup", dir], { encoding: "utf8" });
+    const env = cleanEnv({ PATH: `${dir}/bin:${process.env.PATH ?? ""}` });
+    spawnSync("openspec", ["validate"], { encoding: "utf8", env });
+    spawnSync("bash", [SCRIPT, "setup", dir], { encoding: "utf8" });
+    expect(readdirSync(join(dir, "markers")).length).toBe(1);
+    expect(spawnSync("bash", [SCRIPT, "assert", dir], { encoding: "utf8" }).status).toBe(1);
+  });
 });
