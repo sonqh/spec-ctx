@@ -6,6 +6,7 @@ as_of: none
 done:
 reopened:
 open_questions:
+- Q141 plan ready for 076-no-openspec-cli. Approve to start the tasks? (task 076-no-openspec-cli, 2026-11-30)
 resolved:
 - Q131 archive 073-native-validate? (task 073-native-validate, 2026-11-29) answer: architect FAIL at archive review: placeholder Purpose dropped when the heading is not exact '## Purpose'; baseline key collides for messages with no requirement name
 - Q132 archive 073-native-validate? (task 073-native-validate, 2026-11-29) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS after round 3, ci:local 14/14
