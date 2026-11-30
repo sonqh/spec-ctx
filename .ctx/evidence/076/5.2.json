@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-30T07:47:52.434Z",
+  "bundle_chars": 8559,
+  "diff": [
+    "CLAUDE.md",
+    "README.md",
+    "action.yml",
+    "docs/dogfood/openspec.md",
+    "docs/getting-started.md",
+    "docs/reference.md",
+    "package.json",
+    "src/init/init.ts",
+    "tests/gov/getting-started.test.ts"
+  ],
+  "files": {
+    "CLAUDE.md": "b511c94e7883efda0d19cc9788f6e13b414cfee43ffb58d7cc33bd77991830a5",
+    "README.md": "a5b88285a5782d8ffe8b048a9417354c8fb48476ddd3852eb609bda7d9029110",
+    "action.yml": "ea6dd4e6d42e2438c98b613cc9a91a1ab98e7dde7d6ef27e734bd8ebe460a7d3",
+    "docs/dogfood/openspec.md": "5fe14df14f177d629b454a84aa0c6f1f5ef2baf4d5ded16b67bcd2d755e43c93",
+    "docs/getting-started.md": "fcce0ec033e8aa2e0d0231ff93d9b7514798bcf885ab46870777dd1dd3c831f4",
+    "docs/reference.md": "caa445743560fe180d076688b1bc305d25b07f6e8ee5b1543857ca2d373550b7",
+    "package.json": "76ef8098cebf530ea756251aa0fc9670384f2669f54e9bada6e0f25386c63a56",
+    "src/init/init.ts": "af57dd3882c36b9bbf800800da5062970b2904f3879abcea3eaab8316da35dd1",
+    "tests/gov/getting-started.test.ts": "04f8fb601c6194a543100139465bb372652351e59ec282a0e706f6a1e58e58ea",
+    "tests/gov/readme.test.ts": "84171c06e37fb68c76bab07d1085cbae79bc1400a704d6ecb05b6f3c5d7acb72"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-ADOPT-009",
+    "REQ-ADOPT-006",
+    "REQ-DIST-005",
+    "REQ-DIST-020"
+  ],
+  "started_at": "2026-11-30T07:46:20.895Z",
+  "task": "076/5.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 README.md CLAUDE.md docs/getting-started.md docs/reference.md docs/dogfood/openspec.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation README.md CLAUDE.md docs/getting-started.md docs/reference.md docs/dogfood/openspec.md && bun test tests/gov",
+    "exit": 0,
+    "stderr_tail": "\n 43 pass\n 0 fail\n 300 expect() calls\nRan 43 tests across 14 files. [7.21s]",
+    "stdout_sha256": "4d34674e9e7132f878f252b71f69b6bf61d82c1dba3a291cd2d1b83dc1d6d20c"
+  }
+}

@@ -6,7 +6,7 @@ For teams that run Claude Code, Codex, or Cursor on an OpenSpec project.
 
 ## What OpenSpec is
 
-[OpenSpec](https://github.com/Fission-AI/OpenSpec) is a folder named `openspec/` in your repo. It holds specs, the rules your software must follow, and changes. A change holds a proposal, a design, and a task list. A coding agent reads them and works down the list.
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) is a folder named `openspec/` in your repo. It holds specs, the rules your software must follow, and changes. A change holds a proposal, a design, and a task list. A coding agent reads them and works down the list. spec-ctx keeps this layout and needs no OpenSpec program. It validates, plans, and archives on its own.
 
 ## The problem
 
@@ -150,7 +150,7 @@ The transcript of all six clips is in `docs/demo/loop.txt`. `bash docs/demo/reco
 
 ## Quickstart
 
-spec-ctx needs Node 22. Run it in a project after `openspec init`.
+spec-ctx needs Node 22. Run it in any project. `specctx init` makes the `openspec/` layout that is missing.
 
 ```bash
 npx -y spec-ctx init --all              # config, ID templates, rules, and the agent skill
@@ -220,7 +220,7 @@ It stops for a human at the plan and before archive. A Verify command that fails
     strict: true
 ```
 
-The action runs `specctx gate`: `check --strict`, both markdown linters, `openspec validate --all --strict`, and the length check. With `rerun: true` it runs the Verify command of each task that the pull request closed. The reference has the full workflow.
+The action runs `specctx gate`: `check --strict`, both markdown linters, the native validate, and the length check. With `rerun: true` it runs the Verify command of each task that the pull request closed. The reference has the full workflow.
 
 A Verify command is code from the pull request. The boundary:
 
@@ -231,7 +231,7 @@ A Verify command is code from the pull request. The boundary:
 - For fork pull requests, turn on the repository setting that asks for approval before a workflow runs.
 - Check out with `fetch-depth: 0`. The merge base needs full history.
 
-Tests and offline machines set `SPECCTX_OPENSPEC` to the command that runs OpenSpec.
+`SPECCTX_OPENSPEC` and `[gate] openspec` have no effect since 0.7. spec-ctx starts no OpenSpec program, so an offline machine needs nothing. A config that still holds the key loads, and `gate` prints one note on stderr.
 
 ## Status
 

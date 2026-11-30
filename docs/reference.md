@@ -6,7 +6,7 @@ The examples use `specctx`. With `npx`, write `npx -y spec-ctx` in its place.
 
 ## Install
 
-spec-ctx needs Node 22. Run it in a project after `openspec init`.
+spec-ctx needs Node 22. Run it in any project. `init` makes the `openspec/` layout that is missing.
 
 ```bash
 npx -y spec-ctx init --all                           # from npm
@@ -24,17 +24,16 @@ Install the skill alone with `npx skills add sonqh/spec-ctx` or `specctx init --
 - It copies the templates with ID placeholders to `openspec/templates/spec-driven-ids/`. The project keeps the stock `schema: spec-driven`.
 - It adds the spec-ctx `rules` and `operations` to `openspec/config.yaml`. Upstream OpenSpec injects the rules into every artifact instruction.
 - It installs the `specctx-run` skill and its three aliases into `.claude/skills/` and `.agents/skills/`.
-- It pins the OpenSpec version it finds in `[gate] openspec`.
+- It makes `openspec/specs/`, `openspec/changes/archive/`, and `openspec/config.yaml` when they are missing. It starts no OpenSpec program.
 - It adds four lines to `.gitignore`: `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, and `.ctx/gate-log.jsonl`. The rest of `.ctx/` is meant for git, `questions.json` included. `.ctx/local/` holds the run journal and `verify.log`, and its own `.gitignore` keeps it out of git.
 
 ## Two paths
 
-[`docs/getting-started.md`](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md) walks the fresh path on upstream OpenSpec with real output.
+[`docs/getting-started.md`](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md) walks the fresh path with real output.
 
 ### Fresh project
 
 ```bash
-npx -y @fission-ai/openspec@latest init --tools <tool>
 npx spec-ctx init --all
 specctx gate --strict
 ```
@@ -226,7 +225,6 @@ timeout_s = 600
 
 [gate]
 markdown = []                           # globs that gate lints. Empty means no lint. This repo opts in.
-openspec = "npx -y @fission-ai/openspec@1.15.0"  # the command that runs OpenSpec. init pins the version it found.
 base = "origin/main"  # the ref whose merge base holds the baseline that gate compares with
 
 [loop]
@@ -246,7 +244,7 @@ Two environment variables change the engine:
 
 | Variable | Effect |
 | --- | --- |
-| `SPECCTX_OPENSPEC` | The OpenSpec command for one run. It overrides `[gate] openspec`. `next` and `status` no longer run it, because the planning state comes from the files of the change. `init` writes it into the file as it is, and no version detection runs. Change 076 removes it. |
+| `SPECCTX_OPENSPEC` | No effect since 0.7. spec-ctx starts no OpenSpec program. The key `[gate] openspec` loads with any value and has no effect too. `gate` prints one note on stderr when the key is present. |
 | `SPECCTX_BASELINE_SUBJECT` | The commit subject that the `baseline` step of `gate` tests for `baseline:`. It replaces the subject of `HEAD`. Tests set it. |
 
 ## One commit per task

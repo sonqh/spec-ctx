@@ -1,5 +1,5 @@
 name: spec-ctx check
-description: Run specctx check, the markdown linters, and openspec validate on an OpenSpec project.
+description: Run specctx check, the markdown linters, and the native validate on a spec-ctx project.
 branding:
   icon: check-square
   color: blue
