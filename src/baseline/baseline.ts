@@ -6,7 +6,7 @@ import { lintLine, parseLintLine } from "../lint/counts.ts";
 import { cmpStr } from "../util/pystr.ts";
 
 export const BASELINE_PATH = ".ctx/baseline.json";
-export const BASELINE_RULES = ["uncovered", "scenario-untested", "done-without-evidence", "manual-evidence", "task-without-req", "task-without-verify", "weak-verify", "verify-misses-req", "missing-id", "invalid-spec", "placeholder-purpose"];
+export const BASELINE_RULES = ["uncovered", "scenario-untested", "done-without-evidence", "manual-evidence", "task-without-req", "task-without-verify", "weak-verify", "verify-misses-req", "missing-id", "invalid-spec", "placeholder-purpose", "duplicate-task-id"];
 
 /**
  * REQ-ADOPT-005 a missing-id finding has no ID. Its key carries the file and the header title.

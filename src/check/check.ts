@@ -2,7 +2,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../config.ts";
-import { canon, SPEC_KINDS } from "../index/canonical.ts";
+import { canon, definingKinds } from "../index/canonical.ts";
+import { siteFindings } from "./sites.ts";
 import { changeKey } from "../index/scan.ts";
 import type { Entry, Index, Problem } from "../index/types.ts";
 import { listEvidence } from "../tasks/evidence.ts";
@@ -195,15 +196,9 @@ export function check(root: string, cfg: Config, data: Index, strict: boolean): 
   const entries = data.entries;
   const findings: Problem[] = data.problems.map((p) => [...p] as Problem);
   findings.push(...duplicateChangeKeys(root));
-  const seen = new Set<string>();
-  for (const e of entries) {
-    if (!SPEC_KINDS.has(e.kind)) continue;
-    // archived folders keep a copy of main specs. A MODIFIED or REMOVED block is a pending edit of one.
-    if (e.status === "archived" || e.status === "modified" || e.status === "removed") continue;
-    if (seen.has(e.id)) findings.push([e.file, e.line, "duplicate-id", e.id]);
-    seen.add(e.id);
-  }
-  const known = new Set(entries.filter((e) => ["req", "scn", "adr", "task"].includes(e.kind)).map((e) => e.id));
+  // REQ-IDX-018 a declared kind is a link target like a REQ
+  const defining = definingKinds(cfg);
+  const known = new Set(entries.filter((e) => defining.has(e.kind) || e.kind === "task").map((e) => e.id));
   const ids = canon(entries);
   const retired = retiredIds(root);
   const caps = new Set(cfg.ids.caps);
@@ -262,6 +257,6 @@ export function check(root: string, cfg: Config, data: Index, strict: boolean): 
   // REQ-CHK-013 verify-misses-req is hard only in strict mode, like weak-verify (072/D3).
   // REQ-CHK-012 a requirement over 500 characters fails strict validate after archive. Strict mode only (069/D6).
   // REQ-CHK-018 the native validator and the hard placeholder Purpose. Strict mode only (073/D5, D6).
-  const all = [...plain, ...retitleFindings(root, entries), ...(strict ? [...weakVerifyFindings(entries), ...oracleFindings(entries), ...deltaPurposeFindings(root), ...specLengthFindings(root), ...validateFindings(root)] : [])];
+  const all = [...plain, ...siteFindings(entries, defining), ...retitleFindings(root, entries), ...(strict ? [...weakVerifyFindings(entries), ...oracleFindings(entries), ...deltaPurposeFindings(root), ...specLengthFindings(root), ...validateFindings(root)] : [])];
   return all.sort((a, b) => cmpTuple([a.file, a.line, a.rule, a.id], [b.file, b.line, b.rule, b.id]));
 }

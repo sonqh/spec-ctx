@@ -1,0 +1,37 @@
+{
+  "at": "2026-11-30T17:13:07.241Z",
+  "bundle_chars": 7245,
+  "diff": [
+    "openspec/changes/078-id-families/specs/check/spec.md",
+    "src/baseline/baseline.ts",
+    "src/check/check.ts",
+    "src/check/hints.ts",
+    "src/check/sites.ts",
+    "tests/check/dup-task.test.ts",
+    "tests/check/sites.test.ts"
+  ],
+  "files": {
+    "openspec/changes/078-id-families/specs/check/spec.md": "7952c8316b8be01634d747357473f2a57e38bd4f19ad001cb2bba9884b5fd6a9",
+    "src/baseline/baseline.ts": "23ed701910c013dfa651b5cffb5900dc017715502d5c99bd0330aaf84ccc7a3f",
+    "src/check/check.ts": "81e38c14d859a3d313aa9bd66c6d7f5fa3db65e3aa3bb753b03a7e2da35f5c06",
+    "src/check/hints.ts": "03699ae794a9a63db27593499a98ffb03cd809a6f4fa47ce0695a2cd098634ea",
+    "src/check/sites.ts": "428ba3726fe2f087908fc35e71b9e0d340cc0c6734b849a083a392143b11bdb2",
+    "tests/check/dup-task.test.ts": "5c636b56e850627a1a51c99ee4b8144586bf9fce29d166664d821cb76dc95483",
+    "tests/check/sites.test.ts": "da3ec61eeab321aaf06fac3b683e9a576943f3b079cacce8db0ecc274a0155c7",
+    "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CHK-022",
+    "REQ-CHK-023"
+  ],
+  "started_at": "2026-11-30T17:10:21.835Z",
+  "task": "078/2.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/check/sites.test.ts tests/check/dup-task.test.ts && bun test && bash tests/parity/run.sh && node dist/cli.js check --strict",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 8 pass\n 0 fail\n 26 expect() calls\nRan 8 tests across 2 files. [180.00ms]\n\n 1167 pass\n 0 fail\n 6469 expect() calls\nRan 1167 tests across 184 files. [54.77s]",
+    "stdout_sha256": "d12c8723ce176869652aeef823a922cdb6b923e1338aea138a7e8e7de0308f26"
+  }
+}

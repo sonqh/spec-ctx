@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: REQ-CHK-022 One definition site
-`check` SHALL report `duplicate-id` for every ID of a built-in or declared family that two or more current sites define. The line SHALL name the first site. A MODIFIED or REMOVED block of an active change, and every archived copy, SHALL NOT count as a site. A site of a REQ, SCN, or ADR keeps its present rule.
+`check` SHALL report `duplicate-id` for every ID of a built-in or declared kind that two or more current sites define. The line SHALL name the first site. A MODIFIED or REMOVED block of an active change, and every archived copy, SHALL NOT count as a site. A site of a REQ, SCN, or ADR keeps its present rule.
 
 Refs: REQ-CHK-001, REQ-IDX-017, ADR-002, ADR-011
 
@@ -13,8 +13,8 @@ Refs: REQ-CHK-001, REQ-IDX-017, ADR-002, ADR-011
 - **WHEN** a spec file and a decision file both define one ID
 - **THEN** `check` reports `duplicate-id` for it
 
-#### Scenario: SCN-CHK-022-3 Two sites of a family
-- **WHEN** two `heading` sites of the family `fr` define `FR-012`, or a heading and a title site do
+#### Scenario: SCN-CHK-022-3 Two sites of a declared kind
+- **WHEN** two `heading` sites of the kind `fr` define `FR-012`, in one file or in two files
 - **THEN** `check` reports `duplicate-id FR-012` with the first site
 
 #### Scenario: SCN-CHK-022-4 Modified is not a site
@@ -26,7 +26,7 @@ Refs: REQ-CHK-001, REQ-IDX-017, ADR-002, ADR-011
 - **THEN** `check` reports no `duplicate-id` for it
 
 ### Requirement: REQ-CHK-023 Duplicate task number
-`check` SHALL report `duplicate-task-id` for a task number that a tasks file of an active change defines twice. An archived tasks file SHALL NOT count. The rule SHALL be a baseline debt kind, so an existing repository can record the debt and fail only on a rise.
+`check` SHALL report `duplicate-task-id` for a task number that a tasks file of an active change defines twice, because `task start`, `context`, and the evidence file key on `<change>/<n>`. An archived tasks file SHALL NOT count. The rule SHALL be a baseline debt kind, so an existing repository can record the debt and fail only on a rise.
 
 Refs: REQ-CHK-001, REQ-ADOPT-005, ADR-011
 

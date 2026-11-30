@@ -7,7 +7,8 @@ export const RULES: Record<string, { level: "hard" | "advisory"; hint: string }>
   "bad-ref": { level: "hard", hint: "Write only IDs on the Refs line, separated by commas." },
   "task-without-req": { level: "hard", hint: "Cite a requirement in brackets on the task line, for example [REQ-ABC-001]." },
   "task-without-verify": { level: "hard", hint: "Add Verify: and a command in backticks to the task line." },
-  "duplicate-id": { level: "hard", hint: "Give one of the two entries a new ID from {run} id new." },
+  "duplicate-id": { level: "hard", hint: "Give one of the two entries a new ID from {run} id new. For a declared kind, change the ID by hand." },
+  "duplicate-task-id": { level: "hard", hint: "Give one of the two tasks a new number in the tasks file, so that each task ID is one task." },
   "duplicate-change-key": { level: "hard", hint: "Rename one change folder, so that each key names one change." },
   "reused-id": { level: "hard", hint: "The ID is retired. Get a new ID from {run} id new." },
   // REQ-CHK-007 the hint names the string literal cause and the fix (033/D3)

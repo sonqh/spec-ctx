@@ -5,7 +5,7 @@
 
 ## 2. Definition sites
 
-- [ ] 2.1 Report every second definition site. Add `src/check/sites.ts`. Edit `src/check/check.ts` to use it, to use `definingKinds(cfg)` in the `known` set, and to report `duplicate-task-id`. Edit `src/check/hints.ts` and `src/baseline/baseline.ts`. Add the test files `tests/check/sites.test.ts` and `tests/check/dup-task.test.ts`. Run the full suite and the parity diff, because `check` output changes. The goldens must hold. [REQ-CHK-022, REQ-CHK-023] Verify: `bun run typecheck && bun test tests/check/sites.test.ts tests/check/dup-task.test.ts && bun test && bash tests/parity/run.sh && node dist/cli.js check --strict`
+- [x] 2.1 Report every second definition site. Add `src/check/sites.ts`. Edit `src/check/check.ts` to use it, to use `definingKinds(cfg)` in the `known` set, and to report `duplicate-task-id`. Edit `src/check/hints.ts` and `src/baseline/baseline.ts`. Add the test files `tests/check/sites.test.ts` and `tests/check/dup-task.test.ts`. Run the full suite and the parity diff, because `check` output changes. The goldens must hold. [REQ-CHK-022, REQ-CHK-023] Verify: `bun run typecheck && bun test tests/check/sites.test.ts tests/check/dup-task.test.ts && bun test && bash tests/parity/run.sh && node dist/cli.js check --strict`
 
 ## 3. Retrieval
 
