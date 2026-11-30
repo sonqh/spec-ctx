@@ -33,7 +33,7 @@ Refs: REQ-TASK-009, REQ-TASK-013
 - **THEN** the task commit holds the `tasks.md` of its change with `[x]`
 
 ### Requirement: REQ-TASK-016 Warn on files left out
-After a task commit, `task done` SHALL print one stderr line that lists the untracked files that git does not ignore, outside `.ctx/`. The line SHALL name the fix: name the file in the task line, or commit it. The command SHALL add no such file, and the exit code SHALL stay 0. With `--json`, the output SHALL hold `untracked`.
+After a task commit, `task done` SHALL print one stderr line that lists the untracked files that git does not ignore, outside `.ctx/`. The line SHALL name the fix: name the file in the task line that made it, then run `task done` again. The command SHALL add no such file, and the exit code SHALL stay 0. `--json` SHALL print no such line. A `--manual` close SHALL print it too.
 
 Refs: REQ-TASK-013
 
