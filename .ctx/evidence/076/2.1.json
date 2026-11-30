@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-30T07:42:16.877Z",
+  "at": "2026-11-30T07:47:38.439Z",
   "diff": [
     "openspec/changes/076-no-openspec-cli/specs/cli/spec.md",
     "openspec/changes/076-no-openspec-cli/specs/distribution/spec.md",
@@ -20,12 +20,12 @@
   "files": {
     "openspec/changes/076-no-openspec-cli/specs/cli/spec.md": "d018687cdf5f7a7e9d2c4e4111f4ed9a599041dcdd908f9cc7fbd55d3c83ad4d",
     "openspec/changes/076-no-openspec-cli/specs/distribution/spec.md": "6574e96600170fcf190fc9f4c66789c307be57ba28ae40a237c868366bd98a40",
-    "openspec/config.yaml": "21f7d7b93fbea5d0212520d0c141388b8ec30ca1679ab7f5809a082116c615e9",
+    "openspec/config.yaml": "5ad079ab54cec9a3a080dee30c3cee32686933499411998005f7354c0fda4ec5",
     "src/cli/commands.ts": "2b8cfc031acd2eb87755297179856151509cbdaaef3c5cf747cc935cb96cbf97",
     "src/cli/gate.ts": "993c1a3b3b0c0362c69a1c96f44ce95a43f3242a44a63843c8001111f4d01f60",
     "src/cli/root.ts": "ed43b3553591e2e503ec02b14955108ce5404c7fe178ac70b727c82987a2730d",
     "src/config.ts": "932c699af943a9c4fe3dfa1e5ebb9b01776fb422d1e2b936e5a59d7aa48d9e98",
-    "src/init/init.ts": "666b3cbfaff5f5e486dc7ce648c1a70891652d8020f8c7f3c68a7cef45a702d3",
+    "src/init/init.ts": "af57dd3882c36b9bbf800800da5062970b2904f3879abcea3eaab8316da35dd1",
     "tests/cli/gate-npx.test.ts": "a1b61f6a267dc1a98f10efcd13083473a91b75d6ae57f7acf8ec385d3580611d",
     "tests/cli/gate.test.ts": "034be7bf6e71a8bac6a7f954344165dbee1f38b5e2503e5527fcd255a3e82976",
     "tests/cli/legacy-key.test.ts": "cd500c779416b94f66cfd0bae3252064effd4e2c10256c91535d1b942472c510",
@@ -43,6 +43,10 @@
     {
       "at": "2026-11-30T07:42:08.010Z",
       "reason": "legacy-key.test.ts gained the retired scenario names"
+    },
+    {
+      "at": "2026-11-30T07:47:29.470Z",
+      "reason": "init.ts and config.yaml changed after the task closed"
     }
   ],
   "reqs": [
@@ -54,7 +58,7 @@
   "verify": {
     "command": "bun run typecheck && bun test tests/config.test.ts tests/init tests/cli/gate.test.ts tests/cli/gate-npx.test.ts tests/cli/legacy-key.test.ts tests/gate tests/loop/archive-command.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 143 pass\n 0 fail\n 725 expect() calls\nRan 143 tests across 22 files. [4.87s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 143 pass\n 0 fail\n 725 expect() calls\nRan 143 tests across 22 files. [4.86s]",
     "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
   }
 }

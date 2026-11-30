@@ -480,7 +480,8 @@ export function runInit(root: string, o: InitOpts): InitResult {
     res.written.push(rel);
   }
   // REQ-DIST-020 the layout comes before the config merge, so --schema merges into the file that init made
-  if (!skillsOnly) res.written.push(...ensureLayout(root));
+  // with --schema the merge line below names the config, so the bare line stays out
+  if (!skillsOnly) res.written.push(...ensureLayout(root).filter((rel) => !(o.schema && rel === "openspec/config.yaml")));
   if (o.schema) {
     const cfgPath = join(root, "openspec/config.yaml");
     const cur = existsSync(cfgPath) ? readFileSync(cfgPath, "utf8") : null;
