@@ -6,10 +6,10 @@ An OpenSpec schema whose artifacts carry stable IDs and runnable Verify clauses.
 ## Requirements
 
 ### Requirement: REQ-SCH-002 Archive compatible
-A change written from the bundle templates on the stock `spec-driven` schema SHALL archive with `openspec archive` and the IDs SHALL survive into `openspec/specs/`. After archive `specctx check --strict` SHALL pass on the fixture project.
+A change written from the bundle templates on the stock `spec-driven` schema SHALL archive with `specctx archive` and the IDs SHALL survive into `openspec/specs/`. After archive `specctx check --strict` SHALL pass on the fixture project.
 
 #### Scenario: SCN-SCH-002-1 Round trip
-- **WHEN** the fixture change is archived
+- **WHEN** `specctx archive` runs on the fixture change
 - **THEN** every REQ ID from the change exists once in `openspec/specs/` and `check --strict` prints `0 findings`
 
 ### Requirement: REQ-SCH-003 Project rules
@@ -57,13 +57,13 @@ Refs: ADR-006
 - **THEN** a heading that contains `copy` comes before one that contains `init --schema`, and the text names `1.14.3`
 
 ### Requirement: REQ-SCH-005 Rules reach the stock schema
-The `rules` and `operations` that `init --schema` merges into `openspec/config.yaml` SHALL reach the artifact instructions of the stock `spec-driven` schema. `tests/paths/rules-only.sh` SHALL prove it on upstream OpenSpec, so the schema copy can go in a later change.
+The `rules` and `operations` that `init --schema` merges into `openspec/config.yaml` SHALL sit in `openspec/config.yaml` under the keys `rules` and `operations`, and `schema: spec-driven` SHALL stay. `tests/paths/rules-only.sh` SHALL prove it from the merged file with no OpenSpec process.
 
 Refs: ADR-006, REQ-SCH-003
 
 #### Scenario: SCN-SCH-005-1 Rules only
-- **WHEN** `openspec init` and `specctx init --schema` ran, `openspec/config.yaml` says `schema: spec-driven` again, and `openspec instructions specs --change <c> --json` runs
-- **THEN** the `rules` list of the output and the plain text output both hold `specctx id new`
+- **WHEN** `specctx init --schema` ran in an empty folder
+- **THEN** `openspec/config.yaml` says `schema: spec-driven`, its `rules.specs` list holds `specctx id new`, its `rules.tasks` list holds `Verify:`, and its `operations.apply` list holds `Close each task only with` and `task done`
 
 ### Requirement: REQ-SCH-006 Bracketed templates
 When `[ids] brackets` is true in `spec-ctx.toml`, `init --schema` SHALL install templates whose requirement and scenario header placeholders sit in square brackets. It SHALL merge `rules.specs` items whose header examples use square brackets. Task citations, `Refs:` lines, code tags, and `Covers:` tags SHALL stay bare. When the value is false or the file is absent, `init --schema` SHALL install the bytes it installs today.
@@ -83,7 +83,7 @@ Refs: REQ-SCH-003, REQ-IDX-006, REQ-IDS-004
 - **THEN** every installed template and every merged item is byte equal to the bundle
 
 #### Scenario: SCN-SCH-006-4 Fresh path with brackets
-- **WHEN** a fresh `openspec init` project gets `spec-ctx.toml` with `brackets = true`, then `init --schema`, then one change from the templates with IDs from `id new`
+- **WHEN** an empty folder gets `spec-ctx.toml` with `brackets = true`, then `init --schema`, then one change from the templates with IDs from `id new`
 - **THEN** `gate --strict` exits 0 and every requirement and scenario header of the change has its ID in square brackets
 
 ### Requirement: REQ-SCH-007 Flip the bracket form

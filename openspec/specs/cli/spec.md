@@ -91,13 +91,13 @@ Refs: REQ-CLI-001
 - **THEN** the printed command list contains `help` and `lint`
 
 ### Requirement: REQ-CLI-007 Next steps and project detection
-Every command except `init`, `--help`, and `--version` SHALL exit 2 with `not an OpenSpec project (no openspec/ under <root>)` and write nothing when `openspec/` is missing. `status` SHALL end with `next: <command>` from `next`. `task next` and `adopt --dry-run` SHALL end with a `next:` line from a fixed table. `init` follows REQ-DIST-017. `init` with every file equal SHALL print `nothing to do` and exit 0. `adopt` with no header to change SHALL write no `adopt-report.md`.
+Every command except `init`, `--help`, and `--version` SHALL stop as REQ-CLI-018 says in a root that is no project. `status` SHALL end with `next: <command>` from `next`. `task next` and `adopt --dry-run` SHALL end with a `next:` line from a fixed table. `init` follows REQ-DIST-017. `init` with every file equal SHALL print `nothing to do` and exit 0. `adopt` with no header to change SHALL write no `adopt-report.md`.
 
-Refs: REQ-LOOP-001
+Refs: REQ-LOOP-001, REQ-CLI-018
 
 #### Scenario: SCN-CLI-007-1 Not a project
 - **WHEN** `specctx status` runs in an empty folder
-- **THEN** it exits 2, prints the message, and no `.ctx/` folder exists after
+- **THEN** it exits 2, prints the message of REQ-CLI-018, and no `.ctx/` folder exists after
 
 #### Scenario: SCN-CLI-007-2 Status next step
 - **WHEN** `status` runs and a task is open and no task is current
@@ -148,9 +148,9 @@ Refs: REQ-CHK-001, REQ-ADOPT-008
 - **WHEN** `spec-ctx.toml` sets `[gate] markdown = ["docs/*.md"]` and `decisions/bad.md` has a semicolon
 - **THEN** `gate` prints `linters: ok` for that file set, and `gate --markdown "decisions/*.md"` prints `linters: fail`
 
-#### Scenario: SCN-CLI-004-6 OpenSpec command from config
+#### Scenario: SCN-CLI-004-6 Legacy OpenSpec key
 - **WHEN** `spec-ctx.toml` sets `[gate] openspec = "/bin/false"` and the specs are valid
-- **THEN** `gate` prints `validate: ok` and runs no OpenSpec command, and a spec with an empty `## Purpose` makes `gate --strict` fail at `check`, and plain `gate` fail at `validate: fail`
+- **THEN** `gate` prints `validate: ok`, runs no process for it, and prints `note: [gate] openspec has no effect. Remove the key.` on stderr, and a spec with an empty `## Purpose` makes `gate --strict` fail at `check`, and plain `gate` fail at `validate: fail`
 
 #### Scenario: SCN-CLI-004-7 Step order with the baseline
 - **WHEN** `gate` runs on a project with no `.git` and passes
@@ -319,7 +319,7 @@ Refs: REQ-CLI-013, REQ-CHK-014
 ### Requirement: REQ-CLI-017 New change command
 `specctx new change <name>` SHALL create `openspec/changes/<name>/.openspec.yaml` with `schema: spec-driven` and `created: <local date>`, as OpenSpec 2.2.0 does. It SHALL add `openspec/specs/`, `openspec/changes/archive/`, and a config with `schema: spec-driven` when none exists. It SHALL exit 1 and write nothing for a bad name, an existing change, or another schema. It SHALL start no OpenSpec process and refuse `--json`.
 
-Refs: ADR-011, REQ-CLI-013, REQ-CLI-007
+Refs: ADR-011, REQ-CLI-013, REQ-CLI-018
 
 #### Scenario: SCN-CLI-017-1 Creates the layout
 - **WHEN** `specctx new change 001-x` runs in a project with a config that says `schema: spec-driven`
@@ -333,10 +333,31 @@ Refs: ADR-011, REQ-CLI-013, REQ-CLI-007
 - **WHEN** `new change` runs with each bad name. The names have an upper case letter, a space, a `_`, a leading hyphen, a trailing hyphen, a double hyphen, another character, or 201 characters. It also runs with an existing change, with a config that names another schema, and with no name
 - **THEN** each bad name and the existing change exit 1 with the message of OpenSpec 2.2.0. The test writes its absolute path as `openspec/changes/<n>`. The other schema exits 1 with a message that names it. None changes a file. The run with no name exits 2
 
-#### Scenario: SCN-CLI-017-5 No OpenSpec folder
-- **WHEN** `specctx new change 001-x` runs in a root with no `openspec/` folder
-- **THEN** it exits 2 with the message of REQ-CLI-007 and writes no file. Change 076 lifts the root rule
+#### Scenario: SCN-CLI-017-5 Not a project
+- **WHEN** `specctx new change 001-x` runs in a root with no `spec-ctx.toml` and no `openspec/` folder
+- **THEN** it exits 2 with the message of REQ-CLI-018, which names `specctx init`, and writes no file
 
 #### Scenario: SCN-CLI-017-6 No JSON
 - **WHEN** `specctx new change 001-x --json` runs
 - **THEN** it exits 2 with a usage error and writes no file
+
+### Requirement: REQ-CLI-018 Project root
+A root SHALL be a spec-ctx project when it holds `spec-ctx.toml` or an `openspec/` folder. Any other root SHALL make every command except `init`, `--help`, and `--version` exit 2 with `not a spec-ctx project (no spec-ctx.toml or openspec/ under <root>). Run specctx init first.` and write nothing. `new change` follows the rule and makes no implicit root. No command SHALL start an OpenSpec process.
+
+Refs: ADR-011, REQ-CLI-007, REQ-CLI-017
+
+#### Scenario: SCN-CLI-018-1 Neither marker
+- **WHEN** `specctx status` and `specctx build` run in an empty folder
+- **THEN** each exits 2 with `not a spec-ctx project (no spec-ctx.toml or openspec/ under <root>). Run specctx init first.`, and the folder stays empty
+
+#### Scenario: SCN-CLI-018-2 Config marker only
+- **WHEN** `specctx status` runs in a root that holds `spec-ctx.toml` and no `openspec/` folder
+- **THEN** it exits 0 and prints no project error
+
+#### Scenario: SCN-CLI-018-3 Folder marker only
+- **WHEN** `specctx status` runs in a root that holds `openspec/` and no `spec-ctx.toml`
+- **THEN** it exits 0 and prints no project error
+
+#### Scenario: SCN-CLI-018-4 Init then new change
+- **WHEN** `specctx new change 001-x` runs in an empty folder, then `specctx init` runs, then `specctx new change 001-x` runs
+- **THEN** the first run exits 2 and creates no `openspec/` folder, and the last run exits 0 and creates `openspec/changes/001-x/.openspec.yaml`

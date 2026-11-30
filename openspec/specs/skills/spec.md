@@ -41,7 +41,7 @@ Refs: ADR-006
 - **THEN** `diff -r skills/ .claude/skills/` for every folder under `skills/` is empty
 
 ### Requirement: REQ-SKL-003 Plan and archive steps
-`specctx-run` SHALL take the change name of `plan` from the request in kebab case and read requirements with `specctx bundle` or `specctx query`, never `openspec show`. The plan stop SHALL run the command that `next` prints. `archive` SHALL run the steps of `operations.archive.guidance`, then the `command` field, then the post-archive checks. The skill SHALL name `npx -y @fission-ai/openspec@latest` for an absent `[gate] openspec`.
+`specctx-run` SHALL take the change name of `plan` from the request in kebab case and read requirements with `specctx bundle` or `specctx query`, never `openspec show`. The plan stop SHALL run the command that `next` prints. `archive` SHALL run the steps of `operations.archive.guidance`, then the `command` field, then the post-archive checks. The skill SHALL name no OpenSpec command.
 
 Refs: REQ-SKL-001, REQ-LOOP-005, REQ-LOOP-009
 
@@ -51,7 +51,7 @@ Refs: REQ-SKL-001, REQ-LOOP-005, REQ-LOOP-009
 
 #### Scenario: SCN-SKL-003-2 Archive steps
 - **WHEN** the test reads `skills/specctx-run/SKILL.md`
-- **THEN** it names `operations.archive.guidance`, the `command` field, and `npx -y @fission-ai/openspec@latest`, and it does not name `openspec-archive-change`
+- **THEN** it names `operations.archive.guidance`, the `command` field, and `specctx archive`, and it does not name `openspec-archive-change` or `fission-ai`
 
 ### Requirement: REQ-SKL-004 Gate at the plan step and the archive approval
 The `plan` step of `specctx-run` SHALL run `specctx gate --strict` before the plan stop. The skill SHALL name `specctx id new --count <n>` for several IDs of one kind. The `archive` step SHALL run `specctx handoff ask --change <c> "archive <c>?"` when `human` is true, and SHALL run the archive steps when `human` is false after an approval. The skill SHALL stay under 60 lines and pass both linters.
