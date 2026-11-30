@@ -1,6 +1,5 @@
 {
-  "at": "2026-11-30T17:13:07.241Z",
-  "bundle_chars": 7245,
+  "at": "2026-11-30T17:20:45.742Z",
   "diff": [
     "openspec/changes/078-id-families/specs/check/spec.md",
     "src/baseline/baseline.ts",
@@ -11,27 +10,35 @@
     "tests/check/sites.test.ts"
   ],
   "files": {
-    "openspec/changes/078-id-families/specs/check/spec.md": "7952c8316b8be01634d747357473f2a57e38bd4f19ad001cb2bba9884b5fd6a9",
+    "openspec/changes/078-id-families/specs/check/spec.md": "3563b0956ddfcd487321b5d09d6b18cc9535286f866b1604d597fd4f6fd2a74f",
     "src/baseline/baseline.ts": "23ed701910c013dfa651b5cffb5900dc017715502d5c99bd0330aaf84ccc7a3f",
-    "src/check/check.ts": "81e38c14d859a3d313aa9bd66c6d7f5fa3db65e3aa3bb753b03a7e2da35f5c06",
-    "src/check/hints.ts": "03699ae794a9a63db27593499a98ffb03cd809a6f4fa47ce0695a2cd098634ea",
-    "src/check/sites.ts": "428ba3726fe2f087908fc35e71b9e0d340cc0c6734b849a083a392143b11bdb2",
-    "tests/check/dup-task.test.ts": "5c636b56e850627a1a51c99ee4b8144586bf9fce29d166664d821cb76dc95483",
+    "src/check/check.ts": "13e4f3c164a6526c365ca56151f3b209b380f23d7dbe1aeb4e69dae56572a973",
+    "src/check/hints.ts": "c4d5807beb04e1edd2a88db2c9f450cd66f906acaded7ab52323fc1481a3d1ce",
+    "src/check/sites.ts": "7351b58f5b33559c6c3cd2e1be104b80647a46fd7578fe6358fd3891a4de0129",
+    "src/cli/commands.ts": "ad943ff4a35f89ec7cf288026b2b0948d95ead43ff738df5687a2d0a4790bb76",
+    "tests/check/dup-task.test.ts": "0f450d41d71c948f320cc03daa71ed358909601f90bb4b90daebe3a82ad585f9",
+    "tests/check/kind-warning.test.ts": "c0fb119e7d454f449ba3299df53012eb28f2a227ca99044486fc93180a336757",
     "tests/check/sites.test.ts": "da3ec61eeab321aaf06fac3b683e9a576943f3b079cacce8db0ecc274a0155c7",
     "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T17:18:45.745Z",
+      "reason": "review: archive folders by changeFolder, and the advisory kind-without-entry finding"
+    }
+  ],
   "reqs": [
     "REQ-CHK-022",
-    "REQ-CHK-023"
+    "REQ-CHK-023",
+    "REQ-CHK-024"
   ],
-  "started_at": "2026-11-30T17:10:21.835Z",
   "task": "078/2.1",
   "tool_version": "0.6.0",
   "verify": {
-    "command": "bun run typecheck && bun test tests/check/sites.test.ts tests/check/dup-task.test.ts && bun test && bash tests/parity/run.sh && node dist/cli.js check --strict",
+    "command": "bun run typecheck && bun test tests/check/sites.test.ts tests/check/dup-task.test.ts tests/check/kind-warning.test.ts && bun test && bash tests/parity/run.sh && node dist/cli.js check --strict",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 8 pass\n 0 fail\n 26 expect() calls\nRan 8 tests across 2 files. [180.00ms]\n\n 1167 pass\n 0 fail\n 6469 expect() calls\nRan 1167 tests across 184 files. [54.77s]",
-    "stdout_sha256": "d12c8723ce176869652aeef823a922cdb6b923e1338aea138a7e8e7de0308f26"
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 12 pass\n 0 fail\n 40 expect() calls\nRan 12 tests across 3 files. [187.00ms]\n\n 1178 pass\n 0 fail\n 6523 expect() calls\nRan 1178 tests across 186 files. [54.88s]",
+    "stdout_sha256": "7ce3bd24da8d840878418a291f06254d12a8e8161518d3cbd78aa13a24d3f0bb"
   }
 }

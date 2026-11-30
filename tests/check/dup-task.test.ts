@@ -39,4 +39,20 @@ describe("duplicate task number", () => {
     p.append(TASKS, "- [ ] 1.2 Again. [REQ-AAA-001] Verify: a test.\n");
     expect((await check()).out).toContain("duplicate-task-id  001/1.2");
   });
+
+  test("the archive folder comes from the changes glob, not from the path text", async () => {
+    p = new Project();
+    // a folder named archive below an active change is not an archived change
+    p.write("openspec/changes/001-x/archive/tasks.md", "- [ ] 9.1 A. [REQ-AAA-001] Verify: a test.\n- [ ] 9.1 B. [REQ-AAA-001] Verify: a test.\n");
+    expect((await check()).out).toContain("duplicate-task-id  001/9.1");
+    p.cleanup();
+    // a custom changes glob keeps its own archive folder as history
+    p = new Project();
+    p.write("spec-ctx.toml", '[scan]\nchanges = ["work/**/*.md"]\n');
+    p.write("work/archive/2026-01-01-002-old/tasks.md", "- [x] 1.1 A. [REQ-AAA-001] Verify: a test.\n- [x] 1.1 B. [REQ-AAA-001] Verify: a test.\n");
+    p.write("work/003-new/tasks.md", "- [ ] 1.1 A. [REQ-AAA-001] Verify: a test.\n- [ ] 1.1 B. [REQ-AAA-001] Verify: a test.\n");
+    const r = await check();
+    expect(r.out).toContain("work/003-new/tasks.md:2  duplicate-task-id  003/1.1");
+    expect(r.out).not.toContain("002/1.1");
+  });
 });

@@ -31,6 +31,9 @@ async function runCheck(root: string, cfg: import("../config.ts").Config, data: 
   const { placeholderPurposeWarnings } = await import("../check/purpose.ts");
   // REQ-CHK-011 strict mode reports it as a hard finding from check(), so the warning stays in plain mode only
   if (!strict) warnings = [...warnings, ...placeholderPurposeWarnings(root)];
+  // REQ-CHK-024 a declared kind with no entry is an advisory line in both modes
+  const { kindWarnings } = await import("../check/sites.ts");
+  warnings = [...warnings, ...kindWarnings(cfg, data.entries)];
   return applyBaseline(root, findings, warnings);
 }
 

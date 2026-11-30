@@ -37,3 +37,16 @@ Refs: REQ-CHK-001, REQ-ADOPT-005, ADR-011
 #### Scenario: SCN-CHK-023-2 Archived and baseline
 - **WHEN** an archived `tasks.md` repeats a number, or the baseline holds the key of an active repeat
 - **THEN** `check` reports nothing for the archived file, and `gate` passes the baseline repeat
+
+### Requirement: REQ-CHK-024 Declared kind without entry
+`check` SHALL print an advisory line `kind-without-entry <name>` for each declared ID kind that has no entry in the index. The line SHALL NOT fail `check` or `gate`, in plain or strict mode. It counts the entries in memory and `build` SHALL NOT print it. It shows a wrong `site`, `level`, or `files` key.
+
+Refs: REQ-IDX-016, REQ-CHK-022, ADR-011
+
+#### Scenario: SCN-CHK-024-1 A wrong site finds nothing
+- **WHEN** the config declares the kind `feedback` with `files` that match no scanned file
+- **THEN** `check` prints `kind-without-entry feedback` as an advisory line and exits 0
+
+#### Scenario: SCN-CHK-024-2 A kind with entries
+- **WHEN** every declared kind has at least one entry
+- **THEN** `check` prints no `kind-without-entry` line

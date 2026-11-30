@@ -9,6 +9,8 @@ export const RULES: Record<string, { level: "hard" | "advisory"; hint: string }>
   "task-without-verify": { level: "hard", hint: "Add Verify: and a command in backticks to the task line." },
   "duplicate-id": { level: "hard", hint: "Give one of the two entries a new ID from {run} id new. For a declared kind, change the ID by hand." },
   "duplicate-task-id": { level: "hard", hint: "Give one of the two tasks a new number in the tasks file, so that each task ID is one task." },
+  // REQ-CHK-024 advisory in both modes. It shows a wrong site, level, or files key.
+  "kind-without-entry": { level: "advisory", hint: "No entry has this kind. Check site, level, and files of the kind in [[ids.kind]] of spec-ctx.toml." },
   "duplicate-change-key": { level: "hard", hint: "Rename one change folder, so that each key names one change." },
   "reused-id": { level: "hard", hint: "The ID is retired. Get a new ID from {run} id new." },
   // REQ-CHK-007 the hint names the string literal cause and the fix (033/D3)
