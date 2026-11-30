@@ -14,7 +14,7 @@
 
 ## 4. The no-OpenSpec check
 
-- [ ] 4.1 Add `scripts/no-openspec.sh` with the modes `setup`, `assert`, and `selftest`. `setup` makes the shim directory. `assert` fails when a marker exists. `selftest` uses its own temp shim and marker directories. Add `tests/gov/no-openspec.test.ts`, which runs `selftest` and covers SCN-GOV-015-2. [REQ-GOV-015] Verify: `bun run typecheck && bun test tests/gov/no-openspec.test.ts && bash scripts/no-openspec.sh selftest`
+- [x] 4.1 Add `scripts/no-openspec.sh` with the modes `setup`, `assert`, and `selftest`. `setup` makes the shim directory. `assert` fails when a marker exists. `selftest` uses its own temp shim and marker directories. Add `tests/gov/no-openspec.test.ts`, which runs `selftest` and covers SCN-GOV-015-2. [REQ-GOV-015] Verify: `bun run typecheck && bun test tests/gov/no-openspec.test.ts && bash scripts/no-openspec.sh selftest`
 - [ ] 4.2 Put the shim first on the PATH in `scripts/ci-local.sh` and `.github/workflows/ci.yml` before the test steps, and assert no marker after the last step. Add `tests/gov/no-openspec-wire.test.ts` for SCN-GOV-015-3. It also scans `tests/`, `scripts/`, and `.github/` for an OpenSpec call outside the four `scripts/record-*-goldens.mjs`. `tests/gov/ci-parity.test.ts` must still pass. [REQ-GOV-015] [REQ-GOV-004] Verify: `bun run typecheck && bun test tests/gov/no-openspec-wire.test.ts tests/gov/ci-parity.test.ts`
 
 ## 5. Docs and agent text

@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-30T07:44:47.133Z",
+  "bundle_chars": 7930,
+  "diff": [
+    "scripts/no-openspec.sh",
+    "tests/gov/no-openspec.test.ts"
+  ],
+  "files": {
+    "scripts/no-openspec.sh": "acd3adced5093ea036524c61075fb99a4c83dcc1f754ea064aae2f53dd530a3f",
+    "tests/gov/no-openspec.test.ts": "8b95544fb569c724b2aea95f2f2ee6ccd5e525c34b338f68909777095ae85d11"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-015"
+  ],
+  "started_at": "2026-11-30T07:44:25.026Z",
+  "task": "076/4.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/gov/no-openspec.test.ts && bash scripts/no-openspec.sh selftest",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 3 pass\n 0 fail\n 9 expect() calls\nRan 3 tests across 1 file. [164.00ms]",
+    "stdout_sha256": "925862d07b18d40afdf6b1538933259b71dab5cde85eb558ab00641d12effb87"
+  }
+}
