@@ -253,7 +253,7 @@ A project with its own ID grammar declares each kind in `[[ids.kind]]`. The scan
 - `site = "heading"` defines the ID in a header of `level`. The ID comes first, bare or in square brackets, after the optional `label`. A colon after the ID is fine.
 - `site = "title"` defines the ID in the level 1 header in the first 3 lines of a file. It fits one file for each bug or feedback record.
 - `files` lists globs. Only those files define the kind, so a mention in other text is no site. Add the folders of the records to `[scan] decisions` or `[scan] specs`, so the scan reads them.
-- A bad key, name, pattern, or site gives one line on stderr and exit 2.
+- A bad key, name, pattern, or site gives one line on stderr and exit 2. A kind with no entry gives an advisory line `kind-without-entry` in `check`.
 - `check` reports `duplicate-id` for an ID with a second site and names the first. It reports `duplicate-task-id` for a task number that a tasks file repeats. `baseline write` records it as debt.
 - Code tags and `Covers:` tags stay for REQ IDs. `id new` allocates built-in kinds only.
 - A wide pattern such as `[A-Z]+-\d+` makes any word of that shape a link target on a `Refs:` line. Write the narrowest pattern.

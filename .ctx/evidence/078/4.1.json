@@ -1,28 +1,32 @@
 {
-  "at": "2026-11-30T17:13:56.770Z",
-  "bundle_chars": 7573,
+  "at": "2026-11-30T17:20:58.714Z",
   "diff": [
     "CHANGELOG.md",
     "docs/reference.md",
     "docs/verification/078.md"
   ],
   "files": {
-    "CHANGELOG.md": "4b8a52f031320c33266d41380ee4f8b2bea032b2ac271a8e5027cb05e63cdf5b",
-    "docs/reference.md": "7e76b35af7e643294527b08866899a1a180d19404d9d1086fb7abd2491125d44",
-    "docs/verification/078.md": "69311d28e244ac3a043a7468231ae6ae15e267101b1734bd775a559056f989cc",
+    "CHANGELOG.md": "fcce0b17b90bde7bf902f6de33432b77e7b4db7c49a6dde8c0789655e89155a6",
+    "docs/reference.md": "df0a720b4d5e8d314779dde6c3f7a654d2f827cd79b7f1570c6170aa0081f2db",
+    "docs/verification/078.md": "8606fe977fca614bc5087ef6f25eddb83bf2ecad80de03d6e511abfde42dd658",
     "tests/index/kinds-config.test.ts": "9b161404ba361c313ec45ec70d346b1ab3029cdc4ff53783e8277956a7ca11f7"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T17:20:54.672Z",
+      "reason": "review: record the fixes and the 0.8 backlog"
+    }
+  ],
   "reqs": [
     "REQ-IDX-016"
   ],
-  "started_at": "2026-11-30T17:13:29.065Z",
   "task": "078/4.1",
   "tool_version": "0.6.0",
   "verify": {
     "command": "bun test tests/index/kinds-config.test.ts && node dist/cli.js lint tells --baseline 0 docs/reference.md CHANGELOG.md docs/verification/078.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md CHANGELOG.md docs/verification/078.md",
     "exit": 0,
-    "stderr_tail": "\n 5 pass\n 0 fail\n 19 expect() calls\nRan 5 tests across 1 file. [58.00ms]",
-    "stdout_sha256": "5b5588c6536048e3467f7eb28dfeb8b31a9309ab65245826ef2bb659f63058be"
+    "stderr_tail": "\n 5 pass\n 0 fail\n 19 expect() calls\nRan 5 tests across 1 file. [72.00ms]",
+    "stdout_sha256": "768be08d2a9430fd6bf20149a495ada2b9e22f6a824e1fd7e5093eab34f87852"
   }
 }
