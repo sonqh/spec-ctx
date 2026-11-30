@@ -39,6 +39,8 @@ export interface ScanFile {
 export interface KindScan {
   name: string;
   site: IdKind["site"];
+  /** the header level, 1 for a title site */
+  level: number;
   /** groups __a (bare ID), __b (bracketed ID), __t (title) */
   header: RegExp;
   /** null means every scanned markdown file */
@@ -50,8 +52,10 @@ function kindScan(k: IdKind): KindScan {
   const id = `(?:${k.pattern})`;
   const label = k.label === null ? "" : `(?:${k.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${S}*)?`;
   const header = new RegExp(`^#{${k.level}}${S}+${label}(?:(?<__a>${id})|\\[(?<__b>${id})\\](?=${S}|$))(?=${S}|:|$)${S}*:?${S}*(?<__t>.*)$`, "s");
-  return { name: k.name, site: k.site, header, files: k.files.length ? k.files.map(globRe) : null };
+  return { name: k.name, site: k.site, level: k.level, header, files: k.files.length ? k.files.map(globRe) : null };
 }
+
+const BUILTIN_FULL = new RegExp(`^(?:${BUILTIN_ID})$`);
 
 export interface Scanner {
   root: string;
@@ -233,6 +237,8 @@ function kindHeader(sc: Scanner, rpath: string, line: string, i: number): { k: K
     if (k.site === "title" && i > 3) continue;
     if (k.files && !anyMatch(k.files, rpath)) continue;
     const m = k.header.exec(line);
+    // 078/D3 the built-in kinds come first. An ID of a built-in shape is never a declared kind.
+    if (m && BUILTIN_FULL.test(m.groups!.__a ?? m.groups!.__b!)) return null;
     if (m) return { k, m };
   }
   return null;
@@ -274,6 +280,8 @@ export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], probl
     if (ks) {
       const id = ks.m.groups!.__a ?? ks.m.groups!.__b!;
       curReq = null;
+      // a header of level 1 or 2 ends the section of a delta or a design, as the `## ` rule below does
+      if (ks.k.level <= 2) section = "";
       curEntry = entry({ id, kind: ks.k.name, file: rpath, line: i, title: pyStrip(ks.m.groups!.__t!), change, status, refs: [] });
       entries.push(curEntry);
       blocks.push(curEntry);

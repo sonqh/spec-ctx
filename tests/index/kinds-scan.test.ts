@@ -80,4 +80,28 @@ describe("declared kinds in the scan", () => {
     const idx = await p.build();
     expect(idx.entries.filter((e: any) => !["req", "scn", "adr", "decision", "task", "code", "test", "change", "cap"].includes(e.kind))).toEqual([]);
   });
+
+  test("a declared kind never takes over a built-in ID (078/D3)", async () => {
+    p = new Project(FIXTURE);
+    p.write("spec-ctx.toml", p.read("spec-ctx.toml") + "\n[[ids.kind]]\nname = \"rec\"\npattern = 'ADR-\\d+'\nsite = \"title\"\n");
+    const idx = await p.build();
+    expect(of(idx, "ADR-001")).toHaveLength(1);
+    expect(of(idx, "ADR-001")[0]).toMatchObject({ kind: "adr", file: "decisions/ADR-001-csv-export.md" });
+    // a longer ID is no built-in ID, so the declared kind holds it
+    p.write("decisions/ADR-0100-long.md", "# ADR-0100 Long\n");
+    expect(of(await p.build(), "ADR-0100")[0]).toMatchObject({ kind: "rec" });
+  });
+
+  test("a level 2 header of a declared kind ends the section of a delta and a design", async () => {
+    p = new Project(FIXTURE);
+    p.write("spec-ctx.toml", p.read("spec-ctx.toml").replace('files = ["docs/spec/amendments.md"]', 'files = ["docs/spec/amendments.md", "openspec/changes/**"]'));
+    const req = (id: string) => `### Requirement: ${id} T\nText.\n\n#### Scenario: SCN-${id.slice(4)}-1 S\n- **WHEN** a\n- **THEN** b\n`;
+    p.write("openspec/changes/005-ux/specs/alpha/spec.md", "## MODIFIED Requirements\n\n" + req("REQ-AAA-001") + "\n## Amendment: AMD-010 Mid\nText.\n\n" + req("REQ-AAA-009"));
+    p.write("openspec/changes/005-ux/design.md", "## Decisions\n\n- D1 First.\n\n## Amendment: AMD-011 Mid\nText.\n\n- A bullet after.\n");
+    const idx = await p.build();
+    expect(of(idx, "REQ-AAA-001")[0]).toMatchObject({ status: "modified" });
+    expect(of(idx, "REQ-AAA-009")[0]).toMatchObject({ status: "active" });
+    expect(of(idx, "AMD-010")).toHaveLength(1);
+    expect(idx.entries.filter((e: any) => e.kind === "decision" && e.change === "005-ux").map((e: any) => e.id)).toEqual(["005/D1"]);
+  });
 });

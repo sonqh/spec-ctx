@@ -1,0 +1,59 @@
+{
+  "at": "2026-11-30T17:18:45.173Z",
+  "diff": [
+    "src/index/build.ts",
+    "src/index/canonical.ts",
+    "src/index/scan.ts",
+    "src/index/types.ts",
+    "tests/fixtures/families-repo/bugs/BUG-0042.md",
+    "tests/fixtures/families-repo/bugs/BUG-0043.md",
+    "tests/fixtures/families-repo/decisions/ADR-001-csv-export.md",
+    "tests/fixtures/families-repo/docs/spec/amendments.md",
+    "tests/fixtures/families-repo/docs/spec/fr.md",
+    "tests/fixtures/families-repo/feedback/FB-007.md",
+    "tests/fixtures/families-repo/labelled.json",
+    "tests/fixtures/families-repo/spec-ctx.toml",
+    "tests/fixtures/families-repo/src/export.ts",
+    "tests/fixtures/families-repo/tests/.keep",
+    "tests/index/kinds-scan.test.ts"
+  ],
+  "files": {
+    "spec-ctx.toml": "3ac6697dc2d88c1be16af505203f61f00b7ebaad45a0430b8a8b310e4471c2e1",
+    "src/index/build.ts": "de84748ad45cd6d165eaf04ed2ee341deb4afed8346bfdaa434c43f6efc0a46c",
+    "src/index/canonical.ts": "c0f5386fff6d0db33bb8fbfc8d69da1896079349987a147ecbc9c76688ec1d66",
+    "src/index/scan.ts": "61d4c7af31b69c79c7c711a9c558f15564d88bf65a49ea263e5f9e35adcd9c81",
+    "src/index/types.ts": "24bbb760ea37b725ad274b46bd8b15c0edc5ecf491f6544b582c4eb08e60a90d",
+    "tests/fixtures/families-repo/bugs/BUG-0042.md": "7f9803f4e10c28347026317025f6a448fd9c7d588b806d0766136f2728acca6f",
+    "tests/fixtures/families-repo/bugs/BUG-0043.md": "b8054c66622e15ed26d0290e720de0733cc9c825d1d16e048c3b28fa1fd311fb",
+    "tests/fixtures/families-repo/decisions/ADR-001-csv-export.md": "12494d2ccbecc0b4143b8c7696646900e0fb940313b7c2e7b37e1d7e9291515a",
+    "tests/fixtures/families-repo/docs/spec/amendments.md": "99362465a003d24c8d2dada46779e95e7009436a32815a75e2b5ffad95f6b792",
+    "tests/fixtures/families-repo/docs/spec/fr.md": "fd02b8dc3d8e1545043503d208571571dfa43327833d4bc3400f1d15d60a9877",
+    "tests/fixtures/families-repo/feedback/FB-007.md": "9f2a22a7f03b4a4c698b14b2efe43ca91cc8a809418a1146e4780fd88e5398b2",
+    "tests/fixtures/families-repo/labelled.json": "ba733c8309c3ff061416d5aca30c779019b092608d47171f3bc8c04e59678678",
+    "tests/fixtures/families-repo/spec-ctx.toml": "087fe7342d4e11549da6eb3879a49959729dbf1679d40340ca7c35bdc1fa6e39",
+    "tests/fixtures/families-repo/src/export.ts": "e54ad14bcca00c9bd4a46b43974ce8c39e537ae3736d7a6123cfe336c9f205a7",
+    "tests/fixtures/families-repo/tests/.keep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/index/canonical.test.ts": "bd82ef83bda9952656c5d2726c122260c331a5a3bcb5513c1cd85a5a78d30fe1",
+    "tests/index/determinism.test.ts": "006d8dff8bdf5822150547ace4b32db7c9358e57b5b25e3c29ebf80a1549d8f7",
+    "tests/index/kinds-scan.test.ts": "85d2a3a13d581449f776a4e0ed2a517dbfa7eaf48657a0e40c1fc54e181ab5fd",
+    "tests/index/scan.test.ts": "1e2536bf880371ba49519e51826777de3a6e9bbaeb3b9953da00579877f4ed1e"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T17:18:18.790Z",
+      "reason": "review: built-ins must win over a declared kind, and a level 2 kind heading must reset section"
+    }
+  ],
+  "reqs": [
+    "REQ-IDX-017"
+  ],
+  "task": "078/1.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/index/kinds-scan.test.ts tests/index/canonical.test.ts tests/index/scan.test.ts tests/index/determinism.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 31 pass\n 0 fail\n 327 expect() calls\nRan 31 tests across 4 files. [300.00ms]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}
