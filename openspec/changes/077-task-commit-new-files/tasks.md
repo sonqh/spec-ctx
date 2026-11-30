@@ -9,7 +9,7 @@
 
 ## 3. Skill
 
-- [x] 3.1 Add one bullet to the `work` action of `skills/specctx-run/SKILL.md`: when `task done` prints the warning `untracked files left out of the commit`, name each file in the task line that made it. Then run `task done` again, or tell the lead. The agent never commits. Refresh `.claude/skills/specctx-run/SKILL.md`, `.agents/skills/specctx-run/SKILL.md`, and `src/assets.generated.ts` with the refresh command of the skill rules. [REQ-TASK-016] Verify: `bun run build && node dist/cli.js init --skills --force && bun run typecheck && node dist/cli.js lint tells --baseline 0 skills/specctx-run/SKILL.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation skills/specctx-run/SKILL.md && bun test tests/skills tests/init`
+- [x] 3.1 Add one bullet to the `work` action of `skills/specctx-run/SKILL.md`: when `task done` prints the warning `untracked files left out of the commit`, name each file in the task line that made it. Then run `task done` again, or tell the lead. The agent never commits. Refresh `.claude/skills/specctx-run/SKILL.md`, `.agents/skills/specctx-run/SKILL.md`, and `src/assets.generated.ts` with the refresh command of the skill rules. [REQ-TASK-016] Verify: `bun run build && node dist/cli.js init --skills --force && bun run typecheck && node dist/cli.js lint tells --baseline 0 skills/specctx-run/SKILL.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation skills/specctx-run/SKILL.md && bun test tests/skills tests/init tests/tasks/commit-left.test.ts`
 
 ## 4. Docs and close
 
