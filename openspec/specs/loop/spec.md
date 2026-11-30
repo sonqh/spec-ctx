@@ -24,7 +24,7 @@ Refs: ADR-006, REQ-CLI-007, REQ-LOOP-002
 
 #### Scenario: SCN-LOOP-001-4 Finish states
 - **WHEN** every task has `[x]` and evidence, and `.ctx/gate-log.jsonl` has no `ok: true` line after the newest evidence, then has one. Then an open question names a task of the change
-- **THEN** `next` prints `gate` with `specctx gate --strict`, then `archive` with `human: true` and the command of REQ-LOOP-007 under `[loop] archive = "ask"`, or with `human: false` and `<openspec> archive <c> -y` under `"auto"`. Then `ask` with `human: true` and the question text as the reason before any other rule
+- **THEN** `next` prints `gate` with `specctx gate --strict`, then `archive` with `human: true` and the command of REQ-LOOP-007 under `[loop] archive = "ask"`, or with `human: false` and `specctx archive <c> -y` under `"auto"`. Then `ask` with `human: true` and the question text as the reason before any other rule
 
 ### Requirement: REQ-LOOP-002 Fail files and the attempt cap
 A non zero Verify exit in `task done` SHALL write `.ctx/evidence/<c>/<t>.fail-<n>.json` with the keys `at`, `attempt`, `stderr_tail`, `task`, `verify`. `attempt` SHALL be the fail files of the task since `current.json.started_at` plus one. A resolved question for the task resets the count. At `[loop] max_attempts`, `task done` SHALL append a question that quotes the fail line and print a `blocked:` line. No command SHALL read a fail file as evidence.
@@ -138,7 +138,7 @@ Refs: REQ-LOOP-001, REQ-LOOP-005, REQ-HND-002, REQ-HND-004, ADR-006
 
 #### Scenario: SCN-LOOP-007-3 Resolve approves the archive
 - **WHEN** a human resolves the question of SCN-LOOP-007-2 with `handoff resolve <n> --approve "yes"`. Then a second project has only a resolved question with `stage: plan` for the change
-- **THEN** `next --json` prints `action: archive`, `human: false`, and `<openspec> archive 002-ids -y` for the first project, and `human: true` for the second
+- **THEN** `next --json` prints `action: archive`, `human: false`, and `specctx archive 002-ids -y` for the first project, and `human: true` for the second
 
 #### Scenario: SCN-LOOP-007-4 Stage by flag
 - **WHEN** `002-ids` has an open task and `handoff ask --change 002 "q"` runs, then `handoff ask --change 002 --plan "p"` runs
@@ -389,3 +389,12 @@ Refs: REQ-LOOP-008, REQ-CHK-013
 #### Scenario: SCN-LOOP-021-2 Baselined finding
 - **WHEN** the finding of SCN-LOOP-021-1 is in `.ctx/baseline.json`
 - **THEN** `next --json` does not return `oracle_missing`
+
+### Requirement: REQ-LOOP-022 Native archive command
+At the `archive` action `next` SHALL print the command `<run> archive <c> -y`, where `<run>` is `[cli] run`. The last line of `status` SHALL equal it. Neither SHALL name `[gate] openspec` or `SPECCTX_OPENSPEC` for the archive. The planning commands keep the OpenSpec prefix until change 075.
+
+Refs: REQ-LOOP-001, REQ-LOOP-007, REQ-CLI-010, REQ-CLI-013
+
+#### Scenario: SCN-LOOP-022-1 Native command
+- **WHEN** `[cli] run` is `node dist/cli.js`, `[loop] archive` is `auto`, and every task has `[x]` and evidence after a passing gate
+- **THEN** `next --json` has `action: archive` and `command: node dist/cli.js archive 001-x -y`, and the last line of `status` is `next: node dist/cli.js archive 001-x -y`
