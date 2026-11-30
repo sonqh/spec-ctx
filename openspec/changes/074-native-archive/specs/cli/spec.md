@@ -17,6 +17,10 @@ Refs: REQ-CLI-015, ADR-011
 - **WHEN** `openspec/changes/archive/<today>-001-x/` exists
 - **THEN** `archive` exits 1 with a line that names the folder and changes no file
 
+#### Scenario: SCN-CLI-013-4 Archive JSON
+- **WHEN** `specctx archive 001-x --json` runs
+- **THEN** it prints one object. `change` is the name. `archived` is the folder name. `specs` lists `{capability, added, modified, removed, renamed}` for each written spec. `warnings` lists the warnings
+
 ### Requirement: REQ-CLI-014 Archive merge
 For each delta spec the merge SHALL apply RENAMED, REMOVED, MODIFIED, then ADDED, by normalized requirement name. A block keeps its place. A renamed block takes the new header in place. An added block goes last. A new capability SHALL take the `## Purpose` of its delta, or the OpenSpec placeholder when it has none. The merge SHALL keep the line ending of an existing spec, write LF for a new one, and end with one newline.
 

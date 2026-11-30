@@ -243,11 +243,11 @@ Tests and offline machines set `SPECCTX_OPENSPEC` to the command that runs OpenS
 
 `specctx stats --write` measures this repository after each change.
 
-The newest file is `docs/metrics/2026-11-29.md`. Its total row:
+The newest file is `docs/metrics/2026-11-30.md`. Its total row:
 
 | change | context_ratio | evidence_ratio | stale_catches | cycle_time_median_s | debt |
 | --- | --- | --- | --- | --- | --- |
-| total | 0.0135 (n=205) | 0.96 (344/360) | 101 (of 191 reopens) | 49 (n=205) | 0 (0 baselined + 0 new) |
+| total | 0.0121 (n=200) | 0.96 (344/360) | 103 (of 197 reopens) | 49 (n=200) | 0 (0 baselined + 0 new) |
 
 - `context_ratio`: the size of one task bundle divided by the size of all spec text. Lower is better. Change 047 on 2026-10-30 made the bundle hold more, so older values do not compare.
 - `evidence_ratio`: done tasks with a passed Verify command, divided by all done tasks. Higher is better.
