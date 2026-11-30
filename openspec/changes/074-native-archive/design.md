@@ -26,9 +26,11 @@
 
   Not ported:
   - `retire_capabilities` and the removal of an emptied spec
-  - `--no-validate`, `--skip-specs`, and `--json`
+  - `--no-validate` and `--skip-specs`
+  - the `--json` shape of OpenSpec. The native `--json` has its own object, see SCN-CLI-013-4
   - the interactive choice of a change and the confirm prompt
   - the claim file and its lock
+  - the write through a symlinked `spec.md`. The temp file and rename replace the link with a regular file
   - the guards for symbolic links, namespace folders, containment, and fingerprints
   - the copy-then-remove fallback of the move
   - the `x-` key warning of the metadata, and schemas other than `spec-driven`

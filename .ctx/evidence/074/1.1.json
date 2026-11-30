@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-29T16:39:56.684Z",
+  "at": "2026-11-30T02:19:12.081Z",
   "diff": [
     "openspec/changes/074-native-archive/design.md",
     "scripts/record-replay-goldens.mjs",
@@ -233,7 +233,7 @@
     "tests/fixtures/archive-replay/known-diffs.json"
   ],
   "files": {
-    "openspec/changes/074-native-archive/design.md": "075c367d3b4ae0c95360e257eb336e52143f5d195fb61af0b3674dd55a4b3d1f",
+    "openspec/changes/074-native-archive/design.md": "cb15b3ec7e251ececcb87d999a282039e70241f0b87fe9433360dbb8de39bc4d",
     "scripts/record-replay-goldens.mjs": "ce9791a04b42f1ff0d905ff1fd30176cd16f47bcedc236bba6066ea675eec7ad",
     "tests/fixtures/archive-replay/2026-10-30-034-loop-stops/after/loop/spec.md": "59b22d13537beb59114996591122245ef48c3f80667ad2fc19c544003c1a794a",
     "tests/fixtures/archive-replay/2026-10-30-034-loop-stops/after/query/spec.md": "3a4a0f2a7c12485ac5a81f17dca11101bdf8912d3a91b5949cbb160e35b158ca",
@@ -469,6 +469,10 @@
     {
       "at": "2026-11-29T16:39:56.213Z",
       "reason": "stale evidence: openspec/changes/074-native-archive/design.md"
+    },
+    {
+      "at": "2026-11-30T02:19:11.697Z",
+      "reason": "stale evidence: design.md"
     }
   ],
   "reqs": [
