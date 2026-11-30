@@ -1470,7 +1470,10 @@
     "asked_at": "2026-11-30T10:22:17.132Z",
     "task": "077-task-commit-new-files",
     "text": "plan ready for 077-task-commit-new-files. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "approved by the lead under the owner's delegation: PM PASS with cuts, architect PASS with changes, changes applied before build",
+    "resolved_at": "2026-11-30T10:23:37.242Z"
   }
 ]
