@@ -9,7 +9,7 @@
 
 ## 3. Retrieval
 
-- [ ] 3.1 Prove retrieval on the fixture repo with the new test file `tests/query/kinds.test.ts`. It runs `query`, `related`, `bundle`, `context`, and `check` on `tests/fixtures/families-repo/`. It holds one labelled task with an expected ID set. `context` must reach recall 1.0 on it. A gap in `src/graph/` gets a fix. Name the file here then. [REQ-IDX-018] Verify: `bun run typecheck && bun test tests/query/kinds.test.ts`
+- [x] 3.1 Prove retrieval on the fixture repo with the new test file `tests/query/kinds.test.ts`. It runs `query`, `related`, `bundle`, `context`, and `check` on `tests/fixtures/families-repo/`. It holds one labelled task with an expected ID set. `context` must reach recall 1.0 on it. A gap in `src/graph/` gets a fix. Name the file here then. [REQ-IDX-018] Verify: `bun run typecheck && bun test tests/query/kinds.test.ts`
 
 ## 4. Close
 
