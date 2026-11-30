@@ -1,4 +1,5 @@
-// Covers: REQ-GOV-015, REQ-GOV-004, SCN-GOV-015-3
+// Covers: REQ-GOV-015, REQ-GOV-004, SCN-GOV-015-1, SCN-GOV-015-3
+// SCN-GOV-015-1 is proved by the run of ci:local itself (task 6.3). This file proves the wiring that the run needs.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, test } from "vitest";
