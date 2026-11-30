@@ -6,6 +6,7 @@ as_of: none
 done:
 reopened:
 open_questions:
+- Q143 plan ready for 076-no-openspec-cli. Approve to start the tasks? (task 076-no-openspec-cli, 2026-11-30)
 resolved:
 - Q133 plan ready for 074-native-archive. Approve to start the tasks? (task 074-native-archive, 2026-11-29) answer: round 1: architect FAIL (rebuilt specs not validated; replay oracle accepts old OpenSpec bytes), PM PASS with wording fixes
 - Q134 plan ready for 074-native-archive. Approve to start the tasks? (task 074-native-archive, 2026-11-29) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS round 2, gate --strict exit 0
