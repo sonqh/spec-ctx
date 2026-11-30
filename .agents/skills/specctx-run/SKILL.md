@@ -16,7 +16,7 @@ Run `specctx` as `npx spec-ctx` when it is not installed. `openspec` is the comm
 
 ## Actions
 
-- `plan`: take the change name from the request of the user in kebab case. That name is `<c>`. Follow the upstream `openspec-propose` skill for `<c>`. Read existing requirements with `specctx bundle <id>` or `specctx query`, never `openspec show`. Take every ID from `specctx id new REQ <CAP>` and `specctx id new SCN <CAP> --for <REQ>`. `id new` reserves nothing. A second call before `specctx build` returns the same ID. When the change needs several IDs of one kind, run `specctx id new --count <n>` once. Give every task a `[REQ-...]` citation and a `Verify:` code span. Then run `specctx check --strict` and `specctx gate --strict`. The gate runs the OpenSpec validate and the spec-length check. Fix every finding. Then run `specctx next --json` and run the command it prints. This is the plan stop. `next` returns `ask` with `human: true` until the human approves the question. You never resolve a plan question yourself. After the approval, run `specctx commit plan <c>` before the first `task start` of `<c>`.
+- `plan`: take the change name from the request of the user in kebab case. That name is `<c>`. Run the command in the `command` field when no change exists. It is `specctx new change <c>`. Find the existing requirements with `specctx context <c>` or `specctx query <term>` before you write a delta. Read one with `specctx bundle <id>`, never `openspec show`. Write each artifact in the order that `next` gives, from the `Planning artifacts` section below. `next` prints the file to write as its `command` while planning is open. Take every ID from `specctx id new REQ <CAP>` and `specctx id new SCN <CAP> --for <REQ>`. `id new` reserves nothing. A second call before `specctx build` returns the same ID. When the change needs several IDs of one kind, run `specctx id new --count <n>` once. Give every task a `[REQ-...]` citation and a `Verify:` code span. Then run `specctx check --strict` and `specctx gate --strict`. The gate runs the native validate and the spec-length check. Fix every finding. Then run `specctx next --json` and run the command it prints. This is the plan stop. `next` returns `ask` with `human: true` until the human approves the question. You never resolve a plan question yourself. After the approval, run `specctx commit plan <c>` before the first `task start` of `<c>`.
 - `cite`: run `specctx query --change <c> --kind req`. Add the `[REQ-...]` citation and a `Verify:` code span to the task line named in `task`. Run `specctx check`. Continue.
 - `start`: run `specctx task start <t>`. Read the bundle it prints. Each card ends with trust labels. Act on a line marked `verified` or `fresh`. Reread a line marked `stale since`, `unverified`, or `no evidence` with `specctx bundle <ID>` before you build on it. Continue.
 - `work`: implement the task. Tag code with `// REQ-...`. Tag tests with `// Covers: REQ-...`. Then run `specctx task done <t>`.
@@ -27,9 +27,20 @@ Run `specctx` as `npx spec-ctx` when it is not installed. `openspec` is the comm
 - `ask`: print `reason`. It is the open question. Stop. You never resolve a plan or archive question yourself. The human does, with `specctx handoff resolve <n> --approve "<answer>"` or `--reject "<answer>"`. A rejection keeps the stop. Any other question takes `specctx handoff resolve <n> "<answer>"`.
 - `stop`: print `reason`. Stop.
 
+## Planning artifacts
+
+The change folder is `openspec/changes/<c>/`. Write the four files in this order. Each later file needs the earlier ones. A change that adds no spec behavior sets `skip_specs: true` in its `.openspec.yaml` and writes no spec file.
+
+- `proposal.md`: the sections `## Why`, `## What Changes`, `## Layer and benefit`, and `## Out of scope`. Name the layer of the change and its measurable benefit. Keep it under the word limit in `rules` of `openspec/config.yaml`.
+- `specs/<capability>/spec.md`: one file for each capability that changes. Start a new capability with a `## Purpose` of one sentence. Then use the delta headers `## ADDED Requirements`, `## MODIFIED Requirements`, `## REMOVED Requirements`, and `## RENAMED Requirements`. A requirement is `### Requirement: <ID> <title>` with a sentence that holds `SHALL`. Each requirement has at least one `#### Scenario: <ID> <title>` with `- **WHEN**` and `- **THEN**` lines. A MODIFIED block holds the whole requirement and keeps every scenario title.
+- `design.md`: the sections `## Context`, `## Decisions`, and `## Risks / Trade-offs`. Each decision is `- D<n> <text>` and names an ADR or says that it creates one.
+- `tasks.md`: groups as `## 1. <name>`, and tasks as `- [ ] 1.1 <text> [REQ-...] Verify: \`<command>\``. A task cites at least one requirement and names the command that proves it.
+
+The `rules` and `context` of `openspec/config.yaml` apply to every artifact. Read them before you write.
+
 ## Rules
 
-- This skill overrides two steps of the upstream `openspec-propose` skill. It reads specs with `specctx bundle` or `specctx query`, not `openspec show`. It never runs the closing `/opsx:apply`.
+- This skill overrides the upstream `openspec-propose` skill. The `plan` bullet holds the planning steps. It reads specs with `specctx bundle` or `specctx query`, not `openspec show`. It never runs the closing `/opsx:apply`.
 - Never tick a checkbox by hand. `specctx task done` is the only way a task closes.
 - Write no commit with git yourself. With `[loop] commit = "task"`, `task done` commits each task, and `specctx commit` writes the plan and archive commits. With `"off"` these commands write nothing, and the user commits.
 - Never use `--manual` on a task with a Verify command.
