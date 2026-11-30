@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-30T07:43:13.960Z",
+  "bundle_chars": 7957,
+  "diff": [
+    "scripts/try.sh",
+    "tests/cli/legacy-key.test.ts",
+    "tests/cli/run-source.test.ts",
+    "tests/helpers.ts",
+    "tests/loop/planning.test.ts",
+    "tests/parity/run.sh"
+  ],
+  "files": {
+    "scripts/try.sh": "dc516ab47cb09d4aaa4dbf2085c05502c7f3ba31b2901b4b3bb362fb116aa3ec",
+    "tests/cli/legacy-key.test.ts": "cd500c779416b94f66cfd0bae3252064effd4e2c10256c91535d1b942472c510",
+    "tests/cli/run-source.test.ts": "d61b8a52820a4a3493a1f1f18154317711f136806ddbb002c5117b1475300303",
+    "tests/helpers.ts": "53ea8ffb47543b92698e0070817426768c18c00c6352c5f5f5b44189d9429524",
+    "tests/loop/planning.test.ts": "8f7d69fac01c2afb88d61852e4d0b906265c6b8a6c343b115a8ce26de920e9a5",
+    "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-DIST-020"
+  ],
+  "started_at": "2026-11-30T07:38:45.585Z",
+  "task": "076/2.3",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 1125 pass\n 0 fail\n 6332 expect() calls\nRan 1125 tests across 177 files. [51.99s]",
+    "stdout_sha256": "9322b1b307f6510bf50f51921b0d4fff8c1904be412f7e967d31bce386735086"
+  }
+}

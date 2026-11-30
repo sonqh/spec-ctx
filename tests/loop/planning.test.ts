@@ -1,4 +1,4 @@
-// Covers: REQ-LOOP-023, REQ-LOOP-024, REQ-LOOP-001, SCN-LOOP-023-3, SCN-LOOP-024-1, SCN-LOOP-024-2, SCN-LOOP-024-3
+// Covers: REQ-LOOP-023, REQ-LOOP-024, REQ-LOOP-001, REQ-DIST-020, SCN-DIST-020-1, SCN-LOOP-023-3, SCN-LOOP-024-1, SCN-LOOP-024-2, SCN-LOOP-024-3
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { chmodSync, existsSync, rmSync } from "node:fs";
 import { NO_ID_FIXTURE, Project } from "../helpers.ts";
@@ -68,5 +68,24 @@ describe("planning from files", () => {
     rmSync(p.path(`openspec/changes/${C}/.openspec.yaml`));
     p.write("openspec/config.yaml", "schema: custom\n");
     expect(await next()).toMatchObject({ state: "planning_unsupported" });
+  });
+
+  test("SCN-DIST-020-1 init, new change, context, next, check, gate, and archive start no OpenSpec process", async () => {
+    expect((await p.run("init")).code).toBe(0);
+    expect((await p.run("new", "change", "marked")).code).toBe(0);
+    const dir = "openspec/changes/marked";
+    p.write(`${dir}/proposal.md`, "## Why\n\nA reason that is long enough to read.\n\n## What Changes\n\n- one change\n");
+    p.write(`${dir}/specs/fresh/spec.md`, "## ADDED Requirements\n\n### Requirement: REQ-FRESH-001 Fresh\nThe system SHALL be fresh.\n\n#### Scenario: SCN-FRESH-001-1 Fresh case\n- **WHEN** a\n- **THEN** b\n");
+    p.write(`${dir}/design.md`, "# Design\n");
+    p.write(`${dir}/tasks.md`, "# Tasks\n\n## 1. Work\n\n- [ ] 1.1 Do it. [REQ-FRESH-001] Verify: `true`\n");
+    const c = await p.run("context", "marked/1.1");
+    expect(c.code, c.err).toBe(0);
+    expect(c.out).toContain("REQ-FRESH-001");
+    await next();
+    await p.run("check", "--strict");
+    await p.run("gate", "--strict");
+    const a = await p.run("archive", "marked", "-y");
+    expect(a.code, a.err).toBe(0);
+    expect(existsSync(p.path("marker"))).toBe(false);
   });
 });
