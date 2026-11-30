@@ -48,7 +48,7 @@ Refs: REQ-CHK-001, REQ-ADOPT-008
 - **WHEN** `spec-ctx.toml` sets `[gate] markdown = ["docs/*.md"]` and `decisions/bad.md` has a semicolon
 - **THEN** `gate` prints `linters: ok` for that file set, and `gate --markdown "decisions/*.md"` prints `linters: fail`
 
-#### Scenario: SCN-CLI-004-6 OpenSpec command from config
+#### Scenario: SCN-CLI-004-6 Legacy OpenSpec key
 - **WHEN** `spec-ctx.toml` sets `[gate] openspec = "/bin/false"` and the specs are valid
 - **THEN** `gate` prints `validate: ok`, runs no process for it, and prints `note: [gate] openspec has no effect. Remove the key.` on stderr, and a spec with an empty `## Purpose` makes `gate --strict` fail at `check`, and plain `gate` fail at `validate: fail`
 
@@ -110,7 +110,7 @@ Refs: ADR-011, REQ-CLI-013, REQ-CLI-018
 - **WHEN** `new change` runs with each bad name. The names have an upper case letter, a space, a `_`, a leading hyphen, a trailing hyphen, a double hyphen, another character, or 201 characters. It also runs with an existing change, with a config that names another schema, and with no name
 - **THEN** each bad name and the existing change exit 1 with the message of OpenSpec 2.2.0. The test writes its absolute path as `openspec/changes/<n>`. The other schema exits 1 with a message that names it. None changes a file. The run with no name exits 2
 
-#### Scenario: SCN-CLI-017-5 No OpenSpec folder
+#### Scenario: SCN-CLI-017-5 Not a project
 - **WHEN** `specctx new change 001-x` runs in a root with no `spec-ctx.toml` and no `openspec/` folder
 - **THEN** it exits 2 with the message of REQ-CLI-018, which names `specctx init`, and writes no file
 

@@ -56,14 +56,6 @@ Refs: ADR-001, ADR-006, REQ-SCH-003, REQ-SKL-002
 - **WHEN** `init` runs in a project with `test/` and `lib/` at the root and no `tests/` or `src/`
 - **THEN** `spec-ctx.toml` has `tests = ["test/**"]` and `code = ["lib/**"]`, each with its comment above, and a project with `tests/` and `src/` gets `tests/**` and `src/**`
 
-#### Scenario: SCN-DIST-002-9 OpenSpec command
-- **WHEN** `spec-ctx.toml` has no `[gate] openspec` key
-- **THEN** the key reads `npx -y @fission-ai/openspec@latest` with a comment above it, `gate` runs that command for `openspec validate`, and a value that is not a string exits 2 with `gate.openspec`
-
-#### Scenario: SCN-DIST-002-10 Pinned OpenSpec version
-- **WHEN** `init` writes `spec-ctx.toml` and `npx -y @fission-ai/openspec@latest --version` prints `1.15.0`
-- **THEN** the file has `openspec = "npx -y @fission-ai/openspec@1.15.0"`, a failed or timed out command writes `@latest` and prints `note: could not read the OpenSpec version. [gate] openspec uses @latest.`, and the env var `SPECCTX_OPENSPEC` at init time is written as it is
-
 #### Scenario: SCN-DIST-002-11 Loop keys
 - **WHEN** `spec-ctx.toml` has no `[loop]` section, or `init` writes the file
 - **THEN** `loadConfig` gives `max_attempts: 3` and `archive: "ask"`. The written file has both keys under `[loop]` with a comment above each, and 15 keys in all
@@ -84,10 +76,10 @@ Refs: REQ-DIST-002, REQ-CLI-004, REQ-LOOP-023, REQ-VER-001
 #### Scenario: SCN-DIST-016-1 Gate under nested npx
 - **WHEN** the environment holds `npm_config_package` and `npm_config_call`, and a recording `npx` is first on the PATH
 - **THEN** `gate --strict` prints `validate: ok (strict)`, exits 0, and the recording file does not exist
-#### Scenario: SCN-DIST-016-2 Init probe under nested npx
+#### Scenario: SCN-DIST-016-2 Init under nested npx
 - **WHEN** `init` runs with both variables in its environment and a recording `npx` first on the PATH
 - **THEN** the recording file does not exist and the output has no `note:` line
-#### Scenario: SCN-DIST-016-3 Status probe under nested npx
+#### Scenario: SCN-DIST-016-3 Next under nested npx
 - **WHEN** the environment holds both variables and a recording `npx` is first on the PATH. Then `next` runs
 - **THEN** `next` returns the planning state and the recording file does not exist, because `next` starts no OpenSpec process
 #### Scenario: SCN-DIST-016-4 Verify under nested npx
