@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-30T10:24:36.635Z",
+  "bundle_chars": 7968,
+  "diff": [
+    "src/tasks/files.ts",
+    "tests/tasks/files.test.ts"
+  ],
+  "files": {
+    "src/tasks/files.ts": "26731805de0f32274a1ef058074f1b7ec11dec952b4b186c80d84b284319d366",
+    "tests/tasks/files.test.ts": "9cd64e1a1ae7a490efc0d514ebdc263008267be4be928a619e073601c79f22b7"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-009",
+    "REQ-TASK-015"
+  ],
+  "started_at": "2026-11-30T10:24:19.113Z",
+  "task": "077/1.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/tasks/files.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 21 pass\n 0 fail\n 36 expect() calls\nRan 21 tests across 1 file. [3.50s]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}

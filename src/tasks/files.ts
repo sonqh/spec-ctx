@@ -1,4 +1,4 @@
-// REQ-TASK-009 REQ-TASK-010 REQ-TASK-004 the files that evidence records: named, Verify, and diff files.
+// REQ-TASK-009 REQ-TASK-015 REQ-TASK-010 REQ-TASK-004 the files that evidence records: named, Verify, and diff files.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -49,8 +49,11 @@ const isFile = (abs: string): boolean => {
   }
 };
 
-/** 066/D5 the tasks.md of a change is edited after the evidence, so it never counts. */
-const skipPath = (p: string): boolean => p === ".ctx" || p.startsWith(".ctx/") || p === ".claude" || p.startsWith(".claude/") || p.split("/").pop() === "tasks.md";
+/** 077/D1 the tasks.md of a change folder at the project root: `openspec/changes/<name>/tasks.md` or the same under `archive/`. */
+const CHANGE_TASKS = /^openspec\/changes\/(?:archive\/)?[^/]+\/tasks\.md$/;
+
+/** 066/D5 the tasks.md of a change is edited after the evidence, so it never counts. A tasks.md elsewhere is work (077/D1). */
+const skipPath = (p: string): boolean => p === ".ctx" || p.startsWith(".ctx/") || p === ".claude" || p.startsWith(".claude/") || CHANGE_TASKS.test(p);
 
 /** 066/D6 the paths that git ignores. Exit 1 means none. Any other failure means none are known. */
 function ignored(root: string, paths: string[]): Set<string> {
