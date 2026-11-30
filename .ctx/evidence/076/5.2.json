@@ -1,6 +1,5 @@
 {
-  "at": "2026-11-30T07:47:52.434Z",
-  "bundle_chars": 8559,
+  "at": "2026-11-30T07:52:13.346Z",
   "diff": [
     "CLAUDE.md",
     "README.md",
@@ -14,7 +13,7 @@
   ],
   "files": {
     "CLAUDE.md": "b511c94e7883efda0d19cc9788f6e13b414cfee43ffb58d7cc33bd77991830a5",
-    "README.md": "a5b88285a5782d8ffe8b048a9417354c8fb48476ddd3852eb609bda7d9029110",
+    "README.md": "5345b1627dd9edec08c9102899e339c46fd62933ee71b4299887337bb2975109",
     "action.yml": "ea6dd4e6d42e2438c98b613cc9a91a1ab98e7dde7d6ef27e734bd8ebe460a7d3",
     "docs/dogfood/openspec.md": "5fe14df14f177d629b454a84aa0c6f1f5ef2baf4d5ded16b67bcd2d755e43c93",
     "docs/getting-started.md": "fcce0ec033e8aa2e0d0231ff93d9b7514798bcf885ab46870777dd1dd3c831f4",
@@ -25,19 +24,24 @@
     "tests/gov/readme.test.ts": "84171c06e37fb68c76bab07d1085cbae79bc1400a704d6ecb05b6f3c5d7acb72"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T07:52:04.323Z",
+      "reason": "README Archived line updated for the archive"
+    }
+  ],
   "reqs": [
     "REQ-ADOPT-009",
     "REQ-ADOPT-006",
     "REQ-DIST-005",
     "REQ-DIST-020"
   ],
-  "started_at": "2026-11-30T07:46:20.895Z",
   "task": "076/5.2",
   "tool_version": "0.6.0",
   "verify": {
     "command": "node dist/cli.js lint tells --baseline 0 README.md CLAUDE.md docs/getting-started.md docs/reference.md docs/dogfood/openspec.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation README.md CLAUDE.md docs/getting-started.md docs/reference.md docs/dogfood/openspec.md && bun test tests/gov",
     "exit": 0,
-    "stderr_tail": "\n 43 pass\n 0 fail\n 300 expect() calls\nRan 43 tests across 14 files. [7.21s]",
+    "stderr_tail": "\n 43 pass\n 0 fail\n 300 expect() calls\nRan 43 tests across 14 files. [8.22s]",
     "stdout_sha256": "4d34674e9e7132f878f252b71f69b6bf61d82c1dba3a291cd2d1b83dc1d6d20c"
   }
 }
