@@ -54,8 +54,8 @@ function unreadDeltaFiles(specsDir: string): { path: string; expected: string }[
   return out.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
-/** The top-level keys of `.openspec.yaml`, with the plain value of each scalar. A nested line is not a key. */
-function metadata(changeDir: string): Map<string, string> | null {
+/** REQ-CHK-017 REQ-LOOP-023 The top-level keys of `.openspec.yaml`, with the plain value of each scalar. A nested line is not a key. */
+export function metadata(changeDir: string): Map<string, string> | null {
   const file = join(changeDir, ".openspec.yaml");
   if (!existsSync(file)) return null;
   const out = new Map<string, string>();
