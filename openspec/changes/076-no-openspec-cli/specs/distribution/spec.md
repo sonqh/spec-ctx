@@ -6,7 +6,7 @@ spec-ctx SHALL start no OpenSpec process and read no OpenSpec command from the e
 Refs: ADR-011, REQ-DIST-002, REQ-CLI-004
 
 #### Scenario: SCN-DIST-020-1 Env var has no effect
-- **WHEN** `SPECCTX_OPENSPEC` names a script that writes a marker file under a temp dir. Then `init`, `new change`, `next`, `check --strict`, `gate --strict`, and `archive -y` run
+- **WHEN** `SPECCTX_OPENSPEC` names a script that writes a marker file under a temp dir. Then `init`, `new change`, `context <task>`, `next`, `check --strict`, `gate --strict`, and `archive -y` run in that order
 - **THEN** the marker file does not exist and each command gives the same exit code and output as with the variable unset
 
 #### Scenario: SCN-DIST-020-2 Legacy key
@@ -57,14 +57,24 @@ Refs: ADR-001, ADR-006, REQ-SCH-003, REQ-SKL-002
 - **THEN** `spec-ctx.toml` has `tests = ["test/**"]` and `code = ["lib/**"]`, each with its comment above, and a project with `tests/` and `src/` gets `tests/**` and `src/**`
 
 #### Scenario: SCN-DIST-002-9 OpenSpec command
-- **WHEN** `spec-ctx.toml` has `[gate] openspec = "x"`, or no such key, and the shell sets `SPECCTX_OPENSPEC`
-- **THEN** `loadConfig` succeeds with any value of the key, `gate` starts no process for it, and `init` writes no `openspec` key
+- **WHEN** `spec-ctx.toml` has no `[gate] openspec` key
+- **THEN** the key reads `npx -y @fission-ai/openspec@latest` with a comment above it, `gate` runs that command for `openspec validate`, and a value that is not a string exits 2 with `gate.openspec`
+
 #### Scenario: SCN-DIST-002-10 Pinned OpenSpec version
-- **WHEN** `init` runs in an empty folder with a recording `npx` first on the PATH
-- **THEN** the recording file does not exist, `spec-ctx.toml` has no `openspec` key, the output has no line about the OpenSpec version, and `openspec/specs/`, `openspec/changes/archive/`, and `openspec/config.yaml` exist
+- **WHEN** `init` writes `spec-ctx.toml` and `npx -y @fission-ai/openspec@latest --version` prints `1.15.0`
+- **THEN** the file has `openspec = "npx -y @fission-ai/openspec@1.15.0"`, a failed or timed out command writes `@latest` and prints `note: could not read the OpenSpec version. [gate] openspec uses @latest.`, and the env var `SPECCTX_OPENSPEC` at init time is written as it is
+
 #### Scenario: SCN-DIST-002-11 Loop keys
 - **WHEN** `spec-ctx.toml` has no `[loop]` section, or `init` writes the file
 - **THEN** `loadConfig` gives `max_attempts: 3` and `archive: "ask"`. The written file has both keys under `[loop]` with a comment above each, and 15 keys in all
+
+#### Scenario: SCN-DIST-002-12 No OpenSpec command
+- **WHEN** `spec-ctx.toml` has `[gate] openspec = "x"`, or no such key, and the shell sets `SPECCTX_OPENSPEC`
+- **THEN** `loadConfig` succeeds with any value of the key, `gate` starts no process for it, and `init` writes no `openspec` key
+
+#### Scenario: SCN-DIST-002-13 Init starts no process
+- **WHEN** `init` runs in an empty folder with a recording `npx` first on the PATH
+- **THEN** the recording file does not exist, `spec-ctx.toml` has no `openspec` key, the output has no line about the OpenSpec version, and `openspec/specs/`, `openspec/changes/archive/`, and `openspec/config.yaml` exist
 
 ### Requirement: REQ-DIST-016 Child environment under npx
 A child that may run `npx` SHALL get a copy of the environment without `npm_config_package` and `npm_config_call`. One pure function SHALL make the copy. It applies to the Verify runner, also for an env that a caller passes. Every other variable stays. The git spawns of `gate --rerun` SHALL not change.

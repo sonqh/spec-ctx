@@ -7,8 +7,8 @@ ADR-011 makes spec-ctx own the life cycle of a spec. Changes 073, 074, and 075 r
 - `init` runs no probe, writes no `openspec` key, and creates the missing `openspec/` layout.
 - `[gate] openspec` loads, has no effect, and `gate` prints one note. `SPECCTX_OPENSPEC` has no effect.
 - A root is a project when it holds `spec-ctx.toml` or `openspec/`. The message names `specctx init`. `new change` creates no implicit root.
-- A MODIFIED block may retitle a scenario that keeps its ID. This clears SCN-DIST-016-3 and SCN-CLI-004-6.
-- The path tests, the schema tests, and the adopt test use native commands. A new check runs the tests and the parity script behind an `npx` shim and counts its calls. The count must be 0.
+- A MODIFIED block may retitle a scenario that keeps its whole ID, and may omit a retired one. This clears SCN-DIST-016-3 and SCN-CLI-004-6. SCN-DIST-002-9 and SCN-DIST-002-10 change meaning, so they retire.
+- The path tests, the schema tests, and the adopt test use native commands. The existing `ci:local` steps run behind an `npx` and `openspec` shim, and no marker may exist after them.
 - The README, `CLAUDE.md`, `docs/`, the `specctx-run` skill, the archive guidance, `.claude/agents/engineer.md`, and the package description drop the OpenSpec CLI.
 
 ## Layer and benefit

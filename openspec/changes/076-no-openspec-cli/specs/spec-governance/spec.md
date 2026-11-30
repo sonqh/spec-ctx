@@ -1,21 +1,21 @@
 ## ADDED Requirements
 
 ### Requirement: REQ-GOV-015 No OpenSpec CLI in CI
-`tests/gov/no-openspec.sh` SHALL run `bun run test` and `tests/parity/run.sh` with a shim directory first on the PATH. The shim holds `npx` and `openspec`, and each writes a marker file and exits 127. The script SHALL fail when a marker exists. `scripts/ci-local.sh` and `ci.yml` SHALL run it. No other test or script SHALL run `npx openspec`.
+`scripts/no-openspec.sh` SHALL set up a shim directory with `openspec` and `npx`. A call to `openspec`, or to `npx` with `openspec` or `fission-ai` in its arguments, SHALL write a marker and exit 127. `scripts/ci-local.sh` and `ci.yml` SHALL put the directory first on the PATH before the test steps and assert no marker after them. No other script SHALL run OpenSpec, but the four `scripts/record-*-goldens.mjs`, which pin 2.2.0.
 
 Refs: ADR-011, REQ-GOV-004, REQ-DIST-020
 
 #### Scenario: SCN-GOV-015-1 Clean run
-- **WHEN** `bash tests/gov/no-openspec.sh` runs on this repository
-- **THEN** it runs the test suite and the parity script, finds no marker file, and exits 0
+- **WHEN** `bash scripts/ci-local.sh` runs its steps with the shim first on the PATH
+- **THEN** no marker file exists after the last step and the script exits 0
 
 #### Scenario: SCN-GOV-015-2 A call is caught
-- **WHEN** a test runs `npx` through the shim, as the check does in its own self test
-- **THEN** the marker file exists and the script exits 1 with a line that names the call
+- **WHEN** `bash scripts/no-openspec.sh selftest` calls `npx -y @fission-ai/openspec@latest` and `openspec`, and a plain `npx --version`
+- **THEN** it uses its own temp shim and marker directories. The two OpenSpec calls write markers and exit 127. The plain call passes through. The script exits 0
 
 #### Scenario: SCN-GOV-015-3 Wired into CI
-- **WHEN** the test reads `scripts/ci-local.sh` and `.github/workflows/ci.yml`
-- **THEN** both hold the line `bash tests/gov/no-openspec.sh`, and no line of either runs `npx` for OpenSpec
+- **WHEN** the test reads `scripts/ci-local.sh`, `.github/workflows/ci.yml`, `tests/`, and `scripts/`
+- **THEN** both files name `scripts/no-openspec.sh`, and no other file runs `npx` or `openspec` against OpenSpec except the four recorder scripts
 
 ## MODIFIED Requirements
 
