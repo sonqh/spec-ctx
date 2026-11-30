@@ -7,6 +7,7 @@ import { type Issue, normalize } from "../validate/blocks.ts";
 import { structureIssues, validateMainSpec } from "../validate/spec.ts";
 import { validateProposal } from "../validate/proposal.ts";
 import { type Counts, MergeError, mergeSpec } from "./merge.ts";
+import { retiredIds } from "../check/check.ts";
 
 /** A refusal. `detail` is the first cause, in the words of OpenSpec 2.2.0. `message` is the whole text. */
 export class ArchiveRefusal extends Error {
@@ -105,6 +106,8 @@ export function planArchive(root: string, change: string, opts: PlanOpts): Plan 
   if (errs.length) throw refuse("Validation errors in change delta specs:", errs);
   for (const i of issues) if (i.level === "WARNING") warnings.push(`${i.path}: ${i.message}`);
 
+  // REQ-CHK-021 the file is read once per run
+  const retired = retiredIds(root);
   const archiveDir = join(changesDir, "archive");
   const archiveName = DATE_PREFIX.test(change) ? change : `${localDate(opts.today ?? new Date())}-${change}`;
   const archivePath = join(archiveDir, archiveName);
@@ -130,7 +133,7 @@ export function planArchive(root: string, change: string, opts: PlanOpts): Plan 
     }
     let merged;
     try {
-      merged = mergeSpec({ cap, changeName: change, delta: readFileSync(file, "utf8"), main: before });
+      merged = mergeSpec({ cap, changeName: change, delta: readFileSync(file, "utf8"), main: before, retired });
     } catch (e) {
       if (e instanceof MergeError) throw new ArchiveRefusal(e.message, e.message);
       throw e;

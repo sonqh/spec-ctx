@@ -32,7 +32,8 @@ export function validatorFindings(root: string): Leveled[] {
   const out: Leveled[] = [];
   for (const item of validateRepo(root, true)) {
     for (const i of item.issues) {
-      if (i.level === "INFO" || lengthOwned(i)) continue;
+      // REQ-CHK-021 the retired drop is a note for archive. It is no finding of check, so --strict stays at 0
+      if (i.level === "INFO" || lengthOwned(i) || (i.level === "WARNING" && /^MODIFIED ".*" drops retired /.test(i.message))) continue;
       const file = fileOf(item.type, item.id, i.path);
       if (item.type === "spec" && i.message === M.PURPOSE_IS_PLACEHOLDER) {
         out.push({ level: "WARNING", finding: { file, line: i.line ?? 1, rule: "placeholder-purpose", id: item.id } });

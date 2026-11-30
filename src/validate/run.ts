@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { type Issue } from "./blocks.ts";
 import { discoverSpecFiles, validateChange } from "./change.ts";
 import { validateMainSpec } from "./spec.ts";
+import { retiredIds } from "../check/check.ts";
 
 export interface Item {
   id: string;
@@ -23,7 +24,7 @@ export function sortIssues(issues: Issue[]): Issue[] {
 /** Strict mode fails on a WARNING too. INFO never fails. */
 export const isValid = (issues: Issue[], strict: boolean): boolean => !issues.some((i) => i.level === "ERROR" || (strict && i.level === "WARNING"));
 
-export function validateRepo(root: string, strict: boolean): Item[] {
+export function validateRepo(root: string, strict: boolean, retired: ReadonlySet<string> = retiredIds(root)): Item[] {
   const specs = join(root, "openspec", "specs");
   const changes = join(root, "openspec", "changes");
   const items: Item[] = [];
@@ -34,7 +35,7 @@ export function validateRepo(root: string, strict: boolean): Item[] {
   if (existsSync(changes)) {
     for (const name of readdirSync(changes).sort(cmp)) {
       if (name === "archive" || name.startsWith(".") || !statSync(join(changes, name)).isDirectory()) continue;
-      const issues = sortIssues(validateChange(join(changes, name), specs));
+      const issues = sortIssues(validateChange(join(changes, name), specs, retired));
       items.push({ id: name, type: "change", valid: isValid(issues, strict), issues });
     }
   }

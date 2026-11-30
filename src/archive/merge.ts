@@ -2,7 +2,7 @@
 // It is a pure function of two strings. It reads no file and writes none.
 import { fenceMask } from "../check/length.ts";
 import { type Block, findSection, foldName, normalize, normalizeName, parseSections, readBlocks, REQUIREMENT_HEADER, REQUIREMENTS_SECTION } from "../validate/blocks.ts";
-import { frontmatterEnd, readDelta, scenarioBalance, scenarioDiff } from "../validate/delta.ts";
+import { dropMessage, frontmatterEnd, readDelta, scenarioBalance, scenarioDiff } from "../validate/delta.ts";
 import { MIN_PURPOSE } from "../validate/messages.ts";
 
 export class MergeError extends Error {}
@@ -22,6 +22,8 @@ export interface MergeInput {
   delta: string;
   /** The main spec, or null when the capability is new. */
   main: string | null;
+  /** REQ-CHK-021 the retired IDs of decisions/retired-ids.md. A MODIFIED block may omit such a scenario. */
+  retired?: ReadonlySet<string>;
 }
 
 export interface MergeResult {
@@ -269,7 +271,8 @@ export function mergeSpec(input: MergeInput): MergeResult {
     if (!current) throw new MergeError(`${cap} MODIFIED failed for header "### Requirement: ${mod.name}" - not found`);
     const header = REQUIREMENT_HEADER.exec(mod.raw.split("\n")[0]!);
     if (!header || normalizeName(header[1]!) !== key) throw new MergeError(`${cap} MODIFIED failed for header "### Requirement: ${mod.name}" - header mismatch in content`);
-    const diff = scenarioDiff(current, mod);
+    const diff = scenarioDiff(current, mod, input.retired);
+    for (const s of diff.dropped) warnings.push(dropMessage(mod.name, s));
     if (diff.missing.length) {
       throw new MergeError(`${cap} MODIFIED failed for header "### Requirement: ${mod.name}" - current spec contains scenario(s) not present in the modified block: ${diff.missing.map((n) => `"${n}"`).join(", ")}. ${scenarioBalance(diff)} Refresh the change spec before archiving to avoid dropping scenarios.`);
     }
