@@ -1,12 +1,18 @@
 {
-  "at": "2026-11-30T07:48:51.292Z",
+  "at": "2026-11-30T07:59:00.041Z",
   "diff": [],
   "files": {
     "CHANGELOG.md": "0b7b36f5a412068db94e906afbdbd4924560e02e23efbf219a87d3b4fa261335",
     "decisions/retired-ids.md": "62746222a975735d174889525cad5e068e2bb45924546108a53787a80a296964",
-    "docs/verification/076.md": "79466d6f9850e9c6dd0c8c431cc60f4d8f0d861e4352a83aa801f11c22193ffa"
+    "docs/verification/076.md": "a234bc18950967ed52f46ef554a8bea0b135a52500c0a342b36c4c2f0c3f30b5"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T07:58:59.281Z",
+      "reason": "verification record edited"
+    }
+  ],
   "reqs": [
     "REQ-GOV-009"
   ],
@@ -16,6 +22,6 @@
     "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/076.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/076.md",
     "exit": 0,
     "stderr_tail": "",
-    "stdout_sha256": "addf8832402aa5e4ba9cdc992ade4a3c5b919c1d2eef7791b8944c5fb54e3ba5"
+    "stdout_sha256": "a34fe83857917d0a2dbf672979e714727bcfd20be87a3de78392f8468a3a7e4b"
   }
 }
