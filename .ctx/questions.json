@@ -1415,7 +1415,10 @@
     "asked_at": "2026-11-30T07:25:56.351Z",
     "task": "076-no-openspec-cli",
     "text": "plan ready for 076-no-openspec-cli. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "rejected",
+    "answer": "round 1: architect FAIL (SCH-005/006 deltas, whole-ID match, shim isolation, recorder exemption, split 2.1), PM PASS with cuts",
+    "resolved_at": "2026-11-30T07:28:10.370Z"
   }
 ]
