@@ -154,6 +154,7 @@ spec-ctx needs Node 22. Run it in any project. `specctx init` makes the `openspe
 
 ```bash
 npx -y spec-ctx init --all              # config, ID templates, rules, and the agent skill
+npx -y spec-ctx new change <name>       # a new change folder. The specctx-run skill plans it
 npx -y spec-ctx adopt                   # only when your specs have no IDs yet
 npx -y spec-ctx task next               # the next task and the command that proves it
 npx -y spec-ctx task start <task>       # only the spec that this task needs
@@ -165,7 +166,7 @@ npx -y spec-ctx task done <task>        # runs that command. A pass ticks the bo
 - [`docs/getting-started.md`](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md) walks the fresh path with real output.
 - [`docs/reference.md`](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md) holds the install options, the path for an existing project, every command, and the config file.
 
-## Try it on your own OpenSpec repo
+## Try it on your own repo
 
 ```bash
 npx -y spec-ctx init --all              # config, ID templates, rules, and the agent skill
