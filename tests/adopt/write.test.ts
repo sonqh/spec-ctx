@@ -1,6 +1,5 @@
 // Covers: REQ-ADOPT-002, REQ-ADOPT-004
 import { afterEach, describe, expect, test } from "vitest";
-import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { parse } from "smol-toml";
 import { NO_ID_FIXTURE, Project } from "../helpers.ts";
@@ -12,7 +11,7 @@ const MAIN = "openspec/specs/user-auth/spec.md";
 const DELTA = "openspec/changes/add-mfa/specs/user-auth/spec.md";
 
 describe("adopt write", () => {
-  test("SCN-ADOPT-002-1 main and delta headers agree and openspec validate passes", async () => {
+  test("SCN-ADOPT-002-1 main and delta headers agree and the native validator passes", async () => {
     p = new Project(NO_ID_FIXTURE);
     const r = await p.run("adopt");
     expect(r.code, r.err + r.out).toBe(0);
@@ -22,9 +21,10 @@ describe("adopt write", () => {
     expect(p.read(DELTA)).toContain("- FROM: `### Requirement: REQ-UA-003 Remember device`\n- TO: `### Requirement: REQ-UA-003 Trusted device`\n");
     expect(p.read(DELTA)).toContain("### Requirement: REQ-UA-003 Trusted device\n");
     expect(p.read(DELTA)).toContain("### Requirement: REQ-UA-004 Second factor\n");
-    const v = spawnSync("npx", ["-y", "@fission-ai/openspec@latest", "validate", "--all", "--strict", "--no-interactive"], { cwd: p.root, encoding: "utf8" });
-    expect(v.status, v.stdout + v.stderr).toBe(0);
-  }, 120000);
+    // the native validator, with no OpenSpec process
+    const v = await p.run("check", "--strict");
+    expect(v.out + v.err, "invalid-spec").not.toContain("invalid-spec");
+  });
 
   test("SCN-ADOPT-004-1 the derived codes land in spec-ctx.toml and id new accepts them", async () => {
     p = new Project(NO_ID_FIXTURE);

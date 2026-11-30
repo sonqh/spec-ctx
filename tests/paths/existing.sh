@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Covers: REQ-ADOPT-006, REQ-ADOPT-009
-# SCN-ADOPT-006-1 SCN-ADOPT-009-2 the existing path on the no-ID fixture, on upstream OpenSpec: init --all, adopt --dry-run, adopt,
+# SCN-ADOPT-006-1 SCN-ADOPT-009-2 the existing path on the no-ID fixture, with no OpenSpec CLI and no npx: init --all, adopt --dry-run, adopt,
 # baseline write. It ends with gate --strict exit 0.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/../.." && pwd)

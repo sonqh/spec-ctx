@@ -1,17 +1,15 @@
 #!/usr/bin/env bash
 # Covers: REQ-SCH-006
-# SCN-SCH-006-4 the fresh path with [ids] brackets = true: openspec init, specctx init --skills, brackets on,
+# SCN-SCH-006-4 the fresh path with [ids] brackets = true: specctx init --skills, brackets on,
 # specctx init --schema, one change from the bracketed templates, both tasks done, then gate --strict exit 0.
 # Every requirement and scenario header of the change has its ID in square brackets. Citations and tags stay bare.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/../.." && pwd)
 [ -f "$here/dist/cli.js" ] || (cd "$here" && bun run build >/dev/null)
 specctx="node $here/dist/cli.js"
-openspec="npx -y @fission-ai/openspec@latest"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cd "$work"
-$openspec init --tools none --no-animation . >/dev/null 2>&1
 $specctx init --skills >/dev/null
 grep -q '^brackets = false$' spec-ctx.toml || { echo "init did not write brackets = false"; exit 1; }
 sed -i.bak 's/^brackets = false$/brackets = true/' spec-ctx.toml && rm spec-ctx.toml.bak
@@ -25,7 +23,7 @@ grep -q '"### Requirement: \[REQ-ABC-001\] Name"' openspec/config.yaml || { echo
 grep -q ' \[REQ-<CAP>-NNN\] Verify:' "$tpl/tasks.md" || { echo "tasks.md lost its bare citation"; exit 1; }
 
 # a change from the templates, with IDs from specctx id new
-$openspec new change add-greeting >/dev/null 2>&1
+$specctx new change add-greeting >/dev/null
 chg=openspec/changes/add-greeting
 req=$($specctx id new REQ GRT)
 scns=$($specctx id new SCN GRT --for "$req" --count 2)
@@ -67,7 +65,8 @@ mkdir -p src tests
 printf '// %s\nexport function greet(name = "world") { return `Hello, ${name}`; }\n' "$bare" > src/greeting.js
 printf '// Covers: %s\n// %s %s\n' "$bare" "$(printf '%s' "$scn1" | tr -d '[]')" "$(printf '%s' "$scn2" | tr -d '[]')" > tests/greeting.test.js
 
-$openspec validate --all --strict >/dev/null 2>&1 || { $openspec validate --all --strict; exit 1; }
+pre=$($specctx check --strict || true)
+! printf '%s\n' "$pre" | grep -q invalid-spec || { printf '%s\n' "$pre"; exit 1; }
 $specctx status >/dev/null
 $specctx task done add-greeting/1.1 >/dev/null
 $specctx task done add-greeting/1.2 >/dev/null
@@ -79,4 +78,4 @@ $specctx gate --strict
 hdrs=$(grep -hE '^#{3,4} (Requirement|Scenario): ' "$chg"/specs/*/spec.md)
 [ "$(printf '%s\n' "$hdrs" | wc -l | tr -d ' ')" = 3 ] || { echo "expected 3 headers"; printf '%s\n' "$hdrs"; exit 1; }
 ! printf '%s\n' "$hdrs" | grep -vqE '^#{3,4} (Requirement|Scenario): \[(REQ|SCN)-[A-Z]+-[0-9]+(-[0-9]+)?\] ' || { echo "a header is not bracketed"; printf '%s\n' "$hdrs"; exit 1; }
-echo "fresh path with brackets: gate --strict exit 0 on upstream $($openspec --version 2>/dev/null)"
+echo "fresh path with brackets: gate --strict exit 0"

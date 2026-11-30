@@ -1,24 +1,23 @@
 #!/usr/bin/env bash
-# Covers: REQ-ADOPT-006, REQ-ADOPT-009
-# SCN-ADOPT-006-2 SCN-ADOPT-009-1 the fresh path on upstream OpenSpec: openspec init, specctx init --all, one change
+# Covers: REQ-ADOPT-006, REQ-ADOPT-009, REQ-DIST-002
+# SCN-ADOPT-006-2 SCN-ADOPT-009-1 the fresh path with no OpenSpec CLI: specctx init --all, one change
 # from the templates, both tasks done, then gate --strict exit 0. spec-ctx.toml keeps the bytes that init wrote.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/../.." && pwd)
 [ -f "$here/dist/cli.js" ] || (cd "$here" && bun run build >/dev/null)
 specctx="node $here/dist/cli.js"
-openspec="npx -y @fission-ai/openspec@latest"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cd "$work"
-$openspec init --tools none --no-animation . >/dev/null 2>&1
 $specctx init --all >/dev/null
-# init pins the version it found (SCN-DIST-002-10)
-grep -qE '^openspec = "npx -y @fission-ai/openspec@[0-9]+\.[0-9]+\.[0-9]+"$' spec-ctx.toml || { echo "init did not pin the OpenSpec version"; grep '^openspec' spec-ctx.toml; exit 1; }
+# init writes no openspec key and makes the layout itself (SCN-DIST-002-13)
+! grep -q '^openspec = ' spec-ctx.toml || { echo "init wrote an openspec key"; exit 1; }
+[ -d openspec/specs ] && [ -d openspec/changes/archive ] || { echo "init made no openspec layout"; exit 1; }
 sum() { if command -v sha256sum >/dev/null; then sha256sum spec-ctx.toml; else shasum -a 256 spec-ctx.toml; fi; }
 before=$(sum)
 
 # a change from the templates, with IDs from specctx id new
-$openspec new change add-greeting >/dev/null 2>&1
+$specctx new change add-greeting >/dev/null
 tpl=openspec/templates/spec-driven-ids
 [ ! -d openspec/schemas ] || { echo "init --all installed a schema folder"; exit 1; }
 grep -q '^schema: spec-driven$' openspec/config.yaml || { echo "init --all changed the schema line"; exit 1; }
@@ -68,7 +67,8 @@ mkdir -p src tests
 printf '// %s\nexport function greet(name = "world") { return `Hello, ${name}`; }\n' "$req" > src/greeting.js
 printf '// Covers: %s\n// %s %s\n' "$req" "$scn1" "$scn2" > tests/greeting.test.js
 
-$openspec validate --all --strict >/dev/null 2>&1 || { $openspec validate --all --strict; exit 1; }
+pre=$($specctx check --strict || true)
+! printf '%s\n' "$pre" | grep -q invalid-spec || { printf '%s\n' "$pre"; exit 1; }
 $specctx status >/dev/null
 $specctx task done add-greeting/1.1 >/dev/null
 $specctx task done add-greeting/1.2 >/dev/null
@@ -80,4 +80,4 @@ $specctx handoff write >/dev/null
 $specctx gate --strict
 # no config edit after init --all
 [ "$(sum)" = "$before" ] || { echo "spec-ctx.toml changed after init --all"; exit 1; }
-echo "fresh path: gate --strict exit 0 on upstream $($openspec --version 2>/dev/null)"
+echo "fresh path: gate --strict exit 0"

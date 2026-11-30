@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-30T07:44:14.181Z",
+  "bundle_chars": 8393,
+  "diff": [],
+  "files": {
+    "openspec/config.yaml": "21f7d7b93fbea5d0212520d0c141388b8ec30ca1679ab7f5809a082116c615e9",
+    "tests/adopt/write.test.ts": "d10c10fc27550beee566467f1620601a259da0d4edb0800aee0e2a5887b8ab49",
+    "tests/paths/existing.sh": "a684827b9c08b3609421297a36ea055ac69ec1a43e26620648cd635e2a560f8f",
+    "tests/paths/fresh-brackets.sh": "b8aa1302c11d3c39bf90c42103ad88b8909c251c9235b1a78e80469a18d5cc7d",
+    "tests/paths/fresh.sh": "25fb89f1a07c04503c4edb1ce5b2290dd3aad89c7048f50924f6be9744e5423b",
+    "tests/paths/rules-only.sh": "7c24fb2b0a88a262ca7c5b41b35c5d3e369538d6a26e11f949661b72858bde8c",
+    "tests/schema/roundtrip.sh": "620733fa1f33bbaa1e2aca9c874d30143a565fa07a4dd534110f469bdee19449",
+    "tests/schema/validate.sh": "ba12dfaaf108dff90d71c3fee5502f878d1f5aff3416a08680ee8419ad90f388"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-ADOPT-009",
+    "REQ-ADOPT-006",
+    "REQ-SCH-002",
+    "REQ-SCH-005",
+    "REQ-SCH-006"
+  ],
+  "started_at": "2026-11-30T07:44:09.627Z",
+  "task": "076/3.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bash tests/paths/fresh.sh && bash tests/paths/fresh-brackets.sh && bash tests/paths/existing.sh && bash tests/paths/rules-only.sh && bash tests/schema/validate.sh && bash tests/schema/roundtrip.sh && bun test tests/adopt",
+    "exit": 0,
+    "stderr_tail": "index rebuilt\nnote: no diff base for add-greeting/1.1 (no git repo). Evidence files hold the named and Verify files only.\nindex rebuilt\nnote: no diff base for add-greeting/1.2 (no git repo). Evidence files hold the named and Verify files only.\nindex rebuilt\nindex rebuilt\nnote: no diff base for add-greeting/1.1 (no git repo). Evidence files hold the named and Verify files only.\nindex rebuilt\nnote: no diff base for add-greeting/1.2 (no git repo). Evidence files hold the named and Verify files only.\nindex rebuilt\n\n 38 pass\n 0 fail\n 214 expect() calls\nRan 38 tests across 7 files. [458.00ms]",
+    "stdout_sha256": "03e454e1e66687967fb48d0cfba456516e9dfa3e5ff23f1f0aa1e3ceb30605e5"
+  }
+}

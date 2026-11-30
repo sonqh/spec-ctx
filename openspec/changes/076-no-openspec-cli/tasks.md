@@ -10,7 +10,7 @@
 
 ## 3. Paths and schema tests
 
-- [ ] 3.1 Rewrite `tests/paths/fresh.sh`, `tests/paths/fresh-brackets.sh`, `tests/paths/existing.sh`, `tests/schema/validate.sh`, and `tests/schema/roundtrip.sh` with `specctx init`, `new change`, `check --strict`, and `archive`. Rewrite `tests/paths/rules-only.sh` to read the merged `openspec/config.yaml` for `schema: spec-driven`, `specctx id new`, `Verify:`, and the `task done` rule. Edit `tests/adopt/write.test.ts` so SCN-ADOPT-002-1 runs `check --strict` and no `npx`. [REQ-ADOPT-009] [REQ-ADOPT-006] [REQ-SCH-002] [REQ-SCH-005] [REQ-SCH-006] Verify: `bash tests/paths/fresh.sh && bash tests/paths/fresh-brackets.sh && bash tests/paths/existing.sh && bash tests/paths/rules-only.sh && bash tests/schema/validate.sh && bash tests/schema/roundtrip.sh && bun test tests/adopt`
+- [x] 3.1 Rewrite `tests/paths/fresh.sh`, `tests/paths/fresh-brackets.sh`, `tests/paths/existing.sh`, `tests/schema/validate.sh`, and `tests/schema/roundtrip.sh` with `specctx init`, `new change`, `check --strict`, and `archive`. Rewrite `tests/paths/rules-only.sh` to read the merged `openspec/config.yaml` for `schema: spec-driven`, `specctx id new`, the Verify rule, and the `task done` rule. Edit `tests/adopt/write.test.ts` so SCN-ADOPT-002-1 runs `check --strict` and no `npx`. [REQ-ADOPT-009] [REQ-ADOPT-006] [REQ-SCH-002] [REQ-SCH-005] [REQ-SCH-006] Verify: `bash tests/paths/fresh.sh && bash tests/paths/fresh-brackets.sh && bash tests/paths/existing.sh && bash tests/paths/rules-only.sh && bash tests/schema/validate.sh && bash tests/schema/roundtrip.sh && bun test tests/adopt`
 
 ## 4. The no-OpenSpec check
 
