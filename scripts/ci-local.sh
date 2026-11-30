@@ -5,7 +5,7 @@ set -uo pipefail
 # unless the commit subject starts with "release:". Hooks are enabled with: git config core.hooksPath .githooks
 cd "$(dirname "$0")/.."
 # REQ-GOV-015 the shim of the OpenSpec CLI is first on the PATH for every step. The assert step fails when a step called it.
-PATH="$(bash scripts/no-openspec.sh setup):$PATH"
+PATH="$(bash scripts/no-openspec.sh fresh):$PATH"
 export PATH
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT

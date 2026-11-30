@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-30T07:51:36.327Z",
+  "at": "2026-11-30T07:58:43.701Z",
   "diff": [
     ".github/workflows/ci.yml",
     "scripts/ci-local.sh",
@@ -7,7 +7,7 @@
   ],
   "files": {
     ".github/workflows/ci.yml": "0ba78e70f43f3762bb7ea877003b375635cd0eb65787a50d9076a146f2636cd7",
-    "scripts/ci-local.sh": "f1c4f7ec6cbb050dab75c9d85c9e8351c5a9bc28163234776337b57b43fee220",
+    "scripts/ci-local.sh": "7f0046c35537911db044f3709cb3564ecf1496984b1753c4b9093806ae46606b",
     "tests/gov/ci-parity.test.ts": "8125f18ca404058d19af09ac6b957413d7aac5774083fe86bc246b644cfe7c0c",
     "tests/gov/no-openspec-wire.test.ts": "c12d7e486e9bcdd08d30a31a9af741fe0e66480f7df12f7ab90f8f3a5cde5e9d"
   },
@@ -16,6 +16,10 @@
     {
       "at": "2026-11-30T07:51:32.021Z",
       "reason": "named SCN-GOV-015-1 in the wire test"
+    },
+    {
+      "at": "2026-11-30T07:58:39.322Z",
+      "reason": "edits after close: isDropMessage, shim fresh mode, init schema, README, heading rename"
     }
   ],
   "reqs": [
@@ -27,7 +31,7 @@
   "verify": {
     "command": "bun run typecheck && bun test tests/gov/no-openspec-wire.test.ts tests/gov/ci-parity.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 7 pass\n 0 fail\n 40 expect() calls\nRan 7 tests across 2 files. [421.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 7 pass\n 0 fail\n 40 expect() calls\nRan 7 tests across 2 files. [385.00ms]",
     "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
   }
 }
