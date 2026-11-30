@@ -4,12 +4,16 @@ set -uo pipefail
 # REQ-GOV-007 the commit-msg hook (.githooks/commit-msg) runs scripts/version-guard.sh. It rejects a package.json version change
 # unless the commit subject starts with "release:". Hooks are enabled with: git config core.hooksPath .githooks
 cd "$(dirname "$0")/.."
+# REQ-GOV-015 the shim of the OpenSpec CLI is first on the PATH for every step. The assert step fails when a step called it.
+PATH="$(bash scripts/no-openspec.sh setup):$PATH"
+export PATH
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 steps=(
   'bun install --frozen-lockfile'
   'bun run typecheck'
   'bun run build'
+  'bash scripts/no-openspec.sh setup'
   'node dist/cli.js gate --strict --markdown "*.md decisions/*.md openspec/**/*.md docs/**/*.md skills/**/*.md schemas/**/*.md"'
   'bun run test'
   'bun run test:node'
@@ -21,6 +25,7 @@ steps=(
   'bash tests/install/ci.sh'
   'bash tests/gov/version-guard.sh && bash tests/release/skip.sh && bash tests/release/published.sh && bash tests/dogfood/agentrc.sh'
   'bun run build:bin && ./build/specctx --version'
+  'bash scripts/no-openspec.sh assert'
 )
 # SPECCTX_CI_STEPS_FILE replaces the step list, one step per line. Only the gate log test uses it.
 if [ -n "${SPECCTX_CI_STEPS_FILE:-}" ]; then

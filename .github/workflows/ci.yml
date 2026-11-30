@@ -47,6 +47,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run build
+      # REQ-GOV-015 the shim of the OpenSpec CLI goes first on the PATH. The last step asserts that no step called it.
+      - run: bash scripts/no-openspec.sh setup
       - run: bun run test
         if: matrix.runtime == 'bun'
       - run: bun run test:node
@@ -57,7 +59,7 @@ jobs:
         if: matrix.runtime == 'bun'
       - run: bash tests/action/selftest.sh
         if: matrix.runtime == 'bun'
-      # REQ-ADOPT-006 REQ-ADOPT-008 REQ-SCH-005 the fresh, the existing, and the rules-only path end to end, on upstream OpenSpec
+      # REQ-ADOPT-006 REQ-ADOPT-008 REQ-SCH-005 the fresh, the existing, and the rules-only path end to end, with no OpenSpec CLI
       - run: bash tests/paths/fresh.sh && bash tests/paths/fresh-brackets.sh && bash tests/paths/existing.sh && bash tests/paths/rules-only.sh
         if: matrix.runtime == 'bun'
       - run: bash tests/install/ci.sh
@@ -68,6 +70,7 @@ jobs:
         if: matrix.runtime == 'bun'
       - run: bun run build:bin && ./build/specctx --version
         if: matrix.runtime == 'bun'
+      - run: bash scripts/no-openspec.sh assert
   # REQ-GOV-010 ADR-006 phase 2: reruns the Verify command of each task that the pull request closed.
   # pull_request only. A fork pull request needs the approval setting for workflows. See the README.
   rerun:

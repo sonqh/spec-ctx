@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-30T07:45:33.764Z",
+  "bundle_chars": 8054,
+  "diff": [
+    ".github/workflows/ci.yml",
+    "scripts/ci-local.sh",
+    "tests/gov/no-openspec-wire.test.ts"
+  ],
+  "files": {
+    ".github/workflows/ci.yml": "0ba78e70f43f3762bb7ea877003b375635cd0eb65787a50d9076a146f2636cd7",
+    "scripts/ci-local.sh": "f1c4f7ec6cbb050dab75c9d85c9e8351c5a9bc28163234776337b57b43fee220",
+    "tests/gov/ci-parity.test.ts": "8125f18ca404058d19af09ac6b957413d7aac5774083fe86bc246b644cfe7c0c",
+    "tests/gov/no-openspec-wire.test.ts": "6a621499ec95bac659d182cd8c039479461594434fa28028ba3aa04ba4d7e325"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-015",
+    "REQ-GOV-004"
+  ],
+  "started_at": "2026-11-30T07:44:49.874Z",
+  "task": "076/4.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/gov/no-openspec-wire.test.ts tests/gov/ci-parity.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 7 pass\n 0 fail\n 40 expect() calls\nRan 7 tests across 2 files. [392.00ms]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}
