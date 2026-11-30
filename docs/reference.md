@@ -254,7 +254,7 @@ With `[loop] commit = "task"` in `spec-ctx.toml`, the loop writes three kinds of
 | Commit | Who writes it | What it holds |
 | --- | --- | --- |
 | `plan: <change>` | `specctx commit plan <c>`, after the human approves the plan | The change folder, new or changed files under `decisions/`, `.ctx/handoff.md`, and `.ctx/questions.json`. |
-| `<task id>: <task text>` | `task done`, after a pass, a `--manual` close, or a repair run | The files of the evidence and its diff, the paths deleted since `HEAD`, the evidence files of the task, the changed skill copies under `.claude/skills/`, and `tasks.md`. |
+| `<task id>: <task text>` | `task done`, after a pass, a `--manual` close, or a repair run | The files of the evidence and its diff, the paths deleted since `HEAD`, the evidence files of the task. It also holds the changed skill copies under `.claude/skills/` and `.agents/skills/`, and the `tasks.md` of the change. A `tasks.md` at any other path counts as work. After the commit, `task done` prints one warning on stderr that lists the untracked files that it left out. Name each in the task line that made it, then run `task done` again. |
 | `archive: <change>` | `specctx commit archive <c>`, after the archive steps | The changes under `openspec/`, `decisions/`, `docs/`, and `.ctx/`, plus `CHANGELOG.md` and `README.md`. Each other changed path prints as `left out: <path>`. |
 
 - A task commit uses `git commit --only`, so work that you staged before the task stays staged.

@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-30T10:27:50.809Z",
+  "bundle_chars": 6801,
+  "diff": [],
+  "files": {
+    "CHANGELOG.md": "47e9f14de56be686a3d7085fe982b3fbc07f1ef73704acc354b82ecafdb3b9e3",
+    "docs/reference.md": "108a762164daa12dc8ffcd6c6b77fade0e7c4b5b995a5bf76d2321c86ffea304",
+    "docs/verification/077.md": "6e7184991f7aae4faff77f0c905cf6838b64e2a1b9137dbce6608a0ac54519f4"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-015",
+    "REQ-TASK-016"
+  ],
+  "started_at": "2026-11-30T10:27:42.641Z",
+  "task": "077/4.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 docs/reference.md docs/verification/077.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md docs/verification/077.md && bun test tests/gov",
+    "exit": 0,
+    "stderr_tail": "\n 44 pass\n 0 fail\n 302 expect() calls\nRan 44 tests across 14 files. [7.60s]",
+    "stdout_sha256": "e49d540429d73db7919569919c05b685e7c2af132007bf047d4605a7febb0bca"
+  }
+}
