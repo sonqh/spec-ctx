@@ -1,0 +1,69 @@
+// Covers: REQ-LOOP-023, REQ-LOOP-024, REQ-LOOP-001, SCN-LOOP-023-3, SCN-LOOP-024-1, SCN-LOOP-024-2, SCN-LOOP-024-3
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { chmodSync, existsSync, rmSync } from "node:fs";
+import { NO_ID_FIXTURE, Project } from "../helpers.ts";
+
+// A change goes from nothing to complete planning in one temp copy of the no-ID fixture.
+// SPECCTX_OPENSPEC names a script that writes a marker file. No command may run it.
+
+let p: Project;
+const C = "chg";
+const step = (path: string, art: string): string => `Write ${path} of ${C}, the ${art} artifact. See the plan action of specctx-run.`;
+
+beforeEach(() => {
+  delete process.env.SPECCTX_RERUN;
+  p = new Project(NO_ID_FIXTURE);
+  rmSync(p.path("openspec/changes/add-mfa"), { recursive: true });
+  p.write("marker.sh", `#!/bin/sh\ntouch "${p.path("marker")}"\nexit 1\n`);
+  chmodSync(p.path("marker.sh"), 0o755);
+  process.env.SPECCTX_OPENSPEC = p.path("marker.sh");
+});
+afterEach(() => {
+  delete process.env.SPECCTX_OPENSPEC;
+  p.cleanup();
+});
+
+async function next(): Promise<Record<string, unknown>> {
+  const r = await p.run("next", "--json");
+  expect(r.code, r.err).toBe(0);
+  return JSON.parse(r.out) as Record<string, unknown>;
+}
+
+describe("planning from files", () => {
+  test("SCN-LOOP-023-3 SCN-LOOP-024-1 a change goes from nothing to complete planning and no OpenSpec process starts", async () => {
+    expect(await next()).toMatchObject({ action: "plan", command: "specctx new change <name>", state: "no_change" });
+    const n = await p.run("new", "change", C);
+    expect(n.code, n.err).toBe(0);
+    expect(await next()).toMatchObject({ action: "plan", command: step("proposal.md", "proposal"), human: true, state: "planning" });
+    p.write(`openspec/changes/${C}/proposal.md`, "## Why\n\nA reason.\n");
+    expect(await next()).toMatchObject({ command: step("specs/<capability>/spec.md", "specs"), state: "planning" });
+    p.write(`openspec/changes/${C}/specs/cap/spec.md`, "## ADDED Requirements\n");
+    expect(await next()).toMatchObject({ command: step("design.md", "design"), state: "planning" });
+    p.write(`openspec/changes/${C}/design.md`, "# Design\n");
+    expect(await next()).toMatchObject({ command: step("tasks.md", "tasks"), state: "planning" });
+    p.write(`openspec/changes/${C}/tasks.md`, "# Tasks\n\n## 1. Work\n\n- [ ] 1.1 Do it\n");
+    // SCN-LOOP-024-3 complete planning goes on to the citation rule
+    const last = await next();
+    expect(last.state).toBe("citation_missing");
+    expect((await p.run("check", "--strict")).code).toBeGreaterThanOrEqual(0);
+    expect((await p.run("gate", "--strict")).code).toBeGreaterThanOrEqual(0);
+    expect(existsSync(p.path("marker"))).toBe(false);
+  });
+
+  test("SCN-LOOP-024-2 a change that names another schema stops next", async () => {
+    await p.run("new", "change", C);
+    p.write(`openspec/changes/${C}/.openspec.yaml`, "schema: custom\ncreated: 2026-11-01\n");
+    const o = await next();
+    expect(o).toMatchObject({ action: "stop", state: "planning_unsupported", command: null });
+    expect(o.reason).toContain("custom");
+    expect(o.reason).toContain("spec-driven");
+    expect(existsSync(p.path("marker"))).toBe(false);
+  });
+
+  test("SCN-LOOP-024-2 the config schema counts when the change has no metadata", async () => {
+    await p.run("new", "change", C);
+    rmSync(p.path(`openspec/changes/${C}/.openspec.yaml`));
+    p.write("openspec/config.yaml", "schema: custom\n");
+    expect(await next()).toMatchObject({ state: "planning_unsupported" });
+  });
+});

@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { NO_ID_FIXTURE, OPENSPEC_STUB, Project } from "../helpers.ts";
 
 let p: Project | undefined;
-// status and next both run the OpenSpec status command, so both get the stand-in (030/D4)
 beforeEach(() => {
   process.env.SPECCTX_OPENSPEC = OPENSPEC_STUB;
 });
@@ -45,7 +44,7 @@ describe("next step lines", () => {
     const s = await p.run("status");
     expect(s.out).toContain("no active change");
     const r = await both(p);
-    expect(r.status).toBe(`next: ${OPENSPEC_STUB} new change <name>`);
+    expect(r.status).toBe("next: specctx new change <name>");
     expect(r.status).toBe(r.next);
   });
 
@@ -68,9 +67,9 @@ describe("next step lines", () => {
     expect(r.status).toBe(r.next);
   });
 
-  test("SCN-CLI-007-7 status with a failed OpenSpec command ends with next: none and exits 0", async () => {
+  test("SCN-CLI-007-7 status with a change of another schema ends with next: none and exits 0", async () => {
     p = new Project();
-    process.env.SPECCTX_OPENSPEC = "/bin/false";
+    p.write("openspec/changes/001-x/.openspec.yaml", "schema: custom\ncreated: 2026-11-01\n");
     const r = await both(p);
     expect(r.code).toBe(0);
     expect(r.status).toBe("next: none");

@@ -4,7 +4,7 @@ import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import { OPENSPEC_STUB, Project } from "../helpers.ts";
+import { OPENSPEC_STUB, planFiles, Project } from "../helpers.ts";
 import { taskSubject } from "../../src/git/commit.ts";
 
 let p: Project | undefined;
@@ -36,6 +36,7 @@ const LINE = "- [ ] 2.1 Add the a module. It holds one export. [REQ-AAA-001] Ver
 function repo(commit: string | null, opts: { sub?: boolean } = {}): { pr: Project; top: string } {
   const pr = new Project();
   rmSync(pr.path("openspec/changes/001-x"), { recursive: true, force: true });
+  planFiles(pr, "002-t");
   pr.write(TASKS, `# Tasks\n\n## 2. Work\n\n${LINE}- [ ] 2.2 Other. [REQ-AAA-001] Verify: \`test -d src\`\n`);
   if (commit !== null) pr.write("spec-ctx.toml", `[loop]\ncommit = "${commit}"\n`);
   pr.write(".gitignore", ".ctx/index.json\n.ctx/current.json\n");

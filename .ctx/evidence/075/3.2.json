@@ -1,0 +1,59 @@
+{
+  "at": "2026-11-30T02:53:03.983Z",
+  "bundle_chars": 8623,
+  "diff": [
+    "openspec/changes/075-native-planning/specs/distribution/spec.md",
+    "src/loop/next.ts",
+    "src/loop/openspec.ts",
+    "tests/cli/nextstep.test.ts",
+    "tests/fixtures/ctx-repo/openspec/changes/001-x/proposal.md",
+    "tests/fixtures/no-id-repo/openspec/changes/add-mfa/design.md",
+    "tests/helpers.ts",
+    "tests/loop/next.test.ts",
+    "tests/loop/planning.test.ts",
+    "tests/loop/window.test.ts",
+    "tests/tasks/commit.test.ts"
+  ],
+  "files": {
+    "openspec/changes/075-native-planning/specs/distribution/spec.md": "848e4c73d4d7d8d092d67358b61b24f3d9d59d3be1ab78df0e289701c830a70e",
+    "src/loop/next.ts": "6681fb71ff9e0a3a7b5534dd2cdee9917132e69c9b68952fc858da652f0f54c0",
+    "src/loop/openspec.ts": "1cfba12031af6e9c4183b135ddd6bde2419d6da236de5a0aee78524d8c6ab03b",
+    "tests/baseline/baseline.test.ts": "e039691bafd3ca3a8dd41c1bfd30bb8be5e763fd9f4083dbfc1981ea88914c94",
+    "tests/cli/nextstep.test.ts": "2d96224ea726ac05c083011a0ccacd4586fd1264b25509410461814aef3b78c3",
+    "tests/cli/run-prefix.test.ts": "7bbbfc09dcd58367c219e35caab668fef63f033d3206a26ec29c4e24c5419339",
+    "tests/cli/run-repo.test.ts": "82ae9565975c126dc88f0c6833b4cd57e84073022068944b81f15d8dc882aef2",
+    "tests/fixtures/ctx-repo/openspec/changes/001-x/proposal.md": "87befd9da7fbd9f2998985fb2582876ff08058df7f0923a2fbe48170a4e70183",
+    "tests/fixtures/no-id-repo/openspec/changes/add-mfa/design.md": "35220d412ae413318272538eeb9e50dd27e1112133b6b610da58eaf294806279",
+    "tests/fixtures/openspec-stub.sh": "3b61be6eb5de2a217ac27c4d89cdb1aa520befe89b8faa537f8128211d410358",
+    "tests/gate/rerun-cli.test.ts": "42a63576ee6880098e5259e1530d387fe6f5ce7427b02b736b27f4e2c8399514",
+    "tests/gov/getting-started.test.ts": "56d233f79e864e65981d4100ca458132c3dda9810d39f7972dfceab039bc46d8",
+    "tests/helpers.ts": "d0114ae03ed3d057b3672acff41dd13a4eaaed953844aae5663eaa21142d59fe",
+    "tests/journal/cli-report.test.ts": "a50a068ee29f15b96a6928eb0c73ff0399144f69c74747c2d205bf6889f7574c",
+    "tests/journal/signals.test.ts": "78937a222e729923b4bdc9e049c4fb903049d749ef42e1304a2262e70c48dbb7",
+    "tests/loop/next.test.ts": "19bb88fd441143af81fc72a0348184c754fd3a3eea9b4aaaaf5eb2f23b003629",
+    "tests/loop/planning.test.ts": "3eb3f88adcd543507ccf0377fac5862c2b09d4320047419bf919b3108ed4ea51",
+    "tests/loop/window.test.ts": "388a56bdfbfd983bc8f509c3de90293085af4a3ae65fe686dc30406bfc28c618",
+    "tests/parity/run.sh": "a8844107cc8c3527ce000f5fe1efd3961f36c28829140dec489f45168359e735",
+    "tests/stats/append.test.ts": "2fd13e885cb3b6f1a64cc27744d306bd04abbc45253d7e021dcd3748c5d5c65e",
+    "tests/tasks/commit.test.ts": "8f48bdfbe2301d13e306b9ab6c19648b0cf2fee8cb2322758292759a85bf30d4",
+    "tests/tasks/next.test.ts": "fa055d6c803f21cf4c85f06790364a53bd6afa592535878b5abbab628da7e813"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-023",
+    "REQ-LOOP-024",
+    "REQ-LOOP-001",
+    "REQ-LOOP-022",
+    "REQ-CLI-007",
+    "REQ-DIST-016"
+  ],
+  "started_at": "2026-11-30T02:46:04.115Z",
+  "task": "075/3.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test && bash tests/parity/run.sh && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 1099 pass\n 0 fail\n 6249 expect() calls\nRan 1099 tests across 171 files. [48.51s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "f0fd2f56fea5316dcacd8f8f49393ae638f8c19678b6e5c4898501e58aa9279f"
+  }
+}

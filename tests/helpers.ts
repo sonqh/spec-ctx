@@ -48,6 +48,14 @@ export interface Run {
   err: string;
 }
 
+/** The planning files that next needs before it looks at the tasks. A change with only tasks.md stays in the plan state (075/D9). */
+export function planFiles(p: { write(rel: string, text: string): void }, change: string): void {
+  const dir = `openspec/changes/${change}`;
+  p.write(`${dir}/proposal.md`, "## Why\n\nA test change.\n");
+  p.write(`${dir}/design.md`, "# Design\n");
+  p.write(`${dir}/specs/notes/spec.md`, "# notes\n");
+}
+
 export class Project {
   readonly root: string;
   /** The value of npm_command during `run`. null removes it, so a test run through npx does not change init (043/D3). */

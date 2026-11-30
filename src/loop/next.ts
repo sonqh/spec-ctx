@@ -17,7 +17,7 @@ import { cmpStr, cmpTuple } from "../util/pystr.ts";
 import { capQuestion, failLine, failsInWindow, openQuestionFor } from "./fails.ts";
 import { runCommand } from "../runcmd.ts";
 import { parseVerify } from "../verify/parse.ts";
-import { openspecCommand, openspecStatus } from "./openspec.ts";
+import { planningState, stepText } from "../planning/state.ts";
 
 /** The closed action list. A skill stops on any value outside it. */
 export const ACTIONS = ["plan", "cite", "start", "work", "fix", "repair", "gate", "archive", "ask", "stop"] as const;
@@ -112,7 +112,6 @@ function readCurrent(root: string): { task?: string } | null {
 
 /** REQ-LOOP-001 the decision of 024/D2. A pure function of the files. It writes nothing. */
 export function decideNext(root: string, cfg: Config, data: Index, want?: string): Decision {
-  const openspec = openspecCommand(cfg.gate.openspec);
   // REQ-CLI-010 every printed command goes through the run prefix (043/D1)
   const rc = (args: string): string => runCommand(cfg.cli.run, args);
   const d: Decision = { action: "stop", attempt: 0, change: null, command: null, human: false, max_attempts: cfg.loop.max_attempts, reason: null, state: "unknown", task: null, tasks: [] };
@@ -127,7 +126,7 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   const folder = want === undefined ? folders[0] : folders.find((f) => matchesChange(f, want));
   if (folder === undefined) {
     const name = want ?? "<name>";
-    return done({ action: "plan", change: want ?? null, command: `${openspec} new change ${name}`, human: true, reason: want === undefined ? "no active change" : `no change ${want}`, state: "no_change" });
+    return done({ action: "plan", change: want ?? null, command: rc(`new change ${name}`), human: true, reason: want === undefined ? "no active change" : `no change ${want}`, state: "no_change" });
   }
   d.change = folder;
   const key = changeKey(folder);
@@ -145,11 +144,11 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
     return done({ action: "ask", attempt, command: rc(`handoff resolve ${blocking.n} ${form}"<answer>"`), human: true, reason: blocking.text, state: "question_open", task });
   }
 
-  // step 3: planning state from OpenSpec
-  const st = openspecStatus(root, openspec, folder);
-  if (!st.ok) return done({ action: "stop", reason: st.reason, state: "openspec_failed" });
-  if (!st.state.isPlanningComplete) {
-    return done({ action: "plan", command: st.state.nextStep ?? `${openspec} status --change ${folder}`, human: true, reason: "planning is not complete", state: "planning" });
+  // step 3: REQ-LOOP-023 REQ-LOOP-024 planning state from the files of the change. No OpenSpec process starts (075/D8).
+  const st = planningState(root, folder);
+  if (!st.ok) return done({ action: "stop", reason: `schema ${st.schema} is not supported. Planning needs schema spec-driven.`, state: "planning_unsupported" });
+  if (!st.complete) {
+    return done({ action: "plan", command: st.next === null ? null : stepText(folder, st.next), human: true, reason: "planning is not complete", state: "planning" });
   }
 
   // step 4: a citation gap in the files of the change
