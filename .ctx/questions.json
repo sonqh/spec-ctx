@@ -1508,5 +1508,13 @@
     "verdict": "approved",
     "answer": "approved by the lead under the owner's delegation: PM PASS with cuts, architect PASS with changes; changes applied before task 1.1",
     "resolved_at": "2026-11-30T17:06:51.019Z"
+  },
+  {
+    "n": 150,
+    "asked_at": "2026-11-30T17:16:34.733Z",
+    "task": "078-id-families",
+    "text": "archive 078-id-families?",
+    "status": "open",
+    "stage": "archive"
   }
 ]
