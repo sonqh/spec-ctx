@@ -18,5 +18,5 @@ ADR-011 item 1 and the delivery list of 0.7 end here. After 073, 074, and 075 th
 - A user who relied on `SPECCTX_OPENSPEC` for a fork sees no effect. Changes 073 to 075 removed every call that it could redirect.
 - D5 weakens the scenario-loss rule for a retitle. A replaced ID with new meaning passes. The review of the MODIFIED block still reads it.
 - `init` writes more files in a bare repo. The layout is what `new change` already scaffolded, so nothing new appears.
-- Many test files still set `SPECCTX_OPENSPEC`. It is inert, and a later cleanup strips the lines. Task 2.2 runs the full `bun test` to catch any that break.
+- Many test files still set `SPECCTX_OPENSPEC`. It is inert, and a later cleanup strips the lines. Task 2.3 runs the full `bun test` to catch any that break.
 - Between task 1.1 and task 6.1 the delta holds the old SCN-DIST-002-9 and SCN-DIST-002-10 next to the new text, so `gate` passes today. Task 6.1 removes them.

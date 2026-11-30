@@ -18,7 +18,7 @@ Refs: ADR-011, REQ-CHK-016
 - **THEN** the validator gives the ERROR of REQ-CHK-016 for `SCN-AA-001-1 A`. The ID `-10` does not stand for `-1`
 
 ### Requirement: REQ-CHK-021 Retired scenario
-A MODIFIED block MAY omit a main scenario whose whole ID is the first ID of a row of `decisions/retired-ids.md`, read by `retiredIds()`. The validator SHALL warn `MODIFIED "<req>" drops retired <SCN-ID>` for each. `check` SHALL report a retired SCN ID in an ADDED or MODIFIED block. `check` and `archive` SHALL agree. A row for a scenario that the main spec holds MAY be added by hand before archive, since `id retire` refuses it.
+A MODIFIED block MAY omit a main scenario whose whole ID is the first ID of a row of `decisions/retired-ids.md`, read by `retiredIds()`. The validator SHALL warn `MODIFIED "<req>" drops retired <SCN-ID>` per drop. `check` SHALL report a retired SCN ID in an ADDED or MODIFIED block of an active change only. `check` and `archive` SHALL agree. A row may be added by hand before archive, since `id retire` refuses a live ID.
 
 Refs: ADR-011, REQ-CHK-016, REQ-CHK-020
 
@@ -35,8 +35,8 @@ Refs: ADR-011, REQ-CHK-016, REQ-CHK-020
 - **THEN** the validator prints one WARNING `MODIFIED "REQ-AA-001" drops retired SCN-AA-001-2` and no ERROR
 
 #### Scenario: SCN-CHK-021-4 Retired ID in a block
-- **WHEN** an ADDED or MODIFIED block of a delta holds the scenario `SCN-AA-001-2` and a row of `decisions/retired-ids.md` names it
-- **THEN** `check` reports it as a reused ID
+- **WHEN** an ADDED or MODIFIED block of an active change holds the scenario `SCN-AA-001-2`, or an archived delta holds it, and a row of `decisions/retired-ids.md` names it
+- **THEN** `check` reports a reused ID for the active change only, and none for the archived delta or the main spec
 
 #### Scenario: SCN-CHK-021-5 Check and archive agree
 - **WHEN** one change omits a retired scenario and another omits one that is not retired
