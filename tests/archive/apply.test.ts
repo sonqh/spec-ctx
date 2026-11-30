@@ -86,6 +86,21 @@ describe("archive apply", () => {
     }
   });
 
+  test("SCN-CLI-015-4 a failed undo adds Rollback also failed to the message", () => {
+    const tmp = project();
+    try {
+      const plan = planArchive(tmp, "chg", { yes: true });
+      const failing: Ops = {
+        ...realOps,
+        rename: (a, b) => { if (a.endsWith("openspec/changes/chg")) throw new Error("no move"); realOps.rename(a, b); },
+        remove: () => { throw new Error("no remove"); },
+      };
+      expect(() => applyArchive(plan, failing)).toThrow(/no move\nRollback also failed: .*no remove/);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   test("a spec that the merge leaves as it is is not written", () => {
     const g = goldens.find((x) => x.name === "ok-synced")!;
     const tmp = mkdtempSync(join(tmpdir(), "apply-test-"));

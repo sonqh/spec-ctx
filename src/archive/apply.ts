@@ -78,18 +78,21 @@ export function applyArchive(plan: Plan, ops: Ops = realOps): string[] {
     moved = true;
   } catch (e) {
     // undo in reverse, and keep going when one undo fails
+    const failed: string[] = [];
     const undo = (f: () => void): void => {
       try {
         f();
-      } catch {
-        // the first error is the one to report
+      } catch (u) {
+        failed.push(u instanceof Error ? u.message : String(u));
       }
     };
     if (moved) undo(() => ops.rename(plan.archivePath, plan.changeDir));
     for (const r of renamed.reverse()) undo(() => (r.before === null ? ops.remove(r.target) : ops.write(r.target, r.before)));
     for (const t of temps) undo(() => ops.remove(t));
     for (const d of made.reverse()) undo(() => ops.rmdir(d));
-    throw e;
+    if (failed.length === 0) throw e;
+    const first = e instanceof Error ? e.message : String(e);
+    throw new Error(`${first}\nRollback also failed: ${failed.join("; ")}`);
   }
   return summary(plan);
 }
