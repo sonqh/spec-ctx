@@ -1,11 +1,19 @@
 # Handoff
 change: 077-task-commit-new-files
 current: none
-base: 2026-11-30T08:02:05.111Z
-as_of: none
+base: none
+as_of: 2026-11-30T10:28:09.381Z
 done:
+- 077/1.1
+- 077/1.2
+- 077/2.1
+- 077/3.1
+- 077/4.1
 reopened:
+- 077/3.1 Verify names no test of REQ-TASK-016 (at 2026-11-30T10:27:28.277Z)
+- 077/4.1 Verify names no test of a cited REQ (at 2026-11-30T10:27:55.894Z)
 open_questions:
+- Q147 archive 077-task-commit-new-files? (task 077-task-commit-new-files, 2026-11-30)
 resolved:
 - Q137 plan ready for 075-native-planning. Approve to start the tasks? (task 075-native-planning, 2026-11-30) answer: round 1: PM FAIL (layer label, weak process measure), architect PASS with changes
 - Q138 plan ready for 075-native-planning. Approve to start the tasks? (task 075-native-planning, 2026-11-30) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS round 2, architect PASS round 2, gate --strict exit 0
@@ -18,5 +26,5 @@ resolved:
 - Q145 archive 076-no-openspec-cli? (task 076-no-openspec-cli, 2026-11-30) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS, review fixes applied and checked, ci:local 16/16 on HEAD with 0 OpenSpec calls
 - Q146 plan ready for 077-task-commit-new-files. Approve to start the tasks? (task 077-task-commit-new-files, 2026-11-30) answer: approved by the lead under the owner's delegation: PM PASS with cuts, architect PASS with changes, changes applied before build
 - and 136 more in .ctx/questions.json
-next: 077/1.1  Narrow `skipPath` in `src/tasks/files.ts` to the `tasks.md` of a change folder at the project root, `openspec/changes/<name>/tasks.md` and the same file under `openspec/changes/archive/<name>/`. Edit `tests/tasks/files.test.ts`: the test "any tasks.md stay out" now plants `openspec/changes/c/tasks.md` and `tests/fixtures/x/openspec/changes/c/tasks.md`, and only the second counts. Add a case for a subfolder project root. It covers SCN-TASK-009-3 and SCN-TASK-015-1 at the unit level.
-evidence: 0 task(s), 0 command, 0 manual
+next: no open task
+evidence: 5 task(s), 5 command, 0 manual

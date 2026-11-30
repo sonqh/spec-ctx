@@ -237,7 +237,7 @@ A Verify command is code from the pull request. The boundary:
 ## Status
 
 - Published: `spec-ctx@0.6.0` on npm, with binaries on the GitHub release. See `CHANGELOG.md` for each release.
-- Archived: 001 to 025, 027 to 034, and 036 to 076. No change is open.
+- Archived: 001 to 025, 027 to 034, and 036 to 077. No change is open.
 - Upstream: the ID scheme has a proposal in [OpenSpec#1967](https://github.com/Fission-AI/OpenSpec/issues/1967#issuecomment-6414314730). The schema bundle is in the community table of [OpenSpec#2157](https://github.com/Fission-AI/OpenSpec/issues/2157).
 
 ## Measured
@@ -248,7 +248,7 @@ The newest file is `docs/metrics/2026-11-30.md`. Its total row:
 
 | change | context_ratio | evidence_ratio | stale_catches | cycle_time_median_s | debt |
 | --- | --- | --- | --- | --- | --- |
-| total | 0.0122 (n=209) | 0.96 (363/379) | 106 (of 212 reopens) | 48 (n=209) | 0 (0 baselined + 0 new) |
+| total | 0.0122 (n=213) | 0.96 (368/384) | 106 (of 217 reopens) | 48 (n=213) | 0 (0 baselined + 0 new) |
 
 - `context_ratio`: the size of one task bundle divided by the size of all spec text. Lower is better. Change 047 on 2026-10-30 made the bundle hold more, so older values do not compare.
 - `evidence_ratio`: done tasks with a passed Verify command, divided by all done tasks. Higher is better.

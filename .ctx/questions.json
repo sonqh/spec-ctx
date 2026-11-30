@@ -1475,5 +1475,13 @@
     "verdict": "approved",
     "answer": "approved by the lead under the owner's delegation: PM PASS with cuts, architect PASS with changes, changes applied before build",
     "resolved_at": "2026-11-30T10:23:37.242Z"
+  },
+  {
+    "n": 147,
+    "asked_at": "2026-11-30T10:30:47.117Z",
+    "task": "077-task-commit-new-files",
+    "text": "archive 077-task-commit-new-files?",
+    "status": "open",
+    "stage": "archive"
   }
 ]
