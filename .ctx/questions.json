@@ -1525,7 +1525,10 @@
     "asked_at": "2026-11-30T17:23:29.160Z",
     "task": "078-id-families",
     "text": "archive 078-id-families?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "approved by the lead under the owner's delegation: PM PASS, architect PASS round 2, ci:local 16/16",
+    "resolved_at": "2026-11-30T17:24:07.616Z"
   }
 ]
