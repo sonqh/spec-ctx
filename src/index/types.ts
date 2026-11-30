@@ -1,6 +1,7 @@
 // REQ-IDX-002 record shape of .ctx/index.json.
 
-export type Kind = "req" | "scn" | "adr" | "decision" | "task" | "code" | "test" | "change" | "cap";
+/** REQ-IDX-017 a declared kind is any other string. The built-in names stay for autocomplete. */
+export type Kind = "req" | "scn" | "adr" | "decision" | "task" | "code" | "test" | "change" | "cap" | (string & {});
 export type Status = "active" | "modified" | "removed" | "archived" | "done" | "open";
 
 export interface Entry {

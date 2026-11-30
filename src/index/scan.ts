@@ -1,7 +1,7 @@
 // REQ-IDX-001 scan of specs, changes, decisions, code, and tests.
 import { lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { Config } from "../config.ts";
+import type { Config, IdKind } from "../config.ts";
 import { changeFolder, changeRules, DEFAULT_RULES, type ChangeRules } from "./changepath.ts";
 import { anyMatch, globBase, globRe } from "../util/glob.ts";
 import { cmpStr, pyStrip, splitLines, squash } from "../util/pystr.ts";
@@ -10,7 +10,7 @@ import type { Entry, Problem, Scanned, Status } from "./types.ts";
 // Every pattern is ASCII only. `[ \t\n\r\f\v]` is the ASCII whitespace class of the Python oracle.
 const S = "[ \\t\\n\\r\\f\\v]";
 export const ID_RE = /\b(REQ-[A-Z]{2,6}-\d{3}|SCN-[A-Z]{2,6}-\d{3}-\d+|ADR-\d{3})\b/g;
-const ID_FULL = /^(?:REQ-[A-Z]{2,6}-\d{3}|SCN-[A-Z]{2,6}-\d{3}-\d+|ADR-\d{3})$/;
+const BUILTIN_ID = "REQ-[A-Z]{2,6}-\\d{3}|SCN-[A-Z]{2,6}-\\d{3}-\\d+|ADR-\\d{3}";
 const SCN_RE = /\bSCN-[A-Z]{2,6}-\d{3}-\d+\b/g;
 // REQ-IDX-006 the ID is bare or in square brackets, the form OpenSpec reads since PR #1979 (027/D1).
 // Group 1 is the bare ID, group 2 the bracketed ID, group 3 the title.
@@ -35,6 +35,24 @@ export interface ScanFile {
   kind: FileKind;
 }
 
+/** REQ-IDX-017 one declared kind with its header pattern and the files that define it. */
+export interface KindScan {
+  name: string;
+  site: IdKind["site"];
+  /** groups __a (bare ID), __b (bracketed ID), __t (title) */
+  header: RegExp;
+  /** null means every scanned markdown file */
+  files: RegExp[] | null;
+}
+
+/** REQ-IDX-017 the header pattern of a declared kind. Each user pattern is wrapped as `(?:...)`. */
+function kindScan(k: IdKind): KindScan {
+  const id = `(?:${k.pattern})`;
+  const label = k.label === null ? "" : `(?:${k.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${S}*)?`;
+  const header = new RegExp(`^#{${k.level}}${S}+${label}(?:(?<__a>${id})|\\[(?<__b>${id})\\](?=${S}|$))(?=${S}|:|$)${S}*:?${S}*(?<__t>.*)$`, "s");
+  return { name: k.name, site: k.site, header, files: k.files.length ? k.files.map(globRe) : null };
+}
+
 export interface Scanner {
   root: string;
   md: RegExp[];
@@ -45,10 +63,17 @@ export interface Scanner {
   /** REQ-IDX-015 one rule for each `[scan] changes` glob */
   changes: ChangeRules;
   taskRe: RegExp;
+  /** REQ-IDX-017 the declared kinds. Empty when the config declares none. */
+  kinds: KindScan[];
+  /** REQ-IDX-018 every ID of a built-in or declared kind. Group 1 holds the ID. */
+  idRe: RegExp;
+  /** REQ-IDX-018 the whole of one ID, for a Refs target */
+  idFull: RegExp;
 }
 
 export function scanner(root: string, cfg: Config): Scanner {
   const s = cfg.scan;
+  const alt = [BUILTIN_ID, ...cfg.ids.kinds.map((k) => `(?:${k.pattern})`)].join("|");
   const all = [...s.specs, ...s.changes, ...s.decisions, ...s.code, ...s.tests];
   return {
     root,
@@ -58,6 +83,9 @@ export function scanner(root: string, cfg: Config): Scanner {
     ignore: s.ignore.map(globRe),
     changes: changeRules(s.changes),
     bases: [...new Set(all.map(globBase))].sort(cmpStr),
+    kinds: cfg.ids.kinds.map(kindScan),
+    idRe: new RegExp(`\\b(${alt})\\b`, "g"),
+    idFull: new RegExp(`^(?:${alt})$`),
     taskRe: new RegExp(`^${S}*- \\[([ xX]?)\\]${S}*(${cfg.ids.task_pattern})${S}+(.*)$`, "s"),
   };
 }
@@ -198,6 +226,18 @@ function entry(e: Omit<Entry, "canonical" | "text"> & { text?: string }): Pendin
   return { text: "", canonical: false, ...e } as Pending;
 }
 
+/** REQ-IDX-017 the first declared kind whose site this line is. A `title` site is a level 1 header in the first 3 lines. */
+function kindHeader(sc: Scanner, rpath: string, line: string, i: number): { k: KindScan; m: RegExpExecArray } | null {
+  if (!line.startsWith("#")) return null;
+  for (const k of sc.kinds) {
+    if (k.site === "title" && i > 3) continue;
+    if (k.files && !anyMatch(k.files, rpath)) continue;
+    const m = k.header.exec(line);
+    if (m) return { k, m };
+  }
+  return null;
+}
+
 export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], problems: Problem[]): void {
   const lines = splitLines(readText(join(sc.root, rpath)));
   // REQ-IDX-015 a folder of a changes glob decides the status. Any other file keeps the path test.
@@ -228,6 +268,16 @@ export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], probl
         continue;
       }
       decision = null;
+    }
+    // REQ-IDX-017 a header of a declared kind. The built-in headers above win.
+    const ks = sc.kinds.length ? kindHeader(sc, rpath, line, i) : null;
+    if (ks) {
+      const id = ks.m.groups!.__a ?? ks.m.groups!.__b!;
+      curReq = null;
+      curEntry = entry({ id, kind: ks.k.name, file: rpath, line: i, title: pyStrip(ks.m.groups!.__t!), change, status, refs: [] });
+      entries.push(curEntry);
+      blocks.push(curEntry);
+      continue;
     }
     if (line.startsWith("## ")) {
       // delta section of an active change: ADDED, MODIFIED, REMOVED, RENAMED. Also Decisions in design.md.
@@ -297,7 +347,7 @@ export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], probl
     m = REFS_RE.exec(pyStrip(line));
     if (m && curEntry !== null) {
       for (const ref of pyStrip(m[1]!).split(COMMA)) {
-        if (ID_FULL.test(ref)) curEntry.refs.push(ref);
+        if (sc.idFull.test(ref)) curEntry.refs.push(ref);
         else problems.push([rpath, i, "bad-ref", ref]);
       }
       continue;
@@ -340,7 +390,7 @@ export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], probl
     e.text = squash([body]);
     if (body.includes("Refs:")) {
       const after = body.slice(body.indexOf("Refs:") + 5);
-      e.refs = [...after.matchAll(ID_RE)].map((x) => x[1]!);
+      e.refs = [...after.matchAll(sc.idRe)].map((x) => x[1]!);
     }
   }
 }
