@@ -1,4 +1,4 @@
-// Covers: REQ-CLI-013, REQ-CHK-019, REQ-CLI-016, SCN-CLI-013-1, SCN-CHK-019-2, SCN-CLI-016-3
+// Covers: REQ-CLI-013, REQ-CHK-019, REQ-CLI-016, SCN-CLI-013-1, SCN-CHK-019-2, SCN-CLI-016-3, SCN-CLI-013-4
 import { beforeEach, describe, expect, test } from "vitest";
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -73,7 +73,7 @@ describe("specctx archive", () => {
     }
   });
 
-  test("--json prints the result and a usage error exits 2", async () => {
+  test("SCN-CLI-013-4 --json prints the result and a usage error exits 2", async () => {
     const p = new Project(fixture("ok-added"));
     try {
       expect((await p.run("archive")).code).toBe(2);
