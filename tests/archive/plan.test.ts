@@ -69,6 +69,30 @@ describe("archive plan", () => {
     expect(yes.g.output).toContain("1 incomplete task(s) found");
   });
 
+  test("SCN-CLI-013-2 the open task count follows the forms of OpenSpec 2.2.0", () => {
+    const no = attempt("ok-open-task-forms", false).refusal!;
+    expect(no.message).toContain("3 incomplete task(s) found");
+    const yes = attempt("ok-open-task-forms", true);
+    expect(yes.plan!.openTasks).toBe(3);
+    expect(yes.g.output).toContain("3 incomplete task(s) found");
+  });
+
+  test("SCN-CLI-013-3 the open task check runs before the archive folder check and the merge", () => {
+    const g = get("ok-open-task");
+    const tmp = mkdtempSync(join(tmpdir(), "plan-order-"));
+    try {
+      cpSync(g.dir, tmp, { recursive: true, filter: (s) => !/(expected|case)\.json$/.test(s) });
+      mkdirSync(join(tmp, "openspec/changes/archive", `${localDate(new Date())}-chg`), { recursive: true });
+      writeFileSync(join(tmp, "openspec/specs/cap/spec.md"), "no heading here\n");
+      const err = (() => { try { planArchive(tmp, "chg", { yes: false }); } catch (e) { return e as ArchiveRefusal; } return null; })()!;
+      expect(err.message).toContain("incomplete task(s) found");
+      const err2 = (() => { try { planArchive(tmp, "chg", { yes: true }); } catch (e) { return e as ArchiveRefusal; } return null; })()!;
+      expect(err2.message).toContain("already exists");
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   test("SCN-CLI-013-3 an archive folder that exists refuses and names the folder", () => {
     const r = attempt("bad-dest-exists").refusal!;
     expect(r.message).toBe("Archive '2026-01-01-chg' already exists.");
