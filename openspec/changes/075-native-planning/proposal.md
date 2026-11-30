@@ -6,7 +6,8 @@ spec-ctx 0.7 still starts the OpenSpec CLI in two places when it plans a change.
 
 - Goldens first. A script records the output of the pinned OpenSpec 2.2.0. `new change` gives the folder and `.openspec.yaml`. `status --change <c> --json` gives the state at each planning stage. Tests read only the saved files.
 - A new command `specctx new change <name>` creates the same folder, the same `.openspec.yaml`, and the same refusals as `openspec new change` (REQ-CLI-017). It has no `--json`.
-- A native reader of the planning state replaces `openspecStatus`. It reads which artifacts of the `spec-driven` schema exist and gives the same `isPlanningComplete` and the same next artifact (REQ-LOOP-023, REQ-LOOP-001).
+- A native reader of the planning state replaces `openspecStatus`. It reads which artifacts of the `spec-driven` schema exist and gives the same `isPlanningComplete` and the same next artifact (REQ-LOOP-023, REQ-LOOP-024, REQ-LOOP-001). A change that names another schema stops with `planning_unsupported`.
+- REQ-DIST-016 is MODIFIED. It drops the status probe of `next`, which no longer exists.
 - `next` and `status` print `<run> new change <name>` at the no-change plan stop (REQ-CLI-007, REQ-LOOP-022).
 - `specctx-run` gets its own planning steps. It no longer follows the upstream `openspec-propose` skill (REQ-SKL-008, REQ-SKL-005).
 

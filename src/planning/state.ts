@@ -59,7 +59,11 @@ function hasMarkdown(dir: string): boolean {
   for (const n of names) {
     if (n.startsWith(".")) continue;
     const p = join(dir, n);
-    if (statSync(p).isDirectory() ? hasMarkdown(p) : n.endsWith(".md")) return true;
+    try {
+      if (statSync(p).isDirectory() ? hasMarkdown(p) : n.endsWith(".md")) return true;
+    } catch {
+      // a broken link or an entry that vanished: skip it
+    }
   }
   return false;
 }

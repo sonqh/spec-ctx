@@ -33,6 +33,7 @@
 - The implicit root. 2.2.0 creates `openspec/` when none exists. The native command stops with exit 2 until 076.
 - The `instructions` command, the templates, the `context` and `rules` injection, the `apply` block of the schema, and `status --all`.
 - The warnings for unknown metadata keys, the `skipped` state in `status` text output, and the absolute paths in JSON.
+- A plain file with the change name. The native `existsSync` refuses it up front. OpenSpec 2.2.0 fails later, at `mkdir`.
 - Glob edge cases of `specs/**/*.md`: braces, symbolic link cycles, and containment checks. The native test is `any .md file at any depth under specs/`.
 
 ## Risks / Trade-offs
@@ -40,4 +41,5 @@
 - A custom schema user loses planning state. The stop names the schema and says it is not supported. The owner accepted that scope in ADR-011 item 2.
 - `next` now needs `design.md`. A change that never wrote one stays at the plan step. 2.2.0 behaves the same, and the test of D1 proves it.
 - Carry-overs from 073 and 074, not fixed here: the `invalid-spec` baseline key uses an index path, and the per-task commit (`[loop] commit = "task"`) misses some new files. The lead adds them.
+- For change 076: `openspecCommand` in `src/loop/openspec.ts` has no importers. The title of SCN-DIST-016-3 ("Status probe under nested npx") is stale, because the scenario now checks that `next` starts no process.
 - Test churn is large in task 3.2, because many fixtures have no `design.md`. The task runs `bun test` in full and the parity script.

@@ -1,5 +1,8 @@
 // Covers: REQ-LOOP-023, REQ-LOOP-024, SCN-LOOP-023-1, SCN-LOOP-023-2, SCN-LOOP-024-1
 import { describe, expect, test } from "vitest";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { planningState, stepText } from "../../src/planning/state.ts";
 import { loadPlanGoldens } from "./golden.ts";
 
@@ -29,6 +32,23 @@ describe("the native planning state equals status --json of OpenSpec 2.2.0", () 
       expect(r.next?.id ?? null).toBe(named === "apply" ? null : named);
     });
   }
+
+  test("SCN-LOOP-023-2 a broken link under specs/ is skipped and does not crash", () => {
+    const root = mkdtempSync(join(tmpdir(), "specctx-link-"));
+    try {
+      const c = join(root, "openspec/changes/chg");
+      mkdirSync(join(c, "specs/a"), { recursive: true });
+      writeFileSync(join(c, "proposal.md"), "## Why\n");
+      symlinkSync(join(root, "nowhere.md"), join(c, "specs/a/spec.md"));
+      const r = planningState(root, "chg");
+      expect(r.ok && r.artifacts.find((a) => a.id === "specs")?.status).toBe("ready");
+      writeFileSync(join(c, "specs/a/other.md"), "x\n");
+      const r2 = planningState(root, "chg");
+      expect(r2.ok && r2.artifacts.find((a) => a.id === "specs")?.status).toBe("done");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 
   test("SCN-LOOP-024-1 the step text names the path, the change, and the artifact", () => {
     expect(stepText("c1", { id: "specs", path: "specs/<capability>/spec.md" })).toBe(

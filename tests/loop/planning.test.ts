@@ -7,6 +7,9 @@ import { NO_ID_FIXTURE, Project } from "../helpers.ts";
 // SPECCTX_OPENSPEC names a script that writes a marker file. No command may run it.
 
 let p: Project;
+// the tasks cite no requirement, so check finds a fault and exits 1. The gate stops at its first failure and exits 1 too.
+const CHECK_CODE = 1;
+const GATE_CODE = 1;
 const C = "chg";
 const step = (path: string, art: string): string => `Write ${path} of ${C}, the ${art} artifact. See the plan action of specctx-run.`;
 
@@ -45,8 +48,8 @@ describe("planning from files", () => {
     // SCN-LOOP-024-3 complete planning goes on to the citation rule
     const last = await next();
     expect(last.state).toBe("citation_missing");
-    expect((await p.run("check", "--strict")).code).toBeGreaterThanOrEqual(0);
-    expect((await p.run("gate", "--strict")).code).toBeGreaterThanOrEqual(0);
+    expect((await p.run("check", "--strict")).code).toBe(CHECK_CODE);
+    expect((await p.run("gate", "--strict")).code).toBe(GATE_CODE);
     expect(existsSync(p.path("marker"))).toBe(false);
   });
 
