@@ -11,7 +11,7 @@ There are three causes.
 ## What Changes
 
 - The evidence rule skips only `openspec/changes/<name>/tasks.md` and the same file under `openspec/changes/archive/`, at the project root. A fixture `tasks.md` counts as work.
-- `task done` prints one warning on stderr when the commit leaves untracked, not ignored files in the work tree. The line names the fix: name the file in the task line, then run `task done` again. It adds no file.
+- `task done` prints one warning on stderr when the commit leaves untracked, not ignored files in the work tree. The line names the fix: name the file in the task line, then run `task reopen` and `task done`. It adds no file.
 - The task commit holds the changed skill copies under `.agents/skills` as well.
 - `next` stays as it is. The warning is not state (design D3).
 

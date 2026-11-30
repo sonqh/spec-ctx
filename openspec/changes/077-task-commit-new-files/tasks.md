@@ -5,7 +5,7 @@
 
 ## 2. The warning
 
-- [x] 2.1 Print the warning in `taskCommit` of `src/cli/workflow.ts`, one stderr line from `untrackedLeft` after a commit result of `committed` or `nothing`, with the text of design D3. Under `--json` print no line. The `--manual` close prints it too. Add `tests/tasks/commit-left.test.ts`, with a case that follows the printed fix (name the file, `task reopen`, `task done`) and finds the file committed, for SCN-TASK-016-1, SCN-TASK-016-2, a `--json` case, a `--manual` case, and the proof that the file is not committed. Every test runs in a temp git repo with `SPECCTX_RERUN` cleared. The new stderr line can break other tests, so this task runs the full suite and the parity script. [REQ-TASK-016] [REQ-TASK-013] Verify: `bun run typecheck && bun test && bash tests/parity/run.sh`
+- [x] 2.1 Print the warning in `taskCommit` of `src/cli/workflow.ts`, one stderr line from `untrackedLeft` after a commit result of `committed` or `nothing`, with the text of design D3. Under `--json` print no line. The `--manual` close prints it too. Add `tests/tasks/commit-left.test.ts`. One case follows the printed fix and finds the file committed. The file covers SCN-TASK-016-1, SCN-TASK-016-2, a `--json` case, a `--manual` case, and the proof that the file is not committed. Every test runs in a temp git repo with `SPECCTX_RERUN` cleared. The new stderr line can break other tests, so this task runs the full suite and the parity script. [REQ-TASK-016] [REQ-TASK-013] Verify: `bun run typecheck && bun test && bash tests/parity/run.sh`
 
 ## 3. Skill
 

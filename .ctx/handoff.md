@@ -1,18 +1,18 @@
 # Handoff
 change: 077-task-commit-new-files
 current: none
-base: none
-as_of: 2026-11-30T10:28:09.381Z
+base: 2026-11-30T10:28:09.381Z
+as_of: 2026-11-30T10:35:03.986Z
 done:
-- 077/1.1
-- 077/1.2
 - 077/2.1
 - 077/3.1
 - 077/4.1
 reopened:
-- 077/3.1 Verify names no test of REQ-TASK-016 (at 2026-11-30T10:27:28.277Z)
-- 077/4.1 Verify names no test of a cited REQ (at 2026-11-30T10:27:55.894Z)
+- 077/2.1 warning named task done again, a ticked task refuses it (at 2026-11-30T10:32:29.644Z)
+- 077/3.1 warning named task done again, a ticked task refuses it (at 2026-11-30T10:32:29.987Z)
+- 077/4.1 warning named task done again, a ticked task refuses it (at 2026-11-30T10:32:30.429Z)
 open_questions:
+- Q148 archive 077-task-commit-new-files? (task 077-task-commit-new-files, 2026-11-30)
 resolved:
 - Q138 plan ready for 075-native-planning. Approve to start the tasks? (task 075-native-planning, 2026-11-30) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS round 2, architect PASS round 2, gate --strict exit 0
 - Q139 archive 075-native-planning? (task 075-native-planning, 2026-11-30) answer: PM and architect PASS; apply 4 small fixes before archive

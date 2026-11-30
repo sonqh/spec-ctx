@@ -1486,5 +1486,13 @@
     "verdict": "rejected",
     "answer": "architect FAIL: the printed fix (run task done again) hits 'task is done'; PM PASS",
     "resolved_at": "2026-11-30T10:32:04.923Z"
+  },
+  {
+    "n": 148,
+    "asked_at": "2026-11-30T10:37:47.700Z",
+    "task": "077-task-commit-new-files",
+    "text": "archive 077-task-commit-new-files?",
+    "status": "open",
+    "stage": "archive"
   }
 ]
