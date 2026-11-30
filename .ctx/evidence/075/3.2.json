@@ -1,6 +1,5 @@
 {
-  "at": "2026-11-30T02:53:03.983Z",
-  "bundle_chars": 8623,
+  "at": "2026-11-30T03:01:28.648Z",
   "diff": [
     "openspec/changes/075-native-planning/specs/distribution/spec.md",
     "src/loop/next.ts",
@@ -31,7 +30,7 @@
     "tests/journal/cli-report.test.ts": "a50a068ee29f15b96a6928eb0c73ff0399144f69c74747c2d205bf6889f7574c",
     "tests/journal/signals.test.ts": "78937a222e729923b4bdc9e049c4fb903049d749ef42e1304a2262e70c48dbb7",
     "tests/loop/next.test.ts": "19bb88fd441143af81fc72a0348184c754fd3a3eea9b4aaaaf5eb2f23b003629",
-    "tests/loop/planning.test.ts": "3eb3f88adcd543507ccf0377fac5862c2b09d4320047419bf919b3108ed4ea51",
+    "tests/loop/planning.test.ts": "5b2a07a3febefdfbb1d42b37eaad741454149e33fca595e81d4613be3ed2c047",
     "tests/loop/window.test.ts": "388a56bdfbfd983bc8f509c3de90293085af4a3ae65fe686dc30406bfc28c618",
     "tests/parity/run.sh": "a8844107cc8c3527ce000f5fe1efd3961f36c28829140dec489f45168359e735",
     "tests/stats/append.test.ts": "2fd13e885cb3b6f1a64cc27744d306bd04abbc45253d7e021dcd3748c5d5c65e",
@@ -39,6 +38,12 @@
     "tests/tasks/next.test.ts": "fa055d6c803f21cf4c85f06790364a53bd6afa592535878b5abbab628da7e813"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T02:59:31.241Z",
+      "reason": "stale evidence: tests/loop/planning.test.ts"
+    }
+  ],
   "reqs": [
     "REQ-LOOP-023",
     "REQ-LOOP-024",
@@ -47,13 +52,12 @@
     "REQ-CLI-007",
     "REQ-DIST-016"
   ],
-  "started_at": "2026-11-30T02:46:04.115Z",
   "task": "075/3.2",
   "tool_version": "0.6.0",
   "verify": {
     "command": "bun run build && bun test && bash tests/parity/run.sh && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 1099 pass\n 0 fail\n 6249 expect() calls\nRan 1099 tests across 171 files. [48.51s]\n$ tsc -p tsconfig.json",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 1102 pass\n 0 fail\n 6262 expect() calls\nRan 1102 tests across 172 files. [48.78s]\n$ tsc -p tsconfig.json",
     "stdout_sha256": "f0fd2f56fea5316dcacd8f8f49393ae638f8c19678b6e5c4898501e58aa9279f"
   }
 }
