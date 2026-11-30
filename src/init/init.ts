@@ -5,6 +5,7 @@ import { ASSETS } from "../assets.generated.ts";
 import { UsageExit } from "../cli/errors.ts";
 import { CONFIG_FILE, INIT_TEXT } from "../config.ts";
 import { loadConfigOrExit } from "../cli/config.ts";
+import { SCHEMA as DEFAULT_SCHEMA } from "../planning/state.ts";
 import { VERSION } from "../version.ts";
 
 export const SCHEMA = "spec-driven-ids";
@@ -423,7 +424,7 @@ function ensureLayout(root: string): string[] {
     if (rel.endsWith("/")) mkdirSync(join(root, rel), { recursive: true });
     else {
       mkdirSync(join(root, "openspec"), { recursive: true });
-      writeFileSync(join(root, rel), "schema: spec-driven\n");
+      writeFileSync(join(root, rel), `schema: ${DEFAULT_SCHEMA}\n`);
     }
   }
   return made;

@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-30T07:48:17.012Z",
+  "at": "2026-11-30T07:58:33.682Z",
   "diff": [
     "openspec/changes/076-no-openspec-cli/specs/cli/spec.md",
     "openspec/changes/076-no-openspec-cli/specs/distribution/spec.md",
@@ -25,7 +25,7 @@
     "src/cli/gate.ts": "993c1a3b3b0c0362c69a1c96f44ce95a43f3242a44a63843c8001111f4d01f60",
     "src/cli/root.ts": "ed43b3553591e2e503ec02b14955108ce5404c7fe178ac70b727c82987a2730d",
     "src/config.ts": "932c699af943a9c4fe3dfa1e5ebb9b01776fb422d1e2b936e5a59d7aa48d9e98",
-    "src/init/init.ts": "af57dd3882c36b9bbf800800da5062970b2904f3879abcea3eaab8316da35dd1",
+    "src/init/init.ts": "bd34d93a074e12f2b88ab4debe9fef2fef19762c7bc334cb014f0869b510e83b",
     "tests/cli/gate-npx.test.ts": "a1b61f6a267dc1a98f10efcd13083473a91b75d6ae57f7acf8ec385d3580611d",
     "tests/cli/gate.test.ts": "034be7bf6e71a8bac6a7f954344165dbee1f38b5e2503e5527fcd255a3e82976",
     "tests/cli/legacy-key.test.ts": "cd500c779416b94f66cfd0bae3252064effd4e2c10256c91535d1b942472c510",
@@ -51,6 +51,10 @@
     {
       "at": "2026-11-30T07:48:07.516Z",
       "reason": "the delta specs changed in 6.1"
+    },
+    {
+      "at": "2026-11-30T07:58:24.443Z",
+      "reason": "edits after close: isDropMessage, shim fresh mode, init schema, README, heading rename"
     }
   ],
   "reqs": [
@@ -62,7 +66,7 @@
   "verify": {
     "command": "bun run typecheck && bun test tests/config.test.ts tests/init tests/cli/gate.test.ts tests/cli/gate-npx.test.ts tests/cli/legacy-key.test.ts tests/gate tests/loop/archive-command.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 143 pass\n 0 fail\n 725 expect() calls\nRan 143 tests across 22 files. [4.87s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 143 pass\n 0 fail\n 725 expect() calls\nRan 143 tests across 22 files. [4.89s]",
     "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
   }
 }
