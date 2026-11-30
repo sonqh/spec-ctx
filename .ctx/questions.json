@@ -1448,7 +1448,10 @@
     "asked_at": "2026-11-30T07:54:39.199Z",
     "task": "076-no-openspec-cli",
     "text": "archive 076-no-openspec-cli?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "rejected",
+    "answer": "PM and architect PASS with fixes: shim setup wipes markers, README new change step, ci:local on HEAD",
+    "resolved_at": "2026-11-30T07:56:52.595Z"
   }
 ]
