@@ -25,7 +25,7 @@ Refs: ADR-006, ADR-011, REQ-ADOPT-006, REQ-SCH-003
 - **WHEN** `tests/paths/fresh.sh` runs on an empty dir
 - **THEN** it creates `add-greeting` from the templates, both tasks close with evidence, `check --strict` and `gate --strict` exit 0, and `spec-ctx.toml` has the bytes that `init --all` wrote
 
-#### Scenario: SCN-ADOPT-009-2 Existing path on upstream
+#### Scenario: SCN-ADOPT-009-2 Existing path
 - **WHEN** `tests/paths/existing.sh` runs on the no-ID fixture
 - **THEN** it runs no `npx` and ends with `gate --strict` exit 0
 

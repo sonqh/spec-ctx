@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-30T07:48:21.402Z",
+  "bundle_chars": 8173,
+  "diff": [
+    "decisions/retired-ids.md",
+    "openspec/changes/076-no-openspec-cli/specs/adopt-existing/spec.md",
+    "openspec/changes/076-no-openspec-cli/specs/cli/spec.md",
+    "openspec/changes/076-no-openspec-cli/specs/distribution/spec.md"
+  ],
+  "files": {
+    "decisions/retired-ids.md": "62746222a975735d174889525cad5e068e2bb45924546108a53787a80a296964",
+    "openspec/changes/076-no-openspec-cli/specs/adopt-existing/spec.md": "ce07921716fbcb3db56cb7865ccaa388c96e2dd96cf8031e57fa0b3c7ac56158",
+    "openspec/changes/076-no-openspec-cli/specs/cli/spec.md": "948e990abbe0b21d257bea5d57a6ffc0d163ecbbc426b86f6d6e7d8522e407bf",
+    "openspec/changes/076-no-openspec-cli/specs/distribution/spec.md": "b3b535db22601b3a0d2d05030ec0a6a54249c59dd87493d02d8eb74b733c0e21"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CHK-021",
+    "REQ-CHK-020"
+  ],
+  "started_at": "2026-11-30T07:47:58.485Z",
+  "task": "076/6.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js build && node dist/cli.js check --strict && node dist/cli.js gate --strict",
+    "exit": 0,
+    "stderr_tail": "",
+    "stdout_sha256": "2a5a04f82daf943cd15aa5afa946c9d4a1de637ace40ed6d9cea99edb8e7a2d3"
+  }
+}
