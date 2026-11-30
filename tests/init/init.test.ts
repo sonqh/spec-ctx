@@ -1,10 +1,10 @@
-// Covers: REQ-DIST-002, REQ-SCH-003, REQ-SKL-002
+// Covers: REQ-DIST-002, REQ-DIST-020, REQ-SCH-003, REQ-SKL-002, SCN-DIST-002-13
 import { afterEach, describe, expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { INIT_TEXT, loadConfig } from "../../src/config.ts";
-import { mergeConfig, OPENSPEC_NOTE } from "../../src/init/init.ts";
+import { mergeConfig } from "../../src/init/init.ts";
 import { Project, REPO } from "../helpers.ts";
 
 let p: Project;
@@ -325,38 +325,35 @@ describe("init", () => {
     expect((await p.run("init")).out).not.toContain("templates:");
   });
 
-  test("SCN-DIST-002-10 init pins the OpenSpec version, falls back to @latest with a note, and takes the env var (022/D2)", async () => {
-    // a fake npx that prints a version: the pin
+  test("SCN-DIST-002-13 init starts no process and makes the OpenSpec layout", async () => {
+    // a recording npx first on the PATH. Any call writes the file.
     p = new Project(null);
     const ok = initWithFakeNpx(p, `#!/bin/sh\necho "$@" > "${p.path("bin/ran.txt")}"\necho 9.9.9\n`);
     expect(ok.status, ok.stdout).toBe(0);
-    expect(p.read("bin/ran.txt")).toBe("-y @fission-ai/openspec@latest --version\n");
-    expect(p.read("spec-ctx.toml")).toContain('\nopenspec = "npx -y @fission-ai/openspec@9.9.9"\n');
-    expect(loadConfig(p.root).gate.openspec).toBe("npx -y @fission-ai/openspec@9.9.9");
-    expect(ok.stdout).not.toContain("note:");
-    // a fake npx that fails: @latest and the note
-    p.cleanup();
-    p = new Project(null);
-    const bad = initWithFakeNpx(p, "#!/bin/sh\nexit 1\n");
-    expect(bad.status).toBe(0);
-    expect(p.read("spec-ctx.toml")).toContain('\nopenspec = "npx -y @fission-ai/openspec@latest"\n');
-    expect(bad.stdout).toContain(OPENSPEC_NOTE + "\n");
-    // the env var at init time is written as it is, and no command runs
+    expect(existsSync(p.path("bin/ran.txt"))).toBe(false);
+    expect(p.read("spec-ctx.toml")).not.toContain("openspec =");
+    expect(ok.stdout).not.toContain("OpenSpec version");
+    expect(existsSync(p.path("openspec/specs"))).toBe(true);
+    expect(existsSync(p.path("openspec/changes/archive"))).toBe(true);
+    expect(p.read("openspec/config.yaml")).toBe("schema: spec-driven\n");
+    // the shell value of SPECCTX_OPENSPEC has no effect, and a second run has nothing to do
     p.cleanup();
     p = new Project(null);
     process.env.SPECCTX_OPENSPEC = "openspec";
     const r = await p.run("init");
     expect(r.code, r.err).toBe(0);
-    expect(p.read("spec-ctx.toml")).toContain('\nopenspec = "openspec"\n');
+    expect(p.read("spec-ctx.toml")).not.toContain("openspec =");
     expect(r.out).not.toContain("note:");
-    // an existing spec-ctx.toml stays, so no detection runs and no note prints
+    expect((await p.run("init")).out).toContain("nothing to do");
+    // an existing spec-ctx.toml and an existing layout stay as they are
     p.cleanup();
-    p = new Project(null);
+    p = freshOpenspec();
     p.write("spec-ctx.toml", "# mine\n");
     const kept = initWithFakeNpx(p, "#!/bin/sh\nexit 1\n");
     expect(kept.status).toBe(0);
     expect(kept.stdout).not.toContain("note:");
     expect(p.read("spec-ctx.toml")).toBe("# mine\n");
+    expect(p.read("openspec/config.yaml")).toContain("# Project context (optional)");
   });
 
   test("SCN-DIST-002-8 init detects test/ and lib/ when tests/ and src/ are absent", async () => {

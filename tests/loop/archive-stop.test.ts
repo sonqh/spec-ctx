@@ -68,9 +68,8 @@ describe("the archive stop lives in the engine", () => {
 
   test("SCN-LOOP-007-3 resolve approves the archive, and a plan question or an old approval does not", async () => {
     expect((await p.run("handoff", "resolve", "3", "--approve", "yes")).code).toBe(0);
-    const os = process.env.SPECCTX_OPENSPEC!;
     expect(await next()).toEqual({
-      action: "archive", attempt: 0, change: CHANGE, command: `${os} archive ${CHANGE} -y`, human: false, max_attempts: 3,
+      action: "archive", attempt: 0, change: CHANGE, command: `specctx archive ${CHANGE} -y`, human: false, max_attempts: 3,
       reason: "archive approved in question 3", state: "gate_passed", task: null, tasks: [],
     });
     const saved = p.read(".ctx/questions.json");

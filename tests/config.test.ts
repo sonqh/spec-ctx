@@ -1,4 +1,4 @@
-// Covers: REQ-DIST-002, REQ-LOOP-003, REQ-LOOP-020
+// Covers: REQ-DIST-002, REQ-DIST-020, REQ-LOOP-003, REQ-LOOP-020, SCN-DIST-002-12
 import { afterEach, describe, expect, test } from "vitest";
 import { existsSync } from "node:fs";
 import { defaults, loadConfig } from "../src/config.ts";
@@ -38,17 +38,13 @@ describe("config", () => {
     expect(loadConfig(p.root).gate.markdown).toEqual(["docs/*.md"]);
     // a project without the key lints no file
     p.write("spec-ctx.toml", "");
-    process.env.SPECCTX_OPENSPEC = "true";
     const r = await p.run("gate");
-    delete process.env.SPECCTX_OPENSPEC;
     expect(r.code, r.out).toBe(0);
     expect(r.out).toContain("linters: ok (0 file(s))\n");
     // init writes the empty list with a comment that says how to turn the lint on
     p.cleanup();
     p = new Project(null);
-    process.env.SPECCTX_OPENSPEC = "npx -y @fission-ai/openspec@latest";
     expect((await p.run("init")).code).toBe(0);
-    delete process.env.SPECCTX_OPENSPEC;
     const text = p.read("spec-ctx.toml");
     expect(text).toContain("\nmarkdown = []\n");
     const i = text.indexOf("\nmarkdown = []\n");
@@ -57,17 +53,14 @@ describe("config", () => {
     expect(text).toContain("spec-ctx repository");
   });
 
-  test("SCN-DIST-002-9 gate.openspec is a string with the npx default (018/D1)", async () => {
+  test("SCN-DIST-002-12 [gate] openspec loads with any value and has no effect", async () => {
     p = new Project();
-    expect(loadConfig(p.root).gate.openspec).toBe("npx -y @fission-ai/openspec@latest");
-    p.write("spec-ctx.toml", "[gate]\nopenspec = \"openspec\"\n");
-    expect(loadConfig(p.root).gate.openspec).toBe("openspec");
-    p.write("spec-ctx.toml", "[gate]\nopenspec = 3\n");
-    const r = await p.run("status");
-    expect(r.code).toBe(2);
-    expect(r.err).toContain("gate.openspec");
-    p.write("spec-ctx.toml", "[gate]\nopenspec = \"\"\n");
-    expect((await p.run("status")).code).toBe(2);
+    expect(loadConfig(p.root).gate.legacyOpenspec).toBe(false);
+    for (const v of ['"openspec"', "3", '""']) {
+      p.write("spec-ctx.toml", `[gate]\nopenspec = ${v}\n`);
+      expect(loadConfig(p.root).gate.legacyOpenspec, v).toBe(true);
+      expect((await p.run("status")).code, v).toBe(0);
+    }
   });
 
   test("the config changes what build scans", async () => {
@@ -91,10 +84,7 @@ describe("config", () => {
 
   test("SCN-DIST-002-2 init writes a file with a comment above every key", async () => {
     p = new Project(null);
-    // the default command, so the written file equals the defaults (022/D2)
-    process.env.SPECCTX_OPENSPEC = "npx -y @fission-ai/openspec@latest";
     const r = await p.run("init");
-    delete process.env.SPECCTX_OPENSPEC;
     expect(r.code).toBe(0);
     const lines = p.read("spec-ctx.toml").split("\n");
     let keys = 0;
@@ -104,7 +94,7 @@ describe("config", () => {
         expect(lines[i - 1]!.startsWith("#"), l).toBe(true);
       }
     });
-    expect(keys).toBe(18);
+    expect(keys).toBe(17);
     // the written file parses to the defaults
     expect(loadConfig(p.root)).toEqual(defaults());
   });
@@ -158,9 +148,7 @@ describe("config", () => {
 
   test("SCN-LOOP-003-4 SCN-DIST-002-11 init writes the loop section with a comment above each key", async () => {
     p = new Project(null);
-    process.env.SPECCTX_OPENSPEC = "npx -y @fission-ai/openspec@latest";
     const r = await p.run("init");
-    delete process.env.SPECCTX_OPENSPEC;
     expect(r.code).toBe(0);
     const text = p.read("spec-ctx.toml");
     const lines = text.split("\n");

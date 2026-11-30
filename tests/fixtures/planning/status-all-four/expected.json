@@ -1,0 +1,29 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "kind": "status",
+  "name": "chg",
+  "exit": 0,
+  "error": "",
+  "isPlanningComplete": true,
+  "nextSteps": [
+    "All planning artifacts are complete. Run openspec instructions apply --change \"chg\" --json to inspect implementation progress."
+  ],
+  "artifacts": [
+    {
+      "id": "proposal",
+      "status": "done"
+    },
+    {
+      "id": "specs",
+      "status": "done"
+    },
+    {
+      "id": "design",
+      "status": "done"
+    },
+    {
+      "id": "tasks",
+      "status": "done"
+    }
+  ]
+}

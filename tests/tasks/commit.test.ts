@@ -1,11 +1,11 @@
-// Covers: REQ-TASK-013
+// Covers: REQ-TASK-013, REQ-TASK-015, REQ-TASK-017, REQ-TASK-016, SCN-TASK-015-1, SCN-TASK-015-2, SCN-TASK-017-1
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import { OPENSPEC_STUB, Project } from "../helpers.ts";
-import { taskSubject } from "../../src/git/commit.ts";
+import { OPENSPEC_STUB, planFiles, Project } from "../helpers.ts";
+import { taskSubject, untrackedLeft } from "../../src/git/commit.ts";
 
 let p: Project | undefined;
 let hooks: string | undefined;
@@ -36,6 +36,7 @@ const LINE = "- [ ] 2.1 Add the a module. It holds one export. [REQ-AAA-001] Ver
 function repo(commit: string | null, opts: { sub?: boolean } = {}): { pr: Project; top: string } {
   const pr = new Project();
   rmSync(pr.path("openspec/changes/001-x"), { recursive: true, force: true });
+  planFiles(pr, "002-t");
   pr.write(TASKS, `# Tasks\n\n## 2. Work\n\n${LINE}- [ ] 2.2 Other. [REQ-AAA-001] Verify: \`test -d src\`\n`);
   if (commit !== null) pr.write("spec-ctx.toml", `[loop]\ncommit = "${commit}"\n`);
   pr.write(".gitignore", ".ctx/index.json\n.ctx/current.json\n");
@@ -195,6 +196,66 @@ describe("commit per task", () => {
     // REQ-TASK-005 a reopen and a close give one modified evidence file and no copy (071/D5)
     const st = git(p.root, "show", "--name-status", "--format=", "HEAD").split("\n").filter((l) => l.includes(".ctx/evidence/"));
     expect(st).toEqual(["M\t.ctx/evidence/002/2.1.json"]);
+  });
+
+  test("SCN-TASK-015-1 a fixture tasks.md is new work and commits, with a diff base", async () => {
+    const { pr } = repo("task");
+    p = pr;
+    await p.run("task", "start", "002/2.1");
+    p.write("src/a.ts", "export const a = 1;\n");
+    p.write("tests/fixtures/x/openspec/changes/c/tasks.md", "# fixture\n");
+    const r = await p.run("task", "done", "002/2.1");
+    expect(r.code, r.err).toBe(0);
+    expect(names(p.root)).toContain("tests/fixtures/x/openspec/changes/c/tasks.md");
+    expect(git(p.root, "status", "--porcelain")).not.toContain("fixtures");
+  });
+
+  test("SCN-TASK-015-2 the own tasks.md of the change commits with the checkbox", async () => {
+    const { pr } = repo("task");
+    p = pr;
+    await p.run("task", "start", "002/2.1");
+    p.write("src/a.ts", "export const a = 1;\n");
+    expect((await p.run("task", "done", "002/2.1")).code).toBe(0);
+    expect(names(p.root)).toContain(TASKS);
+    expect(git(p.root, "show", `HEAD:${TASKS}`)).toContain("- [x] 2.1");
+  });
+
+  test("a task with no task start still commits its named files", async () => {
+    const { pr } = repo("task");
+    p = pr;
+    p.write(TASKS, p.read(TASKS).replace("Add the a module.", "Add `src/a.ts` now."));
+    git(p.root, "commit", "-q", "-am", "name the file");
+    p.write("src/a.ts", "export const a = 1;\n");
+    p.write("src/unnamed.ts", "export const u = 1;\n");
+    const r = await p.run("task", "done", "002/2.1");
+    expect(r.code, r.err).toBe(0);
+    expect(r.err).toContain("no task start");
+    const files = names(p.root);
+    expect(files).toContain("src/a.ts");
+    expect(files).not.toContain("src/unnamed.ts");
+  });
+
+  test("SCN-TASK-017-1 a changed .agents/skills copy joins the commit", async () => {
+    const { pr } = repo("task");
+    p = pr;
+    p.write(".agents/skills/x/SKILL.md", "v1\n");
+    git(p.root, "add", "-A");
+    git(p.root, "commit", "-q", "-m", "skill");
+    await p.run("task", "start", "002/2.1");
+    p.write("src/a.ts", "export const a = 1;\n");
+    p.write(".agents/skills/x/SKILL.md", "v2\n");
+    expect((await p.run("task", "done", "002/2.1")).code).toBe(0);
+    expect(names(p.root)).toContain(".agents/skills/x/SKILL.md");
+  });
+
+  test("untrackedLeft lists untracked files, sorted, with no ignored and no .ctx file", () => {
+    const { pr } = repo("task");
+    p = pr;
+    p.write("src/z.ts", "z\n");
+    p.write("src/b.ts", "b\n");
+    p.write(".ctx/handoff.md", "h\n");
+    p.write(".ctx/index.json", "{}\n");
+    expect(untrackedLeft(p.root)).toEqual(["src/b.ts", "src/z.ts"]);
   });
 
   test("the subject holds the first sentence and 72 characters at most", () => {

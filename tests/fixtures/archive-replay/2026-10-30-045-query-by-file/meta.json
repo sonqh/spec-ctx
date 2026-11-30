@@ -1,0 +1,12 @@
+{
+  "change": "045-query-by-file",
+  "folder": "2026-10-30-045-query-by-file",
+  "commit": "0c18edfeb3c295d2af8cd701e70906adaa66a03f",
+  "caps": [
+    "index",
+    "query"
+  ],
+  "kinds": [
+    "added"
+  ]
+}

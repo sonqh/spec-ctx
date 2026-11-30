@@ -21,7 +21,7 @@ describe("check strict rules", () => {
 
   test("SCN-CHK-002-1 REQ-XX-003 with no Covers test is uncovered", async () => {
     p = new Project();
-    p.append(SPEC, "\n### Requirement: REQ-XX-003 Two letter code\nText.\n\n#### Scenario: SCN-XX-003-1 S\n- a\n");
+    p.append(SPEC, "\n### Requirement: REQ-XX-003 Two letter code\nThe tool SHALL do it.\n\n#### Scenario: SCN-XX-003-1 S\n- **WHEN** a\n- **THEN** b\n");
     p.write("tests/xx.cases.ts", "// SCN-XX-003-1\n");
     const r = await check("--strict");
     expect(r.code).toBe(1);
@@ -32,7 +32,7 @@ describe("check strict rules", () => {
 
   test("SCN-CHK-002-3 a pending removal needs no test", async () => {
     p = new Project();
-    p.append(SPEC, "\n### Requirement: REQ-OLD-001 Old\nText.\n\n#### Scenario: SCN-OLD-001-1 S\n- a\n");
+    p.append(SPEC, "\n### Requirement: REQ-OLD-001 Old\nThe tool SHALL do it.\n\n#### Scenario: SCN-OLD-001-1 S\n- **WHEN** a\n- **THEN** b\n");
     let r = await check("--strict");
     expect(r.out).toContain("uncovered  REQ-OLD-001");
     expect(r.out).toContain("scenario-untested  SCN-OLD-001-1");
@@ -45,7 +45,7 @@ describe("check strict rules", () => {
 
     test("a capability code has 2 to 6 letters", async () => {
     p = new Project();
-    p.append(SPEC, "\n### Requirement: REQ-X-003 One letter\nText.\n\n### Requirement: REQ-ABCDEFG-001 Seven letters\nText.\n");
+    p.append(SPEC, "\n### Requirement: REQ-X-003 One letter\nThe tool SHALL do it.\n\n### Requirement: REQ-ABCDEFG-001 Seven letters\nThe tool SHALL do it.\n");
     const r = await check();
     expect(r.out).toContain("missing-id  REQ-X-003 One letter");
     expect(r.out).toContain("missing-id  REQ-ABCDEFG-001 Seven letters");
@@ -69,7 +69,7 @@ describe("check strict rules", () => {
 
   test("scenario-untested until a test names the scenario", async () => {
     p = new Project();
-    p.append(SPEC, "\n### Requirement: REQ-AAA-003 Plan\nText.\n\n#### Scenario: SCN-AAA-003-1 Plan\n- a\n");
+    p.append(SPEC, "\n### Requirement: REQ-AAA-003 Plan\nThe tool SHALL do it.\n\n#### Scenario: SCN-AAA-003-1 Plan\n- **WHEN** a\n- **THEN** b\n");
     p.write("tests/b.cases.ts", "// " + COVERS + "REQ-AAA-003\n");
     expect((await check()).code).toBe(0);
     expect((await check("--strict")).out).toContain("scenario-untested  SCN-AAA-003-1");

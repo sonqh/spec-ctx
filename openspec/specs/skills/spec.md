@@ -41,7 +41,7 @@ Refs: ADR-006
 - **THEN** `diff -r skills/ .claude/skills/` for every folder under `skills/` is empty
 
 ### Requirement: REQ-SKL-003 Plan and archive steps
-`specctx-run` SHALL take the change name of `plan` from the request in kebab case and read requirements with `specctx bundle` or `specctx query`, never `openspec show`. The plan stop SHALL run the command that `next` prints. `archive` SHALL run the steps of `operations.archive.guidance`, then the `command` field, then the post-archive checks. The skill SHALL name `npx -y @fission-ai/openspec@latest` for an absent `[gate] openspec`.
+`specctx-run` SHALL take the change name of `plan` from the request in kebab case and read requirements with `specctx bundle` or `specctx query`, never `openspec show`. The plan stop SHALL run the command that `next` prints. `archive` SHALL run the steps of `operations.archive.guidance`, then the `command` field, then the post-archive checks. The skill SHALL name no OpenSpec command.
 
 Refs: REQ-SKL-001, REQ-LOOP-005, REQ-LOOP-009
 
@@ -51,7 +51,7 @@ Refs: REQ-SKL-001, REQ-LOOP-005, REQ-LOOP-009
 
 #### Scenario: SCN-SKL-003-2 Archive steps
 - **WHEN** the test reads `skills/specctx-run/SKILL.md`
-- **THEN** it names `operations.archive.guidance`, the `command` field, and `npx -y @fission-ai/openspec@latest`, and it does not name `openspec-archive-change`
+- **THEN** it names `operations.archive.guidance`, the `command` field, and `specctx archive`, and it does not name `openspec-archive-change` or `fission-ai`
 
 ### Requirement: REQ-SKL-004 Gate at the plan step and the archive approval
 The `plan` step of `specctx-run` SHALL run `specctx gate --strict` before the plan stop. The skill SHALL name `specctx id new --count <n>` for several IDs of one kind. The `archive` step SHALL run `specctx handoff ask --change <c> "archive <c>?"` when `human` is true, and SHALL run the archive steps when `human` is false after an approval. The skill SHALL stay under 60 lines and pass both linters.
@@ -67,7 +67,7 @@ Refs: REQ-SKL-001, REQ-SKL-003, REQ-LOOP-007
 - **THEN** the `archive` bullet names `specctx handoff ask --change <c> "archive <c>?"` and the case after the approval, and the `repair` bullet runs the command in the `command` field
 
 ### Requirement: REQ-SKL-005 Overrides and the stale route
-`specctx-run` SHALL say that it overrides two steps of the upstream `openspec-propose` skill. It reads specs with `specctx bundle` or `specctx query` instead of `openspec show`, and it never runs the closing `/opsx:apply`. The `gate` bullet SHALL route a stale-evidence finding to step 1, where `next` returns `repair`. The packaged copy of the skill SHALL equal `skills/specctx-run/SKILL.md`.
+`specctx-run` SHALL say that it overrides the upstream `openspec-propose` skill. Its `plan` bullet holds the planning steps. It reads specs with `specctx bundle` or `specctx query` instead of `openspec show`, and it never runs the closing `/opsx:apply`. The `gate` bullet SHALL route a stale-evidence finding to step 1, where `next` returns `repair`. The packaged copy of the skill SHALL equal `skills/specctx-run/SKILL.md`.
 
 Refs: REQ-SKL-001, REQ-SKL-002, REQ-SKL-003, REQ-LOOP-008
 
@@ -108,3 +108,16 @@ Refs: ADR-012, REQ-LOOP-020
 #### Scenario: SCN-SKL-007-1 Skill text
 - **WHEN** a test reads `skills/specctx-run/SKILL.md`
 - **THEN** the plan step names `commit plan <c>`, the archive step names `commit archive <c>`, and the text holds no `git commit`
+
+### Requirement: REQ-SKL-008 Native planning steps
+The `plan` bullet and a `Planning artifacts` section of `specctx-run` SHALL give the planning steps and the section skeleton of `proposal.md`, `specs/<capability>/spec.md`, `design.md`, and `tasks.md`. They SHALL name no `openspec` command, so planning needs no OpenSpec CLI.
+
+Refs: REQ-SKL-003, REQ-SKL-005, REQ-LOOP-024
+
+#### Scenario: SCN-SKL-008-1 Plan text
+- **WHEN** a test reads the `plan` bullet and the `Planning artifacts` section of `skills/specctx-run/SKILL.md`
+- **THEN** they name `new change`, `specctx context`, `proposal.md`, `specs/<capability>/spec.md`, `design.md`, and `tasks.md`, and name no `openspec` command
+
+#### Scenario: SCN-SKL-008-2 Copies
+- **WHEN** a test reads `.claude/skills/specctx-run/SKILL.md` and `.agents/skills/specctx-run/SKILL.md`
+- **THEN** both equal `skills/specctx-run/SKILL.md`

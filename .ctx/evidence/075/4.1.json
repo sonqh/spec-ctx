@@ -1,0 +1,37 @@
+{
+  "at": "2026-11-30T03:00:33.023Z",
+  "diff": [
+    ".agents/skills/specctx-run/SKILL.md",
+    "skills/specctx-run/SKILL.md",
+    "src/assets.generated.ts",
+    "tests/skills/plan-native.test.ts"
+  ],
+  "files": {
+    ".agents/skills/specctx-run/SKILL.md": "67dc29600bc2ce36f24408b65f8a3c4779481a4b479bc06e01f21beabbda773c",
+    "skills/specctx-run/SKILL.md": "67dc29600bc2ce36f24408b65f8a3c4779481a4b479bc06e01f21beabbda773c",
+    "src/assets.generated.ts": "50a94f7c89a2eeec646d6caf75b132334d02515344e7f6d13de3c0f818865c97",
+    "tests/init/skills-refresh.test.ts": "3ad4e0335334b10d1de40fdef783bdeab15f196f640ae2caf339ad4c9cf69b78",
+    "tests/skills/lint.test.ts": "bbce48dd961438c889bb53456159c6406da827b15356051fb2c2a539661da6c9",
+    "tests/skills/plan-native.test.ts": "402c2dbb55f48f31a3d8430527ac64c7845d5c51ece9eb5721b063c5764befee"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T03:00:25.809Z",
+      "reason": "stale evidence: skills/specctx-run/SKILL.md"
+    }
+  ],
+  "reqs": [
+    "REQ-SKL-008",
+    "REQ-SKL-005",
+    "REQ-SKL-003"
+  ],
+  "task": "075/4.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && node dist/cli.js lint tells --baseline 0 skills/specctx-run/SKILL.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation skills/specctx-run/SKILL.md && bun test tests/skills tests/init && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 62 pass\n 0 fail\n 439 expect() calls\nRan 62 tests across 11 files. [824.00ms]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "4bc9554a73e95e16523116376e4cc6f03735cd512e3ac697f0dec39642c582aa"
+  }
+}

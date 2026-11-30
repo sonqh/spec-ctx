@@ -1,0 +1,13 @@
+{
+  "change": "038-pre-archive-checks",
+  "folder": "2026-10-30-038-pre-archive-checks",
+  "commit": "4654f28ebce7e8c431065de33fd57b22cbf7cfad",
+  "caps": [
+    "check",
+    "distribution",
+    "id-allocation"
+  ],
+  "kinds": [
+    "added"
+  ]
+}

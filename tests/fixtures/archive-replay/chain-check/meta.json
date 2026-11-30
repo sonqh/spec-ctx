@@ -1,0 +1,22 @@
+{
+  "chain": true,
+  "cap": "check",
+  "commit": "7a52193a27231f6483a88a9c02b0d3fa48eb2087",
+  "steps": [
+    "2026-10-24-001-engine-port",
+    "2026-10-24-002-ids-and-tasks",
+    "2026-10-24-004-adopt-existing",
+    "2026-10-25-008-first-run-ux",
+    "2026-10-26-003-distribution",
+    "2026-10-27-015-adopt-day-one",
+    "2026-10-28-021-retitle-needs-renamed",
+    "2026-10-30-028-weak-verify",
+    "2026-10-30-031-archive-stop"
+  ],
+  "kinds": [
+    "added",
+    "modified",
+    "newcap",
+    "renamed"
+  ]
+}

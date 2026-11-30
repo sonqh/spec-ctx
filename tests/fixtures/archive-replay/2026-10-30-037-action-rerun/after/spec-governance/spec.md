@@ -1,0 +1,136 @@
+# spec-governance Specification
+
+## Purpose
+Rules this repository holds itself to. The same rules ship to users through the schema bundle in change 003.
+
+## Requirements
+
+### Requirement: REQ-GOV-001 ID on every artifact
+Every requirement, scenario, task, and design decision in this repo SHALL carry an ID per ADR-002. Every code file that implements a requirement SHALL carry its tag. Every test that covers one SHALL carry `Covers:`.
+
+Refs: ADR-002
+
+#### Scenario: SCN-GOV-001-1 Check passes
+- **WHEN** `specctx check --strict` runs on this repository before archive
+- **THEN** it prints `0 findings`
+
+### Requirement: REQ-GOV-002 IDs never reused
+A removed ID SHALL be added to `decisions/retired-ids.md` with date and reason. `check` SHALL report `reused-id` when a retired ID appears as a canonical entry.
+
+#### Scenario: SCN-GOV-002-1 Retired ID reappears
+- **WHEN** `retired-ids.md` lists `REQ-QRY-009` and a spec defines it
+- **THEN** `check` exits 1 with `reused-id REQ-QRY-009`
+
+### Requirement: REQ-GOV-003 Writing style and gates
+Every markdown file SHALL pass `specctx lint tells --baseline 0` and `specctx lint ste --baseline 0 --disable synonym-rotation`. The pre-commit hook and CI SHALL run both through `specctx gate`, `specctx check --strict`, and `openspec validate --all --strict`.
+
+Refs: ADR-005
+
+#### Scenario: SCN-GOV-003-1 CI gate
+- **WHEN** a push adds a markdown file with a semicolon
+- **THEN** the `specs` CI job fails
+
+### Requirement: REQ-GOV-006 README order
+`README.md` SHALL open with the title, a tagline of at most 25 words that names IDs, and an audience line. Then, in order: `## What OpenSpec is`, one paragraph. `## The problem`. `## What spec-ctx adds`, a table whose last row is the Verify gate. `## See it work`, six `### <n>.` sub headings, each with an SVG clip between two short paragraphs. `## Quickstart`. `## How it finds the context` with a Mermaid graph. `## The life cycle for agents`. No metric before `## Measured`.
+
+Refs: REQ-GOV-003
+
+#### Scenario: SCN-GOV-006-1 First screen
+- **WHEN** a reader opens `README.md`
+- **THEN** line 3 has at most 25 words and contains `IDs`, and the headers `## What OpenSpec is`, `## The problem`, `## What spec-ctx adds`, `## See it work`, `## Quickstart`, `## How it finds the context`, `## The life cycle for agents` appear in that order
+
+#### Scenario: SCN-GOV-006-2 Maintainer content moved
+- **WHEN** `grep -c "^## Develop" README.md` runs
+- **THEN** it prints 0 and `docs/CONTRIBUTING.md` has that section
+
+#### Scenario: SCN-GOV-006-3 Current ratio
+- **WHEN** the test reads `## Measured` and lists `docs/metrics/`
+- **THEN** the section cites the newest metrics file by name, and no line before `## Measured` matches `docs/metrics/`
+
+#### Scenario: SCN-GOV-006-4 Graph and life cycle
+- **WHEN** the test reads the two sections after the quickstart
+- **THEN** the first holds a fenced `mermaid` block that names `REQ-UA-004` and `Covers`, and the second names `specctx-bootstrap`, `specctx-next`, `specctx-done`, and `handoff write`
+
+#### Scenario: SCN-GOV-006-5 Six clips
+- **WHEN** the test reads `## See it work`
+- **THEN** it holds `### 1.` to `### 6.` in order, each followed within 4 lines by an image link to `docs/demo/clips/<n>-*.svg`
+
+### Requirement: REQ-GOV-004 Local gate before push
+`.githooks/pre-push` SHALL run `scripts/ci-local.sh`, which runs the same steps as the CI workflow: `specctx gate --strict`, `bun run typecheck`, `bun run test`, `bun run test:node`, and the help text lint. A failing step SHALL block the push. `SPECCTX_SKIP_PUSH_GATE=1` SHALL skip the hook and print `push gate skipped` so the skip is visible in the terminal. `CLAUDE.md` SHALL state the rule: run `bun run ci:local` before every push.
+
+Refs: REQ-GOV-003, REQ-CLI-004
+
+#### Scenario: SCN-GOV-004-1 Blocked push
+- **WHEN** a test fails and `git push` runs with the hook enabled
+- **THEN** the push is rejected and the output names the failing step
+
+#### Scenario: SCN-GOV-004-2 Same steps as CI
+- **WHEN** `scripts/ci-local.sh` and `.github/workflows/ci.yml` are compared
+- **THEN** every `run:` command of the `code` and `specs` jobs appears in the script
+
+### Requirement: REQ-GOV-005 CI runs once per push
+The CI workflow SHALL run on `push` to `main` and on `pull_request` only. It SHALL set `concurrency` with `cancel-in-progress: true` keyed by ref, so a new push cancels the run of the previous one. The `code` job SHALL run only when `src/**`, `tests/**`, `package.json`, or `bun.lock` changed.
+
+#### Scenario: SCN-GOV-005-1 Docs only push
+- **WHEN** a push changes only `docs/*.md`
+- **THEN** the `specs` job runs and the `code` job is skipped
+
+#### Scenario: SCN-GOV-005-2 Two pushes in a row
+- **WHEN** a second push lands while the first run is in progress
+- **THEN** the first run is cancelled
+
+### Requirement: REQ-GOV-007 A version bump is a release
+`version` in `package.json` SHALL change only in a commit whose subject starts with `release:`. The pre-commit hook SHALL reject any other staged change to that field with the message `package.json version changed. A version bump publishes to npm. Use a commit subject that starts with "release:".` `CLAUDE.md` SHALL state the rule.
+
+Refs: REQ-DIST-004, REQ-GOV-003
+
+#### Scenario: SCN-GOV-007-1 Bump without the subject
+- **WHEN** a commit changes `version` in `package.json` and its subject is `fix typo`
+- **THEN** the pre-commit hook exits 1 with the message above
+
+#### Scenario: SCN-GOV-007-2 Bump with the subject
+- **WHEN** a commit changes `version` and its subject is `release: 0.1.1`
+- **THEN** the pre-commit hook passes
+
+#### Scenario: SCN-GOV-007-3 Other package.json edits
+- **WHEN** a commit changes a script in `package.json` and not `version`
+- **THEN** the pre-commit hook passes
+
+### Requirement: REQ-GOV-008 Demo story
+The demo SHALL be six clips under `docs/demo/clips/`, one command each, in order on one project before adopt: `adopt --dry-run` then `adopt`. `status`. `task next`. `task start` with its footer. A failing `task done`, the edit, and a passing `task done`. `handoff write` and the handoff head. No caption inside a clip. Each clip under 7 seconds. The SVGs under 400 kB in all. `loop.txt` holds the six transcripts, one heading line per step.
+
+Refs: REQ-GOV-003, REQ-TASK-002, REQ-TASK-003, REQ-CLI-008
+
+#### Scenario: SCN-GOV-008-1 Transcript has the story
+- **WHEN** the test reads `docs/demo/loop.txt`
+- **THEN** it has the lines `# 1.` to `# 6.` in order, `-> ### Requirement: REQ-`, `-- bundle `, `The task stays open.`, `done add-mfa/1.3`, and `$ specctx handoff write`, and no line starts with `$ specctx stats`
+
+#### Scenario: SCN-GOV-008-2 Size
+- **WHEN** the test stats the six SVG files and reads each cast duration
+- **THEN** the sizes sum to under 400 kB and every duration is under 7 seconds
+
+#### Scenario: SCN-GOV-008-3 Numbers match the text
+- **WHEN** the test reads the `-- bundle` line of `loop.txt` and the step 4 text of the README
+- **THEN** the character count and the percent in the README equal the ones in the footer
+
+### Requirement: REQ-GOV-009 Archive guidance of this repository
+`openspec/config.yaml` of this repository SHALL list under `operations.archive.guidance` every pre-archive step. The steps are `node dist/cli.js stats --write`, the README `## Measured` total row from the newest `docs/metrics/` file, the README `Archived:` line, the change in `## Unreleased` of `CHANGELOG.md`, `docs/verification/<NNN>.md`, and `bun run ci:local`. The rebuild line SHALL name `node dist/cli.js build`. The existing guidance lines SHALL stay.
+
+Refs: REQ-SKL-003, REQ-GOV-004
+
+#### Scenario: SCN-GOV-009-1 Guidance names every step
+- **WHEN** the test reads `operations.archive.guidance` in `openspec/config.yaml`
+- **THEN** it finds each of the six steps, and it finds the lines that name `check --strict`, `Rebuild the index`, and `openspec validate --all --strict`. The `Rebuild the index` line names `node dist/cli.js build`
+
+### Requirement: REQ-GOV-010 CI rerun job
+`.github/workflows/ci.yml` SHALL have a job `rerun` that runs on `pull_request` only, with `permissions: contents: read`. It SHALL check out with `fetch-depth: 0`, install and build, then run the local action with `rerun: true`, `base: origin/${{ github.base_ref }}`, and `specctx: node dist/cli.js`.
+
+Refs: REQ-DIST-010, REQ-GOV-005
+
+#### Scenario: SCN-GOV-010-1 Job shape
+- **WHEN** a reader opens the `rerun` job of `ci.yml`
+- **THEN** it has the `pull_request` guard, `contents: read`, `fetch-depth: 0`, and a `uses: ./` step with the three inputs
+
+#### Scenario: SCN-GOV-010-2 Push to main
+- **WHEN** a push lands on `main`
+- **THEN** the `rerun` job does not run

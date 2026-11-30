@@ -1,0 +1,12 @@
+{
+  "change": "052-check-deferred",
+  "folder": "2026-11-03-052-check-deferred",
+  "commit": "9aae05a7c470b1527a8a1407eb3a0a35274fca1c",
+  "caps": [
+    "check"
+  ],
+  "kinds": [
+    "added",
+    "modified"
+  ]
+}

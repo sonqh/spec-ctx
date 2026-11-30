@@ -1,22 +1,22 @@
 # Handoff
 change: none
 current: none
-base: 2026-11-29T13:37:59.072Z
+base: 2026-11-30T10:35:03.986Z
 as_of: none
 done:
 reopened:
 open_questions:
 resolved:
-- Q118 archive 068-impact? (task 068-impact, 2026-11-07) answer: Architect archive review applied: namesMissingPath skips globs, redirects, regexes, jq paths and trailing dots; verifyFiles unchanged. Measure redone: 43 default-plan commands exit 0, p95 60 ms. Gate, parity, ci:local pass.
-- Q119 plan ready for 069-issue-fixes. Approve to start the tasks? (task 069-issue-fixes, 2026-11-29) answer: approved by the owner in session, 2026-11-29
-- Q120 archive 069-issue-fixes? (task 069-issue-fixes, 2026-11-29) answer: approved by the owner in session, 2026-11-29
-- Q121 archive 069-issue-fixes? (task 069-issue-fixes, 2026-11-29) answer: approved by the owner in session, 2026-11-29
-- Q122 plan ready for 070-commit-per-task. Approve to start the tasks? (task 070-commit-per-task, 2026-11-29) answer: approved by the owner in session, 2026-11-29
-- Q123 archive 070-commit-per-task? (task 070-commit-per-task, 2026-11-29) answer: approved by the owner in session, 2026-11-29
-- Q124 plan ready for 071-one-evidence-file. Approve to start the tasks? (task 071-one-evidence-file, 2026-11-29) answer: approved by the owner in session, 2026-11-29
-- Q125 archive 071-one-evidence-file? (task 071-one-evidence-file, 2026-11-29) answer: approved by the owner in session, 2026-11-29
-- Q126 plan ready for 072-verify-oracle. Approve to start the tasks? (task 072-verify-oracle, 2026-11-29) answer: Approve, start tasks
-- Q127 archive 072-verify-oracle? (task 072-verify-oracle, 2026-11-29) answer: Approve archive
-- and 117 more in .ctx/questions.json
+- Q139 archive 075-native-planning? (task 075-native-planning, 2026-11-30) answer: PM and architect PASS; apply 4 small fixes before archive
+- Q140 archive 075-native-planning? (task 075-native-planning, 2026-11-30) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS, review fixes applied and checked, ci:local 14/14
+- Q141 plan ready for 076-no-openspec-cli. Approve to start the tasks? (task 076-no-openspec-cli, 2026-11-30) answer: round 1: architect FAIL (SCH-005/006 deltas, whole-ID match, shim isolation, recorder exemption, split 2.1), PM PASS with cuts
+- Q142 plan ready for 076-no-openspec-cli. Approve to start the tasks? (task 076-no-openspec-cli, 2026-11-30) answer: round 2: PM PASS, architect FAIL on REQ-CHK-021 safety
+- Q143 plan ready for 076-no-openspec-cli. Approve to start the tasks? (task 076-no-openspec-cli, 2026-11-30) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS round 2, architect PASS round 3 with two wording edits applied before build, gate --strict exit 0
+- Q144 archive 076-no-openspec-cli? (task 076-no-openspec-cli, 2026-11-30) answer: PM and architect PASS with fixes: shim setup wipes markers, README new change step, ci:local on HEAD
+- Q145 archive 076-no-openspec-cli? (task 076-no-openspec-cli, 2026-11-30) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS, review fixes applied and checked, ci:local 16/16 on HEAD with 0 OpenSpec calls
+- Q146 plan ready for 077-task-commit-new-files. Approve to start the tasks? (task 077-task-commit-new-files, 2026-11-30) answer: approved by the lead under the owner's delegation: PM PASS with cuts, architect PASS with changes, changes applied before build
+- Q147 archive 077-task-commit-new-files? (task 077-task-commit-new-files, 2026-11-30) answer: architect FAIL: the printed fix (run task done again) hits 'task is done'; PM PASS
+- Q148 archive 077-task-commit-new-files? (task 077-task-commit-new-files, 2026-11-30) answer: approved by the lead under the owner's delegation: PM PASS, architect PASS round 2, ci:local 16/16
+- and 138 more in .ctx/questions.json
 next: no open task
 evidence: 0 task(s), 0 command, 0 manual

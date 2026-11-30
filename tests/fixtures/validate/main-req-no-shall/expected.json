@@ -1,0 +1,38 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "exit": 1,
+  "items": [
+    {
+      "id": "alpha",
+      "type": "spec",
+      "valid": false,
+      "issues": [
+        {
+          "level": "WARNING",
+          "path": "requirements[0]",
+          "message": "Requirement \"REQ-VAL-001 Alpha rule\" should contain SHALL or MUST (RFC 2119 best practice for English specs)"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "totals": {
+      "items": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "byType": {
+      "change": {
+        "items": 0,
+        "passed": 0,
+        "failed": 0
+      },
+      "spec": {
+        "items": 1,
+        "passed": 0,
+        "failed": 1
+      }
+    }
+  },
+  "version": "1.0"
+}

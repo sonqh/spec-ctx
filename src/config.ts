@@ -16,7 +16,7 @@ export interface Config {
   ids: { caps: string[]; task_pattern: string; paths: Record<string, string>; brackets: boolean };
   bundle: { budget: number; depth: number };
   verify: { timeout_s: number };
-  gate: { markdown: string[]; openspec: string; base: string };
+  gate: { markdown: string[]; base: string; /** REQ-DIST-020 true when spec-ctx.toml still holds the key [gate] openspec. It has no effect. */ legacyOpenspec: boolean };
   /** REQ-LOOP-003 the Verify failure cap and the archive stop (024/D6, ADR-006 item 4). */
   /** REQ-LOOP-020 `commit` opts in to one git commit per task (ADR-012). */
   loop: { max_attempts: number; archive: "ask" | "auto"; commit: "off" | "task" };
@@ -24,8 +24,6 @@ export interface Config {
   cli: { run: string };
 }
 
-/** REQ-DIST-002 the command that gate runs for openspec validate (018/D1). */
-export const DEFAULT_OPENSPEC = "npx -y @fission-ai/openspec@latest";
 
 export const CONFIG_FILE = "spec-ctx.toml";
 
@@ -43,7 +41,7 @@ export function defaults(): Config {
     bundle: { budget: 8000, depth: 1 },
     verify: { timeout_s: 600 },
     // REQ-DIST-002 the gate lints nothing unless the project opts in (022/D1, ADR-006 item 9)
-    gate: { markdown: [], openspec: DEFAULT_OPENSPEC, base: "origin/main" },
+    gate: { markdown: [], base: "origin/main", legacyOpenspec: false },
     loop: { max_attempts: 3, archive: "ask", commit: "off" },
     cli: { run: "specctx" },
   };
@@ -113,11 +111,8 @@ export function loadConfig(root: string): Config {
   // REQ-DIST-002 the globs that gate lints
   const gate = sec("gate");
   if ("markdown" in gate) cfg.gate.markdown = strList(gate.markdown, "gate.markdown");
-  // REQ-DIST-002 the OpenSpec command. An empty string would run " validate", so it is an error too (018/D1).
-  if ("openspec" in gate) {
-    if (typeof gate.openspec !== "string" || !gate.openspec.trim()) throw new ConfigError(`${CONFIG_FILE}: gate.openspec must be a string that is not empty.`);
-    cfg.gate.openspec = gate.openspec;
-  }
+  // REQ-DIST-020 the key [gate] openspec loads with any value and has no effect. gate prints a note.
+  if ("openspec" in gate) cfg.gate.legacyOpenspec = true;
   // REQ-ADOPT-008 the ref whose merge base with HEAD holds the baseline that gate compares with (020/D5)
   if ("base" in gate) {
     if (typeof gate.base !== "string" || !gate.base.trim()) throw new ConfigError(`${CONFIG_FILE}: gate.base must be a string that is not empty.`);
@@ -191,9 +186,6 @@ timeout_s = 600
 # Markdown globs that gate lints with the tells and STE linters. Empty means no lint.
 # To turn it on, set markdown = ["openspec/**/*.md", "decisions/*.md", "docs/**/*.md", "*.md"]. The spec-ctx repository opts in.
 markdown = []
-# The command that gate runs for openspec validate. Set it to "openspec" for a global install or a fork,
-# or pin a version. The env var SPECCTX_OPENSPEC overrides it for one run.
-openspec = "npx -y @fission-ai/openspec@latest"
 # The ref whose merge base with HEAD holds the baseline that gate compares with. New entries fail the gate.
 base = "origin/main"
 

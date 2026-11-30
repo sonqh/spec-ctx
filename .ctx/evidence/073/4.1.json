@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-29T16:19:01.031Z",
+  "bundle_chars": 8134,
+  "diff": [
+    "docs/verification/073.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "d207412c10adcc2f0fbc0f17588bf8cd958d482e84591d7b8731cf0fce002c61",
+    "docs/reference.md": "5c68b7bf2b9c48a6254ef4a10be9416ec20e0a2c1108e14fab8f25b3e0851016",
+    "docs/verification/073.md": "8bf5d9d61fe71eb2f1a7bd26e8c4bdf9c75dc265cbd55c3d9d70e79e5d5311d3"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-29T16:16:10.878Z",
+      "reason": "architect fixes: placeholder via validator, baseline key with path, one validator pass"
+    }
+  ],
+  "reqs": [
+    "REQ-CHK-018",
+    "REQ-CHK-011",
+    "REQ-CLI-004"
+  ],
+  "started_at": "2026-11-29T16:18:58.126Z",
+  "task": "073/4.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/073.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation CHANGELOG.md docs/reference.md docs/verification/073.md",
+    "exit": 0,
+    "stderr_tail": "",
+    "stdout_sha256": "48110e49f3104685bb629a52dec20b288cd9c5610b7acf3b66a3d73a5f9316f3"
+  }
+}

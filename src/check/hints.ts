@@ -33,6 +33,8 @@ export const RULES: Record<string, { level: "hard" | "advisory"; hint: string }>
   "delta-without-purpose": { level: "hard", hint: "Add a ## Purpose section with one sentence before ## ADDED Requirements in the delta. Archive copies it into the new main spec." },
   // REQ-CHK-012 the limit of strict validate after archive (069/D6)
   "spec-length": { level: "hard", hint: "Move detail from the requirement text into its scenarios. The text after the header, Refs line included, must be at most 500 characters." },
+  // REQ-CHK-018 the detail names the fault. The rules follow the validate rules of OpenSpec 2.2.0 (073/D5).
+  "invalid-spec": { level: "hard", hint: "Edit the file as the detail says. The rule follows the validate rules of OpenSpec 2.2.0." },
   "placeholder-purpose": { level: "advisory", hint: "Replace the placeholder under ## Purpose in the main spec with one sentence." },
   "manual-evidence": { level: "advisory", hint: "Give the task a Verify command and run {run} task done again." },
   // REQ-CHK-001 the hint is the block to paste. The finding line carries the ID and both titles (021/D3).

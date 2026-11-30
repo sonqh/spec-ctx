@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-30T08:02:05.111Z",
+  "diff": [],
+  "files": {},
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T07:59:39.121Z",
+      "reason": "ci:local evidence on HEAD after all edits"
+    }
+  ],
+  "reqs": [
+    "REQ-GOV-015"
+  ],
+  "task": "076/6.3",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run ci:local",
+    "exit": 0,
+    "stderr_tail": "$ bash scripts/ci-local.sh",
+    "stdout_sha256": "4bcb906326ce94eeb1c4440a26faa7e8c5ae00080bd6933b77f1956f9466faa8"
+  }
+}

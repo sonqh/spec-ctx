@@ -1,0 +1,14 @@
+{
+  "change": "037-action-rerun",
+  "folder": "2026-10-30-037-action-rerun",
+  "commit": "0934b1a60a4a8c4882f1d12b93a9bb192e16c33e",
+  "caps": [
+    "distribution",
+    "spec-governance",
+    "verify-runner"
+  ],
+  "kinds": [
+    "added",
+    "modified"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "exit": 1,
+  "items": [
+    {
+      "id": "alpha",
+      "type": "spec",
+      "valid": false,
+      "issues": [
+        {
+          "level": "WARNING",
+          "path": "requirements[0].scenarios",
+          "message": "Requirement \"REQ-VAL-001 Alpha rule\": scenario \"Alpha works\" is missing a WHEN/GIVEN step and a THEN step. A scenario needs a trigger and an outcome, e.g. \"- **WHEN** an invoice is voided\" and \"- **THEN** a credit note is issued\"."
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "totals": {
+      "items": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "byType": {
+      "change": {
+        "items": 0,
+        "passed": 0,
+        "failed": 0
+      },
+      "spec": {
+        "items": 1,
+        "passed": 0,
+        "failed": 1
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-30T10:35:03.986Z",
+  "bundle_chars": 6910,
+  "diff": [],
+  "files": {
+    "CHANGELOG.md": "47e9f14de56be686a3d7085fe982b3fbc07f1ef73704acc354b82ecafdb3b9e3",
+    "docs/reference.md": "ad7ec6e9f81df237a5aa426fd0afd949fd64167330c84678ad13a75dae0b2699",
+    "docs/verification/077.md": "d351b6733a7e497b45192a19405c718e5cbf3f654536d95bbf2409044da9421d",
+    "tests/tasks/commit-left.test.ts": "eb4ef52ff5c452af033194511be7d0b1500694659ca597a8123a92bf3a8141cc",
+    "tests/tasks/commit.test.ts": "d14bbe5dd7a215d6b781caa41d694a912746892142d128c1468e60a153bbd384"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T10:27:55.893Z",
+      "reason": "Verify names no test of a cited REQ"
+    },
+    {
+      "at": "2026-11-30T10:32:30.427Z",
+      "reason": "warning named task done again, a ticked task refuses it"
+    }
+  ],
+  "reqs": [
+    "REQ-TASK-015",
+    "REQ-TASK-016"
+  ],
+  "started_at": "2026-11-30T10:34:51.018Z",
+  "task": "077/4.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 docs/reference.md docs/verification/077.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md docs/verification/077.md && bun test tests/gov tests/tasks/commit-left.test.ts tests/tasks/commit.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 66 pass\n 0 fail\n 389 expect() calls\nRan 66 tests across 16 files. [12.45s]",
+    "stdout_sha256": "8386899d85b32bdf4fd28446d2889b4983e175f7c4dd01b1e84a89fde204df43"
+  }
+}

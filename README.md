@@ -6,7 +6,7 @@ For teams that run Claude Code, Codex, or Cursor on an OpenSpec project.
 
 ## What OpenSpec is
 
-[OpenSpec](https://github.com/Fission-AI/OpenSpec) is a folder named `openspec/` in your repo. It holds specs, the rules your software must follow, and changes. A change holds a proposal, a design, and a task list. A coding agent reads them and works down the list.
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) is a folder named `openspec/` in your repo. It holds specs, the rules your software must follow, and changes. A change holds a proposal, a design, and a task list. A coding agent reads them and works down the list. spec-ctx keeps this layout and needs no OpenSpec program. It validates, plans, and archives on its own.
 
 ## The problem
 
@@ -150,10 +150,11 @@ The transcript of all six clips is in `docs/demo/loop.txt`. `bash docs/demo/reco
 
 ## Quickstart
 
-spec-ctx needs Node 22. Run it in a project after `openspec init`.
+spec-ctx needs Node 22. Run it in any project. `specctx init` makes the `openspec/` layout that is missing.
 
 ```bash
 npx -y spec-ctx init --all              # config, ID templates, rules, and the agent skill
+npx -y spec-ctx new change <name>       # a new change folder. The specctx-run skill plans it
 npx -y spec-ctx adopt                   # only when your specs have no IDs yet
 npx -y spec-ctx task next               # the next task and the command that proves it
 npx -y spec-ctx task start <task>       # only the spec that this task needs
@@ -165,7 +166,7 @@ npx -y spec-ctx task done <task>        # runs that command. A pass ticks the bo
 - [`docs/getting-started.md`](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md) walks the fresh path with real output.
 - [`docs/reference.md`](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md) holds the install options, the path for an existing project, every command, and the config file.
 
-## Try it on your own OpenSpec repo
+## Try it on your own repo
 
 ```bash
 npx -y spec-ctx init --all              # config, ID templates, rules, and the agent skill
@@ -220,7 +221,7 @@ It stops for a human at the plan and before archive. A Verify command that fails
     strict: true
 ```
 
-The action runs `specctx gate`: `check --strict`, both markdown linters, `openspec validate --all --strict`, and the length check. With `rerun: true` it runs the Verify command of each task that the pull request closed. The reference has the full workflow.
+The action runs `specctx gate`: `check --strict`, both markdown linters, the native validate, and the length check. With `rerun: true` it runs the Verify command of each task that the pull request closed. The reference has the full workflow.
 
 A Verify command is code from the pull request. The boundary:
 
@@ -231,23 +232,23 @@ A Verify command is code from the pull request. The boundary:
 - For fork pull requests, turn on the repository setting that asks for approval before a workflow runs.
 - Check out with `fetch-depth: 0`. The merge base needs full history.
 
-Tests and offline machines set `SPECCTX_OPENSPEC` to the command that runs OpenSpec.
+`SPECCTX_OPENSPEC` and `[gate] openspec` have no effect since 0.7. spec-ctx starts no OpenSpec program, so an offline machine needs nothing. A config that still holds the key loads, and `gate` prints one note on stderr.
 
 ## Status
 
 - Published: `spec-ctx@0.6.0` on npm, with binaries on the GitHub release. See `CHANGELOG.md` for each release.
-- Archived: 001 to 025, 027 to 034, and 036 to 072. No change is open.
+- Archived: 001 to 025, 027 to 034, and 036 to 077. No change is open.
 - Upstream: the ID scheme has a proposal in [OpenSpec#1967](https://github.com/Fission-AI/OpenSpec/issues/1967#issuecomment-6414314730). The schema bundle is in the community table of [OpenSpec#2157](https://github.com/Fission-AI/OpenSpec/issues/2157).
 
 ## Measured
 
 `specctx stats --write` measures this repository after each change.
 
-The newest file is `docs/metrics/2026-11-29.md`. Its total row:
+The newest file is `docs/metrics/2026-11-30.md`. Its total row:
 
 | change | context_ratio | evidence_ratio | stale_catches | cycle_time_median_s | debt |
 | --- | --- | --- | --- | --- | --- |
-| total | 0.0134 (n=190) | 0.95 (326/342) | 99 (of 186 reopens) | 50 (n=190) | 0 (0 baselined + 0 new) |
+| total | 0.0122 (n=213) | 0.96 (368/384) | 106 (of 220 reopens) | 48 (n=213) | 0 (0 baselined + 0 new) |
 
 - `context_ratio`: the size of one task bundle divided by the size of all spec text. Lower is better. Change 047 on 2026-10-30 made the bundle hold more, so older values do not compare.
 - `evidence_ratio`: done tasks with a passed Verify command, divided by all done tasks. Higher is better.

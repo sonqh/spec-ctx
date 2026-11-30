@@ -1,0 +1,17 @@
+{
+  "chain": true,
+  "cap": "skills",
+  "commit": "7a52193a27231f6483a88a9c02b0d3fa48eb2087",
+  "steps": [
+    "2026-10-26-003-distribution",
+    "2026-10-28-025-run-skill",
+    "2026-10-30-029-loop-friction",
+    "2026-10-30-031-archive-stop"
+  ],
+  "kinds": [
+    "added",
+    "modified",
+    "newcap",
+    "renamed"
+  ]
+}

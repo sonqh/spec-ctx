@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-30T02:54:21.567Z",
+  "bundle_chars": 8074,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/reference.md",
+    "docs/verification/075.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "c956038e65038deb315f6e7730dcba3cd2de034cbcb720a520893386a32c6c8c",
+    "docs/reference.md": "4e2c05fb49951e48c711bd221d3b01a19fbdfbf9ad2c946a9b112c430ab7f7be",
+    "docs/verification/074.md": "29229486db959086cda774817c6040440f715f62898360ccffc38bde4e945ab3",
+    "docs/verification/075.md": "baecb73a4d16e290c110553d522db8f39b34d541e0b899f5e8c9f34bebe6c080"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CLI-017",
+    "REQ-LOOP-023"
+  ],
+  "started_at": "2026-11-30T02:53:49.614Z",
+  "task": "075/4.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && node dist/cli.js lint tells --baseline 0 docs/reference.md CHANGELOG.md docs/verification/075.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md CHANGELOG.md docs/verification/075.md && grep -q \"075\" CHANGELOG.md && grep -q \"new change\" docs/reference.md && grep -q \"^## Unreleased\" CHANGELOG.md",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs",
+    "stdout_sha256": "9e5ae5d4eb1bf3aead280fc5142a8252726d50be252164f61c1d7fb6d47e8794"
+  }
+}

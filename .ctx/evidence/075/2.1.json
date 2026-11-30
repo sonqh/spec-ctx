@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-30T02:59:30.757Z",
+  "diff": [],
+  "files": {
+    "src/planning/state.ts": "1b8ab67dd3106c23d9e54b8dcdf25be7136967d3653815f3b997a829f5513770",
+    "src/validate/change.ts": "441177aebeef6bfb0f88ddd9edcf4041f4386b06e5bba13211ca92407f8113c3",
+    "tests/planning/golden.ts": "7f51bb2b8c947ba0826f4e71ec1419228b1c8d9ad2e64cbfe1748b6170a57a25",
+    "tests/planning/state.test.ts": "f6404484e3d22c1eb4c5e38c93ecd259ad4ef35a4d8f92ee529399d06d9d57aa"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T02:59:24.914Z",
+      "reason": "stale evidence: src/planning/state.ts"
+    }
+  ],
+  "reqs": [
+    "REQ-LOOP-023",
+    "REQ-LOOP-024"
+  ],
+  "task": "075/2.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/planning/state.test.ts tests/validate && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 39 pass\n 0 fail\n 425 expect() calls\nRan 39 tests across 6 files. [54.00ms]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

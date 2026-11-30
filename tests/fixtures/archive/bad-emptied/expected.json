@@ -1,0 +1,10 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "exit": 1,
+  "output": "Task status: No tasks\n\nSpecs to update:\n  cap: update\n\nValidation errors in rebuilt spec for cap (will not write changes):\n  ✗ Spec must have at least one requirement\n  → This change removes the last requirement 'cap' has. To retire the capability and delete its spec, add `retire_capabilities: true` to the change's .openspec.yaml (alongside its `schema:`, which that file requires), then rerun.\nAborted. No files were changed.",
+  "archive": [],
+  "active": true,
+  "specs": {
+    "cap/spec.md": "# cap Specification\n\n## Purpose\n\nThis capability holds the fixture requirements for the archive tests of this project.\n\n## Requirements\n\n### Requirement: Alpha\nThe system SHALL do alpha.\n\n#### Scenario: Alpha works\n- **WHEN** a user acts\n- **THEN** the system does alpha\n"
+  }
+}

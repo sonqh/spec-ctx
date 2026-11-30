@@ -1,0 +1,21 @@
+{
+  "chain": true,
+  "cap": "schema-bundle",
+  "commit": "7a52193a27231f6483a88a9c02b0d3fa48eb2087",
+  "steps": [
+    "2026-10-26-003-distribution",
+    "2026-10-26-013-schema-catalog",
+    "2026-10-27-014-init-keeps",
+    "2026-10-27-018-gate-openspec",
+    "2026-10-28-022-adopter-defaults",
+    "2026-10-28-023-upstream-paths",
+    "2026-10-28-025-run-skill",
+    "2026-10-30-032-bracketed-templates"
+  ],
+  "kinds": [
+    "added",
+    "modified",
+    "newcap",
+    "removed"
+  ]
+}

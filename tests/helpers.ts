@@ -11,8 +11,8 @@ export const PARITY_FIXTURE = join(REPO, "tests/fixtures/parity-repo");
 export const NO_ID_FIXTURE = join(REPO, "tests/fixtures/no-id-repo");
 export const KEBAB_FIXTURE = join(REPO, "tests/fixtures/kebab-repo");
 export const DUP_KEY_FIXTURE = join(REPO, "tests/fixtures/dup-key-repo");
-/** REQ-CLI-007 a stand-in OpenSpec command that reports a complete plan, so status never reaches the network (030/D4). */
-export const OPENSPEC_STUB = "sh " + JSON.stringify(join(REPO, "tests/fixtures/openspec-stub.sh"));
+/** REQ-DIST-020 inert since 076. No command reads SPECCTX_OPENSPEC. Tests that still set it keep compiling, and a later cleanup removes them. */
+export const OPENSPEC_STUB = "true";
 
 /**
  * REQ-GOV-012 REQ-GOV-013 a recording `npx` in a fresh temp dir (053/D3). It appends its arguments to a log and exits 1,
@@ -46,6 +46,14 @@ export interface Run {
   code: number;
   out: string;
   err: string;
+}
+
+/** The planning files that next needs before it looks at the tasks. A change with only tasks.md stays in the plan state (075/D9). */
+export function planFiles(p: { write(rel: string, text: string): void }, change: string): void {
+  const dir = `openspec/changes/${change}`;
+  p.write(`${dir}/proposal.md`, "## Why\n\nA test change.\n");
+  p.write(`${dir}/design.md`, "# Design\n");
+  p.write(`${dir}/specs/notes/spec.md`, "# notes\n");
 }
 
 export class Project {
@@ -84,11 +92,6 @@ export class Project {
   async runIn(cwd: string, ...args: string[]): Promise<Run> {
     let out = "";
     let err = "";
-    // init detects the OpenSpec version with npx (022/D3). Tests never hit the network, so the default
-    // command stands in when a test did not set SPECCTX_OPENSPEC itself.
-    // status runs the decision of next, so it gets the stand-in OpenSpec command (030/D4).
-    const stub = (args[0] === "init" || args[0] === "status") && process.env.SPECCTX_OPENSPEC === undefined;
-    if (stub) process.env.SPECCTX_OPENSPEC = args[0] === "init" ? "npx -y @fission-ai/openspec@latest" : OPENSPEC_STUB;
     const npmBefore = process.env.npm_command;
     if (this.npmCommand === null) delete process.env.npm_command;
     else process.env.npm_command = this.npmCommand;
@@ -96,7 +99,6 @@ export class Project {
       const code = await main(args, { cwd, out: (s) => (out += s), err: (s) => (err += s) });
       return { code, out, err };
     } finally {
-      if (stub) delete process.env.SPECCTX_OPENSPEC;
       if (npmBefore === undefined) delete process.env.npm_command;
       else process.env.npm_command = npmBefore;
     }

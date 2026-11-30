@@ -1,7 +1,7 @@
 // REQ-STAT-001 REQ-STAT-002 REQ-STAT-003 REQ-STAT-004 REQ-STAT-005 five metrics from files that exist, plus the gate log.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { readBaseline } from "../baseline/baseline.ts";
+import { findingKey, readBaseline } from "../baseline/baseline.ts";
 import type { Finding } from "../check/check.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
@@ -9,7 +9,7 @@ import { isFailFile } from "../tasks/evidence.ts";
 import { cmpStr, cpLen } from "../util/pystr.ts";
 
 // REQ-STAT-004 the two Verify rules count as debt too, the same rules the baseline can hold (029/D5)
-export const DEBT_RULES = ["uncovered", "scenario-untested", "done-without-evidence", "manual-evidence", "task-without-verify", "weak-verify", "verify-misses-req"];
+export const DEBT_RULES = ["uncovered", "scenario-untested", "done-without-evidence", "manual-evidence", "task-without-verify", "weak-verify", "verify-misses-req", "invalid-spec", "placeholder-purpose"];
 /** The debt rules whose ID is a task. A change row counts them. */
 const TASK_DEBT_RULES = ["done-without-evidence", "manual-evidence", "task-without-verify", "weak-verify", "verify-misses-req"];
 
@@ -164,7 +164,7 @@ export function computeStats(root: string, entries: Entry[], strictFindings: Fin
   // REQ-STAT-004 debt: baseline entries plus current debt findings and warnings outside the baseline
   const base = readBaseline(root) ?? new Set<string>();
   const current = [
-    ...strictFindings.filter((f) => DEBT_RULES.includes(f.rule)).map((f) => `${f.rule} ${f.id}`),
+    ...strictFindings.filter((f) => DEBT_RULES.includes(f.rule)).map((f) => findingKey(f)),
     ...warnings.filter((w) => DEBT_RULES.includes(w.split(" ")[0]!)),
   ];
   const fresh = [...new Set(current)].filter((k) => !base.has(k));

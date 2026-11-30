@@ -1,0 +1,35 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "kind": "status",
+  "name": "chg",
+  "exit": 0,
+  "error": "",
+  "isPlanningComplete": false,
+  "nextSteps": [
+    "Run openspec instructions proposal --change \"chg\" --json before writing that artifact."
+  ],
+  "artifacts": [
+    {
+      "id": "proposal",
+      "status": "ready"
+    },
+    {
+      "id": "specs",
+      "status": "skipped"
+    },
+    {
+      "id": "design",
+      "status": "blocked",
+      "missingDeps": [
+        "proposal"
+      ]
+    },
+    {
+      "id": "tasks",
+      "status": "blocked",
+      "missingDeps": [
+        "design"
+      ]
+    }
+  ]
+}

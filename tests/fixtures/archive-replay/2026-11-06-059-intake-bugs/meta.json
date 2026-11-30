@@ -1,0 +1,12 @@
+{
+  "change": "059-intake-bugs",
+  "folder": "2026-11-06-059-intake-bugs",
+  "commit": "c2b8ff9a6f4f1f73f45f53ded9d04b5ce6af2e47",
+  "caps": [
+    "id-allocation",
+    "journal"
+  ],
+  "kinds": [
+    "added"
+  ]
+}

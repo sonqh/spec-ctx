@@ -127,7 +127,7 @@ describe("baseline", () => {
 
   test("SCN-CHK-002-4 three baselined entries that still fire are counted", async () => {
     p = new Project();
-    p.append("openspec/specs/alpha/spec.md", "\n### Requirement: REQ-AAA-003 A\nText.\n\n#### Scenario: SCN-AAA-003-1 S\n- a\n");
+    p.append("openspec/specs/alpha/spec.md", "\n### Requirement: REQ-AAA-003 A\nThe tool SHALL do it.\n\n#### Scenario: SCN-AAA-003-1 S\n- **WHEN** a\n- **THEN** b\n");
     p.write(".ctx/baseline.json", JSON.stringify(["scenario-untested SCN-AAA-003-1", "uncovered REQ-AAA-003", "uncovered REQ-AAA-009"]) + "\n");
     p.append("openspec/changes/001-x/tasks.md", "- [ ] 1.3 Legacy task\n");
     p.write(".ctx/baseline.json", JSON.stringify(["scenario-untested SCN-AAA-003-1", "task-without-req 001/1.3", "task-without-verify 001/1.3", "uncovered REQ-AAA-003"]) + "\n");

@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-29T15:55:54.274Z",
+  "bundle_chars": 7963,
+  "diff": [],
+  "files": {
+    "src/check/length.ts": "9369b977d3affc92c6c151d680b12e12b0b1baaf7aaab20ba520af25e6035f40",
+    "src/check/purpose.ts": "26ca6df7789d17ee8184b8069249a4bdd649ba4acdaf20fae2a6031f56d697d7",
+    "src/validate/blocks.ts": "a79367b9719c1d16d5a2dfca72009c2682c6734d1412bbd067adfc856ebdc208",
+    "src/validate/spec.ts": "a6fd4965f51123fd4e43d8b3de4b960f067fbf7eea186882af384083b7924602",
+    "tests/validate/main-spec.test.ts": "75da774269b21e502c8d7c3d3cbc1bb4e03c41ce0725fa2bc9d99b09ef0bada0"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CHK-015"
+  ],
+  "started_at": "2026-11-29T15:55:46.672Z",
+  "task": "073/2.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/validate/main-spec.test.ts tests/check && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 89 pass\n 0 fail\n 333 expect() calls\nRan 89 tests across 14 files. [1198.00ms]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

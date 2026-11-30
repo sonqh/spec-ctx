@@ -1,4 +1,4 @@
-// Covers: REQ-GOV-009
+// Covers: REQ-GOV-009, REQ-LOOP-022
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -36,11 +36,16 @@ describe("archive guidance of this repository", () => {
     // 067/D6 one line runs stats --write and names the README total row, so no hand step stays
     expect(g.some((l) => l.includes("`node dist/cli.js stats --write`") && l.includes("`## Measured`") && l.includes("README.md"))).toBe(true);
     expect(g.some((l) => l.startsWith("Update the total row"))).toBe(false);
+    // REQ-LOOP-022 the Purpose line names the native archive, not the OpenSpec one
+    expect(g.some((l) => l.includes("`specctx archive` copies it"))).toBe(true);
+    expect(g.some((l) => l.includes("`openspec archive`"))).toBe(false);
     // the three lines from before 030 stay
     expect(has("check --strict")).toBe(true);
     expect(has("Rebuild the index")).toBe(true);
     expect(g.some((l) => l.includes("Rebuild the index") && l.includes("`node dist/cli.js build`"))).toBe(true);
-    expect(g.filter((l) => l.includes("openspec validate --all --strict")).length).toBe(2);
+    // REQ-GOV-009 no line names the OpenSpec CLI, and three lines name check --strict
+    expect(g.some((l) => l.includes("openspec validate"))).toBe(false);
+    expect(g.filter((l) => l.includes("`node dist/cli.js check --strict`")).length).toBe(3);
     expect(g.length).toBe(9);
   });
 });

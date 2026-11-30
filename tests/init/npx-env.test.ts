@@ -1,7 +1,7 @@
 // Covers: REQ-DIST-016, REQ-DIST-002, SCN-DIST-016-2
 import { afterEach, describe, expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
-import { chmodSync } from "node:fs";
+import { chmodSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { cleanEnv, Project, REPO } from "../helpers.ts";
 
@@ -9,13 +9,13 @@ let p: Project;
 afterEach(() => p?.cleanup());
 
 const CLI = join(REPO, "dist/cli.js");
-// The fake npx exits 1 when the variable is set, even empty. Otherwise it prints a version.
-const FAKE = '#!/bin/sh\nif [ "${npm_config_package+x}" = x ]; then exit 1; fi\necho 9.9.9\n';
+// A recording npx. Any call writes a file. init must not call it, with or without the two variables.
+const fake = (file: string): string => `#!/bin/sh\necho "$@" > "${file}"\nexit 1\n`;
 
 describe("init under a nested npx", () => {
-  test("SCN-DIST-016-2 the version probe does not see the two variables", () => {
+  test("SCN-DIST-016-2 init starts no npx under the two variables", () => {
     p = new Project(null);
-    p.write("bin/npx", FAKE);
+    p.write("bin/npx", fake(p.path("bin/ran.txt")));
     chmodSync(p.path("bin/npx"), 0o755);
     const r = spawnSync(process.execPath, [CLI, "init", "--root", p.root], {
       encoding: "utf8",
@@ -27,7 +27,7 @@ describe("init under a nested npx", () => {
       }),
     });
     expect(r.status, r.stdout).toBe(0);
-    expect(p.read("spec-ctx.toml")).toContain('\nopenspec = "npx -y @fission-ai/openspec@9.9.9"\n');
+    expect(existsSync(p.path("bin/ran.txt"))).toBe(false);
     expect(r.stdout).not.toContain("note:");
   });
 });

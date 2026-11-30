@@ -1,0 +1,10 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "exit": 1,
+  "output": "Task status: No tasks\n\nSpecs to update:\n  cap: update\ncap: target spec is structurally invalid and cannot be updated until fixed:\nline 16: Requirement header \"### Requirement: Alpha\" duplicates the requirement declared on line 9. Requirement names must be unique so spec updates cannot discard one block while updating another.\nAborted. No files were changed.",
+  "archive": [],
+  "active": true,
+  "specs": {
+    "cap/spec.md": "# cap Specification\n\n## Purpose\n\nThis capability holds the fixture requirements for the archive tests of this project.\n\n## Requirements\n\n### Requirement: Alpha\nThe system SHALL do alpha.\n\n#### Scenario: Alpha works\n- **WHEN** a user acts\n- **THEN** the system does alpha\n\n### Requirement: Alpha\nThe system SHALL do alpha.\n\n#### Scenario: Alpha works\n- **WHEN** a user acts\n- **THEN** the system does alpha\n"
+  }
+}

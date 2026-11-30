@@ -1,0 +1,15 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "kind": "new",
+  "name": "chg",
+  "exit": 0,
+  "error": "",
+  "tree": {
+    "changes": null,
+    "changes/archive": null,
+    "changes/chg": null,
+    "changes/chg/.openspec.yaml": "schema: spec-driven\ncreated: DATE\n",
+    "config.yaml": "schema: spec-driven\n",
+    "specs": null
+  }
+}

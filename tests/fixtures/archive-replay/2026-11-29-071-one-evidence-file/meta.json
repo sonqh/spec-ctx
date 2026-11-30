@@ -1,0 +1,12 @@
+{
+  "change": "071-one-evidence-file",
+  "folder": "2026-11-29-071-one-evidence-file",
+  "commit": "d6bead0af50e2a5234af4a87583fe2aa5dc83036",
+  "caps": [
+    "metrics",
+    "task-workflow"
+  ],
+  "kinds": [
+    "modified"
+  ]
+}

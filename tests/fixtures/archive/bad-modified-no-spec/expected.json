@@ -1,0 +1,8 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "exit": 1,
+  "output": "Task status: No tasks\n\nSpecs to update:\n  fresh: create\nfresh: target spec does not exist; only ADDED requirements are allowed for new specs. MODIFIED and RENAMED operations require an existing spec.\nAborted. No files were changed.",
+  "archive": [],
+  "active": true,
+  "specs": {}
+}

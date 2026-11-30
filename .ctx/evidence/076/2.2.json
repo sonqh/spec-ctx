@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-30T07:38:44.764Z",
+  "bundle_chars": 8421,
+  "diff": [
+    "tests/cli/cli.test.ts",
+    "tests/cli/project-root.test.ts",
+    "tests/cli/root.test.ts",
+    "tests/planning/cli.test.ts"
+  ],
+  "files": {
+    "tests/cli/cli.test.ts": "b536a9274c5e14b92257a5f69e201cfa96097bbdc6c537a9ef070690ade8cc09",
+    "tests/cli/project-root.test.ts": "ead7e830bebf3aa8e19cfef709616bc92b6f37fdc3bd9d24f0ea5c8394ff7017",
+    "tests/cli/root.test.ts": "c626d048536b863c1ba717ec6601e0b2c57fc548098a219b523f9d0f9514d3ba",
+    "tests/planning/cli.test.ts": "bdf1b0f04ed86e74a4f242de2e33213c2d29e9406ed576e9887564325f0ce6d2"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CLI-018",
+    "REQ-CLI-007",
+    "REQ-CLI-017"
+  ],
+  "started_at": "2026-11-30T07:38:22.558Z",
+  "task": "076/2.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/cli/root.test.ts tests/cli/cli.test.ts tests/cli/project-root.test.ts tests/planning",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 63 pass\n 0 fail\n 301 expect() calls\nRan 63 tests across 6 files. [209.00ms]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}

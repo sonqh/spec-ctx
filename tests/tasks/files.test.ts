@@ -1,4 +1,4 @@
-// Covers: REQ-TASK-009, REQ-TASK-010, REQ-TASK-004, SCN-TASK-009-1, SCN-TASK-009-2, SCN-TASK-010-1
+// Covers: REQ-TASK-009, REQ-TASK-015, REQ-TASK-010, REQ-TASK-004, SCN-TASK-009-3, SCN-TASK-015-1, SCN-TASK-009-1, SCN-TASK-009-2, SCN-TASK-010-1
 import { afterEach, describe, expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -111,15 +111,33 @@ describe("base and diff", () => {
     expect(touchedSince(root, b)).toEqual([]);
   });
 
-  test(".ctx, .claude, and any tasks.md stay out, and an ignored file stays out", () => {
+  test(".ctx, .claude, and the tasks.md of a change stay out, and an ignored file stays out", () => {
     const { root } = repo();
     const b = snapshotBase(root)!;
     put(root, ".ctx/evidence/x.json", "{}\n");
     put(root, ".claude/skills/s.md", "s\n");
     put(root, "openspec/changes/c/tasks.md", "t\n");
+    put(root, "openspec/changes/archive/2026-01-01-c/tasks.md", "t\n");
     put(root, "dist/out.js", "o\n");
     put(root, "src/ok.ts", "ok\n");
     expect(touchedSince(root, b)).toEqual(["src/ok.ts"]);
+  });
+
+  test("a tasks.md outside a change folder counts", () => {
+    const { root } = repo();
+    const b = snapshotBase(root)!;
+    put(root, "tests/fixtures/x/openspec/changes/c/tasks.md", "t\n");
+    put(root, "tests/fixtures/validate/tasks.md", "t\n");
+    put(root, "openspec/changes/c/deep/tasks.md", "t\n");
+    expect(touchedSince(root, b)).toEqual(["openspec/changes/c/deep/tasks.md", "tests/fixtures/validate/tasks.md", "tests/fixtures/x/openspec/changes/c/tasks.md"]);
+  });
+
+  test("a subfolder project root skips its own change tasks.md only", () => {
+    const { root } = repo("proj");
+    const b = snapshotBase(root)!;
+    put(root, "openspec/changes/c/tasks.md", "t\n");
+    put(root, "tests/fixtures/x/tasks.md", "t\n");
+    expect(touchedSince(root, b)).toEqual(["tests/fixtures/x/tasks.md"]);
   });
 
   test("a non-ASCII path works", () => {

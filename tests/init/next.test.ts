@@ -10,7 +10,7 @@ const lineBeforeLast = (out: string): string => out.trimEnd().split("\n").at(-2)
 
 function tracked(pr: Project): Map<string, string> {
   const m = new Map<string, string>();
-  for (const [k, v] of pr.snapshot()) if (k.startsWith("openspec/")) m.set(k, v);
+  for (const [k, v] of pr.snapshot()) if (k.startsWith("openspec/") && k !== "openspec/config.yaml") m.set(k, v); // 076 init may write the layout config
   return m;
 }
 

@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import type { Io } from "../main.ts";
 import type { Parsed } from "./args.ts";
 import { UsageExit } from "./errors.ts";
-import { findRoot, requireOpenSpec } from "./root.ts";
+import { findRoot, requireProject } from "./root.ts";
 import { defaults } from "../config.ts";
 import { hintOf } from "../check/hints.ts";
 import { paint } from "./color.ts";
@@ -29,7 +29,8 @@ async function runCheck(root: string, cfg: import("../config.ts").Config, data: 
   }
   // REQ-CHK-011 a placeholder Purpose is a warning in both modes
   const { placeholderPurposeWarnings } = await import("../check/purpose.ts");
-  warnings = [...warnings, ...placeholderPurposeWarnings(root)];
+  // REQ-CHK-011 strict mode reports it as a hard finding from check(), so the warning stays in plain mode only
+  if (!strict) warnings = [...warnings, ...placeholderPurposeWarnings(root)];
   return applyBaseline(root, findings, warnings);
 }
 
@@ -79,7 +80,7 @@ export async function run(p: Parsed, io: Io): Promise<number> {
   const cmd = p.command!;
   if (cmd === "init") return init(p, io);
   const root = findRoot(io.cwd, f.root as string | undefined);
-  requireOpenSpec(root);
+  requireProject(root);
   // REQ-JRN-001 the root is known now, so the bin entry may write the journal
   note(io, { root });
   // REQ-JRN-004 report runs before the config load, so a broken config still reports
@@ -120,6 +121,39 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     else io.out(planLines(plan).join("\n") + `\nexit 1: ${plan.edits.length} headers need an ID. Next: ${runCommand(cfg.cli.run, "adopt")}\n`);
     return plan.edits.length ? 1 : 0;
   }
+  if (cmd === "new change") {
+    // REQ-CLI-017 the native new change. It writes the folder and .openspec.yaml of OpenSpec 2.2.0 and refuses --json (075/D7).
+    if (json) throw new UsageExit("new change has no --json");
+    if (p.positional.length !== 1) throw new UsageExit("new change needs one name");
+    const { newChange, NewChangeError } = await import("../planning/newchange.ts");
+    try {
+      const r = newChange(root, p.positional[0]!);
+      io.out(`Created change '${p.positional[0]}' at ${r.path}/\nnext: ${runCommand(cfg.cli.run, "next")}\n`);
+      return 0;
+    } catch (e) {
+      if (!(e instanceof NewChangeError)) throw e;
+      io.err(`new change: ${e.message}\nNo files were changed.\n`);
+      return 1;
+    }
+  }
+  if (cmd === "archive") {
+    // REQ-CLI-013 the native archive. The plan reads and checks, and the apply step writes or restores (074/D8).
+    if (p.positional.length !== 1) throw new UsageExit("archive needs one change");
+    const { planArchive, ArchiveRefusal } = await import("../archive/plan.ts");
+    const { applyArchive } = await import("../archive/apply.ts");
+    try {
+      const plan = planArchive(root, p.positional[0]!, { yes: !!f.yes });
+      for (const w of plan.warnings) io.err(`warning: ${w}\n`);
+      const lines = applyArchive(plan);
+      if (json) print({ change: plan.change, archived: plan.archiveName, specs: plan.specs.filter((s) => s.write).map((s) => ({ capability: s.cap, ...s.counts })), warnings: plan.warnings });
+      else io.out(lines.map((l) => l + "\n").join(""));
+      return 0;
+    } catch (e) {
+      if (!(e instanceof ArchiveRefusal)) throw e;
+      io.err(`archive: ${e.message}\nNo files were changed.\n`);
+      return 1;
+    }
+  }
   if (cmd === "baseline write" || cmd === "baseline prune") {
     if (p.positional.length) throw new UsageExit(`${cmd} takes no arguments`);
     const { buildIndex } = await import("../index/build.ts");
@@ -153,12 +187,12 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       return runRerun(root, cfg, { strict: !!f.strict, base: (f.base as string | undefined) || cfg.gate.base, json }, io);
     }
     const { runGate } = await import("./gate.ts");
+    // REQ-DIST-020 the key [gate] openspec has no effect. One line on stderr keeps stdout and --json as they are.
+    if (cfg.gate.legacyOpenspec) io.err("note: [gate] openspec has no effect. Remove the key.\n");
     const strict = !!f.strict;
     return runGate(root, {
       strict,
       markdown: (f.markdown as string | undefined) ?? cfg.gate.markdown.join(" "),
-      // REQ-DIST-002 the env var wins over [gate] openspec, for tests and one-off runs (018/D2)
-      openspec: process.env.SPECCTX_OPENSPEC ?? cfg.gate.openspec,
       // REQ-ADOPT-008 the ref for the merge base, and the subject override for tests (020/D4)
       base: cfg.gate.base,
       baselineSubject: process.env.SPECCTX_BASELINE_SUBJECT,

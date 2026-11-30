@@ -1,4 +1,4 @@
-// Covers: REQ-CLI-004, REQ-LINT-003, REQ-ADOPT-007, REQ-ADOPT-008, REQ-DIST-002
+// Covers: REQ-CLI-004, REQ-LINT-003, REQ-ADOPT-007, REQ-ADOPT-008, REQ-DIST-002, REQ-DIST-020, SCN-DIST-002-12
 import { afterEach, describe, expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync } from "node:fs";
@@ -46,7 +46,8 @@ describe("gate", () => {
     expect(r.out).toContain("linters: fail, 1 new finding(s) in 1 file(s)\ndecisions/bad.md  ste:semicolon  1 (baseline 0)\n");
     expect(r.out).not.toContain("validate:");
     p.write("decisions/bad.md", "# Good\n\nThe tool reads the file.\n");
-    process.env.SPECCTX_OPENSPEC = "/bin/false";
+    // 073 a spec with no Purpose fails the native validate step. The OpenSpec command is not read.
+    p.write("openspec/specs/gamma/spec.md", "# gamma\n\n## Requirements\n");
     const v = await p.run("gate", "--markdown", "decisions/*.md");
     expect(v.code).toBe(1);
     expect(v.out).toContain("linters: ok");
@@ -97,24 +98,48 @@ describe("gate", () => {
     expect(o.out).toContain("linters: fail");
   });
 
-  test("SCN-CLI-004-6 SCN-DIST-002-9 the OpenSpec command comes from spec-ctx.toml and the env var wins (018/D2)", async () => {
+  test("SCN-CLI-004-6 SCN-DIST-002-12 the validate step starts no OpenSpec command and [gate] openspec has no effect (073/D7)", async () => {
     p = new Project();
-    // a stand-in for openspec that records its arguments, so the test knows which command ran
-    p.write("fake-openspec.sh", "#!/bin/sh\necho \"$@\" > ran.txt\n");
+    // a stand-in for openspec that records that it ran
+    p.write("fake-openspec.sh", "#!/bin/sh\necho ran > ran.txt\n");
     p.write("spec-ctx.toml", '[gate]\nopenspec = "sh ./fake-openspec.sh"\n');
     const r = await p.run("gate", "--markdown", "openspec/**/*.md");
     expect(r.code, r.out).toBe(0);
     expect(r.out).toContain("validate: ok");
-    expect(p.read("ran.txt")).toBe("validate --all --no-interactive\n");
+    expect(r.err).toContain("note: [gate] openspec has no effect. Remove the key.\n");
+    expect(existsSync(p.path("ran.txt"))).toBe(false);
     p.write("spec-ctx.toml", '[gate]\nopenspec = "/bin/false"\n');
     const f = await p.run("gate", "--markdown", "openspec/**/*.md");
-    expect(f.code).toBe(1);
-    expect(f.out).toContain("linters: ok");
-    expect(f.out).toContain("validate: fail");
-    process.env.SPECCTX_OPENSPEC = "true";
-    const e = await p.run("gate", "--markdown", "openspec/**/*.md");
-    expect(e.code, e.out).toBe(0);
-    expect(e.out).toContain("validate: ok");
+    expect(f.code, f.out).toBe(0);
+    expect(f.out).toContain("validate: ok");
+    // a spec with an empty Purpose fails the plain gate at validate, and the strict gate at check
+    p.write("openspec/specs/gamma/spec.md", "# gamma\n\n## Purpose\n\n## Requirements\n");
+    const plain = await p.run("gate", "--markdown", "openspec/**/*.md");
+    expect(plain.code).toBe(1);
+    expect(plain.out).toContain("validate: fail\nopenspec/specs/gamma/spec.md:1  invalid-spec  spec/gamma  file: Spec must have a Purpose section");
+    const strict = await p.run("gate", "--strict", "--markdown", "openspec/**/*.md");
+    expect(strict.code).toBe(1);
+    expect(strict.out).toContain("check: fail");
+    expect(strict.out).not.toContain("validate:");
+    expect(existsSync(p.path("ran.txt"))).toBe(false);
+  });
+
+  test("SCN-CLI-004-8 a baselined invalid-spec finding does not fail the gate, and a second fault does", async () => {
+    p = new Project();
+    p.append("openspec/specs/alpha/spec.md", "\n### Requirement: REQ-AAA-003 Bare\nThe tool does it.\n\n#### Scenario: SCN-AAA-003-1 Bare\n- **WHEN** a\n- **THEN** b\n");
+    expect((await p.run("build")).code).toBe(0);
+    expect((await p.run("baseline", "write")).code).toBe(0);
+    const ok = await p.run("gate", "--strict", "--markdown", "openspec/**/*.md");
+    expect(ok.code, ok.out).toBe(0);
+    expect(ok.out).toContain("check: ok (strict)");
+    expect(ok.out).toContain("validate: ok (strict)");
+    const plain = await p.run("gate", "--markdown", "openspec/**/*.md");
+    expect(plain.code, plain.out).toBe(0);
+    p.append("openspec/specs/alpha/spec.md", "\n### Requirement: REQ-AAA-004 Bare two two\nThe tool does it.\n\n#### Scenario: SCN-AAA-004-1 Bare\n- **WHEN** a\n- **THEN** b\n");
+    const bad = await p.run("gate", "--strict", "--markdown", "openspec/**/*.md");
+    expect(bad.code).toBe(1);
+    expect(bad.out).toContain("check: fail");
+    expect(bad.out).toContain("REQ-AAA-004 Bare two");
   });
 
   // REQ-LINT-003 removes the skip of SCN-CLI-004-3: with no python3 the linters still run
@@ -284,9 +309,10 @@ describe("gate log", () => {
 
   test("a failure at check or validate names that step", async () => {
     p = new Project();
-    process.env.SPECCTX_OPENSPEC = "/bin/false";
+    p.write("openspec/specs/gamma/spec.md", "# gamma\n\n## Requirements\n");
     expect((await p.run("gate", "--markdown", "openspec/**/*.md")).code).toBe(1);
     expect(log().at(-1)).toMatchObject({ ok: false, failed_step: "validate" });
+    p.write("openspec/specs/gamma/spec.md", "# gamma\n\n## Purpose\nGamma holds a spec that the gate test needs for its second run.\n\n## Requirements\n### Requirement: REQ-GGG-001 Gamma\nThe tool SHALL do gamma.\n\n#### Scenario: SCN-GGG-001-1 Gamma\n- **WHEN** a\n- **THEN** b\n");
     p.append("openspec/specs/alpha/spec.md", "\nRefs: REQ-NOPE-001\n");
     expect((await p.run("gate")).code).toBe(1);
     expect(log().at(-1)).toMatchObject({ ok: false, failed_step: "check", steps: ["check"] });

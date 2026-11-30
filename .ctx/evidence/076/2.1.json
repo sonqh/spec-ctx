@@ -1,0 +1,72 @@
+{
+  "at": "2026-11-30T07:58:33.682Z",
+  "diff": [
+    "openspec/changes/076-no-openspec-cli/specs/cli/spec.md",
+    "openspec/changes/076-no-openspec-cli/specs/distribution/spec.md",
+    "src/cli/commands.ts",
+    "src/cli/gate.ts",
+    "src/cli/root.ts",
+    "src/config.ts",
+    "src/init/init.ts",
+    "tests/cli/gate.test.ts",
+    "tests/cli/legacy-key.test.ts",
+    "tests/config.test.ts",
+    "tests/gate/no-process.test.ts",
+    "tests/init/init.test.ts",
+    "tests/init/layout.test.ts",
+    "tests/init/next.test.ts",
+    "tests/init/npx-env.test.ts"
+  ],
+  "files": {
+    "openspec/changes/076-no-openspec-cli/specs/cli/spec.md": "948e990abbe0b21d257bea5d57a6ffc0d163ecbbc426b86f6d6e7d8522e407bf",
+    "openspec/changes/076-no-openspec-cli/specs/distribution/spec.md": "b3b535db22601b3a0d2d05030ec0a6a54249c59dd87493d02d8eb74b733c0e21",
+    "openspec/config.yaml": "5ad079ab54cec9a3a080dee30c3cee32686933499411998005f7354c0fda4ec5",
+    "src/cli/commands.ts": "2b8cfc031acd2eb87755297179856151509cbdaaef3c5cf747cc935cb96cbf97",
+    "src/cli/gate.ts": "993c1a3b3b0c0362c69a1c96f44ce95a43f3242a44a63843c8001111f4d01f60",
+    "src/cli/root.ts": "ed43b3553591e2e503ec02b14955108ce5404c7fe178ac70b727c82987a2730d",
+    "src/config.ts": "932c699af943a9c4fe3dfa1e5ebb9b01776fb422d1e2b936e5a59d7aa48d9e98",
+    "src/init/init.ts": "bd34d93a074e12f2b88ab4debe9fef2fef19762c7bc334cb014f0869b510e83b",
+    "tests/cli/gate-npx.test.ts": "a1b61f6a267dc1a98f10efcd13083473a91b75d6ae57f7acf8ec385d3580611d",
+    "tests/cli/gate.test.ts": "034be7bf6e71a8bac6a7f954344165dbee1f38b5e2503e5527fcd255a3e82976",
+    "tests/cli/legacy-key.test.ts": "cd500c779416b94f66cfd0bae3252064effd4e2c10256c91535d1b942472c510",
+    "tests/config.test.ts": "2463cbfe3401e64edde206fa88d1e3e72ede61ae904f20af1c0ce696a7a342b3",
+    "tests/gate/no-process.test.ts": "dec50a6b915b823d3d9ab8e3da092de569457aef614ca2a22ad9f0798f4e989c",
+    "tests/init/init.test.ts": "b3c349d1ebf4f8753d62a7358499f38d5a1e50aaf957cd03003b58ad52666e83",
+    "tests/init/layout.test.ts": "265fcb57d0ee51c85ea32aca8f7cd4ba48a4a78fa69773c638753b347bef10e2",
+    "tests/init/next.test.ts": "38ef2d8aed3a4983df33fa993ca15f09006491177c1b99c6534bbf3802193376",
+    "tests/init/npx-env.test.ts": "6ea82170c41b1475168c4c7a35f8c95867704c04a55e0a18c02c18693926c84a",
+    "tests/init/run-key.test.ts": "2e2871b08b9c1b94e319cf3eae4ec10346c60d89840df7c0e0611a8b9a662ba3",
+    "tests/loop/archive-command.test.ts": "a4bd06a3c6c3f3beb8bbf39ab995c7ff1203821f39dd83cdb2aa59e5e6724816"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T07:42:08.010Z",
+      "reason": "legacy-key.test.ts gained the retired scenario names"
+    },
+    {
+      "at": "2026-11-30T07:47:29.470Z",
+      "reason": "init.ts and config.yaml changed after the task closed"
+    },
+    {
+      "at": "2026-11-30T07:48:07.516Z",
+      "reason": "the delta specs changed in 6.1"
+    },
+    {
+      "at": "2026-11-30T07:58:24.443Z",
+      "reason": "edits after close: isDropMessage, shim fresh mode, init schema, README, heading rename"
+    }
+  ],
+  "reqs": [
+    "REQ-DIST-020",
+    "REQ-DIST-002"
+  ],
+  "task": "076/2.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/config.test.ts tests/init tests/cli/gate.test.ts tests/cli/gate-npx.test.ts tests/cli/legacy-key.test.ts tests/gate tests/loop/archive-command.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 143 pass\n 0 fail\n 725 expect() calls\nRan 143 tests across 22 files. [4.89s]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}

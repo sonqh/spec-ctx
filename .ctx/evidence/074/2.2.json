@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-29T16:42:23.041Z",
+  "diff": [],
+  "files": {
+    "src/archive/merge.ts": "971754ffd429ceae26ec351ff5a1b59aeafc94a54f81ba7aea6ba3401841065c",
+    "src/validate/delta.ts": "c1494097df3edbcac6126fd89985206cebe2ddea666662d2a1bb64ad1492fad8",
+    "tests/archive/merge.test.ts": "0b78f57394869be0eeceba6860fda1505abb9bcf756e05efa257318156b3d250",
+    "tests/archive/replay.test.ts": "0349499d60b830d14e0abb6c80c4af7b0d2700746fdbc81528b4fb69f2d212bb"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CLI-014",
+    "REQ-CLI-016"
+  ],
+  "task": "074/2.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/archive/merge.test.ts tests/archive/replay.test.ts tests/validate && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 33 pass\n 0 fail\n 490 expect() calls\nRan 33 tests across 7 files. [97.00ms]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

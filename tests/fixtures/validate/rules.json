@@ -1,0 +1,19 @@
+{
+  "main: Purpose section": { "fail": ["main-purpose-missing", "main-purpose-empty"], "pass": ["main-ok"] },
+  "main: Requirements section": { "fail": ["main-no-requirements"], "pass": ["main-ok"] },
+  "main: Purpose length and placeholder": { "fail": ["main-purpose-short", "main-purpose-placeholder"], "pass": ["main-ok"] },
+  "main: body length, SHALL or MUST, empty body": { "fail": ["main-req-long", "main-req-no-shall", "main-req-empty-body"], "pass": ["main-ok"] },
+  "main: scenario and steps": { "fail": ["main-req-no-scenario", "main-scenario-no-steps"], "pass": ["main-ok"] },
+  "delta: section headers": { "fail": ["delta-no-sections"], "pass": ["delta-ok"] },
+  "delta: prose outside a requirement": { "fail": ["delta-prose", "delta-extra-section"], "pass": ["delta-ok"] },
+  "delta: duplicates and conflicts": { "fail": ["delta-dup-added", "delta-modified-and-removed", "delta-added-and-modified"], "pass": ["delta-ok"] },
+  "delta: RENAMED pairing": { "fail": ["delta-renamed-unpaired"], "pass": ["delta-renamed-ok"] },
+  "delta: scenario, SHALL or MUST, length, steps": { "fail": ["delta-added-no-scenario", "delta-added-no-shall", "delta-added-long", "delta-added-no-steps"], "pass": ["delta-ok"] },
+  "delta: orphan requirement": { "fail": ["delta-orphan-requirement"], "pass": ["delta-ok"] },
+  "delta: file outside specs/<cap>/spec.md": { "fail": ["delta-outside-spec", "delta-root-spec"], "pass": ["delta-ok"] },
+  "delta: scenario loss against the main spec": { "fail": ["delta-modified-scenario-loss"], "pass": ["delta-ok", "delta-modified-no-main"] },
+  "change: no delta and skip_specs": { "fail": ["change-no-delta", "change-skip-specs-conflict"], "pass": ["change-skip-specs"] },
+  "change: unknown metadata key": { "fail": ["change-unknown-key"], "pass": ["change-ok"] },
+  "change: task numbers": { "fail": ["change-tasks-dup", "change-tasks-wrong-group"], "pass": ["change-ok"] },
+  "change: task file with no checkbox": { "fail": ["change-tasks-no-checkbox"], "pass": ["change-ok"] }
+}

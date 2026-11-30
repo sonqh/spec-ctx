@@ -1,0 +1,12 @@
+{
+  "change": "046-structural-edges",
+  "folder": "2026-10-30-046-structural-edges",
+  "commit": "8578aba1e8ad682848639ceba079b03bc46c08e4",
+  "caps": [
+    "index",
+    "query"
+  ],
+  "kinds": [
+    "added"
+  ]
+}

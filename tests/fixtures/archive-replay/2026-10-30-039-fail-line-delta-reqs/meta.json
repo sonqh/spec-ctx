@@ -1,0 +1,13 @@
+{
+  "change": "039-fail-line-delta-reqs",
+  "folder": "2026-10-30-039-fail-line-delta-reqs",
+  "commit": "748ac44f7c6290b8d4586a278f8b821e6ad90136",
+  "caps": [
+    "check",
+    "loop"
+  ],
+  "kinds": [
+    "added",
+    "modified"
+  ]
+}

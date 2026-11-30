@@ -101,7 +101,7 @@ Refs: REQ-CHK-002
 - **THEN** `check` reports `missing-id` for it and for nothing in the baseline
 
 ### Requirement: REQ-ADOPT-006 Two documented paths
-The README SHALL show a fresh path (`openspec init`, then `specctx init --all`) and an existing path (`init --all`, `adopt`, `context <task>`, then `baseline write` as the gate step). The existing path section SHALL say that legacy tasks stay in the baseline until an agent adds `[REQ-...]` citations and a Verify code span. `baseline prune` then drops them. Each path SHALL have an end to end test in CI that starts from a fixture and ends with `specctx gate --strict` exit 0.
+The README SHALL show a fresh path (`specctx init --all`, then `specctx new change`) and an existing path (`init --all`, `adopt`, `context <task>`, then `baseline write` as the gate step). The existing path section SHALL say that legacy tasks stay in the baseline until an agent adds `[REQ-...]` citations and a Verify code span. `baseline prune` then drops them. Each path SHALL have an end to end test in CI that starts from a fixture and ends with `specctx gate --strict` exit 0.
 
 #### Scenario: SCN-ADOPT-006-1 Existing path end to end
 - **WHEN** `tests/paths/existing.sh` runs on the no-ID fixture
@@ -145,22 +145,22 @@ Refs: REQ-GOV-007
 - **WHEN** the project has no `.git`, or `[gate] base` names a ref with no merge base, or the merge base has no `.ctx/baseline.json`
 - **THEN** `gate` prints one `baseline: skipped (<reason>)` line with `no git repository`, `no merge base with <base>`, or `no .ctx/baseline.json at <sha>`, and goes on to the linters
 
-### Requirement: REQ-ADOPT-009 Paths on upstream OpenSpec
-The path tests SHALL run upstream `@fission-ai/openspec@latest` with no fork. `tests/paths/fresh.sh` SHALL create its change with `openspec new change`, write the artifacts from the templates of the schema bundle, and close the tasks with `task done`. It SHALL end with `gate --strict` exit 0 and no edit of `spec-ctx.toml` after `init --all`. `docs/getting-started.md` SHALL show that path for a developer who knows OpenSpec, and the README SHALL link it.
+### Requirement: REQ-ADOPT-009 Paths without the OpenSpec CLI
+The path tests SHALL start no OpenSpec process and need no network for OpenSpec. `tests/paths/fresh.sh` SHALL create its change with `specctx new change`, write the artifacts from the templates of the schema bundle, and close the tasks with `task done`. It SHALL end with `gate --strict` exit 0 and no edit of `spec-ctx.toml` after `init --all`. `docs/getting-started.md` SHALL show that path, and the README SHALL link it.
 
-Refs: ADR-006, REQ-ADOPT-006, REQ-SCH-003
+Refs: ADR-006, ADR-011, REQ-ADOPT-006, REQ-SCH-003
 
 #### Scenario: SCN-ADOPT-009-1 Fresh path with a change
 - **WHEN** `tests/paths/fresh.sh` runs on an empty dir
-- **THEN** it creates `add-greeting` from the templates, both tasks close with evidence, `openspec validate --all --strict` and `gate --strict` exit 0, and `spec-ctx.toml` has the bytes that `init --all` wrote
+- **THEN** it creates `add-greeting` from the templates, both tasks close with evidence, `check --strict` and `gate --strict` exit 0, and `spec-ctx.toml` has the bytes that `init --all` wrote
 
-#### Scenario: SCN-ADOPT-009-2 Existing path on upstream
+#### Scenario: SCN-ADOPT-009-2 Existing path
 - **WHEN** `tests/paths/existing.sh` runs on the no-ID fixture
-- **THEN** it runs `npx -y @fission-ai/openspec@latest` and ends with `gate --strict` exit 0
+- **THEN** it runs no `npx` and ends with `gate --strict` exit 0
 
 #### Scenario: SCN-ADOPT-009-3 Guide
 - **WHEN** a reader opens `docs/getting-started.md`
-- **THEN** it shows `openspec init --tools <tool>` and `spec-ctx@latest init --all`, says that a retitle needs a RENAMED block that `specctx check` prints, names no fork and no tarball, and the README links it
+- **THEN** it shows `spec-ctx@latest init --all` and `new change`, says that a retitle needs a RENAMED block that `specctx check` prints, and names no OpenSpec command, no fork, and no tarball. The README links it
 
 ### Requirement: REQ-ADOPT-010 Bracketed headers from adopt
 `[ids] brackets` in `spec-ctx.toml` SHALL be a boolean with the default false. When it is true, `adopt` SHALL write `[REQ-...]` and `[SCN-...]` into the headers it edits, and `adopt --dry-run` SHALL print that form. When it is false, `adopt` writes the bare form. `adopt` SHALL never rewrite a header that has an ID in either form, so REQ-ADOPT-003 holds.

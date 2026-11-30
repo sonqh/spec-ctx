@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-30T07:46:17.425Z",
+  "bundle_chars": 8180,
+  "diff": [
+    ".agents/skills/specctx-run/SKILL.md",
+    "openspec/changes/076-no-openspec-cli/specs/skills/spec.md",
+    "openspec/config.yaml",
+    "skills/specctx-run/SKILL.md",
+    "src/assets.generated.ts",
+    "tests/gov/archive-guidance.test.ts",
+    "tests/skills/lint.test.ts"
+  ],
+  "files": {
+    ".agents/skills/specctx-run/SKILL.md": "f6fecf59aa94709ea2b24ad61e0a821438fb94c2e79273e24a4ea635549417be",
+    "openspec/changes/076-no-openspec-cli/specs/skills/spec.md": "21f58c12768248e7b190316e0e07853acfc524fb036d6f639382018bc8945ec7",
+    "openspec/config.yaml": "5ad079ab54cec9a3a080dee30c3cee32686933499411998005f7354c0fda4ec5",
+    "skills/specctx-run/SKILL.md": "f6fecf59aa94709ea2b24ad61e0a821438fb94c2e79273e24a4ea635549417be",
+    "src/assets.generated.ts": "ed88e7afda36c4b84805bd7ee2618288ca38e1eb4e175e0000f7dc7bdf3e1188",
+    "tests/gov/archive-guidance.test.ts": "63bd1ec453b48e3ff8cefafa3d6e9d3d77c138f23065a36a41d73f2b163f514e",
+    "tests/skills/lint.test.ts": "58c4580cd6fa2ad98157e1d78c1f39c410a2d9160f25d7392e59a9eedbcf8490"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-SKL-003",
+    "REQ-GOV-009"
+  ],
+  "started_at": "2026-11-30T07:45:37.909Z",
+  "task": "076/5.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && node dist/cli.js init --skills --force && node dist/cli.js lint tells --baseline 0 skills/specctx-run/SKILL.md .claude/agents/engineer.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation skills/specctx-run/SKILL.md .claude/agents/engineer.md && bun test tests/skills tests/gov/archive-guidance.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 21 pass\n 0 fail\n 125 expect() calls\nRan 21 tests across 4 files. [341.00ms]",
+    "stdout_sha256": "d08491f6543f20ce3910d9f7ff9560df2e0b9dba92cf8cff76d60160afad85f0"
+  }
+}

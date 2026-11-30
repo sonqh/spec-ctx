@@ -241,7 +241,7 @@ Refs: REQ-CHK-008, REQ-CHK-009, REQ-CHK-004
 - **THEN** `check --strict` prints `deferred: <change>  1 untested delta item, 1 open task`
 
 ### Requirement: REQ-CHK-011 Purpose rules
-`check --strict` SHALL report `delta-without-purpose <cap>` for a delta of an active change when the capability has no main spec and the delta has no `## Purpose` text. `check` and `check --strict` SHALL warn `placeholder-purpose <cap>` for a main spec Purpose that is empty or starts with `TBD` or `TODO`. The warning keeps exit 0. Archived deltas are exempt.
+`check --strict` SHALL report `delta-without-purpose <cap>` for a delta of an active change when the capability has no main spec and the delta has no `## Purpose` text. `check` SHALL warn `placeholder-purpose <cap>` for a main spec Purpose that reads as `TBD`, `TODO`, or the archive placeholder. `check --strict` SHALL report it as hard. Archived deltas are exempt.
 
 Refs: REQ-CHK-001, REQ-CHK-006
 
@@ -255,7 +255,7 @@ Refs: REQ-CHK-001, REQ-CHK-006
 
 #### Scenario: SCN-CHK-011-3 Placeholder in a main spec
 - **WHEN** `openspec/specs/newcap/spec.md` has a `## Purpose` whose text is `TBD - created by archiving change demo. Update Purpose after archive.`
-- **THEN** `check` and `check --strict` print `warning: placeholder-purpose newcap` and keep exit 0 for a tree that is otherwise clean
+- **THEN** `check` prints `warning: placeholder-purpose newcap` and exits 0, and `check --strict` prints `placeholder-purpose  newcap` as a finding and exits 1
 
 #### Scenario: SCN-CHK-011-4 Archived delta
 - **WHEN** a delta without `## Purpose` sits under `openspec/changes/archive/`
@@ -298,3 +298,151 @@ Refs: REQ-CHK-005, REQ-CHK-002, REQ-ADOPT-005
 #### Scenario: SCN-CHK-013-5 No test file named
 - **WHEN** `test/x.test.ts` covers only REQ-BBB-001, and ticked tasks cite REQ-AAA-001 with Verify: `npm test`, `node dist/cli.js lint tells README.md`, and `true`. Or the repo has no `Covers:` line
 - **THEN** `check --strict` prints no `verify-misses-req` finding
+
+### Requirement: REQ-CHK-014 Validate goldens
+The validate rules SHALL match the pinned OpenSpec 2.2.0. For each fixture repo under `tests/fixtures/validate/`, the native validator SHALL give the `valid` flag and the ERROR and WARNING list of the recorded `validate --all --strict --json`. The list compares path, then level, then message, in that order. Tests SHALL read only the saved goldens and SHALL NOT start OpenSpec.
+
+Refs: REQ-CHK-001, REQ-CLI-005
+
+#### Scenario: SCN-CHK-014-1 Every fixture matches its golden
+- **WHEN** the validator runs on each fixture repo with `--strict`
+- **THEN** each item has the `valid` flag and the ERROR and WARNING list of its golden
+
+#### Scenario: SCN-CHK-014-2 Goldens cover each rule
+- **WHEN** a test reads the goldens of all fixtures
+- **THEN** each rule of REQ-CHK-015, REQ-CHK-016, and REQ-CHK-017 has one failing fixture and one passing fixture
+
+#### Scenario: SCN-CHK-014-3 No network
+- **WHEN** the golden tests run with no network and no OpenSpec CLI on PATH
+- **THEN** they pass and start no process of OpenSpec
+
+### Requirement: REQ-CHK-015 Main spec rules
+The validator SHALL check each main spec like OpenSpec 2.2.0. It SHALL need `## Purpose`, `## Requirements`, and one requirement. It SHALL warn on a Purpose under 50 characters or a placeholder. It SHALL warn on a requirement body over 500 characters, with no SHALL or MUST, or with no scenario. It SHALL fail a requirement with no body text.
+
+Refs: REQ-CHK-014, REQ-CHK-011
+
+#### Scenario: SCN-CHK-015-1 Purpose and sections
+- **WHEN** a main spec has no `## Purpose`, a 10 character Purpose, or a Purpose that starts with `TBD`
+- **THEN** the first fails, and the other two give a WARNING that fails `--strict`
+
+#### Scenario: SCN-CHK-015-2 Requirement body and scenario
+- **WHEN** a requirement has no SHALL or MUST, no scenario, or a body of 501 characters
+- **THEN** the validator gives a WARNING for each, and an ERROR when the body is empty
+
+#### Scenario: SCN-CHK-015-3 A clean spec
+- **WHEN** a main spec has a Purpose of 50 characters, and a requirement with SHALL and one scenario with WHEN and THEN
+- **THEN** the item is valid with no issue
+
+### Requirement: REQ-CHK-016 Delta rules
+The validator SHALL check each delta spec of an active change like OpenSpec 2.2.0. It SHALL report a duplicate name in one section, a name in two sections, and an unpaired RENAMED FROM or TO. It SHALL report an ADDED or MODIFIED block with no scenario. It SHALL report a MODIFIED block that drops a scenario of its main spec. It SHALL warn on prose that no requirement carries. It SHALL warn on SHALL or MUST, length, and scenario steps.
+
+Refs: REQ-CHK-014, REQ-CHK-012
+
+#### Scenario: SCN-CHK-016-1 Duplicates and conflicts
+- **WHEN** a delta lists one name twice in ADDED, or one name in MODIFIED and REMOVED
+- **THEN** the validator gives an ERROR that names the section pair and the requirement
+
+#### Scenario: SCN-CHK-016-2 RENAMED pairs
+- **WHEN** a RENAMED section has a FROM line with no TO line
+- **THEN** the validator gives an ERROR that names the missing side and the line
+
+#### Scenario: SCN-CHK-016-3 Scenario loss in MODIFIED
+- **WHEN** a MODIFIED block omits a scenario that its main spec has
+- **THEN** the validator gives an ERROR that lists the omitted scenario
+
+#### Scenario: SCN-CHK-016-4 A valid delta
+- **WHEN** a delta has one ADDED, one MODIFIED, one REMOVED, and one RENAMED entry with no fault
+- **THEN** the item is valid
+
+#### Scenario: SCN-CHK-016-5 Prose outside a requirement
+- **WHEN** a delta section has prose before its first requirement, or a `## Notes` section holds text
+- **THEN** the validator gives a WARNING that names the line, and `--strict` fails
+
+### Requirement: REQ-CHK-017 Change rules
+The validator SHALL fail a change with no delta, unless `.openspec.yaml` sets `skip_specs: true` and `specs/` holds no file. It SHALL warn on duplicate task numbers and on a task file with no checkbox.
+
+Refs: REQ-CHK-014, REQ-CHK-016
+
+#### Scenario: SCN-CHK-017-1 No delta and skip_specs
+- **WHEN** a change has no delta file, and then it sets `skip_specs: true` with an empty `specs/`
+- **THEN** the first fails with `Change must have at least one delta`, and the second is valid
+
+#### Scenario: SCN-CHK-017-3 Task files
+- **WHEN** a `tasks.md` under `## 1.` has two tasks `1.1`, or has bullets and no checkbox
+- **THEN** the validator gives a WARNING for each
+
+### Requirement: REQ-CHK-018 invalid-spec rule
+`check --strict` SHALL report `invalid-spec` for each ERROR or WARNING of the validator, at its file and line, with the message as detail. Plain `check` SHALL run no validator rule. `baseline write` SHALL record `invalid-spec`. A WARNING that REQ-CHK-011 or REQ-CHK-012 owns SHALL print once, under that rule. An empty Purpose stays an ERROR here. A baselined finding keys on the file and the detail. Issues sort by path, level, then message.
+
+Refs: REQ-CHK-014, REQ-CHK-002
+
+#### Scenario: SCN-CHK-018-1 Strict only
+- **WHEN** a main spec has a requirement with no scenario, and `check` and `check --strict` run
+- **THEN** plain `check` prints no `invalid-spec` finding, and `check --strict` prints one at its file and exits 1
+
+#### Scenario: SCN-CHK-018-2 One fault, one rule
+- **WHEN** a delta requirement is over 500 characters, and a main spec has a placeholder Purpose
+- **THEN** `check --strict` prints `spec-length` and `placeholder-purpose` for them and no `invalid-spec` for the same faults
+
+#### Scenario: SCN-CHK-018-3 Baseline
+- **WHEN** `baseline write` runs on a tree with an `invalid-spec` finding, and a second fault is added
+- **THEN** `check --strict` reports only the second, and prints `baselined: 1`
+
+#### Scenario: SCN-CHK-018-4 Order
+- **WHEN** one spec has a WARNING and an ERROR, and another path sorts before it
+- **THEN** the findings list the earlier path first, then ERROR before WARNING, then by message
+
+### Requirement: REQ-CHK-019 Proposal rules
+The validator SHALL read `proposal.md` of one change with the rules of OpenSpec 2.2.0. It SHALL report a missing `## Why`, a `## Why` under 50 or over 1000 characters, and a missing or empty `## What Changes`, with the OpenSpec messages. `archive` SHALL print each as a warning and not refuse, as OpenSpec does. `check` SHALL not run this rule.
+
+Refs: REQ-CHK-017, REQ-CLI-013
+
+#### Scenario: SCN-CHK-019-1 Proposal faults
+- **WHEN** a proposal has a 10 character `## Why`, or a 1001 character one, or an empty `## What Changes`, or no `## Why`
+- **THEN** the validator reports the message that OpenSpec 2.2.0 `archive` prints as a proposal warning for each. A proposal with a 50 character `## Why` and a `## What Changes` list reports none
+
+#### Scenario: SCN-CHK-019-2 Archive warns
+- **WHEN** `archive` runs on a change with a 10 character `## Why`
+- **THEN** it prints the issue as a warning on stderr, archives the change, and exits 0
+
+### Requirement: REQ-CHK-020 Scenario retitle
+A MODIFIED block SHALL keep a main scenario when one of its scenarios has the same whole `SCN-<CAP>-<n>-<m>` ID, even with a new title. `-1` and `-10` differ. A scenario with no ID, or with an ID that two scenarios share, SHALL match by its full title. `check` and `archive` SHALL both follow the rule.
+
+Refs: ADR-011, REQ-CHK-016
+
+#### Scenario: SCN-CHK-020-1 New title, same ID
+- **WHEN** a main scenario reads `SCN-AA-001-1 Old title` and a MODIFIED block holds `SCN-AA-001-1 New title`
+- **THEN** `check --strict` and `gate` report no dropped scenario, and `archive` writes the new title
+
+#### Scenario: SCN-CHK-020-2 Scenario with no ID
+- **WHEN** a main scenario reads `Old case` and a MODIFIED block holds `New case` and no `Old case`
+- **THEN** the validator gives the ERROR of REQ-CHK-016 for `Old case`
+
+#### Scenario: SCN-CHK-020-3 Whole ID and duplicate
+- **WHEN** the main spec holds `SCN-AA-001-1 A` and `SCN-AA-001-10 B`, and the MODIFIED block holds only `SCN-AA-001-10 C`
+- **THEN** the validator gives the ERROR of REQ-CHK-016 for `SCN-AA-001-1 A`. The ID `-10` does not stand for `-1`
+
+### Requirement: REQ-CHK-021 Retired scenario
+A MODIFIED block MAY omit a main scenario whose whole ID is the first ID of a row of `decisions/retired-ids.md`, read by `retiredIds()`. The validator SHALL warn `MODIFIED "<req>" drops retired <SCN-ID>` per drop. `check` SHALL report a retired SCN ID in an ADDED or MODIFIED block of an active change only. `check` and `archive` SHALL agree. A row may be added by hand before archive, since `id retire` refuses a live ID.
+
+Refs: ADR-011, REQ-CHK-016, REQ-CHK-020
+
+#### Scenario: SCN-CHK-021-1 Retired scenario omitted
+- **WHEN** `decisions/retired-ids.md` has a row for `SCN-AA-001-2` and a MODIFIED block omits that scenario of the main spec
+- **THEN** `check --strict` reports no dropped scenario, and `archive` leaves it out of the main spec
+
+#### Scenario: SCN-CHK-021-2 Scenario not retired
+- **WHEN** a MODIFIED block omits `SCN-AA-001-3` and no row of `decisions/retired-ids.md` names it
+- **THEN** the validator gives the ERROR of REQ-CHK-016 for it
+
+#### Scenario: SCN-CHK-021-3 Warning for a dropped retired scenario
+- **WHEN** a MODIFIED block of `REQ-AA-001` omits the retired `SCN-AA-001-2`
+- **THEN** the validator prints one WARNING `MODIFIED "REQ-AA-001" drops retired SCN-AA-001-2` and no ERROR
+
+#### Scenario: SCN-CHK-021-4 Retired ID in a block
+- **WHEN** an ADDED or MODIFIED block of an active change holds the scenario `SCN-AA-001-2`, or an archived delta holds it, and a row of `decisions/retired-ids.md` names it
+- **THEN** `check` reports a reused ID for the active change only, and none for the archived delta or the main spec
+
+#### Scenario: SCN-CHK-021-5 Check and archive agree
+- **WHEN** one change omits a retired scenario and another omits one that is not retired
+- **THEN** `check` and `archive` both accept the first and both refuse the second

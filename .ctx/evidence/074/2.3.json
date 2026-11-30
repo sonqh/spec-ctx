@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-30T02:18:30.973Z",
+  "diff": [
+    "src/archive/plan.ts"
+  ],
+  "files": {
+    "src/archive/plan.ts": "00c16eafd0248305bc4d78d973e7c6f071da2082b92e117c79e2799318a2f3ea",
+    "src/validate/spec.ts": "bcc3921e0ae2792db387bf595c88d4d5a9beb7afd9c6feff3d837b980e2e79fc",
+    "tests/archive/plan.test.ts": "854766b5da730b6c4d6170cb8cb5c5a5bfe8386f77c66a187cd9caa021b4fe3f"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T02:18:22.999Z",
+      "reason": "review fix: open task forms and check order"
+    }
+  ],
+  "reqs": [
+    "REQ-CLI-015",
+    "REQ-CLI-013"
+  ],
+  "task": "074/2.3",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/archive/plan.test.ts && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 12 pass\n 0 fail\n 104 expect() calls\nRan 12 tests across 1 file. [53.00ms]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

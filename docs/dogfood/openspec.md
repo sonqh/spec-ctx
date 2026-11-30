@@ -2,6 +2,8 @@
 
 Date: 2026-10-27. Engine: `spec-ctx@0.1.1` from npm, then the local build of `main` at adf08e1 after change 015. Target: `sonqh/OpenSpec-spec-ctx`, a fork of `Fission-AI/OpenSpec`, at commit `6d04a1b` (2026-10-24). Branch `spec-ctx-adopt`. The run used their CLI `@fission-ai/openspec@1.15.0`. Nothing from this run went upstream.
 
+Note from 076: this record is from 2026-10-27, when spec-ctx still ran the OpenSpec CLI. The commands below that name `@fission-ai/openspec` are what ran on that date. spec-ctx 0.7 starts no OpenSpec program.
+
 The fork is a repository we did not write. It has 36 capabilities, 30 active changes, and 85 archived changes. This page records what a first external user gets, command by command.
 
 ## Baseline before any write

@@ -1,0 +1,10 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "kind": "new",
+  "name": "-x",
+  "exit": 1,
+  "error": "Change name cannot start with a hyphen",
+  "tree": {
+    "config.yaml": "schema: spec-driven\n"
+  }
+}

@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
 # Covers: REQ-SCH-003
-# SCN-SCH-003-7 the templates and the fragment work on a fresh upstream project with the stock spec-driven schema.
+# SCN-SCH-003-7 the templates and the fragment work on a fresh project with the stock spec-driven schema and no OpenSpec CLI.
 # No schema folder is installed. ADR-006 item 8.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/../.." && pwd)
-openspec="npx -y @fission-ai/openspec@1.14.3"
 [ -f "$here/dist/cli.js" ] || (cd "$here" && bun run build >/dev/null)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cd "$work"
-$openspec init --tools none --no-animation . >/dev/null 2>&1
 
 # the bundle has no schema.yaml. Only the templates, the fragment, and the README ship.
 [ ! -f "$here/schemas/spec-driven-ids/schema.yaml" ] || { echo "schemas/spec-driven-ids/schema.yaml must not exist"; exit 1; }
@@ -30,9 +28,9 @@ grep -q 'Close each task only with `specctx task done <id>`' openspec/config.yam
 ! grep -q 'mark complete' openspec/config.yaml || { echo "mark complete is still in the config"; exit 1; }
 echo "ok: placeholders and rules"
 
-# the project still validates on upstream with the merged config
-$openspec validate --all >/dev/null 2>&1 || { $openspec validate --all; exit 1; }
-echo "ok: openspec validate --all with the merged rules"
+# the project still passes the native validator with the merged config
+out=$(node "$here/dist/cli.js" check --strict --root "$work" 2>&1) || { echo "$out"; exit 1; }
+echo "ok: check --strict with the merged rules"
 
 # SCN-SCH-001-2 a spec that keeps the placeholder is a missing-id finding. The rule stays in check after REQ-SCH-001 went.
 mkdir -p openspec/changes/001-demo/specs/demo

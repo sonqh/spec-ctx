@@ -1,0 +1,13 @@
+{
+  "change": "056-evidence-hygiene",
+  "folder": "2026-11-05-056-evidence-hygiene",
+  "commit": "57a12c9a78f92fe10ec1ef28899b637bc95ba7f5",
+  "caps": [
+    "loop",
+    "task-workflow"
+  ],
+  "kinds": [
+    "added",
+    "modified"
+  ]
+}

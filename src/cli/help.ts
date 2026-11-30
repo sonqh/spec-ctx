@@ -93,15 +93,15 @@ export const TABLE: CommandHelp[] = [
   },
   {
     name: "check", group: "Read", args: "", summary: "Find ID and link errors.",
-    flags: [["--strict", "Also find gaps in tests and evidence."]],
+    flags: [["--strict", "Also find gaps in tests and evidence, and faults in spec files."]],
     exit: [["0", "No finding."], ["1", "One finding or more."], USAGE, INTERNAL], example: "specctx check --strict",
   },
   {
     // REQ-CLI-011 the summary names the rule that the lint step skips (069/D7)
     name: "gate", group: "Read", args: "",
-    summary: "Run `check`, the baseline against the merge base of [gate] base, the markdown linters, `openspec validate` with the command in [gate] openspec, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. Stop at the first failure.",
+    summary: "Run `check`, the baseline against the merge base of [gate] base, the markdown linters, the spec rules of OpenSpec 2.2.0, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. Stop at the first failure.",
     flags: [
-      ["--strict", "Run `check` and `openspec validate` in strict mode."],
+      ["--strict", "Run `check` and the spec rules in strict mode."],
       ["--markdown <globs>", "Lint these markdown globs instead of [gate] markdown. Separate them with spaces."],
       ["--rerun", "Run only the rerun step. Run the command of each task that the range closed. Compare its exit code with the evidence."],
       ["--base <ref>", "With --rerun, take the merge base with this ref. The default is [gate] base."],
@@ -171,6 +171,18 @@ export const TABLE: CommandHelp[] = [
   {
     name: "commit archive", group: "Write", args: "<change>", summary: "Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.",
     flags: [], exit: [OK, ["1", "Git did not write the commit."], USAGE, INTERNAL], example: "specctx commit archive 008",
+  },
+  {
+    name: "new change", group: "Write", args: "<name>",
+    summary: "Create openspec/changes/<name>/ with .openspec.yaml. Add openspec/specs/, openspec/changes/archive/, and a config when none exists. It has no --json. Write nothing when a check fails.",
+    flags: [],
+    exit: [OK, ["1", "The name is bad, the change exists, or the schema is not spec-driven. No file changed."], USAGE, INTERNAL], example: "specctx new change 009-add-login",
+  },
+  {
+    name: "archive", group: "Write", args: "<change>",
+    summary: "Merge the delta specs of a change into openspec/specs/, then move the change to openspec/changes/archive/ with the date. Write nothing when a check fails.",
+    flags: [["-y, --yes", "Archive although a task is open. Without it an open task stops the archive."]],
+    exit: [OK, ["1", "A check refused the archive. No file changed."], USAGE, INTERNAL], example: "specctx archive 008-first-run-ux -y",
   },
   { name: "handoff write", group: "Write", args: "", summary: "Write .ctx/handoff.md from the index and the evidence.", flags: [], exit: PLAIN, example: "specctx handoff write" },
   {

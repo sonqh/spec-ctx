@@ -2,7 +2,7 @@
 
 ## Why
 
-ADR-008 item 6 asks for trust labels in every answer. VACIP switched off its context engine because it printed stale text with a "current" label. Today a card says how an entry was reached, in its reason. It never says if the task evidence is fresh, stale, or absent. It never says if a tagged line was verified by a passing Verify. The agent cannot tell which line to act on and which to reread.
+ADR-008 item 6 asks for trust labels in every answer. A prior project switched off its context engine because it printed stale text with a "current" label. Today a card says how an entry was reached, in its reason. It never says if the task evidence is fresh, stale, or absent. It never says if a tagged line was verified by a passing Verify. The agent cannot tell which line to act on and which to reread.
 
 ## What changes
 

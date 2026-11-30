@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-29T16:18:52.896Z",
+  "bundle_chars": 8049,
+  "diff": [
+    "tests/cli/gate.test.ts"
+  ],
+  "files": {
+    "src/cli/gate.ts": "b77c522e241fd7ee444904e799c0832a3ce31cfe15beda91fea0dedb223eb7f6",
+    "src/cli/help.ts": "657fc4e4d5218ec30c02cd4028cc5df2e8938aef44d31e2059b23979f945cf4d",
+    "tests/cli/gate-length.test.ts": "c1f3da4237398a182de2c10d7b1b4c2b30352862502b59f2cedf3c5d43c904ae",
+    "tests/cli/gate-npx.test.ts": "a1b61f6a267dc1a98f10efcd13083473a91b75d6ae57f7acf8ec385d3580611d",
+    "tests/cli/gate.test.ts": "0779d6232e05a95956afd4fdb2d48358b02fd25a5d8719ceaec533f9feb68f81",
+    "tests/fixtures/help-golden/help.out": "05e790550a9337260cfa6e649c59a556256913b506946e1778f0633e78b40f2f",
+    "tests/loop/gate-strict.test.ts": "08d5173c42802105cfd50e02b1bfdd56ee6a4f08886ae63abffaec9c1b7264db",
+    "tests/parity/run.sh": "a8844107cc8c3527ce000f5fe1efd3961f36c28829140dec489f45168359e735"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-29T16:16:10.551Z",
+      "reason": "architect fixes: placeholder via validator, baseline key with path, one validator pass"
+    }
+  ],
+  "reqs": [
+    "REQ-CLI-004"
+  ],
+  "started_at": "2026-11-29T16:16:56.348Z",
+  "task": "073/3.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test && bash tests/parity/run.sh && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 1012 pass\n 0 fail\n 5587 expect() calls\nRan 1012 tests across 159 files. [52.97s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "f0fd2f56fea5316dcacd8f8f49393ae638f8c19678b6e5c4898501e58aa9279f"
+  }
+}

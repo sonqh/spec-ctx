@@ -1,4 +1,4 @@
-// Covers: REQ-CLI-007
+// Covers: REQ-CLI-007, REQ-CLI-018, SCN-CLI-018-1, SCN-CLI-018-2
 import { existsSync, readdirSync } from "node:fs";
 import { afterEach, describe, expect, test } from "vitest";
 import { Project } from "../helpers.ts";
@@ -20,7 +20,7 @@ describe("project detection", () => {
     p = new Project(null);
     const r = await p.run("status");
     expect(r.code).toBe(2);
-    expect(r.err).toBe(`specctx: not an OpenSpec project (no openspec/ under ${p.root}). Run npx -y @fission-ai/openspec@latest init first.\n`);
+    expect(r.err).toBe(`specctx: not a spec-ctx project (no spec-ctx.toml or openspec/ under ${p.root}). Run specctx init first.\n`);
     expect(existsSync(p.path(".ctx"))).toBe(false);
     expect(readdirSync(p.root)).toEqual([]);
   });
@@ -30,7 +30,7 @@ describe("project detection", () => {
     for (const args of COMMANDS) {
       const r = await p.run(...args);
       expect(r.code, args.join(" ")).toBe(2);
-      expect(r.err, args.join(" ")).toContain("not an OpenSpec project (no openspec/ under ");
+      expect(r.err, args.join(" ")).toContain("not a spec-ctx project (no spec-ctx.toml or openspec/ under ");
     }
     expect(readdirSync(p.root)).toEqual([]);
     expect((await p.run("--help")).code).toBe(0);
@@ -39,13 +39,12 @@ describe("project detection", () => {
     expect(readdirSync(p.root)).toEqual([]);
   });
 
-  test("a spec-ctx.toml without openspec/ is no project either", async () => {
+  test("SCN-CLI-018-2 a spec-ctx.toml without openspec/ is a project", async () => {
     p = new Project(null);
     p.write("spec-ctx.toml", "[ids]\ncaps = []\n");
     const r = await p.run("status");
-    expect(r.code).toBe(2);
-    expect(r.err).toContain(`no openspec/ under ${p.root}`);
-    expect(existsSync(p.path(".ctx"))).toBe(false);
+    expect(r.code, r.err).toBe(0);
+    expect(r.err).not.toContain("not a spec-ctx project");
   });
 
   test("init still runs in a folder without openspec/", async () => {

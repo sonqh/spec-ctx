@@ -1,4 +1,4 @@
-// REQ-TASK-013 REQ-LOOP-020 one git commit for one scope of work: a task, a plan, or an archive (ADR-012).
+// REQ-TASK-013 REQ-TASK-015 REQ-TASK-016 REQ-TASK-017 REQ-LOOP-020 one git commit for one scope of work: a task, a plan, or an archive (ADR-012).
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -86,10 +86,20 @@ export function taskMessage(id: string, text: string, reqs: readonly string[], v
   return `${taskSubject(id, text)}\n\n${body.join("\n")}\n`;
 }
 
-/** 070/D2 the tracked skill copies that `init --skills` writes. The evidence skips `.claude/` (066/D5), so they come from git. */
+/** 070/D2 077/D2 the tracked skill copies that `init --skills` writes, in `.claude/skills` and `.agents/skills`. The evidence skips `.claude/` (066/D5), so they come from git. */
 export function changedSkillCopies(root: string): string[] {
-  const r = git(root, ["diff", "-z", "--name-only", "--relative", "HEAD", "--", ".claude/skills"]);
+  const r = git(root, ["diff", "-z", "--name-only", "--relative", "HEAD", "--", ".claude/skills", ".agents/skills"]);
   return r.status === 0 ? zlist(r.out) : [];
+}
+
+/**
+ * 077/D3 the untracked paths that git does not ignore, under the root and outside `.ctx/`, sorted.
+ * The calls take paths literally (070/D3), so the `.ctx/` filter runs here and not as a pathspec.
+ */
+export function untrackedLeft(root: string): string[] {
+  const r = git(root, ["ls-files", "-z", "-o", "--exclude-standard", "--", "."]);
+  if (r.status !== 0) return [];
+  return zlist(r.out).filter((p) => p !== ".ctx" && !p.startsWith(".ctx/")).sort(cmpStr);
 }
 
 /**

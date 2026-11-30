@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-29T15:57:13.664Z",
+  "bundle_chars": 7468,
+  "diff": [],
+  "files": {
+    "src/validate/delta.ts": "91f995af6030086f3777ab575f015122f58446c2bdd7fef2747bd3053f7437d3",
+    "tests/validate/delta.test.ts": "cb00cc9ca736180f90a16ae89168b81bccba443729b82bfefdc736a6aa77db26"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CHK-016"
+  ],
+  "started_at": "2026-11-29T15:57:07.326Z",
+  "task": "073/2.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run build && bun test tests/validate/delta.test.ts && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 6 pass\n 0 fail\n 37 expect() calls\nRan 6 tests across 1 file. [27.00ms]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

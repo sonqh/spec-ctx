@@ -1,29 +1,28 @@
 // Covers: REQ-LOOP-001, REQ-LOOP-003, REQ-CLI-007, REQ-LOOP-004, REQ-DIST-016, SCN-DIST-016-3
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
-import { chmodSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { chmodSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { ACTIONS, KEYS } from "../../src/loop/next.ts";
-import { openspecStatus } from "../../src/loop/openspec.ts";
 import { lintSte } from "../../src/lint/ste.ts";
 import { NO_ID_FIXTURE, Project } from "../helpers.ts";
 
 // The walk goes through every state of 024/D2 in order on one copy of the no-ID fixture.
-// SPECCTX_OPENSPEC points at a shell script in the temp project that prints canned JSON, so nothing reaches the network.
+// The planning state comes from the files of the change, so no OpenSpec process starts (075).
 
 let p: Project;
-let OS: string;
 const seen: Record<string, unknown>[] = [];
 const outputs: string[] = [];
 const CHANGE = "add-mfa";
 const TASKS = `openspec/changes/${CHANGE}/tasks.md`;
 const SPEC = `openspec/changes/${CHANGE}/specs/user-auth/spec.md`;
 
-const PLANNING = JSON.stringify({ isPlanningComplete: false, nextSteps: ["Run openspec instructions design --change \"add-mfa\" --json before writing that artifact."] });
-const COMPLETE = JSON.stringify({ isPlanningComplete: true, nextSteps: [] });
+const DESIGN = `openspec/changes/${CHANGE}/design.md`;
 
-function stub(json: string, exit = 0): void {
-  p.write("osstub/status.json", json + "\n");
-  p.write("osstub/exit", String(exit) + "\n");
+/** Hide the design file, so planning is open, and give it back. */
+function hideDesign(): () => void {
+  const text = p.read(DESIGN);
+  rmSync(p.path(DESIGN));
+  return () => p.write(DESIGN, text);
 }
 
 /** Every file under .ctx except the index cache, with its bytes. */
@@ -72,16 +71,10 @@ const base = (o: Record<string, unknown>): Record<string, unknown> => {
 
 beforeAll(() => {
   p = new Project(NO_ID_FIXTURE);
-  OS = p.path("osstub/openspec");
-  p.write("osstub/openspec", "#!/bin/sh\nhere=$(dirname \"$0\")\ncat \"$here/status.json\"\ncode=$(cat \"$here/exit\")\n[ \"$code\" = 0 ] || echo \"Change 'add-mfa' not found\" >&2\nexit \"$code\"\n");
-  chmodSync(OS, 0o755);
-  stub(COMPLETE);
-  process.env.SPECCTX_OPENSPEC = OS;
   process.env.SPECCTX_NOW = "2026-10-28T10:00:00.000Z";
 });
 
 afterAll(() => {
-  delete process.env.SPECCTX_OPENSPEC;
   delete process.env.SPECCTX_NOW;
   p?.cleanup();
 });
@@ -93,41 +86,39 @@ describe("specctx next walks the decision order", () => {
       rmSync(q.path(`openspec/changes/${CHANGE}`), { recursive: true });
       const r = await q.run("next", "--json");
       expect(r.code, r.err).toBe(0);
-      expect(JSON.parse(r.out)).toEqual(base({ action: "plan", change: null, command: `${OS} new change <name>`, human: true, reason: "no active change", state: "no_change" }));
+      expect(JSON.parse(r.out)).toEqual(base({ action: "plan", change: null, command: "specctx new change <name>", human: true, reason: "no active change", state: "no_change" }));
       // a --change that names no folder gives the same, with the name filled
       const n = await p.run("next", "--json", "--change", "nope");
-      expect(JSON.parse(n.out)).toEqual(base({ action: "plan", change: "nope", command: `${OS} new change nope`, human: true, reason: "no change nope", state: "no_change" }));
+      expect(JSON.parse(n.out)).toEqual(base({ action: "plan", change: "nope", command: "specctx new change nope", human: true, reason: "no change nope", state: "no_change" }));
     } finally {
       q.cleanup();
     }
   });
 
   test("SCN-LOOP-001-4 an open question for the change comes before every other rule", async () => {
-    stub(PLANNING);
     p.write(".ctx/questions.json", JSON.stringify([{ n: 1, asked_at: "2026-10-28", task: `${CHANGE}/1.3`, text: "Keep the 15 minute timeout?", status: "open" }]) + "\n");
     expect(await next()).toEqual(base({ action: "ask", command: 'specctx handoff resolve 1 "<answer>"', human: true, reason: "Keep the 15 minute timeout?", state: "question_open", task: `${CHANGE}/1.3` }));
     // a question with task none blocks nothing
     p.write(".ctx/questions.json", JSON.stringify([{ n: 1, asked_at: "2026-10-28", task: "none", text: "Keep the 15 minute timeout?", status: "open" }]) + "\n");
+    const restore = hideDesign();
     expect((await next()).action).toBe("plan");
+    restore();
     rmSync(p.path(".ctx/questions.json"));
     rmSync(p.path(".ctx/handoff.md"), { force: true }); // no old handoff to migrate (069/D4)
   });
 
-  test("SCN-LOOP-001-2 planning incomplete: plan with nextSteps[0]. A failed command: stop", async () => {
-    stub(PLANNING);
+  test("SCN-LOOP-001-2 planning incomplete: plan with the step text. Another schema: stop", async () => {
+    const restore = hideDesign();
     expect(await next()).toEqual(base({
-      action: "plan", command: "Run openspec instructions design --change \"add-mfa\" --json before writing that artifact.", human: true, reason: "planning is not complete", state: "planning",
+      action: "plan", command: "Write design.md of add-mfa, the design artifact. See the plan action of specctx-run.", human: true, reason: "planning is not complete", state: "planning",
     }));
-    stub(JSON.stringify({ isPlanningComplete: false, nextSteps: [] }));
-    expect((await next()).command).toBe(`${OS} status --change ${CHANGE}`);
-    stub("{}", 1);
-    expect(await next()).toEqual(base({ action: "stop", reason: "openspec status failed (exit 1): Change 'add-mfa' not found", state: "openspec_failed" }));
-    stub("not json");
-    expect((await next()).state).toBe("openspec_failed");
-    // the JSON error of OpenSpec on stdout gives the reason
-    stub(JSON.stringify({ status: [{ severity: "error", code: "change_error", message: "Schema 'spec-driven-ids' not found. Available schemas: spec-driven" }] }), 1);
-    expect((await next()).reason).toBe("openspec status failed (exit 1): Schema 'spec-driven-ids' not found. Available schemas: spec-driven");
-    stub(COMPLETE);
+    restore();
+    // SCN-LOOP-024-2 a schema that spec-driven does not name stops next
+    p.write(`openspec/changes/${CHANGE}/.openspec.yaml`, "schema: custom\ncreated: 2026-11-01\n");
+    expect(await next()).toEqual(base({
+      action: "stop", reason: "schema custom is not supported. Planning needs schema spec-driven.", state: "planning_unsupported",
+    }));
+    p.write(`openspec/changes/${CHANGE}/.openspec.yaml`, "schema: spec-driven\ncreated: 2026-11-01\n");
   });
 
   test("SCN-LOOP-001-3 cite: a header without an ID or a task without a REQ", async () => {
@@ -224,7 +215,7 @@ describe("specctx next walks the decision order", () => {
     // REQ-LOOP-007 the archive stop under ask names the archive question (031/D2)
     expect(await next()).toEqual(base({ action: "archive", command: `specctx handoff ask --change ${CHANGE} "archive ${CHANGE}?"`, human: true, state: "gate_passed" }));
     p.write("spec-ctx.toml", "[loop]\narchive = \"auto\"\n");
-    expect(await next()).toEqual(base({ action: "archive", command: `${OS} archive ${CHANGE} -y`, human: false, state: "gate_passed" }));
+    expect(await next()).toEqual(base({ action: "archive", command: `specctx archive ${CHANGE} -y`, human: false, state: "gate_passed" }));
     rmSync(p.path("spec-ctx.toml"));
   });
 
@@ -239,8 +230,8 @@ describe("specctx next walks the decision order", () => {
   test("SCN-LOOP-001-1 the human form of every state passes lint ste with baseline 0", () => {
     expect(outputs.length).toBe(seen.length);
     for (const text of outputs) {
-      // the OpenSpec sentence and the question text are quoted data, not help text
-      const own = text.split("\n").filter((l) => !l.startsWith("next: Run openspec") && !l.startsWith("reason: ") && !l.includes("handoff ask"));
+      // the question text is quoted data, not help text
+      const own = text.split("\n").filter((l) => !l.startsWith("reason: ") && !l.includes("handoff ask"));
       const hard = lintSte(own.join("\n")).findings.filter((f) => f.level === "advisory-free");
       expect(hard, text).toEqual([]);
     }
@@ -255,7 +246,7 @@ describe("specctx next walks the decision order", () => {
   });
 });
 
-describe("the status probe under a nested npx", () => {
+describe("next under a nested npx", () => {
   const savedPackage = process.env.npm_config_package;
   const savedCall = process.env.npm_config_call;
   afterEach(() => {
@@ -263,18 +254,21 @@ describe("the status probe under a nested npx", () => {
     else process.env.npm_config_package = savedPackage;
     if (savedCall === undefined) delete process.env.npm_config_call;
     else process.env.npm_config_call = savedCall;
+    delete process.env.SPECCTX_OPENSPEC;
   });
 
-  test("SCN-DIST-016-3 the stub sees neither variable", () => {
-    const q = new Project(null);
+  test("SCN-DIST-016-3 next starts no OpenSpec process under the nested npx variables", async () => {
+    const q = new Project(NO_ID_FIXTURE);
     try {
-      q.write("stub.sh", `#!/bin/sh\nif [ "\${npm_config_package+x}" = x ]; then exit 1; fi\nprintf '%s\\n' '${COMPLETE}'\n`);
+      q.write("stub.sh", `#!/bin/sh\ntouch "${q.path("marker")}"\nexit 1\n`);
       chmodSync(q.path("stub.sh"), 0o755);
       process.env.npm_config_package = "@fission-ai/openspec@1.0.0";
       process.env.npm_config_call = "specctx next";
-      const r = openspecStatus(q.root, q.path("stub.sh"), "x");
-      expect(r.ok).toBe(true);
-      if (r.ok) expect(r.state.isPlanningComplete).toBe(true);
+      process.env.SPECCTX_OPENSPEC = q.path("stub.sh");
+      const r = await q.run("next", "--json");
+      expect(r.code, r.err).toBe(0);
+      expect(JSON.parse(r.out).state).not.toBe("planning_unsupported");
+      expect(existsSync(q.path("marker"))).toBe(false);
     } finally {
       q.cleanup();
     }

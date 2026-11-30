@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-30T07:59:38.401Z",
+  "diff": [
+    "CLAUDE.md",
+    "README.md",
+    "action.yml",
+    "docs/dogfood/openspec.md",
+    "docs/getting-started.md",
+    "docs/reference.md",
+    "package.json",
+    "src/init/init.ts",
+    "tests/gov/getting-started.test.ts"
+  ],
+  "files": {
+    "CLAUDE.md": "b511c94e7883efda0d19cc9788f6e13b414cfee43ffb58d7cc33bd77991830a5",
+    "README.md": "95e1881238bf8de0f669f2c6e9566368a009534bbd4a9368b8de3c98d0b723ab",
+    "action.yml": "ea6dd4e6d42e2438c98b613cc9a91a1ab98e7dde7d6ef27e734bd8ebe460a7d3",
+    "docs/dogfood/openspec.md": "5fe14df14f177d629b454a84aa0c6f1f5ef2baf4d5ded16b67bcd2d755e43c93",
+    "docs/getting-started.md": "fcce0ec033e8aa2e0d0231ff93d9b7514798bcf885ab46870777dd1dd3c831f4",
+    "docs/reference.md": "caa445743560fe180d076688b1bc305d25b07f6e8ee5b1543857ca2d373550b7",
+    "package.json": "76ef8098cebf530ea756251aa0fc9670384f2669f54e9bada6e0f25386c63a56",
+    "src/init/init.ts": "bd34d93a074e12f2b88ab4debe9fef2fef19762c7bc334cb014f0869b510e83b",
+    "tests/gov/getting-started.test.ts": "04f8fb601c6194a543100139465bb372652351e59ec282a0e706f6a1e58e58ea",
+    "tests/gov/readme.test.ts": "84171c06e37fb68c76bab07d1085cbae79bc1400a704d6ecb05b6f3c5d7acb72"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T07:52:04.323Z",
+      "reason": "README Archived line updated for the archive"
+    },
+    {
+      "at": "2026-11-30T07:58:44.212Z",
+      "reason": "edits after close: isDropMessage, shim fresh mode, init schema, README, heading rename"
+    },
+    {
+      "at": "2026-11-30T07:59:18.099Z",
+      "reason": "stats --write and the record changed"
+    }
+  ],
+  "reqs": [
+    "REQ-ADOPT-009",
+    "REQ-ADOPT-006",
+    "REQ-DIST-005",
+    "REQ-DIST-020"
+  ],
+  "task": "076/5.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 README.md CLAUDE.md docs/getting-started.md docs/reference.md docs/dogfood/openspec.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation README.md CLAUDE.md docs/getting-started.md docs/reference.md docs/dogfood/openspec.md && bun test tests/gov",
+    "exit": 0,
+    "stderr_tail": "\n 44 pass\n 0 fail\n 302 expect() calls\nRan 44 tests across 14 files. [7.60s]",
+    "stdout_sha256": "aa2e6fa97c95c75e653101b2c67792bf17b99a9a9c681b5f7023c0c2a8ffe75c"
+  }
+}

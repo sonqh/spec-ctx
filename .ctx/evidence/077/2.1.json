@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-30T10:34:37.653Z",
+  "bundle_chars": 7835,
+  "diff": [
+    ".agents/skills/specctx-run/SKILL.md",
+    "src/assets.generated.ts"
+  ],
+  "files": {
+    ".agents/skills/specctx-run/SKILL.md": "07a4099d66fdac0035cb052f948b532e799c29ed68c3b354ebe82291f0f7b43d",
+    "src/assets.generated.ts": "5c0eb9c47ef017c3b43d0f9fe88d86050647f6d01f67d9e98fc55232e30811c6",
+    "src/cli/workflow.ts": "3612d60c6a561e564ccb3023557f9425320150b34610f31ceef82595ff3f2a04",
+    "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b",
+    "tests/tasks/commit-left.test.ts": "eb4ef52ff5c452af033194511be7d0b1500694659ca597a8123a92bf3a8141cc"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T10:32:29.643Z",
+      "reason": "warning named task done again, a ticked task refuses it"
+    }
+  ],
+  "reqs": [
+    "REQ-TASK-016",
+    "REQ-TASK-013"
+  ],
+  "started_at": "2026-11-30T10:32:34.827Z",
+  "task": "077/2.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 1146 pass\n 0 fail\n 6405 expect() calls\nRan 1146 tests across 180 files. [52.16s]",
+    "stdout_sha256": "9322b1b307f6510bf50f51921b0d4fff8c1904be412f7e967d31bce386735086"
+  }
+}

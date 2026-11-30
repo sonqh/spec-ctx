@@ -1,0 +1,10 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "kind": "new",
+  "name": "Add-Auth",
+  "exit": 1,
+  "error": "Change name must be lowercase (use kebab-case)",
+  "tree": {
+    "config.yaml": "schema: spec-driven\n"
+  }
+}

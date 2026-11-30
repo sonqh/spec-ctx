@@ -1,7 +1,7 @@
 // Covers: REQ-LOOP-018, REQ-LOOP-002, REQ-STAT-002
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { existsSync } from "node:fs";
-import { OPENSPEC_STUB, Project } from "../helpers.ts";
+import { OPENSPEC_STUB, planFiles, Project } from "../helpers.ts";
 
 // The attempt window without a current task (056/D3, 056/D4). Fail files from another clone never count.
 
@@ -29,6 +29,7 @@ function oldFail(pr: Project, n: number): void {
 function setup(): Project {
   const pr = new Project();
   pr.write(TASKS, BODY);
+  planFiles(pr, "002-t");
   oldFail(pr, 1);
   oldFail(pr, 2);
   return pr;

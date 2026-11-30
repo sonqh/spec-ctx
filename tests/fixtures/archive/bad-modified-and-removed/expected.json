@@ -1,0 +1,10 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "exit": 1,
+  "output": "Validation errors in change delta specs:\n  ✗ Requirement present in both MODIFIED and REMOVED: \"Alpha\"\n\nValidation failed. Please fix the errors before archiving.\nTo skip validation (not recommended), use --no-validate flag.",
+  "archive": [],
+  "active": true,
+  "specs": {
+    "cap/spec.md": "# cap Specification\n\n## Purpose\n\nThis capability holds the fixture requirements for the archive tests of this project.\n\n## Requirements\n\n### Requirement: Alpha\nThe system SHALL do alpha.\n\n#### Scenario: Alpha works\n- **WHEN** a user acts\n- **THEN** the system does alpha\n\n### Requirement: Beta\nThe system SHALL do beta.\n\n#### Scenario: Beta works\n- **WHEN** a user acts\n- **THEN** the system does beta\n"
+  }
+}

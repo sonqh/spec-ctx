@@ -1,0 +1,13 @@
+{
+  "change": "073-native-validate",
+  "folder": "2026-11-29-073-native-validate",
+  "commit": "8200dbcaf6a03054de0d0f3ac8c5fa84880fc371",
+  "caps": [
+    "check",
+    "cli"
+  ],
+  "kinds": [
+    "added",
+    "modified"
+  ]
+}
