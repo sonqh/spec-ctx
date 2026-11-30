@@ -216,6 +216,14 @@ brackets = false                        # true: adopt, id new, and init --schema
 [ids.paths]
 UA = "user-auth"                        # capability path of each code. adopt writes the derived ones.
 
+[[ids.kind]]                            # one table for each ID kind of your own. See "ID kinds" below.
+name = "fr"                             # lower case. Not req, scn, adr, decision, task, code, test, change, or cap.
+pattern = 'FR-\d{3}'                    # the whole ID, as a JavaScript regular expression
+site = "heading"                        # "heading" or "title"
+level = 3                               # heading only. The header level. The default is 3.
+label = "Amendment:"                    # heading only. Text before the ID in the header. Optional.
+files = ["docs/spec/fr.md"]             # the files that define the kind. Empty means every scanned markdown file.
+
 [bundle]
 budget = 8000                           # characters
 depth = 1
@@ -237,6 +245,18 @@ run = "specctx"                         # the prefix of every command that spec-
 ```
 
 The change name is the first folder under the fixed prefix of the `changes` glob. The fixed prefix is the literal path before the first wildcard. With `work/changes/**/*.md`, the file `work/changes/a/tasks.md` belongs to the change `a`. Under an `archive/` folder, the change is the next folder without its date. A file directly under the prefix has the change `main`. With several globs, the first glob that matches the path and yields a folder wins. `check`, `next`, and `gate --rerun` still read `openspec/changes`.
+
+### ID kinds
+
+A project with its own ID grammar declares each kind in `[[ids.kind]]`. The scan then indexes the kind like a requirement. `query`, `related`, `bundle`, and `context` resolve its IDs, and a `Refs:` line links to them. With no `[[ids.kind]]`, nothing changes.
+
+- `site = "heading"` defines the ID in a header of `level`. The ID comes first, bare or in square brackets, after the optional `label`. A colon after the ID is fine.
+- `site = "title"` defines the ID in the level 1 header in the first 3 lines of a file. It fits one file for each bug or feedback record.
+- `files` lists globs. Only those files define the kind, so a mention in other text is no site. Add the folders of the records to `[scan] decisions` or `[scan] specs`, so the scan reads them.
+- A bad key, name, pattern, or site gives one line on stderr and exit 2.
+- `check` reports `duplicate-id` for an ID with a second site and names the first. It reports `duplicate-task-id` for a task number that a tasks file repeats. `baseline write` records it as debt.
+- Code tags and `Covers:` tags stay for REQ IDs. `id new` allocates built-in kinds only.
+- A wide pattern such as `[A-Z]+-\d+` makes any word of that shape a link target on a `Refs:` line. Write the narrowest pattern.
 
 With `brackets = true`, `init --schema` installs templates with `[REQ-<CAP>-NNN]` and `[SCN-<CAP>-NNN-N]` in the headers. The merged rules show the same form. Task citations, `Refs:` lines, and tags stay bare. After you change the value, run `specctx init --schema` again. It switches each template and rule that you did not edit. It keeps the ones you edited, unless you add `--force`.
 

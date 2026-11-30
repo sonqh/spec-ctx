@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-30T17:13:56.770Z",
+  "bundle_chars": 7573,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/reference.md",
+    "docs/verification/078.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "4b8a52f031320c33266d41380ee4f8b2bea032b2ac271a8e5027cb05e63cdf5b",
+    "docs/reference.md": "7e76b35af7e643294527b08866899a1a180d19404d9d1086fb7abd2491125d44",
+    "docs/verification/078.md": "69311d28e244ac3a043a7468231ae6ae15e267101b1734bd775a559056f989cc",
+    "tests/index/kinds-config.test.ts": "9b161404ba361c313ec45ec70d346b1ab3029cdc4ff53783e8277956a7ca11f7"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-IDX-016"
+  ],
+  "started_at": "2026-11-30T17:13:29.065Z",
+  "task": "078/4.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun test tests/index/kinds-config.test.ts && node dist/cli.js lint tells --baseline 0 docs/reference.md CHANGELOG.md docs/verification/078.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md CHANGELOG.md docs/verification/078.md",
+    "exit": 0,
+    "stderr_tail": "\n 5 pass\n 0 fail\n 19 expect() calls\nRan 5 tests across 1 file. [58.00ms]",
+    "stdout_sha256": "5b5588c6536048e3467f7eb28dfeb8b31a9309ab65245826ef2bb659f63058be"
+  }
+}
