@@ -10,6 +10,7 @@ done:
 - 078/3.1
 - 078/4.1
 reopened:
+- 078/1.2 review: built-ins must win over a declared kind, and a level 2 kind heading must reset section (at 2026-11-30T17:18:18.791Z)
 open_questions:
 resolved:
 - Q141 plan ready for 076-no-openspec-cli. Approve to start the tasks? (task 076-no-openspec-cli, 2026-11-30) answer: round 1: architect FAIL (SCH-005/006 deltas, whole-ID match, shim isolation, recorder exemption, split 2.1), PM PASS with cuts
