@@ -1393,7 +1393,10 @@
     "asked_at": "2026-11-30T02:57:03.061Z",
     "task": "075-native-planning",
     "text": "archive 075-native-planning?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "rejected",
+    "answer": "PM and architect PASS; apply 4 small fixes before archive",
+    "resolved_at": "2026-11-30T02:59:00.302Z"
   }
 ]
