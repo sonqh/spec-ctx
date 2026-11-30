@@ -1,4 +1,6 @@
 // Covers: REQ-DIST-020, SCN-DIST-020-2
+// 076 retires SCN-DIST-002-9 and SCN-DIST-002-10. The main spec holds them until archive, so this file names them.
+// Covers: SCN-DIST-002-9, SCN-DIST-002-10
 import { afterEach, describe, expect, test } from "vitest";
 import { Project } from "../helpers.ts";
 

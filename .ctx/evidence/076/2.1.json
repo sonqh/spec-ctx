@@ -1,6 +1,5 @@
 {
-  "at": "2026-11-30T07:38:19.505Z",
-  "bundle_chars": 8655,
+  "at": "2026-11-30T07:42:16.877Z",
   "diff": [
     "openspec/changes/076-no-openspec-cli/specs/cli/spec.md",
     "openspec/changes/076-no-openspec-cli/specs/distribution/spec.md",
@@ -29,7 +28,7 @@
     "src/init/init.ts": "666b3cbfaff5f5e486dc7ce648c1a70891652d8020f8c7f3c68a7cef45a702d3",
     "tests/cli/gate-npx.test.ts": "a1b61f6a267dc1a98f10efcd13083473a91b75d6ae57f7acf8ec385d3580611d",
     "tests/cli/gate.test.ts": "034be7bf6e71a8bac6a7f954344165dbee1f38b5e2503e5527fcd255a3e82976",
-    "tests/cli/legacy-key.test.ts": "29f44930dcdbef3a8d750e2ea8f434fbb336e9dd14c7ac339b62fe6b44cc2eb2",
+    "tests/cli/legacy-key.test.ts": "cd500c779416b94f66cfd0bae3252064effd4e2c10256c91535d1b942472c510",
     "tests/config.test.ts": "2463cbfe3401e64edde206fa88d1e3e72ede61ae904f20af1c0ce696a7a342b3",
     "tests/gate/no-process.test.ts": "dec50a6b915b823d3d9ab8e3da092de569457aef614ca2a22ad9f0798f4e989c",
     "tests/init/init.test.ts": "b3c349d1ebf4f8753d62a7358499f38d5a1e50aaf957cd03003b58ad52666e83",
@@ -40,17 +39,22 @@
     "tests/loop/archive-command.test.ts": "a4bd06a3c6c3f3beb8bbf39ab995c7ff1203821f39dd83cdb2aa59e5e6724816"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T07:42:08.010Z",
+      "reason": "legacy-key.test.ts gained the retired scenario names"
+    }
+  ],
   "reqs": [
     "REQ-DIST-020",
     "REQ-DIST-002"
   ],
-  "started_at": "2026-11-30T07:35:40.075Z",
   "task": "076/2.1",
   "tool_version": "0.6.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/config.test.ts tests/init tests/cli/gate.test.ts tests/cli/gate-npx.test.ts tests/cli/legacy-key.test.ts tests/gate tests/loop/archive-command.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 143 pass\n 0 fail\n 725 expect() calls\nRan 143 tests across 22 files. [4.93s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 143 pass\n 0 fail\n 725 expect() calls\nRan 143 tests across 22 files. [4.87s]",
     "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
   }
 }
