@@ -1503,7 +1503,10 @@
     "asked_at": "2026-11-30T17:05:07.143Z",
     "task": "078-id-families",
     "text": "plan ready for 078-id-families. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "approved by the lead under the owner's delegation: PM PASS with cuts, architect PASS with changes; changes applied before task 1.1",
+    "resolved_at": "2026-11-30T17:06:51.019Z"
   }
 ]
