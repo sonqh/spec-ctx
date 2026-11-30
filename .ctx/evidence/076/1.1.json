@@ -1,6 +1,5 @@
 {
-  "at": "2026-11-30T07:35:27.399Z",
-  "bundle_chars": 8131,
+  "at": "2026-11-30T07:58:23.914Z",
   "diff": [
     "src/archive/merge.ts",
     "src/archive/plan.ts",
@@ -16,23 +15,28 @@
     "src/archive/plan.ts": "c3a4fc8eda220c1b15bcf2908ea742653a68c5fc0dce065c95d07561f94efe32",
     "src/check/check.ts": "cfedbfca57cffdb00e2827a4b3233c80182bcfb5b787ba1b4737c6545b2a47ab",
     "src/validate/change.ts": "c038d1d01a856b04229568a5e037e7431c3a789d3292b9ad381fb384e45fbcd2",
-    "src/validate/delta.ts": "e265d0c7da08aee76768c086ad860d8fc258352c9e438834f7742f0549ba051b",
-    "src/validate/findings.ts": "77717d582e0dde8dd0986382c1ca56db143a27a6840d2c567454119b7ce41581",
+    "src/validate/delta.ts": "ca53bdfa7d5c7c9a5cb16a71c5b4005503bd09bb0b1e5f26f4fc16b0978454e0",
+    "src/validate/findings.ts": "84c78e8aa70bfe60603b5b2d43634c477d252bfb4925e264b3bce8e4edea8d37",
     "src/validate/run.ts": "684a3b4033aed1f69744670e53f62791d13611b9f8c6c2f20e14a625f2b5d643",
     "tests/validate/scenario-id.test.ts": "ae7ec3be322c02f14c5f6aecfb09fa0fe3490973f0c2269fc130850f66cdd575"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-11-30T07:58:18.540Z",
+      "reason": "edits after close: isDropMessage, shim fresh mode, init schema, README, heading rename"
+    }
+  ],
   "reqs": [
     "REQ-CHK-020",
     "REQ-CHK-021"
   ],
-  "started_at": "2026-11-30T07:33:33.272Z",
   "task": "076/1.1",
   "tool_version": "0.6.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/validate tests/archive tests/check",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 162 pass\n 0 fail\n 1164 expect() calls\nRan 162 tests across 26 files. [1360.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 162 pass\n 0 fail\n 1164 expect() calls\nRan 162 tests across 26 files. [1206.00ms]",
     "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
   }
 }

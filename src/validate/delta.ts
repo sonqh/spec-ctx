@@ -205,6 +205,8 @@ export function mainBlocks(content: string): Map<string, Block> {
 
 /** REQ-CHK-021 the warning for a retired scenario that a MODIFIED block drops. `name` is the requirement name, `scn` a scenario title. */
 export const dropMessage = (name: string, scn: string): string => `MODIFIED "${name}" drops retired ${scenarioIdOf(scn) ?? scn}`;
+/** REQ-CHK-021 true for a message that dropMessage made. `check` leaves it out of its findings. */
+export const isDropMessage = (message: string): boolean => /^MODIFIED ".*" drops retired /.test(message);
 
 /** REQ-CHK-020 the whole ID at the start of a scenario title, with or without brackets. `-1` never stands for `-10`. */
 const SCENARIO_ID = /^\[?(SCN-[A-Z0-9]+-\d+-\d+)(?:\]|(?=\s|$))/;
