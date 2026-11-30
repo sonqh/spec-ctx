@@ -1,0 +1,13 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "kind": "new",
+  "name": "chg",
+  "exit": 1,
+  "error": "Change 'chg' already exists at <root>/openspec/changes/chg",
+  "tree": {
+    "changes": null,
+    "changes/chg": null,
+    "changes/chg/.openspec.yaml": "schema: spec-driven\ncreated: DATE\n",
+    "config.yaml": "schema: spec-driven\n"
+  }
+}

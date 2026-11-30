@@ -1,0 +1,15 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "kind": "new",
+  "name": "100-add-feature",
+  "exit": 0,
+  "error": "",
+  "tree": {
+    "changes": null,
+    "changes/100-add-feature": null,
+    "changes/100-add-feature/.openspec.yaml": "schema: spec-driven\ncreated: DATE\n",
+    "changes/archive": null,
+    "config.yaml": "schema: spec-driven\n",
+    "specs": null
+  }
+}

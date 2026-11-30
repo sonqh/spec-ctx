@@ -1,0 +1,10 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "kind": "new",
+  "name": "chg",
+  "exit": 1,
+  "error": "Unknown schema 'custom'. Available: spec-driven",
+  "tree": {
+    "config.yaml": "schema: custom\n"
+  }
+}

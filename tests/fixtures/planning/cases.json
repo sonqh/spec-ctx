@@ -1,0 +1,114 @@
+{
+  "new-ok": {
+    "kind": "new",
+    "name": "chg"
+  },
+  "new-digit": {
+    "kind": "new",
+    "name": "100-add-feature"
+  },
+  "new-bare": {
+    "kind": "new",
+    "name": "chg"
+  },
+  "new-config-yml": {
+    "kind": "new",
+    "name": "chg"
+  },
+  "new-exists": {
+    "kind": "new",
+    "name": "chg"
+  },
+  "new-schema-custom": {
+    "kind": "new",
+    "name": "chg"
+  },
+  "new-bad-upper": {
+    "kind": "new",
+    "name": "Add-Auth"
+  },
+  "new-bad-space": {
+    "kind": "new",
+    "name": "a b"
+  },
+  "new-bad-underscore": {
+    "kind": "new",
+    "name": "a_b"
+  },
+  "new-bad-leading": {
+    "kind": "new",
+    "name": "-x"
+  },
+  "new-bad-trailing": {
+    "kind": "new",
+    "name": "x-"
+  },
+  "new-bad-double": {
+    "kind": "new",
+    "name": "a--b"
+  },
+  "new-bad-char": {
+    "kind": "new",
+    "name": "a.b"
+  },
+  "new-bad-long": {
+    "kind": "new",
+    "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "status-none": {
+    "kind": "status",
+    "name": "chg"
+  },
+  "status-proposal": {
+    "kind": "status",
+    "name": "chg"
+  },
+  "status-proposal-specs": {
+    "kind": "status",
+    "name": "chg"
+  },
+  "status-proposal-design": {
+    "kind": "status",
+    "name": "chg"
+  },
+  "status-all-four": {
+    "kind": "status",
+    "name": "chg"
+  },
+  "status-tasks-only": {
+    "kind": "status",
+    "name": "chg"
+  },
+  "status-specs-text-only": {
+    "kind": "status",
+    "name": "chg"
+  },
+  "status-specs-nested": {
+    "kind": "status",
+    "name": "chg"
+  },
+  "status-specs-empty": {
+    "kind": "status",
+    "name": "chg"
+  },
+  "status-skip-specs": {
+    "kind": "status",
+    "name": "chg"
+  },
+  "status-skip-specs-bare": {
+    "kind": "status",
+    "name": "chg"
+  },
+  "status-no-meta": {
+    "kind": "status",
+    "name": "chg"
+  },
+  "status-schema-custom": {
+    "kind": "status",
+    "name": "chg"
+  },
+  "status-config-yml": {
+    "kind": "status",
+    "name": "chg"
+  }
+}

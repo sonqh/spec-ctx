@@ -1,0 +1,10 @@
+{
+  "openspec": "@fission-ai/openspec@2.2.0",
+  "kind": "new",
+  "name": "a_b",
+  "exit": 1,
+  "error": "Change name cannot contain underscores (use hyphens instead)",
+  "tree": {
+    "config.yaml": "schema: spec-driven\n"
+  }
+}

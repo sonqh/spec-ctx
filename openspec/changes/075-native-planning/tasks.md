@@ -1,6 +1,6 @@
 ## 1. Goldens first
 
-- [ ] 1.1 Write `scripts/record-planning-goldens.mjs` per D1 and D2, and run its `--record` once against the pinned `npx -y @fission-ai/openspec@2.2.0`. Add the fixtures `tests/fixtures/planning/new-<case>/` and `tests/fixtures/planning/status-<case>/`, each with an `expected.json`. `--list` prints the cases, `new-config-yml` and `status-config-yml` among them, and exits 1 when a case of D2 is missing. The recorder writes the temp root as `<root>` (D1). The script sets `OPENSPEC_TELEMETRY=0` and a temp `HOME`. Tests never start OpenSpec. [REQ-CLI-017, REQ-LOOP-023] Verify: `node scripts/record-planning-goldens.mjs --list && test -f tests/fixtures/planning/status-all-four/expected.json && test -f tests/fixtures/planning/new-ok/expected.json`
+- [x] 1.1 Write `scripts/record-planning-goldens.mjs` per D1 and D2, and run its `--record` once against the pinned `npx -y @fission-ai/openspec@2.2.0`. Add the fixtures `tests/fixtures/planning/new-<case>/` and `tests/fixtures/planning/status-<case>/`, each with an `expected.json`. `--list` prints the cases, `new-config-yml` and `status-config-yml` among them, and exits 1 when a case of D2 is missing. The recorder writes the temp root as `<root>` (D1). The script sets `OPENSPEC_TELEMETRY=0` and a temp `HOME`. Tests never start OpenSpec. [REQ-CLI-017, REQ-LOOP-023] Verify: `node scripts/record-planning-goldens.mjs --list && test -f tests/fixtures/planning/status-all-four/expected.json && test -f tests/fixtures/planning/new-ok/expected.json`
 
 ## 2. The engine
 
