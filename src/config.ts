@@ -3,6 +3,22 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "smol-toml";
 
+/** REQ-IDX-016 one declared ID kind: a name, the pattern of the whole ID, and where the one defining site lives. */
+export interface IdKind {
+  name: string;
+  pattern: string;
+  site: "heading" | "title";
+  /** the header level of a `heading` site */
+  level: number;
+  /** text before the ID in a `heading` site, or null */
+  label: string | null;
+  /** globs of the files that define the kind. Empty means every scanned markdown file. */
+  files: string[];
+}
+
+/** REQ-IDX-016 the kinds that the index knows. A declared name never equals one of them, in any case. */
+export const BUILTIN_KINDS = ["req", "scn", "adr", "decision", "task", "code", "test", "change", "cap"];
+
 export interface Config {
   scan: {
     specs: string[];
@@ -13,7 +29,7 @@ export interface Config {
     ignore: string[];
   };
   /** REQ-ADOPT-010 `brackets` picks the header form that adopt and id new write (027/D2). */
-  ids: { caps: string[]; task_pattern: string; paths: Record<string, string>; brackets: boolean };
+  ids: { caps: string[]; task_pattern: string; paths: Record<string, string>; brackets: boolean; /** REQ-IDX-016 the ID kinds that the project declares with `[[ids.kind]]`. */ kinds: IdKind[] };
   bundle: { budget: number; depth: number };
   verify: { timeout_s: number };
   gate: { markdown: string[]; base: string; /** REQ-DIST-020 true when spec-ctx.toml still holds the key [gate] openspec. It has no effect. */ legacyOpenspec: boolean };
@@ -37,7 +53,7 @@ export function defaults(): Config {
       tests: ["tests/**"],
       ignore: [],
     },
-    ids: { caps: [], task_pattern: "\\d+\\.\\d+", paths: {}, brackets: false },
+    ids: { caps: [], task_pattern: "\\d+\\.\\d+", paths: {}, brackets: false, kinds: [] },
     bundle: { budget: 8000, depth: 1 },
     verify: { timeout_s: 600 },
     // REQ-DIST-002 the gate lints nothing unless the project opts in (022/D1, ADR-006 item 9)
@@ -53,6 +69,54 @@ function strList(v: unknown, key: string): string[] {
   if (typeof v === "string") return [v];
   if (Array.isArray(v) && v.every((x) => typeof x === "string")) return v as string[];
   throw new ConfigError(`${CONFIG_FILE}: ${key} must be a string or a list of strings.`);
+}
+
+const KIND_KEYS = ["name", "pattern", "site", "level", "label", "files"];
+
+/** REQ-IDX-016 validate the `[[ids.kind]]` tables. Each fault gives one line that names the key. */
+function idKinds(v: unknown): IdKind[] {
+  if (!Array.isArray(v) || !v.every((x) => x !== null && typeof x === "object" && !Array.isArray(x))) {
+    throw new ConfigError(`${CONFIG_FILE}: ids.kind must be a list of tables. Write [[ids.kind]].`);
+  }
+  const out: IdKind[] = [];
+  (v as Record<string, unknown>[]).forEach((t, i) => {
+    const at = `ids.kind[${i}]`;
+    for (const k of Object.keys(t)) {
+      if (!KIND_KEYS.includes(k)) throw new ConfigError(`${CONFIG_FILE}: ${at}.${k} is not a key. Use ${KIND_KEYS.join(", ")}.`);
+    }
+    const name = t.name;
+    if (typeof name === "string" && BUILTIN_KINDS.includes(name.toLowerCase())) throw new ConfigError(`${CONFIG_FILE}: ${at}.name ${name} is a built-in kind.`);
+    if (typeof name !== "string" || !/^[a-z][a-z0-9-]*$/.test(name)) {
+      throw new ConfigError(`${CONFIG_FILE}: ${at}.name must be a lower case word.`);
+    }
+    if (out.some((k) => k.name === name)) throw new ConfigError(`${CONFIG_FILE}: ${at}.name ${name} is declared twice.`);
+    if (typeof t.pattern !== "string" || !t.pattern) throw new ConfigError(`${CONFIG_FILE}: ${at}.pattern must be a string that is not empty.`);
+    let re: RegExp;
+    try {
+      re = new RegExp(`^(?:${t.pattern})$`);
+    } catch {
+      throw new ConfigError(`${CONFIG_FILE}: ${at}.pattern is not a regular expression.`);
+    }
+    if (re.test("")) throw new ConfigError(`${CONFIG_FILE}: ${at}.pattern must not match an empty string.`);
+    if (t.site !== "heading" && t.site !== "title") throw new ConfigError(`${CONFIG_FILE}: ${at}.site must be "heading" or "title".`);
+    let level = 3;
+    if ("level" in t) {
+      if (t.site !== "heading") throw new ConfigError(`${CONFIG_FILE}: ${at}.level needs site "heading".`);
+      if (typeof t.level !== "number" || !Number.isInteger(t.level) || t.level < 1 || t.level > 6) {
+        throw new ConfigError(`${CONFIG_FILE}: ${at}.level must be an integer from 1 to 6.`);
+      }
+      level = t.level;
+    }
+    let label: string | null = null;
+    if ("label" in t) {
+      if (t.site !== "heading") throw new ConfigError(`${CONFIG_FILE}: ${at}.label needs site "heading".`);
+      if (typeof t.label !== "string" || !t.label.trim()) throw new ConfigError(`${CONFIG_FILE}: ${at}.label must be a string that is not empty.`);
+      label = t.label.trim();
+    }
+    const files = "files" in t ? strList(t.files, `${at}.files`) : [];
+    out.push({ name, pattern: t.pattern, site: t.site, level: t.site === "title" ? 1 : level, label, files });
+  });
+  return out;
 }
 
 /** Read the config of a project root. A missing file gives all defaults. */
@@ -92,6 +156,7 @@ export function loadConfig(root: string): Config {
     if (typeof ids.brackets !== "boolean") throw new ConfigError(`${CONFIG_FILE}: ids.brackets must be true or false.`);
     cfg.ids.brackets = ids.brackets;
   }
+  if ("kind" in ids) cfg.ids.kinds = idKinds(ids.kind);
   const bundle = sec("bundle");
   for (const k of ["budget", "depth"] as const) {
     if (k in bundle) {
