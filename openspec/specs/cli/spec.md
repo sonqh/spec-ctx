@@ -124,7 +124,7 @@ Refs: REQ-LOOP-001, REQ-CLI-018
 - **THEN** the last line is `next: none` and `status` exits 0
 
 ### Requirement: REQ-CLI-004 gate command
-`specctx gate [--strict] [--markdown <globs>]` SHALL run in order: `check` after `build`, `baseline` against the merge base, `lint tells` and `lint ste` on `[gate] markdown` (`--markdown` overrides), `validate` (the native validator), and the length check. A baselined `invalid-spec` finding does not fail it. The lint step fails only when a count rises above its baseline line. One `ok`, `skipped`, or `fail` line per step. Stop at the first failure, exit 1.
+`specctx gate [--strict] [--markdown <globs>]` SHALL run in order: `check` after `build`, `baseline` against the merge base, `lint tells` and `lint ste` on `[gate] markdown` (`--markdown` overrides), `validate` (native), `upstream` (opt in, REQ-DIST-022), and the length check. A baselined `invalid-spec` finding does not fail it. The lint step fails only when a count rises above its baseline line. One result line per step. Stop at the first failure, exit 1.
 
 Refs: REQ-CHK-001, REQ-ADOPT-008
 
@@ -149,8 +149,8 @@ Refs: REQ-CHK-001, REQ-ADOPT-008
 - **THEN** `gate` prints `linters: ok` for that file set, and `gate --markdown "decisions/*.md"` prints `linters: fail`
 
 #### Scenario: SCN-CLI-004-6 Legacy OpenSpec key
-- **WHEN** `spec-ctx.toml` sets `[gate] openspec = "/bin/false"` and the specs are valid
-- **THEN** `gate` prints `validate: ok`, runs no process for it, and prints `note: [gate] openspec has no effect. Remove the key.` on stderr, and a spec with an empty `## Purpose` makes `gate --strict` fail at `check`, and plain `gate` fail at `validate: fail`
+- **WHEN** `spec-ctx.toml` sets `[gate] openspec` to a script that exits 0 and the specs are valid
+- **THEN** `gate` prints `validate: ok` and then `upstream: ok`. With no such key it prints no `upstream` line. A spec with an empty `## Purpose` makes `gate --strict` fail at `check`, and plain `gate` fail at `validate: fail`
 
 #### Scenario: SCN-CLI-004-7 Step order with the baseline
 - **WHEN** `gate` runs on a project with no `.git` and passes

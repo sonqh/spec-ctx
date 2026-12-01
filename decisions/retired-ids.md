@@ -33,3 +33,4 @@ IDs that were removed. Never reuse them.
 | SCN-DIST-020-1 | 2026-12-01 | retired by 082-openspec-gate-opt-in |
 | SCN-DIST-020-2 | 2026-12-01 | retired by 082-openspec-gate-opt-in |
 | SCN-DIST-020-3 | 2026-12-01 | retired by 082-openspec-gate-opt-in |
+| REQ-DIST-020 | 2026-12-01 | retired by 082-openspec-gate-opt-in: the key opts in to the upstream check again (REQ-DIST-022) |
