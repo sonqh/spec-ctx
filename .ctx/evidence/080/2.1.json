@@ -1,0 +1,34 @@
+{
+  "at": "2026-12-01T02:41:25.321Z",
+  "bundle_chars": 8109,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/verification/080.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "bf7e094993c3e0f5bcb68c644aa8cde816e00d09aba8c0d7db3d7161e27b7c3f",
+    "docs/verification/080.md": "e7f75aa73ee4a969ce538d98fdcebbeb73b01555599ba40ba5771c58e07294df",
+    "tests/gov/own-repo.test.ts": "07e880fa4b7f4898642e4ebfce9b6f1150241b7fb87e499f6fb4585d56eba2ca",
+    "tests/gov/readme.test.ts": "2c2ce29adfd093e83a34e3c00e5d067743fc7f2a8803314f759de058d1ba0aac"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T02:31:05.949Z",
+      "reason": "re-plan under the owner brief of 2026-12-01"
+    }
+  ],
+  "reqs": [
+    "REQ-GOV-006",
+    "REQ-GOV-014"
+  ],
+  "started_at": "2026-12-01T02:41:20.117Z",
+  "task": "080/2.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 docs/verification/080.md CHANGELOG.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/080.md && grep -q \"080-readme-truth\" CHANGELOG.md && bun test tests/gov/readme.test.ts tests/gov/own-repo.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 7 pass\n 0 fail\n 79 expect() calls\nRan 7 tests across 2 files. [16.00ms]",
+    "stdout_sha256": "f6e13be5cd86648fd2e39060899ae95a815d628dbc01baa25fa832f1d02bdcd8"
+  }
+}
