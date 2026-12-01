@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-01T15:10:02.611Z",
+  "bundle_chars": 8230,
+  "diff": [],
+  "files": {
+    "src/cli/upstream.ts": "449b878b1266d85976c0a7858f924e9ca709b33d74f1028c69ac3d79c95a8660",
+    "src/init/init.ts": "9ca51e35a2b7d240d15ec3fcebcaa2ac35a857a1cf21b57682890b07f65b4af5",
+    "tests/cli/gate-npx.test.ts": "93c9e6b2112418e642c066b972ed947d80ee8884375ef06af366413b2dff0272",
+    "tests/cli/gate.test.ts": "dbb0a8db11cd9de905e88ba703138cae2d5eb5aa7005bc71d7934f5963767b6e",
+    "tests/gate/no-process.test.ts": "918ec1a836dc844d83fa86030bcb9576424dcc4081dd4aff77f8fe38a01804ac",
+    "tests/init/init.test.ts": "d80ae75a7bfe95a6299f31a1a437ba2de3c6e6a18f7c09ef62540456c1b5ddf8",
+    "tests/init/layout.test.ts": "761ec0c24cdbd06df96fb29a36a24086161dbfba09a16f9bd8903fda28df7299",
+    "tests/loop/planning.test.ts": "5a3bfcaabc2bcf428369f8dbd71854abb89a5807fdafc688c6f37a3a73868de2"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-DIST-021",
+    "REQ-CLI-004",
+    "REQ-DIST-002"
+  ],
+  "started_at": "2026-12-01T15:09:56.549Z",
+  "task": "082/2.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/cli/gate.test.ts tests/cli/gate-npx.test.ts tests/gate/no-process.test.ts tests/loop/planning.test.ts tests/init && ! git grep -n \"DIST-020\" -- src tests && ! git grep -n \"process.env.SPECCTX_OPENSPEC = \" -- tests ':!tests/gate/upstream.test.ts' ':!tests/gate/upstream-gate.test.ts' ':!tests/loop/next.test.ts' ':!tests/loop/planning.test.ts'",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 85 pass\n 0 fail\n 523 expect() calls\nRan 85 tests across 13 files. [2.17s]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}

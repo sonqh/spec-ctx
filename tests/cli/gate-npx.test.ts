@@ -1,4 +1,4 @@
-// Covers: REQ-DIST-016, REQ-CLI-004, SCN-DIST-016-1
+// Covers: REQ-DIST-016, REQ-CLI-004, REQ-DIST-022, SCN-DIST-016-1
 import { afterEach, describe, expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
 import { chmodSync } from "node:fs";
@@ -23,7 +23,7 @@ describe("gate under a nested npx", () => {
       encoding: "utf8",
       env: cleanEnv({ ...NESTED, SPECCTX_OPENSPEC: stub }),
     });
-    expect(r.stdout).toContain("validate: ok (strict)");
+    expect(r.stdout).toContain("validate: ok (strict)\nupstream: ok\n");
     expect(r.status).toBe(0);
   });
 

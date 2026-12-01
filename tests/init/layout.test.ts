@@ -1,4 +1,4 @@
-// Covers: REQ-DIST-002, REQ-DIST-020, SCN-DIST-002-13
+// Covers: REQ-DIST-002, SCN-DIST-002-13
 import { existsSync } from "node:fs";
 import { afterEach, describe, expect, test } from "vitest";
 import { Project } from "../helpers.ts";
