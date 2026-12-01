@@ -1,6 +1,5 @@
 {
-  "at": "2026-12-01T02:39:28.890Z",
-  "bundle_chars": 8136,
+  "at": "2026-12-01T02:42:28.932Z",
   "diff": [
     "README.md",
     "tests/action/rerun-docs.sh",
@@ -9,7 +8,7 @@
     "tests/gov/readme.test.ts"
   ],
   "files": {
-    "README.md": "645e4d1c997d547a4a44330fcc60491be699130a2bc791ecdbf82193f213185b",
+    "README.md": "5827e28202c04c659d7a68846326b5e0bcc0932fb198a36efc0ffd002e0dceed",
     "docs/reference.md": "5cdd80b88ab5b81107eb1c8995854767042f14554e942542fb8264f782f58f64",
     "tests/action/rerun-docs.sh": "98780cccf1d937ddf3b327bcdcd24c65436306404b72007464c6f1c56adc0711",
     "tests/gov/demo.test.ts": "454289522b6115d6ee6f809329bcf88042f2e257d037c28c2ce224299a7d1f76",
@@ -26,6 +25,10 @@
     {
       "at": "2026-12-01T02:31:05.602Z",
       "reason": "re-plan under the owner brief of 2026-12-01"
+    },
+    {
+      "at": "2026-12-01T02:41:32.312Z",
+      "reason": "stale evidence: README.md"
     }
   ],
   "reqs": [
@@ -38,13 +41,12 @@
     "REQ-GOV-012",
     "REQ-DIST-012"
   ],
-  "started_at": "2026-12-01T02:36:40.076Z",
   "task": "080/1.3",
   "tool_version": "0.6.0",
   "verify": {
     "command": "node dist/cli.js lint tells --baseline 0 README.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation README.md && bun run typecheck && bun test tests/gov/readme.test.ts tests/gov/own-repo.test.ts tests/gov/readme-links.test.ts tests/gov/readme-truth.test.ts tests/gov/try-readme.test.ts tests/gov/demo.test.ts tests/stats/append.test.ts && bash tests/action/rerun-docs.sh && bun test && bash tests/parity/run.sh",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 36 pass\n 0 fail\n 271 expect() calls\nRan 36 tests across 7 files. [610.00ms]\n\n 1160 pass\n 0 fail\n 6496 expect() calls\nRan 1160 tests across 182 files. [51.87s]",
-    "stdout_sha256": "5b35a93a8ea39a811b5a3aa3fe05ce58904f14a84e112f91eb6d11b37f354537"
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 36 pass\n 0 fail\n 271 expect() calls\nRan 36 tests across 7 files. [586.00ms]\n\n 1160 pass\n 0 fail\n 6496 expect() calls\nRan 1160 tests across 182 files. [51.15s]",
+    "stdout_sha256": "e0283d7f42233ff1466f2e1fb458393b3cbbd92e56ac8e9ca2c613ab7ff72cdc"
   }
 }

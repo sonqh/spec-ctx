@@ -36,7 +36,7 @@ The newest file is `docs/metrics/2026-12-01.md`. Its total row:
 
 | change | context_ratio | evidence_ratio | stale_catches | cycle_time_median_s | debt |
 | --- | --- | --- | --- | --- | --- |
-| total | 0.0114 (n=217) | 0.96 (372/388) | 106 (of 220 reopens) | 47 (n=217) | 0 (0 baselined + 0 new) |
+| total | 0.0114 (n=218) | 0.96 (373/389) | 107 (of 225 reopens) | 47 (n=218) | 0 (0 baselined + 0 new) |
 
 - `context_ratio`: the share of all spec text that one task bundle holds. On 2026-12-01 a bundle averaged about 1.1 percent here.
 - `evidence_ratio`: done tasks that a passing Verify command closed, out of all done tasks.
@@ -124,7 +124,7 @@ The GitHub Action runs `specctx gate` on a pull request. With `rerun: true` it r
 
 ## Limits
 
-- Until 0.7.0 ships, `npx -y spec-ctx` installs 0.6.0. It runs `init`, `adopt`, `context`, `query`, `related`, `bundle`, and the task loop. It needs the OpenSpec CLI for `gate` and has no `new change` or `archive`.
+- Until 0.7.0 ships, `npx -y spec-ctx` installs 0.6.0. It runs `init`, `adopt`, `context`, `query`, `related`, `bundle`, and the task loop. For `gate` it starts the OpenSpec CLI through `npx`. It has no `new change` or `archive`.
 - A passing Verify command proves that the configured check passed. It does not prove that the implementation is correct.
 - `context` takes a task, an ID, a path, or a change. It takes no free text. Use `query <term>` to find an entry.
 - spec-ctx does not run your workflow. The loop skill is optional, and your agent decides when to run it.
