@@ -4,7 +4,7 @@
 
 ## 2. Docs
 
-- [ ] 2.1 Edit `docs/reference.md`: the commit row of `task done` says that a path removed with `git rm` counts. Add the entry for change 083 under `## Unreleased` in `CHANGELOG.md`. Write `docs/verification/083.md` with the measure ("the next change with a `git rm` task needs 0 hand commits"), the cause, the proof run, and the files changed. It notes that the `083-upstream-compat-contract` of ADR-014 now takes the next number, 084. Leave ADR-014 as it is. [REQ-TASK-013] Verify: `node dist/cli.js lint tells --baseline 0 docs/reference.md docs/verification/083.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md docs/verification/083.md && bun test tests/gov tests/tasks/commit-git-rm.test.ts`
+- [x] 2.1 Edit `docs/reference.md`: the commit row of `task done` says that a path removed with `git rm` counts. Add the entry for change 083 under `## Unreleased` in `CHANGELOG.md`. Write `docs/verification/083.md` with the measure ("the next change with a `git rm` task needs 0 hand commits"), the cause, the proof run, and the files changed. It notes that the `083-upstream-compat-contract` of ADR-014 now takes the next number, 084. Leave ADR-014 as it is. [REQ-TASK-013] Verify: `node dist/cli.js lint tells --baseline 0 docs/reference.md docs/verification/083.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md docs/verification/083.md && bun test tests/gov tests/tasks/commit-git-rm.test.ts`
 
 ## 3. Close
 
