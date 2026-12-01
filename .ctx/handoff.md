@@ -6,6 +6,7 @@ as_of: none
 done:
 reopened:
 open_questions:
+- Q153 plan ready for 079-amendment-edges. Approve to start the tasks? (task 079-amendment-edges, 2026-12-01)
 resolved:
 - Q143 plan ready for 076-no-openspec-cli. Approve to start the tasks? (task 076-no-openspec-cli, 2026-11-30) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS round 2, architect PASS round 3 with two wording edits applied before build, gate --strict exit 0
 - Q144 archive 076-no-openspec-cli? (task 076-no-openspec-cli, 2026-11-30) answer: PM and architect PASS with fixes: shim setup wipes markers, README new change step, ci:local on HEAD

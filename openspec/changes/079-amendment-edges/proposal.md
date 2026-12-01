@@ -5,10 +5,10 @@ ADR-011 item 2 of 0.8 asks for `amends` and `supersedes` edges. In the reference
 ## What Changes
 
 - The scan reads `Amends: <ID>` and `Supersedes: <ID>` lines under an entry, next to `Refs:`. Each target also joins the `refs` of the entry, so `related` follows the edge.
-- A new module `src/index/amend.ts` computes the current entry of an ID. The latest amendment is the highest number among the amenders, then the latest amendment of that one. A superseded entry points to its successor.
+- A new module `src/index/amend.ts` computes the current entry of an ID. The latest amendment is the highest-ordered amender at any depth. A superseded entry points to its successor.
 - `context` and `bundle` print the card of an amended entry with the text of its latest amendment and the label `current: <ID>`. The stale text never prints.
-- `related`, `bundle`, and `query` replace a superseded entry or an older amendment with its current ID. `query` omits them unless `--all`.
-- `check` reports a cycle, an order that no number can decide, an entry that is both amended and superseded, and a target of the wrong kind. A target that does not exist is a `dangling-ref`, as for `Refs:`.
+- `related` and `bundle` replace a superseded entry or an older amendment with its current ID. `query` keeps them and labels them `current: <ID>`. `bundle --block` prints the current text.
+- `check` reports a cycle, an order that the number cannot decide, an entry that is both amended and superseded, and a target of the wrong kind. A target that does not exist is a `dangling-ref`, as for `Refs:`.
 - A repository with no edge line gets the same index and the same output as before.
 
 ## Layer and benefit
@@ -20,7 +20,7 @@ Measures:
 - `check` reports each defect case that the design names.
 - This repository keeps `check --strict` at 0 findings, the parity goldens stay as they are, and the full `bun test` passes.
 - The index build time of this repository rises by at most 10 percent.
-- 079 needs 0 hand `git add` for source, test, and doc files.
+- 0 stale-marker prints across the labelled set of the fixture.
 
 ## Out of scope
 
