@@ -38,8 +38,8 @@ We choose option D.
 3. The native validate, archive, and `new change` of 0.7 stay. spec-ctx claims parity with the pinned upstream version only. It never accepts grammar that the latest upstream release rejects. A new upstream rule that rejects more gets a port within one change cycle. Other upstream changes wait.
 4. spec-ctx adds no grammar to a path that upstream validates. Extensions live in `spec-ctx.toml`, in a `**Key**:` metadata form that upstream skips, or outside `openspec/changes/*/specs/`. Each extension is opt in.
 5. "No OpenSpec CLI required" leaves the headline. The README says that spec-ctx works with or without the OpenSpec CLI.
-6. The product matches the description on the OpenSpec community page: a CLI that assigns stable IDs and gives agents the relevant specs for each task. Retrieval comes first in the README and in the order of work.
-7. The loop is a skill. `specctx-run` drives `next`, `task start`, and `task done`, and an agent triggers it. The README shows the skill after retrieval, as an option. The loop commands stay in the CLI, because the skill calls them.
+6. The product matches the description on the OpenSpec community page: a CLI that assigns stable IDs and gives agents the relevant specs for each task. Context for one task leads the README headline and the order of work.
+7. The README states four outcomes in this order. The agent gets the context of one task. Each requirement links to its code and tests. A task closes only after its Verify command passes. Work resumes in a new session. Stable IDs are the means, not the headline. The loop skill `specctx-run` is optional. An agent triggers it, and it calls `next`, `task start`, and `task done`.
 8. Never call the listing "official support" or "endorsement".
 
 ## Changes to ADR-011
