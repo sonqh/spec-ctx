@@ -1,13 +1,11 @@
 {
-  "at": "2026-12-01T02:42:57.288Z",
-  "diff": [
-    "CHANGELOG.md",
-    "docs/verification/080.md"
-  ],
+  "at": "2026-12-01T02:51:10.291Z",
+  "bundle_chars": 8109,
+  "diff": [],
   "files": {
     "CHANGELOG.md": "cf01b48c9235e9952f587b311d0e2471ab8a3731786fab88dc5bd15c9ab1910d",
-    "docs/verification/080.md": "e7f75aa73ee4a969ce538d98fdcebbeb73b01555599ba40ba5771c58e07294df",
-    "tests/gov/own-repo.test.ts": "07e880fa4b7f4898642e4ebfce9b6f1150241b7fb87e499f6fb4585d56eba2ca",
+    "docs/verification/080.md": "e3b80b50f6126e48e2231370fe5ebc6eeb29c431b6f4ebac542f66676b8cd710",
+    "tests/gov/own-repo.test.ts": "87d56179f0ca3c417c5d2c2a7eb7b6c06f960bb6aa5bea44394fd0c75b0aa0ea",
     "tests/gov/readme.test.ts": "2c2ce29adfd093e83a34e3c00e5d067743fc7f2a8803314f759de058d1ba0aac"
   },
   "kind": "command",
@@ -19,18 +17,23 @@
     {
       "at": "2026-12-01T02:42:56.608Z",
       "reason": "stale evidence: CHANGELOG.md"
+    },
+    {
+      "at": "2026-12-01T02:48:09.922Z",
+      "reason": "owner review: wording, Measured header, adopt undo, Action text"
     }
   ],
   "reqs": [
     "REQ-GOV-006",
     "REQ-GOV-014"
   ],
+  "started_at": "2026-12-01T02:51:09.744Z",
   "task": "080/2.1",
   "tool_version": "0.6.0",
   "verify": {
     "command": "node dist/cli.js lint tells --baseline 0 docs/verification/080.md CHANGELOG.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/080.md && grep -q \"080-readme-truth\" CHANGELOG.md && bun test tests/gov/readme.test.ts tests/gov/own-repo.test.ts",
     "exit": 0,
-    "stderr_tail": "\n 7 pass\n 0 fail\n 79 expect() calls\nRan 7 tests across 2 files. [16.00ms]",
-    "stdout_sha256": "f6e13be5cd86648fd2e39060899ae95a815d628dbc01baa25fa832f1d02bdcd8"
+    "stderr_tail": "\n 7 pass\n 0 fail\n 79 expect() calls\nRan 7 tests across 2 files. [19.00ms]",
+    "stdout_sha256": "c00d09620d4249af1ec8e803054c76323e7a79162cc67c38db00f5daad71b0f6"
   }
 }
