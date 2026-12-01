@@ -4,7 +4,7 @@ The README reads as technical documentation. It starts with stable IDs and the l
 
 ## What Changes
 
-- Rewrite `README.md` as a benefit-first introduction of about 140 lines. It leads with four outcomes. The agent gets the context of one task. Each requirement links to its code and tests. A task closes only after its Verify command passes, and `check --strict` flags evidence that went stale. A new session resumes. Stable IDs are the means.
+- Rewrite `README.md` as a benefit-first introduction of at most 140 lines. It leads with four outcomes. The agent gets the context of one task. Each requirement links to its code and tests. A task closes only after its Verify command passes, and `check --strict` flags evidence that went stale. A new session resumes. Stable IDs are the means.
 - Say what spec-ctx complements. Say "Listed in the OpenSpec Community", never endorsement. Say it works with or without the OpenSpec CLI.
 - Show the numbers of `docs/metrics/` in plain words, with their limits.
 - Say what works on 0.6.0 and what needs 0.7. Say what a passing Verify proves. Name the files that `init --all` and `adopt` write, and how to undo `adopt`.

@@ -1536,7 +1536,10 @@
     "asked_at": "2026-12-01T02:34:59.170Z",
     "task": "080-readme-truth",
     "text": "plan ready for 080-readme-truth (round 4, PM and architect fixes). Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "approved by the lead under the owner's delegation: PM PASS, architect PASS (re-plan round 2); two wording fixes applied by the lead",
+    "resolved_at": "2026-12-01T02:35:48.497Z"
   }
 ]
