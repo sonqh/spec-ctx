@@ -91,14 +91,23 @@ describe("gate with the opt in upstream validate", () => {
     expect(r.code).toBe(1);
   });
 
-  test("SCN-DIST-023-4 a shim with no JSON and exit 0 passes with no differs line", async () => {
+  test("SCN-DIST-023-4 a shim with no JSON and exit 0 fails with no JSON report", async () => {
     p = new Project();
     const s = shim(p, "quiet", {});
     p.write("spec-ctx.toml", key(s.path));
     const r = await p.run("gate", "--strict");
-    expect(r.code, r.out).toBe(0);
-    expect(r.out).toContain("upstream: ok\n");
+    expect(r.code, r.out).toBe(1);
+    expect(r.out).toContain("upstream: fail\nno JSON report\n");
     expect(r.out).not.toContain("differs");
+    expect(lastLog().failed_step).toBe("upstream");
+  });
+
+  test("SCN-DIST-023-4 a command like echo cannot pass", async () => {
+    p = new Project();
+    p.write("spec-ctx.toml", key("echo"));
+    const r = await p.run("gate", "--strict");
+    expect(r.code, r.out).toBe(1);
+    expect(r.out).toContain("no JSON report");
   });
 
   test("SCN-DIST-022-4 the variable wins over the key", async () => {

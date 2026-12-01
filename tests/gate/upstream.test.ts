@@ -89,10 +89,16 @@ describe("runUpstream", () => {
     expect(r).toEqual({ kind: "start-failure", message: "boom message" });
   });
 
-  test("SCN-DIST-023-4 exit 0 with no report is a report with no items", () => {
+  test("SCN-DIST-023-4 exit 0 with no report is a start failure", () => {
     p = new Project();
     const s = shim(p, "quiet", {});
-    expect(runUpstream(p.root, s.path, false)).toEqual({ kind: "report", exit: 0, items: null });
+    expect(runUpstream(p.root, s.path, false)).toEqual({ kind: "start-failure", message: "no JSON report" });
+  });
+
+  test("SCN-DIST-024-2 the first error line is the status message of the JSON on stdout", () => {
+    p = new Project();
+    const s = shim(p, "status", { report: JSON.stringify({ status: [{ message: "Unknown command\nsecond" }] }), exit: 1 });
+    expect(runUpstream(p.root, s.path, false)).toEqual({ kind: "start-failure", message: "Unknown command" });
   });
 
   test("SCN-DIST-024-6 a command that runs past the limit is a start failure that says timed out", () => {
@@ -106,12 +112,12 @@ describe("runUpstream", () => {
 });
 
 describe("upstreamStep", () => {
-  test("SCN-DIST-022-1 SCN-DIST-023-4 a pass prints one ok line", () => {
+  test("SCN-DIST-022-1 SCN-DIST-023-4 a pass prints one ok line, and no report prints a failure", () => {
     p = new Project();
     const s = shim(p, "ok", { report: agreeingReport(p, true) });
     expect(upstreamStep(p.root, { command: s.path, source: "[gate] openspec" }, true)).toEqual({ ok: true, text: "upstream: ok\n" });
     const q = shim(p, "quiet", {});
-    expect(upstreamStep(p.root, { command: q.path, source: "[gate] openspec" }, true).ok).toBe(true);
+    expect(upstreamStep(p.root, { command: q.path, source: "[gate] openspec" }, true).text).toContain("upstream: fail\nno JSON report\n");
   });
 
   test("SCN-DIST-024-6 the timeout prints upstream fail and timed out", () => {

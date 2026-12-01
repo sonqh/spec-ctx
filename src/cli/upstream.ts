@@ -42,11 +42,24 @@ export interface ReportItem {
 
 export type UpstreamRun =
   | { kind: "start-failure"; message: string }
-  | { kind: "report"; exit: number; items: ReportItem[] | null };
+  | { kind: "report"; exit: number; items: ReportItem[] };
 
 /** The first line of the text that is not blank. */
 function firstLine(text: string): string {
   return text.split(/\r?\n/).find((l) => l.trim())?.trim() ?? "";
+}
+
+/** REQ-DIST-024 the first message of a `{"status":[{"message":...}]}` object on stdout, or "". Upstream prints it for an error. */
+function statusMessage(stdout: string): string {
+  const i = stdout.indexOf("{");
+  if (i < 0) return "";
+  try {
+    const j = JSON.parse(stdout.slice(i)) as { status?: { message?: unknown }[] };
+    const m = Array.isArray(j.status) ? j.status[0]?.message : undefined;
+    return typeof m === "string" ? (firstLine(m)) : "";
+  } catch {
+    return "";
+  }
 }
 
 /** REQ-DIST-024 read the JSON from the first `{`, so a banner line of npx does not hide the report. Null when there is none. */
@@ -71,7 +84,7 @@ export function parseReport(stdout: string): ReportItem[] | null {
   }
 }
 
-/** REQ-DIST-022 REQ-DIST-024 run `<command> validate --all --no-interactive --json` in the root, with `--strict` when asked. The timeout is a parameter. */
+/** REQ-DIST-022 REQ-DIST-024 a report with items is a report. Exit 0 with no report is a start failure, so a command like `echo` cannot pass. Run `<command> validate --all --no-interactive --json` in the root, with `--strict` when asked. The timeout is a parameter. */
 export function runUpstream(root: string, command: string, strict: boolean, timeoutMs: number = UPSTREAM_TIMEOUT_MS): UpstreamRun {
   const line = `${command} validate --all --no-interactive --json${strict ? " --strict" : ""}`;
   const r = spawnSync("sh", ["-c", line], { cwd: root, env: childEnv(), encoding: "utf8", maxBuffer: MAX_BUFFER, timeout: timeoutMs, stdio: ["ignore", "pipe", "pipe"] });
@@ -80,8 +93,9 @@ export function runUpstream(root: string, command: string, strict: boolean, time
   if (r.error) return { kind: "start-failure", message: r.error.message };
   if (r.status === null) return { kind: "start-failure", message: `stopped by signal ${r.signal ?? "unknown"}` };
   const items = parseReport(r.stdout ?? "");
-  if (r.status === 127) return { kind: "start-failure", message: firstLine(r.stderr ?? "") || firstLine(r.stdout ?? "") || "command not found" };
-  if (items === null && r.status !== 0) return { kind: "start-failure", message: firstLine(r.stderr ?? "") || firstLine(r.stdout ?? "") || `exit ${r.status}` };
+  const detail = firstLine(r.stderr ?? "") || statusMessage(r.stdout ?? "") || firstLine(r.stdout ?? "");
+  if (r.status === 127) return { kind: "start-failure", message: detail || "command not found" };
+  if (items === null) return { kind: "start-failure", message: r.status === 0 ? "no JSON report" : detail || `exit ${r.status}` };
   return { kind: "report", exit: r.status, items };
 }
 
@@ -107,8 +121,8 @@ export function upstreamStep(root: string, u: Upstream, strict: boolean, timeout
   if (run.kind === "start-failure") {
     return { ok: false, text: `upstream: fail\n${run.message}\nFix the command, or remove ${u.source} to stop this step.\n` };
   }
-  const diffs = run.items ? compareVerdicts(validateRepo(root, strict), run.items) : [];
-  const invalid = (run.items ?? []).filter((i) => !i.valid);
+  const diffs = compareVerdicts(validateRepo(root, strict), run.items);
+  const invalid = run.items.filter((i) => !i.valid);
   const failed = run.exit !== 0 || diffs.length > 0;
   if (!failed) return { ok: true, text: "upstream: ok\n" };
   let text = "upstream: fail\n";

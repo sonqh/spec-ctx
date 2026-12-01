@@ -1,6 +1,5 @@
 {
-  "at": "2026-12-01T15:08:27.240Z",
-  "bundle_chars": 8106,
+  "at": "2026-12-01T15:25:40.978Z",
   "diff": [
     "src/cli/commands.ts",
     "src/cli/gate.ts",
@@ -14,26 +13,31 @@
   "files": {
     "src/cli/commands.ts": "3a320ba8ff30ac729dc07a77a6244ecb34c992236b908d7461ecdad08a017851",
     "src/cli/gate.ts": "96173c93d7af6d024c206e50ae45c6fc85ee7286df28f5defd00dd933f9b39a5",
-    "src/cli/upstream.ts": "449b878b1266d85976c0a7858f924e9ca709b33d74f1028c69ac3d79c95a8660",
+    "src/cli/upstream.ts": "775e1d4f77c8e7b9736a850cb89215832aaddccaa7fdb275b7ce2aa3890f5330",
     "src/config.ts": "fba37ff678ddaabdf12fd17c3eeb37f7f3b8712aecf49eed3a59ae27827f7895",
     "tests/config.test.ts": "b65e60b10de1aba5f45f88354ee1627426b0d829eb2f19be06497d64864a4ab2",
     "tests/gate/shim.ts": "744e55f5d57983128a603a18206b98232a151b2caa30926a53fe108768e4b41b",
-    "tests/gate/upstream-gate.test.ts": "c6c2e8293bec9df1e3dc3317cc51553343fb3fc917e07354930e033a69615a3a",
-    "tests/gate/upstream.test.ts": "e90c78a9546de2035b5331527787a36648ac1b39f78de21dfeac0d25074fb991"
+    "tests/gate/upstream-gate.test.ts": "ba1b04a8b2f1440bdc5f3ae7c75159cff80896bbfa5a350b0cc75c6ad548ed79",
+    "tests/gate/upstream.test.ts": "9280731e29a20964ed7be3dff60dcb6fdf5603b73c004332da146f71a55b9135"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T15:25:35.904Z",
+      "reason": "review changes: no JSON report is a failure"
+    }
+  ],
   "reqs": [
     "REQ-DIST-022",
     "REQ-DIST-023",
     "REQ-DIST-024"
   ],
-  "started_at": "2026-12-01T15:06:08.989Z",
   "task": "082/2.1",
   "tool_version": "0.6.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/config.test.ts tests/gate/upstream.test.ts tests/gate/upstream-gate.test.ts && ! git grep -n \"DIST-020\" -- src/config.ts src/cli",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 45 pass\n 0 fail\n 182 expect() calls\nRan 45 tests across 3 files. [1007.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 47 pass\n 0 fail\n 186 expect() calls\nRan 47 tests across 3 files. [1076.00ms]",
     "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
   }
 }
