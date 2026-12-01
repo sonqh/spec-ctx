@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-01T15:14:57.603Z",
+  "at": "2026-12-01T15:15:40.545Z",
   "diff": [],
   "files": {
-    "CHANGELOG.md": "a50f638171ceda893fa86d8b4216d3dc9902839254d82595bd58b61cf839fbfa",
+    "CHANGELOG.md": "c1ec947931c728f45cd26bd39982c4e7af54bb7f9d29bdecef4eca889ea7f119",
     "README.md": "85146f2014c7dba2eff349ca9ca1f65538e04b2831e9710c4db3801ef7402696",
     "action.yml": "0e56673e2fe2a24f8e5402206969353062e1565de583230d617ffed8533c13de",
     "decisions/ADR-014-openspec-companion.md": "00272aad3c76414802241a6d5433d63192fab7c51c6ca85afbfc291b4dad0606",
@@ -18,6 +18,10 @@
     {
       "at": "2026-12-01T15:14:56.215Z",
       "reason": "add a test for the guide paragraph"
+    },
+    {
+      "at": "2026-12-01T15:15:39.304Z",
+      "reason": "stale evidence: CHANGELOG.md"
     }
   ],
   "reqs": [
@@ -30,7 +34,7 @@
   "verify": {
     "command": "node dist/cli.js lint tells --baseline 0 README.md docs/getting-started.md docs/reference.md CHANGELOG.md decisions/ADR-014-openspec-companion.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation README.md docs/getting-started.md docs/reference.md decisions/ADR-014-openspec-companion.md && grep -q \"083-upstream-compat-contract\" decisions/ADR-014-openspec-companion.md && ! grep -q \"ignores .\\[gate\\] openspec\" CHANGELOG.md && grep -q \"082-openspec-gate-opt-in\" CHANGELOG.md && ! grep -nE \"needs no OpenSpec|starts no OpenSpec|No OpenSpec program runs\" README.md docs/getting-started.md docs/reference.md && bun test tests/gov/readme.test.ts tests/gov/readme-truth.test.ts tests/gov/getting-started.test.ts tests/gov/try-readme.test.ts",
     "exit": 0,
-    "stderr_tail": "\n 20 pass\n 0 fail\n 130 expect() calls\nRan 20 tests across 4 files. [610.00ms]",
+    "stderr_tail": "\n 20 pass\n 0 fail\n 130 expect() calls\nRan 20 tests across 4 files. [532.00ms]",
     "stdout_sha256": "b82f1b7cea5921f588c0f0b8dbcf38e70986b29237299f65d176ad0c36e4146a"
   }
 }
