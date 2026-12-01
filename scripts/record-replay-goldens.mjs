@@ -2,6 +2,7 @@
 // REQ-CLI-016 records the replay set of archived changes under tests/fixtures/archive-replay/ from git history.
 // --list    print the saved cases and exit 1 when the set is too small, lacks a kind, or passes 4 MB.
 // --record  read git. Keep the smallest 30 eligible changes. Only a human runs this.
+// --compare --version <v>  replay each case with upstream at that version and write nothing. SPECCTX_UPSTREAM_CMD replaces npx here only.
 // --oracle  run the pinned OpenSpec 2.2.0 on each case and write known-diffs.json. Reasons stay empty for a human.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -9,6 +10,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseMode, report, upstreamCmd } from "./upstream-lib.mjs";
 
 const PINNED = "@fission-ai/openspec@2.2.0";
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -174,64 +176,91 @@ function record() {
   return 0;
 }
 
+const PROPOSAL = "## Why\n\nA replay input for the archive parity check of this repository.\n\n## What Changes\n\n- A replay.\n";
+
+/** Replay one case with a command in a temp dir. Give the list of capabilities whose bytes differ from the git bytes. */
+function replayCase(name, c) {
+  const diffs = [];
+  const meta = JSON.parse(readFileSync(join(root, name, "meta.json"), "utf8"));
+  const tmp = mkdtempSync(join(tmpdir(), "replay-"));
+  const arch = (change) => spawnSync(c.cmd, [...c.args, "archive", change, "-y"], { cwd: tmp, encoding: "utf8", env: { ...process.env, ...c.env, SPECCTX_UPSTREAM_CASE: name, OPENSPEC_TELEMETRY: "0", NO_COLOR: "1" } });
+  try {
+    if (meta.chain) {
+      mkdirSync(join(tmp, "openspec", "specs", ...meta.cap.split("/")), { recursive: true });
+      if (existsSync(join(root, name, "before.md"))) cpSync(join(root, name, "before.md"), join(tmp, "openspec", "specs", ...meta.cap.split("/"), "spec.md"));
+      let status = 0;
+      let said = "";
+      meta.steps.forEach((folder, i) => {
+        const change = folder.slice(11);
+        const dir = join(tmp, "openspec", "changes", change);
+        mkdirSync(join(dir, "specs", ...meta.cap.split("/")), { recursive: true });
+        cpSync(join(root, name, `step-${i + 1}.md`), join(dir, "specs", ...meta.cap.split("/"), "spec.md"));
+        writeFileSync(join(dir, ".openspec.yaml"), "schema: spec-driven\n");
+        writeFileSync(join(dir, "proposal.md"), PROPOSAL);
+        const r = arch(change);
+        if (r.status !== 0 && status === 0) { status = r.status; said = (r.stdout + r.stderr).trim().split("\n").slice(0, 3).join(" | "); }
+      });
+      const file = join(tmp, "openspec", "specs", ...meta.cap.split("/"), "spec.md");
+      const got = status === 0 && existsSync(file) ? readFileSync(file) : null;
+      if (got === null || sha(got) !== sha(readFileSync(join(root, name, "after.md")))) diffs.push({ change: name, cap: meta.cap, exit: status, sha256: got === null ? null : sha(got), refusal: got === null ? said : undefined });
+      return diffs;
+    }
+    mkdirSync(join(tmp, "openspec", "changes", meta.change), { recursive: true });
+    mkdirSync(join(tmp, "openspec", "specs"), { recursive: true });
+    if (existsSync(join(root, name, "before"))) cpSync(join(root, name, "before"), join(tmp, "openspec", "specs"), { recursive: true });
+    cpSync(join(root, name, "delta"), join(tmp, "openspec", "changes", meta.change, "specs"), { recursive: true });
+    writeFileSync(join(tmp, "openspec", "changes", meta.change, ".openspec.yaml"), "schema: spec-driven\n");
+    writeFileSync(join(tmp, "openspec", "changes", meta.change, "proposal.md"), PROPOSAL);
+    const r = arch(meta.change);
+    for (const cap of meta.caps) {
+      const file = join(tmp, "openspec", "specs", ...cap.split("/"), "spec.md");
+      const got = r.status === 0 && existsSync(file) ? readFileSync(file) : null;
+      const want = readFileSync(join(root, name, "after", ...cap.split("/"), "spec.md"));
+      if (got === null || sha(got) !== sha(want)) {
+        diffs.push({ change: name, cap, exit: r.status, sha256: got === null ? null : sha(got), refusal: got === null ? (r.stdout + r.stderr).trim().split("\n").slice(0, 3).join(" | ") : undefined });
+      }
+    }
+    return diffs;
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 function oracle() {
   const diffs = [];
-  let n = 0;
-  for (const name of cases()) {
-    const meta = JSON.parse(readFileSync(join(root, name, "meta.json"), "utf8"));
-    const tmp = mkdtempSync(join(tmpdir(), "replay-"));
-    try {
-      if (meta.chain) {
-        mkdirSync(join(tmp, "openspec", "specs", ...meta.cap.split("/")), { recursive: true });
-        if (existsSync(join(root, name, "before.md"))) cpSync(join(root, name, "before.md"), join(tmp, "openspec", "specs", ...meta.cap.split("/"), "spec.md"));
-        let status = 0;
-        let said = "";
-        meta.steps.forEach((folder, i) => {
-          const change = folder.slice(11);
-          const dir = join(tmp, "openspec", "changes", change);
-          mkdirSync(join(dir, "specs", ...meta.cap.split("/")), { recursive: true });
-          cpSync(join(root, name, `step-${i + 1}.md`), join(dir, "specs", ...meta.cap.split("/"), "spec.md"));
-          writeFileSync(join(dir, ".openspec.yaml"), "schema: spec-driven\n");
-          writeFileSync(join(dir, "proposal.md"), "## Why\n\nA replay input for the archive parity check of this repository.\n\n## What Changes\n\n- A replay.\n");
-          const r = spawnSync("npx", ["-y", PINNED, "archive", change, "-y"], { cwd: tmp, encoding: "utf8", env: { ...process.env, OPENSPEC_TELEMETRY: "0", NO_COLOR: "1" } });
-          if (r.status !== 0 && status === 0) { status = r.status; said = (r.stdout + r.stderr).trim().split("\n").slice(0, 3).join(" | "); }
-        });
-        const file = join(tmp, "openspec", "specs", ...meta.cap.split("/"), "spec.md");
-        const got = status === 0 && existsSync(file) ? readFileSync(file) : null;
-        if (got === null || sha(got) !== sha(readFileSync(join(root, name, "after.md")))) diffs.push({ change: name, cap: meta.cap, reason: "", openspec: PINNED, exit: status, sha256: got === null ? null : sha(got), refusal: got === null ? said : undefined });
-        n++;
-        continue;
-      }
-      mkdirSync(join(tmp, "openspec", "changes", meta.change), { recursive: true });
-      mkdirSync(join(tmp, "openspec", "specs"), { recursive: true });
-      if (existsSync(join(root, name, "before"))) cpSync(join(root, name, "before"), join(tmp, "openspec", "specs"), { recursive: true });
-      cpSync(join(root, name, "delta"), join(tmp, "openspec", "changes", meta.change, "specs"), { recursive: true });
-      writeFileSync(join(tmp, "openspec", "changes", meta.change, ".openspec.yaml"), "schema: spec-driven\n");
-      writeFileSync(join(tmp, "openspec", "changes", meta.change, "proposal.md"), "## Why\n\nA replay input for the archive parity check of this repository.\n\n## What Changes\n\n- A replay.\n");
-      const r = spawnSync("npx", ["-y", PINNED, "archive", meta.change, "-y"], { cwd: tmp, encoding: "utf8", env: { ...process.env, OPENSPEC_TELEMETRY: "0", NO_COLOR: "1" } });
-      for (const cap of meta.caps) {
-        const file = join(tmp, "openspec", "specs", ...cap.split("/"), "spec.md");
-        const got = r.status === 0 && existsSync(file) ? readFileSync(file) : null;
-        const want = readFileSync(join(root, name, "after", ...cap.split("/"), "spec.md"));
-        if (got === null || sha(got) !== sha(want)) {
-          diffs.push({ change: name, cap, reason: "", openspec: PINNED, exit: r.status, sha256: got === null ? null : sha(got), refusal: got === null ? (r.stdout + r.stderr).trim().split("\n").slice(0, 3).join(" | ") : undefined });
-        }
-      }
-      n++;
-    } finally {
-      rmSync(tmp, { recursive: true, force: true });
-    }
-  }
+  const c = { cmd: "npx", args: ["-y", PINNED], env: {} };
+  const names = cases();
+  for (const name of names) diffs.push(...replayCase(name, c));
   const prev = existsSync(join(root, "known-diffs.json")) ? JSON.parse(readFileSync(join(root, "known-diffs.json"), "utf8")) : { entries: [] };
-  for (const d of diffs) d.reason = prev.entries.find((e) => e.change === d.change && e.cap === d.cap)?.reason ?? "";
-  writeFileSync(join(root, "known-diffs.json"), JSON.stringify({ openspec: PINNED, entries: diffs }, null, 2) + "\n");
-  console.log(`${n} cases, ${diffs.length} differ from the git bytes`);
+  const entries = diffs.map((d) => ({ change: d.change, cap: d.cap, reason: prev.entries.find((e) => e.change === d.change && e.cap === d.cap)?.reason ?? "", openspec: PINNED, exit: d.exit, sha256: d.sha256, refusal: d.refusal }));
+  writeFileSync(join(root, "known-diffs.json"), JSON.stringify({ openspec: PINNED, entries }, null, 2) + "\n");
+  console.log(`${names.length} cases, ${diffs.length} differ from the git bytes`);
   return 0;
 }
 
-const mode = process.argv[2];
+// REQ-GOV-022 compare mode: replay each case with upstream at one version. A case of known-diffs.json gives no line. Nothing is written.
+function compare(version) {
+  const c = upstreamCmd(version);
+  const known = existsSync(join(root, "known-diffs.json")) ? JSON.parse(readFileSync(join(root, "known-diffs.json"), "utf8")).entries : [];
+  const lines = [];
+  for (const name of cases()) {
+    for (const d of replayCase(name, c)) {
+      if (known.some((e) => e.change === d.change && e.cap === d.cap)) continue;
+      lines.push(`replay/${d.change}/${d.cap}: bytes differ from git (exit ${d.exit})`);
+    }
+  }
+  return report(lines);
+}
+
+let parsed;
+try {
+  parsed = parseMode(process.argv.slice(2));
+} catch (e) {
+  console.error(`usage: record-replay-goldens.mjs --list | --record | --oracle | --compare --version <v> (${e.message})`);
+  process.exit(e.exitCode ?? 2);
+}
+const mode = `--${parsed.mode}`;
 if (mode === "--list") process.exit(list());
 if (mode === "--record") process.exit(record());
 if (mode === "--oracle") process.exit(oracle());
-console.error("usage: record-replay-goldens.mjs --list | --record | --oracle");
-process.exit(2);
+if (mode === "--compare") process.exit(compare(parsed.version));
