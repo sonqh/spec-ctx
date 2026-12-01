@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { Project, REPO } from "../helpers.ts";
+import { agreeingReport } from "../gate/shim.ts";
 import { git, gitRepo } from "../baseline/ratchet.test.ts";
 
 let p: Project;
@@ -95,7 +96,8 @@ describe("gate", () => {
   test("SCN-CLI-004-6 SCN-DIST-002-12 [gate] openspec opts in: validate then upstream, and an empty Purpose still fails natively (082/D2)", async () => {
     p = new Project();
     // a stand-in for openspec that records that it ran and exits 0
-    p.write("fake-openspec.sh", "#!/bin/sh\necho ran > ran.txt\n");
+    p.write("report.json", agreeingReport(p, false));
+    p.write("fake-openspec.sh", "#!/bin/sh\necho ran > ran.txt\ncat report.json\n");
     p.write("spec-ctx.toml", '[gate]\nopenspec = "sh ./fake-openspec.sh"\n');
     const r = await p.run("gate", "--markdown", "openspec/**/*.md");
     expect(r.code, r.out).toBe(0);
