@@ -6,6 +6,7 @@ as_of: none
 done:
 reopened:
 open_questions:
+- Q159 plan ready for 083-task-commit-git-rm. Approve to start the tasks? (task 083-task-commit-git-rm, 2026-12-01)
 resolved:
 - Q149 plan ready for 080-readme-truth. Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: round 1: PM FAIL (try-it still demos the loop; REQ-GOV-018 goes false at release; no Limits section; Quickstart links lost), architect PASS with changes
 - Q150 plan ready for 080-readme-truth. Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: approved by the lead under the owner's delegation: PM PASS round 2, architect PASS round 2; three small text fixes applied before build
