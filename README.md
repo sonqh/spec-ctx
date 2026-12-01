@@ -231,7 +231,7 @@ A Verify command is code from the pull request. The boundary:
 ## Status
 
 - Published: `spec-ctx@0.6.0` on npm, with binaries on the GitHub release. See `CHANGELOG.md` for each release.
-- Archived: 001 to 025, 027 to 034, and 036 to 077. No change is open.
+- Archived: 001 to 025, 027 to 034, 036 to 077, and 080. No change is open.
 - Community page: OpenSpec lists spec-ctx under [Community projects](https://github.com/Fission-AI/OpenSpec/blob/16e69c1e2a394472fa10c91ec9864f79c62a48fa/docs-lab/community/index.md#L37). The entry reads: "CLI that assigns stable IDs to requirements and scenarios and gives agents the relevant specs for each task."
 - Upstream: the ID scheme has a proposal in [OpenSpec#1967](https://github.com/Fission-AI/OpenSpec/issues/1967#issuecomment-6414314730).
 
@@ -247,11 +247,11 @@ A Verify command is code from the pull request. The boundary:
 
 `specctx stats --write` measures this repository after each change.
 
-The newest file is `docs/metrics/2026-11-30.md`. Its total row:
+The newest file is `docs/metrics/2026-12-01.md`. Its total row:
 
 | change | context_ratio | evidence_ratio | stale_catches | cycle_time_median_s | debt |
 | --- | --- | --- | --- | --- | --- |
-| total | 0.0122 (n=213) | 0.96 (368/384) | 106 (of 220 reopens) | 48 (n=213) | 0 (0 baselined + 0 new) |
+| total | 0.0114 (n=217) | 0.96 (372/388) | 106 (of 220 reopens) | 47 (n=217) | 0 (0 baselined + 0 new) |
 
 - `context_ratio`: the size of one task bundle divided by the size of all spec text. Lower is better. Change 047 on 2026-10-30 made the bundle hold more, so older values do not compare.
 - `evidence_ratio`: done tasks with a passed Verify command, divided by all done tasks. Higher is better.
