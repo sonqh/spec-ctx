@@ -8,6 +8,11 @@ export const RULES: Record<string, { level: "hard" | "advisory"; hint: string }>
   "task-without-req": { level: "hard", hint: "Cite a requirement in brackets on the task line, for example [REQ-ABC-001]." },
   "task-without-verify": { level: "hard", hint: "Add Verify: and a command in backticks to the task line." },
   "duplicate-id": { level: "hard", hint: "Give one of the two entries a new ID from {run} id new. For a declared kind, change the ID by hand." },
+  // REQ-CHK-025 the amendment edge rules (079/D8)
+  "amend-cycle": { level: "hard", hint: "Remove one edge of the cycle, so that the amendments end in one entry." },
+  "amend-order": { level: "hard", hint: "Give the rivals one ID prefix and different numbers, so that the number orders them." },
+  "amend-superseded": { level: "hard", hint: "Remove the Amends line or the Supersedes line. A replaced entry takes no amendment." },
+  "amend-target": { level: "hard", hint: "Name a requirement or an entry of a declared kind. A scenario, a decision, an ADR, and a task are no target." },
   "duplicate-task-id": { level: "hard", hint: "Give one of the two tasks a new number in the tasks file, so that each task ID is one task." },
   // REQ-CHK-024 advisory in both modes. It shows a wrong site, level, or files key.
   "kind-without-entry": { level: "advisory", hint: "No entry has this kind. Check site, level, and files of the kind in [[ids.kind]] of spec-ctx.toml." },

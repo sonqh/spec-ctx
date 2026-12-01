@@ -5,7 +5,7 @@
 
 ## 2. Check
 
-- [ ] 2.1 Report the four defect cases. Add `src/check/amend.ts`. Edit `src/check/check.ts` to call it and `src/check/hints.ts` to add a hint for each rule. Add the test file `tests/check/amend.test.ts`. It runs each case of the design in a temp project. It adds an ADR target, a chain with different prefixes (PATCH-002 amends AMD-001 amends FR-001), a target on a `Refs:` line too, and one clean project. [REQ-CHK-025] Verify: `bun run typecheck && bun test tests/check/amend.test.ts tests/check/hint.test.ts tests/check/sites.test.ts && node dist/cli.js check --strict`
+- [x] 2.1 Report the four defect cases. Add `src/check/amend.ts`. Edit `src/check/check.ts` to call it and `src/check/hints.ts` to add a hint for each rule. Add the test file `tests/check/amend.test.ts`. It runs each case of the design in a temp project. It adds an ADR target, a chain with different prefixes (PATCH-002 amends AMD-001 amends FR-001), a target on a `Refs:` line too, and one clean project. [REQ-CHK-025] Verify: `bun run typecheck && bun test tests/check/amend.test.ts tests/check/hint.test.ts tests/check/sites.test.ts && node dist/cli.js check --strict`
 
 ## 3. Retrieval
 

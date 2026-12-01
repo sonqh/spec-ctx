@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-01T01:39:12.363Z",
+  "bundle_chars": 7436,
+  "diff": [
+    "src/check/amend.ts",
+    "src/check/check.ts",
+    "src/check/hints.ts",
+    "tests/check/amend.test.ts"
+  ],
+  "files": {
+    "src/check/amend.ts": "3a22bc0344f039d5a683f6698ac62f0ed85fec1cc15173afabd01cf3a284457c",
+    "src/check/check.ts": "33361bcbe3504a61af6452cd3d540cf54639a2c2916d7ccc155e42f1c4f5743f",
+    "src/check/hints.ts": "1de3ad5776814a192903e1681ac39f67acdc99d125f13b5901da7d673700a2ab",
+    "tests/check/amend.test.ts": "a8c145e589c6310c82072d300cde56a0847773ded5132c6ee32786db08cd96af",
+    "tests/check/hint.test.ts": "054fad488bbfbae1b084e54470df1165f56cff5ab57583ab4c2d157a24537b1f",
+    "tests/check/sites.test.ts": "da3ec61eeab321aaf06fac3b683e9a576943f3b079cacce8db0ecc274a0155c7"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CHK-025"
+  ],
+  "started_at": "2026-12-01T01:38:13.666Z",
+  "task": "079/2.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/check/amend.test.ts tests/check/hint.test.ts tests/check/sites.test.ts && node dist/cli.js check --strict",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 21 pass\n 0 fail\n 54 expect() calls\nRan 21 tests across 3 files. [197.00ms]",
+    "stdout_sha256": "97c48f77690e15edfa3b7b927b5e25917d5672728e3fefa8631d158a3433e70c"
+  }
+}

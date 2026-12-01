@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../config.ts";
 import { canon, definingKinds } from "../index/canonical.ts";
+import { amendFindings } from "./amend.ts";
 import { rulesOf, siteFindings } from "./sites.ts";
 import { changeKey } from "../index/scan.ts";
 import type { Entry, Index, Problem } from "../index/types.ts";
@@ -257,6 +258,6 @@ export function check(root: string, cfg: Config, data: Index, strict: boolean): 
   // REQ-CHK-013 verify-misses-req is hard only in strict mode, like weak-verify (072/D3).
   // REQ-CHK-012 a requirement over 500 characters fails strict validate after archive. Strict mode only (069/D6).
   // REQ-CHK-018 the native validator and the hard placeholder Purpose. Strict mode only (073/D5, D6).
-  const all = [...plain, ...siteFindings(entries, defining, rulesOf(cfg)), ...retitleFindings(root, entries), ...(strict ? [...weakVerifyFindings(entries), ...oracleFindings(entries), ...deltaPurposeFindings(root), ...specLengthFindings(root), ...validateFindings(root)] : [])];
+  const all = [...plain, ...siteFindings(entries, defining, rulesOf(cfg)), ...amendFindings(entries, cfg), ...retitleFindings(root, entries), ...(strict ? [...weakVerifyFindings(entries), ...oracleFindings(entries), ...deltaPurposeFindings(root), ...specLengthFindings(root), ...validateFindings(root)] : [])];
   return all.sort((a, b) => cmpTuple([a.file, a.line, a.rule, a.id], [b.file, b.line, b.rule, b.id]));
 }
