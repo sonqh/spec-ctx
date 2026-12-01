@@ -1,25 +1,29 @@
 {
-  "at": "2026-12-01T16:35:02.920Z",
-  "bundle_chars": 7797,
+  "at": "2026-12-01T16:48:52.514Z",
   "diff": [
     "scripts/upstream-keys.json",
     "tests/gov/upstream-keys.test.ts"
   ],
   "files": {
-    "scripts/upstream-keys.json": "0a85051c91df84c10c9319406b89f3be50f434ae966a5c281416a8af28959175",
-    "tests/gov/upstream-keys.test.ts": "66ffd70731d6be42bed135a54ca186d2eda7046472c722355650a62b153a5056"
+    "scripts/upstream-keys.json": "4d50ec9d0b9b6d672b27d70adea436e5a32d9cd588eadb389f3e5e3aedd56760",
+    "tests/gov/upstream-keys.test.ts": "0d1528e33742b4cab6bf6dbf48fb68862346d02410b725fbf7844b65a28f90d7"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T16:48:44.549Z",
+      "reason": "review: assert operation ids against OPERATION_IDS"
+    }
+  ],
   "reqs": [
     "REQ-GOV-024"
   ],
-  "started_at": "2026-12-01T16:34:37.893Z",
   "task": "084/2.2",
   "tool_version": "0.7.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/gov/upstream-keys.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 2 pass\n 0 fail\n 14 expect() calls\nRan 2 tests across 1 file. [256.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 2 pass\n 0 fail\n 18 expect() calls\nRan 2 tests across 1 file. [241.00ms]",
     "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
   }
 }

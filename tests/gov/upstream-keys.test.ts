@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { cleanEnv, REPO } from "../helpers.ts";
 
-interface FileKeys { source: string; tag: string; keys: string[]; operationKeys?: string[] }
+interface FileKeys { source: string; tag: string; keys: string[]; operationKeys?: string[]; operationIds?: string[]; operationIdsSource?: string }
 const LIST = JSON.parse(readFileSync(join(REPO, "scripts/upstream-keys.json"), "utf8")) as Record<string, FileKeys | string>;
 const CONFIG = LIST["config.yaml"] as FileKeys;
 const META = LIST[".openspec.yaml"] as FileKeys;
@@ -14,23 +14,26 @@ let tmp = "";
 afterEach(() => tmp && rmSync(tmp, { recursive: true, force: true }));
 
 /** The top level keys of a YAML file, and the keys at the next level under `operations:` entries. A line scan is enough for the files that spec-ctx writes. */
-function keysOf(text: string): { top: string[]; ops: string[] } {
+function keysOf(text: string): { top: string[]; ops: string[]; opIds: string[] } {
   const top: string[] = [];
+  const opIds: string[] = [];
   const ops: string[] = [];
   let inOps = false;
   for (const line of text.split("\n")) {
     const t = /^([A-Za-z_][\w-]*):/.exec(line);
     if (t) { top.push(t[1] as string); inOps = t[1] === "operations"; continue; }
+    const id = /^ {2}([A-Za-z_][\w-]*):/.exec(line);
+    if (inOps && id) opIds.push(id[1] as string);
     const o = /^ {4}([A-Za-z_][\w-]*):/.exec(line);
     if (inOps && o) ops.push(o[1] as string);
   }
-  return { top, ops };
+  return { top, ops, opIds };
 }
 
 /** The keys that a file holds and its list does not define. */
 function undefinedKeys(text: string, def: FileKeys): string[] {
-  const { top, ops } = keysOf(text);
-  return [...top.filter((k) => !def.keys.includes(k)), ...ops.filter((k) => !(def.operationKeys ?? []).includes(k)).map((k) => `operations.*.${k}`)];
+  const { top, ops, opIds } = keysOf(text);
+  return [...top.filter((k) => !def.keys.includes(k)), ...opIds.filter((k) => !(def.operationIds ?? []).includes(k)).map((k) => `operations.${k}`), ...ops.filter((k) => !(def.operationKeys ?? []).includes(k)).map((k) => `operations.*.${k}`)];
 }
 
 function write(): { config: string; meta: string } {
@@ -51,6 +54,9 @@ describe("upstream key lists", () => {
     const { config, meta } = write();
     expect(keysOf(config).top).toContain("operations");
     expect(keysOf(config).ops).toContain("guidance");
+    expect(keysOf(config).opIds.length).toBeGreaterThan(0);
+    expect(CONFIG.operationIds).toEqual(["apply", "archive"]);
+    expect(CONFIG.operationIdsSource).toContain("project-config.ts line 8");
     expect(undefinedKeys(config, CONFIG)).toEqual([]);
     expect(undefinedKeys(meta, META)).toEqual([]);
   });
@@ -60,5 +66,6 @@ describe("upstream key lists", () => {
     expect(undefinedKeys(config, { ...CONFIG, keys: CONFIG.keys.filter((k) => k !== "schema") })).toEqual(["schema"]);
     expect(undefinedKeys(meta, { ...META, keys: META.keys.filter((k) => k !== "created") })).toEqual(["created"]);
     expect(undefinedKeys(config, { ...CONFIG, operationKeys: [] })).toContain("operations.*.guidance");
+    expect(undefinedKeys(config, { ...CONFIG, operationIds: ["apply"] })).toEqual(["operations.archive"]);
   });
 });

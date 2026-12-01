@@ -4,6 +4,8 @@
     "source": "src/core/project-config.ts ProjectConfigSchema",
     "tag": "v2.2.0",
     "keys": ["schema", "context", "rules", "operations", "store", "githubCopilot", "skillsScope"],
+    "operationIds": ["apply", "archive"],
+    "operationIdsSource": "src/core/project-config.ts line 8, OPERATION_IDS, v2.2.0",
     "operationKeys": ["guidance"]
   },
   ".openspec.yaml": {
