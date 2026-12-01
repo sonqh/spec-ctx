@@ -1,11 +1,13 @@
 # Handoff
-change: none
+change: 083-task-commit-git-rm
 current: none
-base: 2026-12-01T15:27:07.708Z
-as_of: none
+base: 2026-12-01T15:59:51.905Z
+as_of: 2026-12-01T16:02:17.598Z
 done:
+- 083/3.1
 reopened:
 open_questions:
+- Q160 archive 083-task-commit-git-rm? (task 083-task-commit-git-rm, 2026-12-01)
 resolved:
 - Q150 plan ready for 080-readme-truth. Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: approved by the lead under the owner's delegation: PM PASS round 2, architect PASS round 2; three small text fixes applied before build
 - Q151 plan ready for 080-readme-truth (re-plan under the owner brief of 2026-12-01). Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: re-plan round 1: PM FAIL (order, stale evidence missing, line cap, homes for status/version/report), architect PASS with test changes
@@ -19,4 +21,4 @@ resolved:
 - Q159 plan ready for 083-task-commit-git-rm. Approve to start the tasks? (task 083-task-commit-git-rm, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM and architect approved with changes, applied. Owner asked for this fix on 2026-12-01.
 - and 149 more in .ctx/questions.json
 next: no open task
-evidence: 0 task(s), 0 command, 0 manual
+evidence: 3 task(s), 3 command, 0 manual

@@ -1618,5 +1618,13 @@
     "verdict": "approved",
     "answer": "Approved by the lead under the owner's delegation: PM and architect approved with changes, applied. Owner asked for this fix on 2026-12-01.",
     "resolved_at": "2026-12-01T15:58:31.973Z"
+  },
+  {
+    "n": 160,
+    "asked_at": "2026-12-01T16:02:38.879Z",
+    "task": "083-task-commit-git-rm",
+    "text": "archive 083-task-commit-git-rm?",
+    "status": "open",
+    "stage": "archive"
   }
 ]
