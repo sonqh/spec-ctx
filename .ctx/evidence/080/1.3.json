@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-01T02:39:28.890Z",
+  "bundle_chars": 8136,
+  "diff": [
+    "README.md",
+    "tests/action/rerun-docs.sh",
+    "tests/gov/own-repo.test.ts",
+    "tests/gov/readme-truth.test.ts",
+    "tests/gov/readme.test.ts"
+  ],
+  "files": {
+    "README.md": "645e4d1c997d547a4a44330fcc60491be699130a2bc791ecdbf82193f213185b",
+    "docs/reference.md": "5cdd80b88ab5b81107eb1c8995854767042f14554e942542fb8264f782f58f64",
+    "tests/action/rerun-docs.sh": "98780cccf1d937ddf3b327bcdcd24c65436306404b72007464c6f1c56adc0711",
+    "tests/gov/demo.test.ts": "454289522b6115d6ee6f809329bcf88042f2e257d037c28c2ce224299a7d1f76",
+    "tests/gov/own-repo.test.ts": "07e880fa4b7f4898642e4ebfce9b6f1150241b7fb87e499f6fb4585d56eba2ca",
+    "tests/gov/readme-links.test.ts": "6ee741f31d3ed27ae767dfa30d9cc0e895c87b727eae8c1690ba8ba63166d168",
+    "tests/gov/readme-truth.test.ts": "5b3ad9c0943fd7a8ae99e3031369db634928498ff996eab0e9e1e529654a6b8b",
+    "tests/gov/readme.test.ts": "2c2ce29adfd093e83a34e3c00e5d067743fc7f2a8803314f759de058d1ba0aac",
+    "tests/gov/try-readme.test.ts": "9335e2bc04768626d99aeee57ff803e135b22a618a50e71a5b0e5cec32692e2a",
+    "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b",
+    "tests/stats/append.test.ts": "2fd13e885cb3b6f1a64cc27744d306bd04abbc45253d7e021dcd3748c5d5c65e"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T02:31:05.602Z",
+      "reason": "re-plan under the owner brief of 2026-12-01"
+    }
+  ],
+  "reqs": [
+    "REQ-GOV-006",
+    "REQ-GOV-011",
+    "REQ-GOV-014",
+    "REQ-GOV-016",
+    "REQ-GOV-017",
+    "REQ-GOV-019",
+    "REQ-GOV-012",
+    "REQ-DIST-012"
+  ],
+  "started_at": "2026-12-01T02:36:40.076Z",
+  "task": "080/1.3",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 README.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation README.md && bun run typecheck && bun test tests/gov/readme.test.ts tests/gov/own-repo.test.ts tests/gov/readme-links.test.ts tests/gov/readme-truth.test.ts tests/gov/try-readme.test.ts tests/gov/demo.test.ts tests/stats/append.test.ts && bash tests/action/rerun-docs.sh && bun test && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 36 pass\n 0 fail\n 271 expect() calls\nRan 36 tests across 7 files. [610.00ms]\n\n 1160 pass\n 0 fail\n 6496 expect() calls\nRan 1160 tests across 182 files. [51.87s]",
+    "stdout_sha256": "5b35a93a8ea39a811b5a3aa3fe05ce58904f14a84e112f91eb6d11b37f354537"
+  }
+}
