@@ -93,10 +93,10 @@ Refs: ADR-014, REQ-DIST-021, REQ-CLI-004
 
 #### Scenario: SCN-DIST-022-4 The variable wins
 - **WHEN** the key names shim A and `SPECCTX_OPENSPEC` names shim B
-- **THEN** only shim B runs. With the variable empty, only shim A runs
+- **THEN** only shim B runs. With the variable set and empty, no shim runs
 
 ### Requirement: REQ-DIST-023 Upstream and native verdicts differ
-When upstream ran, `gate` SHALL compare its verdict with the native verdict for each spec and change. For each item that differs it SHALL print `upstream: differs from native on <type>/<id>`, say that this is a spec-ctx bug, and print the link `https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#report-a-bug`. It SHALL run upstream also when `check` or `validate` failed, and print only differences then.
+When upstream ran, `gate` SHALL compare its verdict with the native verdict for each spec and change. For each item that differs it SHALL print `upstream: differs from native on <type>/<id>`, say that this is a spec-ctx bug, and print the link `https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#report-a-bug`.
 
 Refs: ADR-014, REQ-DIST-022
 
@@ -104,9 +104,9 @@ Refs: ADR-014, REQ-DIST-022
 - **WHEN** the shim reports an invalid item that the native validate accepts
 - **THEN** the output has `upstream: differs from native on <type>/<id>`, a line that says this is a spec-ctx bug, and the link to the bug report, and `gate` exits 1
 
-#### Scenario: SCN-DIST-023-2 Native fails and upstream passes
-- **WHEN** a spec has an empty `## Purpose` and the shim reports every item valid, and `gate --strict` runs
-- **THEN** the output has `check: fail`, then the difference line and the bug link, and `gate` exits 1 with `failed_step` equal to `check`
+#### Scenario: SCN-DIST-023-2 Native fails first
+- **WHEN** a spec has an empty `## Purpose`, the key names a shim, and `gate --strict` runs
+- **THEN** the output has `check: fail` and no `upstream` line, the shim does not run, and `gate` exits 1 with `failed_step` equal to `check`
 
 #### Scenario: SCN-DIST-023-3 Both agree
 - **WHEN** the native validate and the shim both mark the same item invalid
@@ -117,7 +117,7 @@ Refs: ADR-014, REQ-DIST-022
 - **THEN** the output has `upstream: ok` and no `differs` line
 
 ### Requirement: REQ-DIST-024 Upstream command value and start failure
-Any string value of `[gate] openspec` SHALL load, the 0.6.0 default `npx -y @fission-ai/openspec@latest` too. An empty string is off. Another type is a config error. When the command exits 127, or fails with no JSON report, `gate` SHALL print `upstream: fail`, the first error line, and the key to remove. The key is `[gate] openspec`, or `SPECCTX_OPENSPEC` when the shell sets it.
+Any string value of `[gate] openspec` SHALL load, the 0.6.0 default `npx -y @fission-ai/openspec@latest` too. An empty key is off, and so is a set but empty `SPECCTX_OPENSPEC`, whatever the key says. Another type is a config error. When the command exits 127, times out, or fails with no JSON report, `gate` SHALL print `upstream: fail`, the first error line, and the key to remove. The key is `[gate] openspec`, or `SPECCTX_OPENSPEC` when the shell sets it.
 
 Refs: ADR-014, REQ-DIST-022
 
@@ -137,6 +137,10 @@ Refs: ADR-014, REQ-DIST-022
 - **WHEN** the key is `5` or `true`
 - **THEN** every command exits with the config error `spec-ctx.toml: gate.openspec must be a string.`
 
+#### Scenario: SCN-DIST-024-6 Timeout
+- **WHEN** the command runs longer than the limit that the test passes to the runner
+- **THEN** the result is a start failure, and `gate` prints `upstream: fail` and `timed out`
+
 #### Scenario: SCN-DIST-024-5 Empty is off
-- **WHEN** the key is `""` and `SPECCTX_OPENSPEC` is unset or empty
+- **WHEN** the key is `""` and the variable has no value, or the key names a shim and `SPECCTX_OPENSPEC` holds an empty string
 - **THEN** `gate` starts no process and prints no `upstream` line

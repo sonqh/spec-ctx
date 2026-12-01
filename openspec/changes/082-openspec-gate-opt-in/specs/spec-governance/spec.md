@@ -31,3 +31,7 @@ Refs: ADR-014, REQ-GOV-016
 #### Scenario: SCN-GOV-020-2 The companion sentence
 - **WHEN** the test reads `docs/getting-started.md`, `docs/reference.md`, and `package.json`
 - **THEN** the guide and the reference say `with or without the OpenSpec CLI`, and the `description` names OpenSpec requirements
+
+#### Scenario: SCN-GOV-020-3 Bug link and no endorsement wording
+- **WHEN** the test reads `src/cli/upstream.ts` and the files of SCN-GOV-020-1
+- **THEN** the bug link names `github.com/sonqh/spec-ctx` and never the OpenSpec repository, and no file says `official`, `endorsed`, or `supported by OpenSpec`
