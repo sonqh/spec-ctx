@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# REQ-GOV-013 the story of the six demo clips and of the README section "The optional loop skill", run on a clone with the local dist/cli.js.
+# REQ-GOV-013 the story of the six demo clips of "See it work" in the README, run on a clone with the local dist/cli.js.
 # The project is tests/fixtures/no-id-repo plus docs/demo/specs/, so the bundle is a small share of the spec text.
 # Everything happens in a temp dir that the script removes at the end. Run `bun run build` first.
 set -euo pipefail
