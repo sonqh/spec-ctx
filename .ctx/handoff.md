@@ -7,7 +7,12 @@ done:
 - 080/2.1
 reopened:
 - 080/1.1 stale evidence: README.md (at 2026-12-01T02:27:34.033Z)
+- 080/1.1 re-plan under the owner brief of 2026-12-01 (at 2026-12-01T02:31:04.767Z)
+- 080/1.2 re-plan under the owner brief of 2026-12-01 (at 2026-12-01T02:31:05.182Z)
+- 080/1.3 re-plan under the owner brief of 2026-12-01 (at 2026-12-01T02:31:05.603Z)
+- 080/2.1 re-plan under the owner brief of 2026-12-01 (at 2026-12-01T02:31:05.950Z)
 open_questions:
+- Q151 plan ready for 080-readme-truth (re-plan under the owner brief of 2026-12-01). Approve to start the tasks? (task 080-readme-truth, 2026-12-01)
 resolved:
 - Q141 plan ready for 076-no-openspec-cli. Approve to start the tasks? (task 076-no-openspec-cli, 2026-11-30) answer: round 1: architect FAIL (SCH-005/006 deltas, whole-ID match, shim isolation, recorder exemption, split 2.1), PM PASS with cuts
 - Q142 plan ready for 076-no-openspec-cli. Approve to start the tasks? (task 076-no-openspec-cli, 2026-11-30) answer: round 2: PM PASS, architect FAIL on REQ-CHK-021 safety

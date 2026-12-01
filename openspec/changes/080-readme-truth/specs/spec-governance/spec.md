@@ -1,13 +1,13 @@
 ## MODIFIED Requirements
 
 ### Requirement: REQ-GOV-006 README order
-`README.md` SHALL open with the title, a tagline of at most 25 words that names IDs, and an audience line. Then, in order: `## What OpenSpec is`, `## Try it in two minutes`, `## Try it on your own repo`, `## What spec-ctx adds` (a table whose last row is the Verify gate), `## How it finds the context` (a Mermaid graph), `## See it work` (six clips), `## The optional loop skill`, `## Limits`, `## Measured`. No metric before `## Measured`.
+`README.md` SHALL open with the title, a headline of at most 25 words that names `task`, and an audience line. Then, in order: `## What you get`, a table of four outcomes. `## Measured`. `## Why it exists`. `## Quickstart`. `## See it work`, six `### <n>.` sub headings, each with an SVG clip. `## How it works`. `## Your agent and CI`. `## Documentation`. `## Limits`. `## Contribute`. `## License`.
 
 Refs: REQ-GOV-003
 
 #### Scenario: SCN-GOV-006-1 First screen
 - **WHEN** a reader opens `README.md`
-- **THEN** line 3 has at most 25 words and contains `IDs`, and the headers `## What OpenSpec is`, `## Try it in two minutes`, `## Try it on your own repo`, `## What spec-ctx adds`, `## How it finds the context`, `## See it work`, `## The optional loop skill`, `## Limits`, `## Measured` appear in that order
+- **THEN** line 3 has at most 25 words and contains `task`, and the headers `## What you get`, `## Measured`, `## Why it exists`, `## Quickstart`, `## See it work`, `## How it works`, `## Your agent and CI`, `## Documentation`, `## Limits`, `## Contribute`, `## License` appear in that order
 
 #### Scenario: SCN-GOV-006-2 Maintainer content moved
 - **WHEN** `grep -c "^## Develop" README.md` runs
@@ -15,18 +15,18 @@ Refs: REQ-GOV-003
 
 #### Scenario: SCN-GOV-006-3 Current ratio
 - **WHEN** the test reads `## Measured` and lists `docs/metrics/`
-- **THEN** the section cites the newest metrics file by name, and no line before `## Measured` matches `docs/metrics/`
+- **THEN** the section cites the newest metrics file by name and holds its total row, and no line before `## Measured` matches `docs/metrics/`
 
 #### Scenario: SCN-GOV-006-4 Graph and life cycle
-- **WHEN** the test reads `## How it finds the context` and `## The optional loop skill`
-- **THEN** the first holds a fenced `mermaid` block that names `REQ-UA-004` and `Covers`, and the second names `specctx-bootstrap`, `specctx-next`, `specctx-done`, and `handoff write`
+- **WHEN** the test reads `docs/reference.md`
+- **THEN** its `## How it finds the context` holds a fenced `mermaid` block that names `REQ-UA-004` and `Covers`, and its `## The specctx-run skill` names `specctx-bootstrap`, `specctx-next`, `specctx-done`, and `handoff write`
 
 #### Scenario: SCN-GOV-006-5 Six clips
 - **WHEN** the test reads `## See it work`
 - **THEN** it holds `### 1.` to `### 6.` in order, each followed within 4 lines by an image link to `docs/demo/clips/<n>-*.svg`
 
 ### Requirement: REQ-GOV-012 README try-it block
-The README SHALL hold `## Try it in two minutes` right after `## What OpenSpec is`. Its bash block sits between `<!-- try:begin -->` and `<!-- try:end -->`. It runs `init --all`, `adopt`, `query`, `bundle`, and `context` with `npx -y spec-ctx` and `sed -i.bak`, runs no `task` command, and exits 0 in an empty directory under bash 3.2 and bash 5. A test SHALL run it with the local `dist/cli.js` in a temp dir.
+`docs/getting-started.md` SHALL hold `## Try it on a toy project`, and the README SHALL link it. Its bash block sits between `<!-- try:begin -->` and `<!-- try:end -->`. It runs `init --all`, `adopt`, `query`, `bundle`, and `context` with `npx -y spec-ctx` and `sed -i.bak`, runs no `task` command, and exits 0 in an empty directory under bash 3.2 and bash 5. A test SHALL run it with the local `dist/cli.js` in a temp dir.
 
 Refs: REQ-GOV-008, REQ-GOV-003
 
@@ -38,20 +38,20 @@ Refs: REQ-GOV-008, REQ-GOV-003
 - **AND** the same holds under `/bin/bash` when that file exists and is not the bash on the PATH
 
 #### Scenario: SCN-GOV-012-2 Place and markers
-- **WHEN** the test reads the README
-- **THEN** the `## Try it in two minutes` heading is the next `##` heading after `## What OpenSpec is`, and each of the two markers appears once, begin before end
+- **WHEN** the test reads `docs/getting-started.md` and `README.md`
+- **THEN** the guide holds the `## Try it on a toy project` heading and each of the two markers once, begin before end. The README holds no marker and links the guide
 
 #### Scenario: SCN-GOV-012-3 Two notes under the block
 - **WHEN** the test reads the lines after `<!-- try:end -->`
 - **THEN** one line says that the bundle footer on a toy project can pass 100 percent of the spec text
-- **AND** one line says that the block uses no loop command and that `## The optional loop skill` shows the loop
+- **AND** one line says that the block uses no loop command
 
 #### Scenario: SCN-GOV-012-4 No npx call in the test
 - **WHEN** the test runs the block with a recording `npx` first on the `PATH`
 - **THEN** the recording `npx` gets no call
 
 ### Requirement: REQ-GOV-013 try.sh story
-`scripts/try.sh` SHALL run the story of the six demo clips and `## The optional loop skill` of the README against the local `dist/cli.js` in a temp dir. It copies `tests/fixtures/no-id-repo` and `docs/demo/specs/`, prints a `== ` heading before each step, runs `context add-mfa/1.3` after the passing `task done`, removes the temp dir on exit, and exits 0. It needs no network and no asciinema.
+`scripts/try.sh` SHALL run the story of the six demo clips of `## See it work` in the README against the local `dist/cli.js` in a temp dir. It copies `tests/fixtures/no-id-repo` and `docs/demo/specs/`, prints a `== ` heading before each step, runs `context add-mfa/1.3` after the passing `task done`, removes the temp dir on exit, and exits 0. It needs no network and no asciinema.
 
 Refs: REQ-GOV-008, REQ-GOV-012
 
@@ -73,46 +73,59 @@ Refs: REQ-GOV-008, REQ-GOV-012
 - **THEN** the recording `npx` gets no call
 
 ### Requirement: REQ-GOV-014 README block for an own repo
-The README SHALL hold `## Try it on your own repo` right after `## Try it in two minutes`. Its bash block SHALL show `npx -y spec-ctx init --all`, `adopt`, and `context <task>` in that order. The text after it SHALL say that `init` prints the next command, and how `git checkout openspec/` or a revert undoes `adopt`. `docs/reference.md` SHALL show the same three commands first in its existing project path.
+The README SHALL hold `## Quickstart` with `### Existing OpenSpec project`. Its first bash block SHALL show `npx -y spec-ctx init --all`, `adopt`, and `context <task>` in that order. The text after it SHALL name each file that `init --all` and `adopt` write, and how `git checkout openspec/` or a revert undoes `adopt`. `docs/reference.md` SHALL show the same three commands first in its existing project path.
 
 Refs: REQ-GOV-006, REQ-ADOPT-006
 
 #### Scenario: SCN-GOV-014-1 The block
 - **WHEN** a test reads the README
-- **THEN** `## Try it on your own repo` follows `## Try it in two minutes` with no other `##` heading outside fenced blocks between them, and its bash block holds the three commands in order
+- **THEN** `### Existing OpenSpec project` sits under `## Quickstart` outside fenced blocks, and its first bash block holds the three commands in order, and `### New project` follows
 
 #### Scenario: SCN-GOV-014-2 The reference
 - **WHEN** a test reads `docs/reference.md`
 - **THEN** the existing project path starts with `init --all`, `adopt`, and `context <task>`, and the `baseline write` and `gate --strict` lines follow under a later step
 
 #### Scenario: SCN-GOV-014-3 Undo adopt
-- **WHEN** a test reads the text of `## Try it on your own repo`
-- **THEN** it holds `git checkout openspec/`, `revert`, and `adopt-report.md`, and a line that says `adopt` only adds IDs to headers
+- **WHEN** a test reads the text of `### Existing OpenSpec project`
+- **THEN** it holds `spec-ctx.toml`, `.claude/skills`, `.agents/skills`, `openspec/config.yaml`, `.gitignore`, `git checkout openspec/`, `revert`, and `adopt-report.md`, and a line that says `adopt` only adds IDs to headers
 
 ## ADDED Requirements
 
-### Requirement: REQ-GOV-016 README leads with retrieval
-The tagline of `README.md` SHALL name stable IDs and the specs for one task. The try-it block SHALL run `query`, `bundle`, and `context`, and no `task` command. The README SHALL say that spec-ctx works with or without the OpenSpec CLI. It SHALL NOT contain the phrase `No OpenSpec CLI required`.
+### Requirement: REQ-GOV-016 README leads with outcomes
+The README SHALL have at most 145 lines. The lines before its first `##` heading SHALL name the context of one task and the proof that it is done. They SHALL say that spec-ctx works with or without the OpenSpec CLI. `## What you get` SHALL hold four outcomes: context, traceability, verified execution, and resume. The README SHALL NOT contain `No OpenSpec CLI required`.
 
-Refs: REQ-GOV-006, REQ-GOV-012
+Refs: REQ-GOV-006
 
 #### Scenario: SCN-GOV-016-1 Tagline and CLI line
 - **WHEN** the test reads `README.md`
-- **THEN** line 3 contains `IDs`, `specs`, and `task`, the text holds `with or without the OpenSpec CLI`, and it holds no `No OpenSpec CLI required`
+- **THEN** the lines before the first `##` heading hold `task`, `done`, and `with or without the OpenSpec CLI`, and the text holds no `No OpenSpec CLI required`
 
-#### Scenario: SCN-GOV-016-2 Retrieval only
-- **WHEN** the test reads the marked try-it block
-- **THEN** it holds `query`, `bundle`, and `context` lines and no `task start` or `task done` line
+#### Scenario: SCN-GOV-016-2 Four outcomes and length
+- **WHEN** the test reads `## What you get` and counts the lines of `README.md`
+- **THEN** the table holds `context`, `check`, `task done`, and `handoff write`, and the file has at most 145 lines
 
 ### Requirement: REQ-GOV-017 README names the OpenSpec listing
-The README SHALL say that spec-ctx is an independent project, that OpenSpec lists it under Community projects, and that OpenSpec does not endorse it. It SHALL link `https://openspec.dev/docs/community`. It SHALL NOT claim official support. The Status section SHALL NOT cite OpenSpec#2157 and SHALL keep the OpenSpec#1967 line.
+The README SHALL say `Listed in the OpenSpec Community`, link `https://openspec.dev/docs/community`, and say that spec-ctx is an independent project that OpenSpec does not endorse. It SHALL NOT claim official support, certification, or partnership. It SHALL NOT cite OpenSpec#2157 and SHALL keep the OpenSpec#1967 line.
 
 Refs: REQ-GOV-006
 
 #### Scenario: SCN-GOV-017-1 Listing sentence
 - **WHEN** the test reads `README.md`
-- **THEN** it links `https://openspec.dev/docs/community`, holds `independent project` and `Community projects`, every line with `endorse` also holds `not endorse`, and no line holds `official support`
+- **THEN** it links `https://openspec.dev/docs/community`, holds `Listed in the OpenSpec Community` and `independent project`, every line with `endorse` also holds `not endorse`, and no line holds `official support`, `certif`, or `partner`
 
 #### Scenario: SCN-GOV-017-2 Status line
-- **WHEN** the test reads the `## Status` section
+- **WHEN** the test reads `README.md`
 - **THEN** it holds the link to OpenSpec#1967 and no `2157`
+
+### Requirement: REQ-GOV-019 README states the limits of its evidence
+The README SHALL say that the numbers of `## Measured` come from this repository and are self-reported. They are no independent benchmark and no claim about tokens, cost, or accuracy. A passing Verify command proves that the configured check passed. It does not prove that the implementation is correct.
+
+Refs: REQ-GOV-016
+
+#### Scenario: SCN-GOV-019-1 Measured caveats
+- **WHEN** the test reads `## Measured`
+- **THEN** it holds `this repository`, `self-reported`, `independent benchmark`, `token`, `cost`, and `accuracy`
+
+#### Scenario: SCN-GOV-019-2 Verify caveat
+- **WHEN** the test reads `README.md`
+- **THEN** one line holds `Verify`, `configured check passed`, and `does not prove`

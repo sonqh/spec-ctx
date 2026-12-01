@@ -1519,5 +1519,13 @@
     "verdict": "approved",
     "answer": "approved by the lead under the owner's delegation: PM PASS round 2, architect PASS round 2; three small text fixes applied before build",
     "resolved_at": "2026-12-01T02:23:58.773Z"
+  },
+  {
+    "n": 151,
+    "asked_at": "2026-12-01T02:32:37.471Z",
+    "task": "080-readme-truth",
+    "text": "plan ready for 080-readme-truth (re-plan under the owner brief of 2026-12-01). Approve to start the tasks?",
+    "status": "open",
+    "stage": "plan"
   }
 ]
