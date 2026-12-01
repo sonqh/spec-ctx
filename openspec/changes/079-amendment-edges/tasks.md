@@ -1,7 +1,7 @@
 ## 1. Index
 
 - [x] 1.1 Read the edge lines. Edit `src/index/types.ts` to add `amends` and `supersedes` to `Entry`. Edit `src/index/scan.ts` to read the two lines in the block loop of `Refs:` and to join each target to `refs`. Add the test file `tests/index/amend-scan.test.ts`. Build the tags in it with `TAG` and `COVERS`. [REQ-IDX-019] Verify: `bun run typecheck && bun test tests/index/amend-scan.test.ts tests/index/scan.test.ts tests/index/determinism.test.ts tests/index/kinds-scan.test.ts`
-- [ ] 1.2 Compute the current entry. Add `src/index/amend.ts` with one pure function that returns the `current` and `stale` maps and holds the target set, and add the test file `tests/index/amend-current.test.ts`. It covers these cases. A double amendment. A chain. A supersede. A supersede with an amendment of the successor. A mixed depth case. An archived edge. A cycle that ends. [REQ-IDX-020] Verify: `bun run typecheck && bun test tests/index/amend-current.test.ts`
+- [x] 1.2 Compute the current entry. Add `src/index/amend.ts` with one pure function that returns the `current` and `stale` maps and holds the target set, and add the test file `tests/index/amend-current.test.ts`. It covers these cases. A double amendment. A chain. A supersede. A supersede with an amendment of the successor. A mixed depth case. An archived edge. A cycle that ends. [REQ-IDX-020] Verify: `bun run typecheck && bun test tests/index/amend-current.test.ts`
 
 ## 2. Check
 

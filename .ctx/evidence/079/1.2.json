@@ -1,0 +1,20 @@
+{
+  "at": "2026-12-01T01:38:10.469Z",
+  "diff": [],
+  "files": {
+    "src/index/amend.ts": "1c3687414764b6b1914f9d8376769fb44de708383b44d6ec3f7fd8bb14c5f6a7",
+    "tests/index/amend-current.test.ts": "96a27fe250874e3ab44c20bef72f49dffa511678fbabf1bacf4ac6ad5d483b27"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-IDX-020"
+  ],
+  "task": "079/1.2",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/index/amend-current.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 8 pass\n 0 fail\n 20 expect() calls\nRan 8 tests across 1 file. [8.00ms]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}
