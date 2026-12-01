@@ -1,6 +1,5 @@
 {
-  "at": "2026-12-01T01:37:25.488Z",
-  "bundle_chars": 7259,
+  "at": "2026-12-01T01:45:58.293Z",
   "diff": [
     "src/index/scan.ts",
     "src/index/types.ts",
@@ -11,20 +10,24 @@
     "src/index/types.ts": "a41f7fdaecd0e640756c6c93734e30f19fbe96770e6a55a9a97a49464235c761",
     "tests/index/amend-scan.test.ts": "c22489e779f30a4bf679a1d552f2d3436498905db695f1a22e78db92cb028996",
     "tests/index/determinism.test.ts": "006d8dff8bdf5822150547ace4b32db7c9358e57b5b25e3c29ebf80a1549d8f7",
-    "tests/index/kinds-scan.test.ts": "85d2a3a13d581449f776a4e0ed2a517dbfa7eaf48657a0e40c1fc54e181ab5fd",
     "tests/index/scan.test.ts": "1e2536bf880371ba49519e51826777de3a6e9bbaeb3b9953da00579877f4ed1e"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T01:45:54.734Z",
+      "reason": "Verify no longer names kinds-scan.test.ts, which task 3.2 edits"
+    }
+  ],
   "reqs": [
     "REQ-IDX-019"
   ],
-  "started_at": "2026-12-01T01:36:50.036Z",
   "task": "079/1.1",
   "tool_version": "0.6.0",
   "verify": {
-    "command": "bun run typecheck && bun test tests/index/amend-scan.test.ts tests/index/scan.test.ts tests/index/determinism.test.ts tests/index/kinds-scan.test.ts",
+    "command": "bun run typecheck && bun test tests/index/amend-scan.test.ts tests/index/scan.test.ts tests/index/determinism.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 30 pass\n 0 fail\n 328 expect() calls\nRan 30 tests across 4 files. [412.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 20 pass\n 0 fail\n 302 expect() calls\nRan 20 tests across 3 files. [159.00ms]",
     "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
   }
 }
