@@ -73,7 +73,7 @@ Want a ready-made example? [Try the toy project](https://github.com/sonqh/spec-c
 | An OpenSpec change | `npx -y spec-ctx context add-mfa` |
 | A keyword | `npx -y spec-ctx query totp` |
 
-`context` follows task citations, code and test tags, and links from the OpenSpec folder structure. It uses a character budget and marks content omitted for size. Use `bundle <ID>` to read an individual entry or `related <ID>` to inspect its links. References to a stable ID survive a heading rename. [How retrieval works](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#how-it-finds-the-context)
+`context` follows task citations, code and test tags, and links from the OpenSpec folder structure. It uses a character budget and marks content omitted for size. Use `bundle <ID>` to read an individual entry or `related <ID>` to inspect its links. References to a requirement ID survive a heading rename. [How retrieval works](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#how-it-finds-the-context)
 
 ## Measured
 
@@ -105,6 +105,7 @@ Install the `specctx-run` skill with `npx -y spec-ctx init --skills`. An agent u
 ## Limits
 
 - npm currently installs 0.6.0. For `gate`, that version starts the OpenSpec CLI through `npx`. The `new change` and `archive` commands are part of the unreleased 0.7.
+- OpenSpec matches a scenario by its full title. To rename a scenario, remove it and add it again with a new ID. [Details](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#a-retitle-under-a-stable-id)
 - The local run journal lives in `.ctx/local/`. Set `SPECCTX_JOURNAL=0` to turn it off.
 - Archived: 001 to 025, 027 to 034, 036 to 077, 080, and 081.
 - The ID scheme has a proposal in [OpenSpec#1967](https://github.com/Fission-AI/OpenSpec/issues/1967#issuecomment-6414314730).
