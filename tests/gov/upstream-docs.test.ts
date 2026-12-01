@@ -46,6 +46,6 @@ describe("docs/upstream.md", () => {
   test("SCN-GOV-021-4 the reference and the README link the page, and the page keeps the wording rules", () => {
     expect(read("docs/reference.md")).toContain("upstream.md");
     expect(read("README.md")).toContain("docs/upstream.md");
-    for (const w of ["needs no OpenSpec", "official", "endorsed", "supported by OpenSpec", "community"]) expect(PAGE.toLowerCase(), w).not.toContain(w.toLowerCase());
+    for (const w of ["needs no OpenSpec", "starts no OpenSpec", "official", "endorsed", "supported by OpenSpec", "community"]) expect(PAGE.toLowerCase(), w).not.toContain(w.toLowerCase());
   });
 });
