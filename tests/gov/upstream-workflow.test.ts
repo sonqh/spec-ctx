@@ -58,9 +58,19 @@ describe("upstream.yml", () => {
     const last = steps[steps.length - 1] as string;
     expect(last).toContain("actions/cache/save@v4");
     expect(last).toContain("if: success()");
-    expect(J.check).toContain("echo \"${{ matrix.version }}\" > upstream-pass.txt");
     for (const f of ["validate", "archive", "planning", "replay"]) expect(J.check).toContain(`record-${f}-goldens.mjs --compare --version`);
     expect(J.check).toContain("scripts/upstream-check.mjs --version");
+    expect(J.check).toContain('echo "$V" > upstream-pass.txt');
+  });
+
+  test("SCN-GOV-025-3 the registry value is checked and never sits inside a run line", () => {
+    expect(J.resolve).toContain("grep -Eq '^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$'");
+    expect(J.resolve).toContain("exit 1");
+    for (const [n, body] of Object.entries(J)) {
+      for (const m of body.matchAll(/run: (?:\|\n((?: {10}[^\n]*\n?)+)|([^\n]*))/g)) expect(m[1] ?? m[2], n).not.toContain("${{");
+    }
+    expect(J.check).toContain("V: ${{ matrix.version }}");
+    expect(J.check).toContain('--version "$V"');
   });
 
   test("SCN-GOV-025-4 report opens or updates one issue in this repository", () => {
@@ -74,6 +84,7 @@ describe("upstream.yml", () => {
     expect(r).toContain("createComment");
     expect(r).toContain("issues.create(");
     expect(r).toContain("context.repo");
+    expect(r).toContain("filter((i) => !i.pull_request)");
     expect(r).not.toMatch(/owner:\s*["'`]/);
     expect(r).not.toMatch(/repo:\s*["'`]/);
   });
