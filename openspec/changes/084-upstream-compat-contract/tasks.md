@@ -22,5 +22,5 @@
 
 ## 5. Close
 
-- [ ] 5.1 Add the `## Unreleased` entry to `CHANGELOG.md`. Write `docs/verification/084.md` with a note on the numbering, the compare runs, and the open questions. Add REQ-GOV-026 and REQ-GOV-027 to `decisions/retired-ids.md` as never allocated to a main spec. The skills test proves the reworded REQ-SKL-008. [REQ-GOV-021, REQ-SKL-008] Verify: `bun test tests/skills/plan-native.test.ts tests/gov/upstream-docs.test.ts && node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/084.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation CHANGELOG.md docs/verification/084.md`
+- [x] 5.1 Add the `## Unreleased` entry to `CHANGELOG.md`. Write `docs/verification/084.md` with a note on the numbering, the compare runs, and the open questions. Add REQ-GOV-026 and REQ-GOV-027 to `decisions/retired-ids.md` as never allocated to a main spec. The skills test proves the reworded REQ-SKL-008. [REQ-GOV-021, REQ-SKL-008] Verify: `bun test tests/skills/plan-native.test.ts tests/gov/upstream-docs.test.ts && node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/084.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation CHANGELOG.md docs/verification/084.md`
 - [ ] 5.2 Run the full local gate. [REQ-GOV-025] Verify: `bun run ci:local`
