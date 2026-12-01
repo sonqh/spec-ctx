@@ -1552,5 +1552,16 @@
     "verdict": "rejected",
     "answer": "PM FAIL (proof wording), architect PASS with text fixes; apply before archive",
     "resolved_at": "2026-12-01T02:47:58.806Z"
+  },
+  {
+    "n": 154,
+    "asked_at": "2026-12-01T02:53:36.171Z",
+    "task": "080-readme-truth",
+    "text": "archive 080-readme-truth?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "approved by the lead under the owner's delegation: PM and architect findings applied, verified by the lead line by line; ci:local 16/16",
+    "resolved_at": "2026-12-01T02:53:58.161Z"
   }
 ]
