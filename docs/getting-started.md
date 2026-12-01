@@ -1,6 +1,6 @@
 # Getting started with spec-ctx
 
-This guide is for a developer who knows OpenSpec and has not seen spec-ctx. spec-ctx needs no OpenSpec CLI. Every step below ran on a fresh Node project with spec-ctx 0.7. The output lines are real and trimmed. The same steps run in CI as `tests/paths/fresh.sh`.
+This guide is for a developer who knows OpenSpec and has not seen spec-ctx. spec-ctx works with or without the OpenSpec CLI. OpenSpec stays the authority on the grammar, and its CLI and skills can run on the same repo. Every step below ran on a fresh Node project with spec-ctx 0.7. The output lines are real and trimmed. The same steps run in CI as `tests/paths/fresh.sh`.
 
 ## What spec-ctx adds
 
@@ -97,7 +97,7 @@ next: specctx status
 What this did:
 
 - `spec-ctx.toml` holds the scan globs. It found `code = ["src/**"]` and `tests = ["test/**"]` on its own.
-- `openspec/specs/`, `openspec/changes/archive/`, and `openspec/config.yaml` with `schema: spec-driven` are the OpenSpec layout. `init` makes each one that is missing. No OpenSpec program runs.
+- `openspec/specs/`, `openspec/changes/archive/`, and `openspec/config.yaml` with `schema: spec-driven` are the OpenSpec layout. `init` makes each one that is missing. spec-ctx runs no OpenSpec program there.
 - `[gate] markdown = []`. The gate lints no markdown until you set the globs.
 - `openspec/config.yaml` keeps `schema: spec-driven`. Its new `rules` tell the agent to take IDs from `specctx id new` and name the templates path. Its `operations.apply` guidance says that a task closes only with `specctx task done`. A `rules` key that existed keeps its items and gains the ones it lacked.
 - `.gitignore` gets `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, and `.ctx/gate-log.jsonl`. The rest of `.ctx/` is meant for git.
@@ -226,7 +226,7 @@ validate: ok (strict)
 spec-length: ok
 ```
 
-The linters read the globs in `[gate] markdown`. The default is empty, so `linters: ok (0 file(s))` is the normal line until you opt in. The validate step starts no process. The archive and the steps after it:
+The linters read the globs in `[gate] markdown`. The default is empty, so `linters: ok (0 file(s))` is the normal line until you opt in. The native validate step starts no process. The archive and the steps after it:
 
 ```bash
 $ specctx archive add-greeting -y
@@ -243,6 +243,10 @@ spec-length: ok
 ```
 
 All five exit 0. `openspec/specs/greeting/spec.md` carries `REQ-GRT-001` with its scenarios.
+
+## From 0.6.0
+
+A repo that still holds `[gate] openspec` in `spec-ctx.toml` opts in again. The key still runs upstream, now after the native validate and only when every native step passed. Set the key to `""` or delete it to stay offline. Pin the version of the OpenSpec package in the key, so a new release cannot change the result. The entry for [`[gate] openspec`](reference.md#config-reference) shows the pin. A baselined fault fails the `upstream` step, because upstream has no baseline.
 
 ## Existing project
 

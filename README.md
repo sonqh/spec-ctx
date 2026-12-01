@@ -91,7 +91,7 @@ The newest file is `docs/metrics/2026-12-01.md`.
 
 Install the `specctx-run` skill with `npx -y spec-ctx init --skills`. An agent using the skill can pick the next task, load its context, and run its `Verify:` command before marking it done. `task done` records evidence. A passing Verify shows that the configured check passed. It does not prove the implementation is correct. `handoff write` saves progress for the next session.
 
-`check` reports broken links. `check --strict` can flag stale evidence. The GitHub Action runs `specctx gate`. For `rerun: true`, see the [security boundary](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#github-action-rerun).
+`check` reports broken links. `check --strict` can flag stale evidence. The GitHub Action runs `specctx gate`. Set `[gate] openspec` to also run the validate of the OpenSpec CLI after the native one. For `rerun: true`, see the [security boundary](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#github-action-rerun).
 
 [Agent skill](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#the-specctx-run-skill) · [Full loop transcript](https://github.com/sonqh/spec-ctx/blob/main/docs/demo/loop.txt)
 

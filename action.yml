@@ -1,5 +1,5 @@
 name: spec-ctx check
-description: Run specctx check, the markdown linters, and the native validate on a spec-ctx project.
+description: Run specctx check, the markdown linters, and the native validate on a spec-ctx project. An opt-in upstream validate runs when [gate] openspec is set.
 branding:
   icon: check-square
   color: blue
