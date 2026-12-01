@@ -1607,5 +1607,27 @@
     "verdict": "approved",
     "answer": "Approved by the lead under the owner's delegation: PM approve, architect approve with changes, changes applied.",
     "resolved_at": "2026-12-01T15:29:50.789Z"
+  },
+  {
+    "n": 159,
+    "asked_at": "2026-12-01T15:56:42.720Z",
+    "task": "083-task-commit-git-rm",
+    "text": "plan ready for 083-task-commit-git-rm. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Approved by the lead under the owner's delegation: PM and architect approved with changes, applied. Owner asked for this fix on 2026-12-01.",
+    "resolved_at": "2026-12-01T15:58:31.973Z"
+  },
+  {
+    "n": 160,
+    "asked_at": "2026-12-01T16:02:38.879Z",
+    "task": "083-task-commit-git-rm",
+    "text": "archive 083-task-commit-git-rm?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Approved by the lead under the owner's delegation: PM approve, architect approve, no blocker.",
+    "resolved_at": "2026-12-01T16:03:32.570Z"
   }
 ]

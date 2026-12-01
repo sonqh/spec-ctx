@@ -199,7 +199,7 @@ Refs: REQ-IDX-005
 - **THEN** it exits 2 with `no task 1.1. Did you mean add-mfa/1.1 or add-sso/1.1?`
 
 ### Requirement: REQ-TASK-013 Commit per task
-When `[loop] commit` is `"task"`, a passing `task done`, a `--manual` close, and a repair run SHALL commit the paths of the task with `git commit --only`. The paths are the evidence files and diff, the paths deleted since `task start`, the evidence files, and `tasks.md`. The subject SHALL be `<task id>: <task text>`, 72 characters at most. A failed commit SHALL print the git error on stderr, keep the task done, and exit 0.
+When `[loop] commit` is `"task"`, a passing `task done`, a `--manual` close, and a repair run SHALL commit the paths of the task with `git commit --only`. The paths are the files and diff of the evidence, the paths deleted since `task start`, the evidence file, and `tasks.md`. A `git rm` path counts. The subject SHALL be `<task id>: <task text>`, 72 characters at most. A failed commit SHALL print the git error on stderr, keep the task done, and exit 0.
 
 Refs: ADR-012, REQ-TASK-003, REQ-TASK-009
 
@@ -226,6 +226,10 @@ Refs: ADR-012, REQ-TASK-003, REQ-TASK-009
 #### Scenario: SCN-TASK-013-6 Revert reopens the task
 - **WHEN** the task commit of `002/2.1` is reverted with `git revert`
 - **THEN** the box of `002/2.1` is `[ ]`, its evidence file is gone, and `next --json` returns `start` for `002/2.1`
+
+#### Scenario: SCN-TASK-013-7 Git rm deletion commits
+- **WHEN** the task removes the tracked `src/old.ts` with `git rm`, `notes.md` is staged, and `task done 002/2.1` passes
+- **THEN** the task commit deletes `src/old.ts`, `notes.md` stays staged and out of the commit, and `git status` lists no change for `src/old.ts`
 
 ### Requirement: REQ-TASK-014 Task done names a weak oracle
 After a passing `task done`, the command SHALL run the rule `verify-misses-req` for the closed task. It SHALL print a finding on stderr as `warning: verify-misses-req <task>: <hint>`. `--json` SHALL gain `warnings` with `rule` and `hint` only when a finding exists. Stdout and the exit code SHALL stay the same.
