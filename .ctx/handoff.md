@@ -1,12 +1,24 @@
 # Handoff
 change: 082-openspec-gate-opt-in
 current: none
-base: 2026-12-01T15:18:39.497Z
-as_of: 2026-12-01T15:19:07.868Z
+base: 2026-12-01T15:19:07.868Z
+as_of: 2026-12-01T15:27:07.708Z
 done:
+- 082/1.1
+- 082/2.1
+- 082/2.2
+- 082/2.3
 - 082/3.1
+- 082/3.2
+- 082/4.1
 reopened:
-- 082/3.1 stale evidence: README.md (at 2026-12-01T15:19:06.561Z)
+- 082/1.1 review changes: no JSON report is a failure (at 2026-12-01T15:24:38.957Z)
+- 082/2.1 review changes: no JSON report is a failure (at 2026-12-01T15:25:35.906Z)
+- 082/2.2 review changes: no JSON report is a failure (at 2026-12-01T15:25:41.517Z)
+- 082/2.3 review changes: no JSON report is a failure (at 2026-12-01T15:25:48.373Z)
+- 082/3.1 review changes: no JSON report is a failure (at 2026-12-01T15:25:52.610Z)
+- 082/3.2 review changes: no JSON report is a failure (at 2026-12-01T15:25:54.466Z)
+- 082/4.1 review changes: no JSON report is a failure (at 2026-12-01T15:26:02.260Z)
 open_questions:
 - Q158 archive 082-openspec-gate-opt-in? (task 082-openspec-gate-opt-in, 2026-12-01)
 resolved:

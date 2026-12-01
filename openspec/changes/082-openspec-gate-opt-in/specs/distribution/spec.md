@@ -114,10 +114,10 @@ Refs: ADR-014, REQ-DIST-022
 
 #### Scenario: SCN-DIST-023-4 No JSON report
 - **WHEN** the shim prints no JSON and exits 0
-- **THEN** the output has `upstream: ok` and no `differs` line
+- **THEN** the output has `upstream: fail` and `no JSON report`, and `gate` exits 1
 
 ### Requirement: REQ-DIST-024 Upstream command value and start failure
-Any string value of `[gate] openspec` SHALL load, the 0.6.0 default `npx -y @fission-ai/openspec@latest` too. An empty key is off, and so is a set but empty `SPECCTX_OPENSPEC`, whatever the key says. Another type is a config error. When the command exits 127, times out, or fails with no JSON report, `gate` SHALL print `upstream: fail`, the first error line, and the key to remove. The key is `[gate] openspec`, or `SPECCTX_OPENSPEC` when the shell sets it.
+Any string value of `[gate] openspec` SHALL load, the 0.6.0 default `npx -y @fission-ai/openspec@latest` too. An empty key is off, and so is a set but empty `SPECCTX_OPENSPEC`, whatever the key says. Another type is a config error. When the command exits 127, times out, or gives no JSON report, `gate` SHALL print `upstream: fail`, the first error line, and the key to remove. The key is `[gate] openspec`, or `SPECCTX_OPENSPEC` when the shell sets it.
 
 Refs: ADR-014, REQ-DIST-022
 
