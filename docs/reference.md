@@ -43,12 +43,12 @@ specctx gate --strict
 ### Existing OpenSpec project
 
 ```bash
-npx spec-ctx init --all                 # prints `next: specctx adopt` when headers need an ID
+npx spec-ctx init                       # prints `next: specctx adopt` when headers need an ID
 specctx adopt                           # writes the IDs into main specs and active deltas
 specctx context <task>                  # the specs, code, and tests that the task needs
 ```
 
-`adopt --dry-run` shows the ID that each header gets and writes nothing. `adopt` ends with the `context` command for the next open task.
+`adopt --dry-run` shows the ID that each header gets and writes nothing. `adopt` ends with the `context` command for the next open task. Add a requirement ID in square brackets to the task line for a direct link. Use `init --all` if you also want templates, rules, and the loop skill.
 
 Then, to gate the old debt, record it and run the gate. Commit the baseline with a subject that starts with `baseline:`.
 
