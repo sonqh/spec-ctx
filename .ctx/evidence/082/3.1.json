@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-01T15:19:07.868Z",
+  "at": "2026-12-01T15:25:53.830Z",
   "diff": [],
   "files": {
-    "CHANGELOG.md": "c1ec947931c728f45cd26bd39982c4e7af54bb7f9d29bdecef4eca889ea7f119",
+    "CHANGELOG.md": "ab69c2f419b112187e540bfb322c46c08c142534fac8fd524717aeb4d169f8d9",
     "README.md": "0f3351c4d9d980c8e925b527b72d40c15b570551183eed40b950f4e6e4180cd7",
     "action.yml": "0e56673e2fe2a24f8e5402206969353062e1565de583230d617ffed8533c13de",
     "decisions/ADR-014-openspec-companion.md": "00272aad3c76414802241a6d5433d63192fab7c51c6ca85afbfc291b4dad0606",
@@ -26,6 +26,10 @@
     {
       "at": "2026-12-01T15:19:06.559Z",
       "reason": "stale evidence: README.md"
+    },
+    {
+      "at": "2026-12-01T15:25:52.608Z",
+      "reason": "review changes: no JSON report is a failure"
     }
   ],
   "reqs": [
@@ -38,7 +42,7 @@
   "verify": {
     "command": "node dist/cli.js lint tells --baseline 0 README.md docs/getting-started.md docs/reference.md CHANGELOG.md decisions/ADR-014-openspec-companion.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation README.md docs/getting-started.md docs/reference.md decisions/ADR-014-openspec-companion.md && grep -q \"083-upstream-compat-contract\" decisions/ADR-014-openspec-companion.md && ! grep -q \"ignores .\\[gate\\] openspec\" CHANGELOG.md && grep -q \"082-openspec-gate-opt-in\" CHANGELOG.md && ! grep -nE \"needs no OpenSpec|starts no OpenSpec|No OpenSpec program runs\" README.md docs/getting-started.md docs/reference.md && bun test tests/gov/readme.test.ts tests/gov/readme-truth.test.ts tests/gov/getting-started.test.ts tests/gov/try-readme.test.ts",
     "exit": 0,
-    "stderr_tail": "\n 20 pass\n 0 fail\n 130 expect() calls\nRan 20 tests across 4 files. [396.00ms]",
+    "stderr_tail": "\n 20 pass\n 0 fail\n 130 expect() calls\nRan 20 tests across 4 files. [436.00ms]",
     "stdout_sha256": "4521579f31639ba19d659fcbdbf8ae4de829579cc6aaccce0adecf9697ae699f"
   }
 }
