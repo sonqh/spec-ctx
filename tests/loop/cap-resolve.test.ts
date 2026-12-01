@@ -13,7 +13,6 @@ const BODY = "# Tasks\n\n## 2. Work\n\n- [ ] 2.2 Fail. [REQ-AAA-001] Verify: `te
 const questions = (): { n: number; task: string; status: string; stage?: string; answer?: string }[] => JSON.parse(p.read(".ctx/questions.json"));
 
 function setup(): Project {
-  process.env.SPECCTX_OPENSPEC = OPENSPEC_STUB;
   const pr = new Project();
   pr.write(TASKS, BODY);
   return pr;

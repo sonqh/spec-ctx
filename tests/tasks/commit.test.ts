@@ -172,7 +172,6 @@ describe("commit per task", () => {
     expect(p.read(TASKS)).toContain("- [ ] 2.1");
     expect(existsSync(p.path(".ctx/evidence/002/2.1.json"))).toBe(false);
     expect(existsSync(p.path("src/a.ts")) ? p.read("src/a.ts") : null).toBe(before);
-    process.env.SPECCTX_OPENSPEC = OPENSPEC_STUB;
     const n = JSON.parse((await p.run("next", "--json")).out);
     expect(n).toMatchObject({ action: "start", task: "002/2.1" });
   });

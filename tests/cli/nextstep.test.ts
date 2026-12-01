@@ -5,7 +5,6 @@ import { NO_ID_FIXTURE, OPENSPEC_STUB, Project } from "../helpers.ts";
 
 let p: Project | undefined;
 beforeEach(() => {
-  process.env.SPECCTX_OPENSPEC = OPENSPEC_STUB;
 });
 afterEach(() => {
   delete process.env.SPECCTX_OPENSPEC;

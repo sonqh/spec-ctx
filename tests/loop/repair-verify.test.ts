@@ -7,7 +7,6 @@ import { OPENSPEC_STUB, Project } from "../helpers.ts";
 
 let p: Project;
 beforeEach(() => {
-  process.env.SPECCTX_OPENSPEC = OPENSPEC_STUB;
   p = new Project();
   rmSync(p.path(".ctx/evidence/001/1.1.json"));
 });

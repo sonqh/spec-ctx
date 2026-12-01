@@ -21,7 +21,6 @@ beforeAll(async () => {
   p = new Project(NO_ID_FIXTURE);
   p.write("osstub/openspec", `#!/bin/sh\necho '${JSON.stringify({ isPlanningComplete: true, nextSteps: [] })}'\n`);
   chmodSync(p.path("osstub/openspec"), 0o755);
-  process.env.SPECCTX_OPENSPEC = p.path("osstub/openspec");
   p.write(SPEC, "# user-auth\n\n## ADDED Requirements\n\n### Requirement: REQ-UA-001 Second factor\nThe system SHALL ask for a TOTP code after a valid password.\n\n#### Scenario: SCN-UA-001-1 Valid code\n- **WHEN** the user enters the current TOTP code\n- **THEN** the system opens a session\n");
   p.write(TASKS, "# Tasks\n\n## 1. Second factor\n\n- [ ] 1.1 Add the TOTP secret store [REQ-UA-001] Verify: `node -e 0`\n");
   p.touchForward(SPEC);
