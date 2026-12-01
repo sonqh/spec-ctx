@@ -1,25 +1,29 @@
 {
-  "at": "2026-12-01T15:16:09.292Z",
-  "bundle_chars": 7268,
+  "at": "2026-12-01T15:26:06.112Z",
   "diff": [
     "decisions/retired-ids.md",
     "docs/verification/082.md"
   ],
   "files": {
     "decisions/retired-ids.md": "23af0e110fc77c2c75227237df81bbfd703c0ef5c4e9fb763885828244ed3e6a",
-    "docs/verification/082.md": "734801d59304f0a5df92c859914d36a034a9f8561a02f3055b5c6a78836af89f"
+    "docs/verification/082.md": "7d38dd5f17b9b33a7881f8b51ea6a20c4ff9a594dee9dc0ee89fcb7447692843"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T15:26:02.258Z",
+      "reason": "review changes: no JSON report is a failure"
+    }
+  ],
   "reqs": [
     "REQ-GOV-015"
   ],
-  "started_at": "2026-12-01T15:15:44.661Z",
   "task": "082/4.1",
   "tool_version": "0.6.0",
   "verify": {
     "command": "node dist/cli.js lint tells --baseline 0 docs/verification/082.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/082.md && node dist/cli.js build && node dist/cli.js check --strict && node dist/cli.js gate --strict",
     "exit": 0,
     "stderr_tail": "",
-    "stdout_sha256": "8dd09790aea730eec368973ba597db9db67bafbf5552f59593c54b716b4fa131"
+    "stdout_sha256": "49616d1c6263eba3d1985fd24eb77ada74af3f2c303818bdfd6d6f8fa8cbfd56"
   }
 }
