@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-01T16:35:51.655Z",
+  "bundle_chars": 7202,
+  "diff": [
+    ".github/workflows/upstream.yml",
+    "tests/gov/upstream-workflow.test.ts"
+  ],
+  "files": {
+    ".github/workflows/upstream.yml": "8056fcf5b13a99c96fc90a1c6537302cef2e803299ba3d0b5463c9bd9f58948c",
+    "tests/gov/no-openspec-wire.test.ts": "56814125156be6b7ca2d6c9da0535ddf758a86063f7c524047b397ad39f910a4",
+    "tests/gov/upstream-workflow.test.ts": "a0c08981b56800bc4693bc57d1cdd33dac87693c0c81550d469c52d6d4337e4e"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-025"
+  ],
+  "started_at": "2026-12-01T16:35:03.471Z",
+  "task": "084/3.1",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/gov/upstream-workflow.test.ts tests/gov/no-openspec-wire.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 7 pass\n 0 fail\n 161 expect() calls\nRan 7 tests across 2 files. [23.00ms]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}

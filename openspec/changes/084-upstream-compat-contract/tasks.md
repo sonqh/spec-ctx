@@ -13,7 +13,7 @@
 
 ## 3. The weekly workflow
 
-- [ ] 3.1 Add `.github/workflows/upstream.yml` and `tests/gov/upstream-workflow.test.ts`. The workflow has the jobs `resolve`, `check`, and `report` of design D7. The test covers SCN-GOV-025-1 to SCN-GOV-025-4. [REQ-GOV-025] Verify: `bun run typecheck && bun test tests/gov/upstream-workflow.test.ts tests/gov/no-openspec-wire.test.ts`
+- [x] 3.1 Add `.github/workflows/upstream.yml` and `tests/gov/upstream-workflow.test.ts`. The workflow has the jobs `resolve`, `check`, and `report` of design D7. The test covers SCN-GOV-025-1 to SCN-GOV-025-4. [REQ-GOV-025] Verify: `bun run typecheck && bun test tests/gov/upstream-workflow.test.ts tests/gov/no-openspec-wire.test.ts`
 
 ## 4. Docs
 

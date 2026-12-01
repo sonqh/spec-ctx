@@ -1,0 +1,100 @@
+name: upstream
+# REQ-GOV-025 a weekly check of the contract of ADR-014 against the floor 2.2.0 and the npm latest version.
+# It is no required check. ci.yml and scripts/ci-local.sh never run it, so the default path starts no OpenSpec process (REQ-GOV-015).
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+concurrency:
+  group: upstream
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      latest: ${{ steps.view.outputs.latest }}
+      versions: ${{ steps.pick.outputs.versions }}
+    steps:
+      - id: view
+        run: echo "latest=$(npm view @fission-ai/openspec version)" >> "$GITHUB_OUTPUT"
+      # REQ-GOV-025 a cache entry named for a version means that it passed. lookup-only reads the key and restores nothing.
+      - id: seen
+        uses: actions/cache/restore@v4
+        with:
+          path: upstream-pass.txt
+          key: upstream-pass-${{ steps.view.outputs.latest }}
+          lookup-only: true
+      - id: pick
+        env:
+          LATEST: ${{ steps.view.outputs.latest }}
+          SEEN: ${{ steps.seen.outputs.cache-hit }}
+        run: |
+          if [ "$LATEST" = "2.2.0" ] || [ "$SEEN" = "true" ]; then
+            echo 'versions=["2.2.0"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "versions=[\"2.2.0\",\"$LATEST\"]" >> "$GITHUB_OUTPUT"
+          fi
+  check:
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.resolve.outputs.versions) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: node scripts/record-validate-goldens.mjs --compare --version ${{ matrix.version }}
+      - run: node scripts/record-archive-goldens.mjs --compare --version ${{ matrix.version }}
+      - run: node scripts/record-planning-goldens.mjs --compare --version ${{ matrix.version }}
+      - run: node scripts/record-replay-goldens.mjs --compare --version ${{ matrix.version }}
+      - run: node scripts/upstream-check.mjs --version ${{ matrix.version }}
+      - run: echo "${{ matrix.version }}" > upstream-pass.txt
+        if: success() && matrix.version == needs.resolve.outputs.latest
+      - uses: actions/cache/save@v4
+        if: success() && matrix.version == needs.resolve.outputs.latest
+        with:
+          path: upstream-pass.txt
+          key: upstream-pass-${{ matrix.version }}
+  report:
+    needs: [resolve, check]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          VERSIONS: ${{ needs.resolve.outputs.versions }}
+        with:
+          script: |
+            const label = "upstream-drift";
+            const { owner, repo } = context.repo;
+            try {
+              await github.rest.issues.getLabel({ owner, repo, name: label });
+            } catch (e) {
+              if (e.status !== 404) throw e;
+              await github.rest.issues.createLabel({ owner, repo, name: label, color: "d93f0b", description: "The weekly check against upstream OpenSpec failed" });
+            }
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = `The weekly upstream check failed for ${process.env.VERSIONS}. See ${run}`;
+            const open = await github.rest.issues.listForRepo({ owner, repo, labels: label, state: "open", per_page: 1 });
+            if (open.data.length) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: open.data[0].number, body });
+            } else {
+              await github.rest.issues.create({ owner, repo, title: "Upstream drift: the weekly check failed", body, labels: [label] });
+            }
