@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-01T15:14:26.416Z",
+  "at": "2026-12-01T15:25:52.036Z",
   "diff": [
     "src/cli/help.ts",
     "tests/fixtures/help-golden/help.out",
@@ -17,6 +17,10 @@
     {
       "at": "2026-12-01T15:14:22.311Z",
       "reason": "add a test that asserts the help sentence"
+    },
+    {
+      "at": "2026-12-01T15:25:48.372Z",
+      "reason": "review changes: no JSON report is a failure"
     }
   ],
   "reqs": [
@@ -27,7 +31,7 @@
   "verify": {
     "command": "bun run typecheck && SPECCTX_HELP_RECORD=1 bun test tests/cli/help.test.ts && bun test tests/cli/help.test.ts tests/gate/no-process.test.ts && git diff --quiet -- tests/fixtures/parity-golden && git diff --stat -- tests/fixtures/help-golden",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 11 pass\n 0 fail\n 141 expect() calls\nRan 11 tests across 1 file. [62.00ms]\n\n 13 pass\n 0 fail\n 143 expect() calls\nRan 13 tests across 2 files. [72.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 11 pass\n 0 fail\n 141 expect() calls\nRan 11 tests across 1 file. [61.00ms]\n\n 13 pass\n 0 fail\n 143 expect() calls\nRan 13 tests across 2 files. [68.00ms]",
     "stdout_sha256": "aa79b8358201de7d0fa89938d7a9f45aac62b23582a5239349cdd65203b2ea88"
   }
 }
