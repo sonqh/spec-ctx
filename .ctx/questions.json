@@ -1497,5 +1497,71 @@
     "verdict": "approved",
     "answer": "approved by the lead under the owner's delegation: PM PASS, architect PASS round 2, ci:local 16/16",
     "resolved_at": "2026-11-30T10:38:27.327Z"
+  },
+  {
+    "n": 149,
+    "asked_at": "2026-12-01T02:19:28.618Z",
+    "task": "080-readme-truth",
+    "text": "plan ready for 080-readme-truth. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "rejected",
+    "answer": "round 1: PM FAIL (try-it still demos the loop; REQ-GOV-018 goes false at release; no Limits section; Quickstart links lost), architect PASS with changes",
+    "resolved_at": "2026-12-01T02:21:17.501Z"
+  },
+  {
+    "n": 150,
+    "asked_at": "2026-12-01T02:22:59.014Z",
+    "task": "080-readme-truth",
+    "text": "plan ready for 080-readme-truth. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "approved by the lead under the owner's delegation: PM PASS round 2, architect PASS round 2; three small text fixes applied before build",
+    "resolved_at": "2026-12-01T02:23:58.773Z"
+  },
+  {
+    "n": 151,
+    "asked_at": "2026-12-01T02:32:37.471Z",
+    "task": "080-readme-truth",
+    "text": "plan ready for 080-readme-truth (re-plan under the owner brief of 2026-12-01). Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "rejected",
+    "answer": "re-plan round 1: PM FAIL (order, stale evidence missing, line cap, homes for status/version/report), architect PASS with test changes",
+    "resolved_at": "2026-12-01T02:34:20.043Z"
+  },
+  {
+    "n": 152,
+    "asked_at": "2026-12-01T02:34:59.170Z",
+    "task": "080-readme-truth",
+    "text": "plan ready for 080-readme-truth (round 4, PM and architect fixes). Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "approved by the lead under the owner's delegation: PM PASS, architect PASS (re-plan round 2); two wording fixes applied by the lead",
+    "resolved_at": "2026-12-01T02:35:48.497Z"
+  },
+  {
+    "n": 153,
+    "asked_at": "2026-12-01T02:45:19.147Z",
+    "task": "080-readme-truth",
+    "text": "archive 080-readme-truth?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "rejected",
+    "answer": "PM FAIL (proof wording), architect PASS with text fixes; apply before archive",
+    "resolved_at": "2026-12-01T02:47:58.806Z"
+  },
+  {
+    "n": 154,
+    "asked_at": "2026-12-01T02:53:36.171Z",
+    "task": "080-readme-truth",
+    "text": "archive 080-readme-truth?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "approved by the lead under the owner's delegation: PM and architect findings applied, verified by the lead line by line; ci:local 16/16",
+    "resolved_at": "2026-12-01T02:53:58.161Z"
   }
 ]

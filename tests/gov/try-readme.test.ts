@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileS
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { cleanEnv, OPENSPEC_STUB, recordingNpx, REPO } from "../helpers.ts";
+import { cleanEnv, recordingNpx, REPO } from "../helpers.ts";
 
 const SPAWN_MS = 45_000;
 const TEST_MS = 60_000;
@@ -12,12 +12,14 @@ const BEGIN = "<!-- try:begin -->";
 const END = "<!-- try:end -->";
 const NPX = "npx -y spec-ctx";
 
-// The lines that the output of the block must hold.
-const REQUIRED_LINES = ["refused, as expected", "done add-mfa/1.1"];
-// The `context` commands of the block, and the text that the output of each must hold. A new `context` line in the README is one entry here.
-const CONTEXT_CHECKS = [{ command: "context add-mfa/1.1", has: "src/login.ts" }];
+// The `context` commands of the block, and the text that the output of each must hold. A new `context` line in the block is one entry here.
+const CONTEXT_CHECKS = [
+  { command: "context add-mfa/1.1", has: ["REQ-UA-002", "SCN-UA-002-1", "src/login.ts"] },
+  { command: "context src/login.ts", has: ["REQ-UA-002"] },
+];
 
-const readme = readFileSync(join(REPO, "README.md"), "utf8");
+// REQ-GOV-012 the block lives in the guide, and the README links it (tests/gov/readme-truth.test.ts checks the link).
+const readme = readFileSync(join(REPO, "docs/getting-started.md"), "utf8");
 
 /** The text between the two markers, without the fence lines. */
 function markedBlock(text: string): string {
@@ -78,8 +80,8 @@ describe("README try-it block", () => {
       spawnSync("mkdir", ["-p", dir]);
       const file = join(work, `block${i}.sh`);
       writeFileSync(file, script);
-      // 053/D2 the stand-in for OpenSpec, so init and status run no npx. 053/D3 a recording npx first on the PATH proves it.
-      const env = cleanEnv({ TMPDIR: work, NODE_DISABLE_COMPILE_CACHE: "1", SPECCTX_OPENSPEC: OPENSPEC_STUB });
+      // 053/D3 a recording npx first on the PATH proves that the block runs no npx. The block needs no OpenSpec program.
+      const env = cleanEnv({ TMPDIR: work, NODE_DISABLE_COMPILE_CACHE: "1" });
       env.PATH = npx.path(env.PATH);
       const r = spawnSync(shell, [file], { cwd: dir, env, encoding: "utf8", timeout: SPAWN_MS });
       results.push({ shell, code: r.status ?? -1, out: r.stdout ?? "", err: r.stderr ?? "" });
@@ -90,41 +92,39 @@ describe("README try-it block", () => {
     npx.cleanup();
   });
 
-  test("SCN-GOV-012-1 the block exits 0 under each bash, prints the refusal and the done line, and context holds src/login.ts", () => {
+  test("SCN-GOV-012-1 the block exits 0 under each bash, runs retrieval only, and context shows the requirement, its scenario, and src/login.ts", () => {
     expect(markedBlock(readme)).toContain(NPX);
     expect(markedBlock(readme)).toContain("sed -i.bak");
+    // retrieval only: the block runs no task, status, or handoff command
+    for (const loop of ["task start", "task done", "task next", "handoff", "status"]) expect(markedBlock(readme), loop).not.toContain(`spec-ctx ${loop}`);
+    for (const r of ["query", "bundle", "context"]) expect(markedBlock(readme), r).toContain(`spec-ctx ${r} `);
     expect(results.length).toBeGreaterThanOrEqual(1);
     for (const r of results) {
       expect(r.code, `${r.shell}: ${r.err}`).toBe(0);
       const lines = r.out.split("\n");
-      for (const want of REQUIRED_LINES) expect(lines.some((l) => l.startsWith(want)), `${r.shell}: ${want}`).toBe(true);
       for (const c of CONTEXT_CHECKS) {
         const at = lines.indexOf(`@@ ${c.command}`);
         expect(at, `${r.shell}: ${c.command}`).toBeGreaterThan(-1);
         const next = lines.findIndex((l, i) => i > at && l.startsWith("@@ "));
         const part = lines.slice(at + 1, next < 0 ? undefined : next);
-        expect(part.some((l) => l.includes(c.has)), `${r.shell}: ${c.command} holds ${c.has}`).toBe(true);
+        for (const w of c.has) expect(part.some((l) => l.includes(w)), `${r.shell}: ${c.command} holds ${w}`).toBe(true);
       }
     }
   }, TEST_MS);
 
-  test("SCN-GOV-012-2 the heading follows What spec-ctx adds, and the markers appear once each", () => {
-    const heads = readme.split("\n").filter((l) => l.startsWith("## "));
-    const i = heads.indexOf("## What spec-ctx adds");
-    expect(i).toBeGreaterThan(-1);
-    expect(heads[i + 1]).toBe("## Try it in two minutes");
+  test("SCN-GOV-012-2 the guide holds the heading and the markers once each", () => {
+    expect(readme.split("\n")).toContain("## Try it on a toy project");
     expect(readme.split(BEGIN)).toHaveLength(2);
     expect(readme.split(END)).toHaveLength(2);
     expect(readme.indexOf(BEGIN)).toBeLessThan(readme.indexOf(END));
     // the marked block sits inside that section
-    const sec = readme.indexOf("## Try it in two minutes");
-    expect(readme.indexOf(BEGIN)).toBeGreaterThan(sec);
+    expect(readme.indexOf(BEGIN)).toBeGreaterThan(readme.indexOf("## Try it on a toy project"));
   }, TEST_MS);
 
-  test("SCN-GOV-012-3 two notes follow the block: the footer share and the plan approval line", () => {
+  test("SCN-GOV-012-3 two notes follow the block: the footer share and the loop pointer", () => {
     const after = sectionAfterEnd(readme);
     expect(after.some((l) => l.includes("100 percent"))).toBe(true);
-    expect(after.some((l) => l.includes("`next:`") && l.includes("specctx-run"))).toBe(true);
+    expect(after.some((l) => l.includes("no loop command") && l.includes("## The specctx-run skill") && l.includes("docs/reference.md"))).toBe(true);
   }, TEST_MS);
 
   test("SCN-GOV-012-4 the block makes no npx call in the test", () => {
