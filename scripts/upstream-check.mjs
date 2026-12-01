@@ -28,7 +28,7 @@ const failures = [];
 
 /** Run the spec-ctx CLI of this checkout. A failure of a writer is a failure of the check. */
 function specctx(args, label) {
-  const env = { ...process.env, SPECCTX_RERUN: "", SPECCTX_JOURNAL: "0", NO_COLOR: "1" };
+  const env = { ...process.env, SPECCTX_JOURNAL: "0", NO_COLOR: "1" };
   delete env.SPECCTX_RERUN;
   const r = spawnSync("node", [CLI, ...args], { encoding: "utf8", env });
   if (r.status !== 0) failures.push(`${label}: specctx ${args[0]} exited ${r.status}: ${(r.stdout + r.stderr).trim().split("\n")[0]}`);

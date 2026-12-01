@@ -1,25 +1,29 @@
 {
-  "at": "2026-12-01T16:34:37.385Z",
-  "bundle_chars": 7972,
+  "at": "2026-12-01T16:48:58.281Z",
   "diff": [
     "scripts/upstream-check.mjs",
     "tests/gov/upstream-check.test.ts"
   ],
   "files": {
-    "scripts/upstream-check.mjs": "0ada62d3a9e62990df681f58c5e4092bd4120b5cbe971c744f9f2f2429eb8551",
+    "scripts/upstream-check.mjs": "944b44f2af70a5a296bb152b7c186f3736dcd9f43a3d567b2b9a9f4e30ce9e06",
     "tests/gov/upstream-check.test.ts": "56b710f6637e1e4a4f5dac9817190e7e7fa6fe61f8a1dee8e62ac4ca812655d1"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T16:48:53.063Z",
+      "reason": "review: drop the useless SPECCTX_RERUN empty set"
+    }
+  ],
   "reqs": [
     "REQ-GOV-023"
   ],
-  "started_at": "2026-12-01T16:32:58.806Z",
   "task": "084/2.1",
   "tool_version": "0.7.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/gov/upstream-check.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 4 pass\n 0 fail\n 13 expect() calls\nRan 4 tests across 1 file. [1318.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 4 pass\n 0 fail\n 13 expect() calls\nRan 4 tests across 1 file. [1253.00ms]",
     "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
   }
 }
