@@ -1640,5 +1640,13 @@
     "verdict": "approved",
     "answer": "Approved. PM and architect approved with changes, applied in d613b3a. The owner accepted the weekly cost (about 40 Actions minutes a month) and the issues: write grant to the report job on 2026-12-01.",
     "resolved_at": "2026-12-01T16:29:42.764Z"
+  },
+  {
+    "n": 162,
+    "asked_at": "2026-12-01T16:46:43.567Z",
+    "task": "084-upstream-compat-contract",
+    "text": "archive 084-upstream-compat-contract?",
+    "status": "open",
+    "stage": "archive"
   }
 ]

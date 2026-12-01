@@ -1,11 +1,14 @@
 # Handoff
 change: 084-upstream-compat-contract
 current: none
-base: 2026-12-01T16:02:17.598Z
-as_of: none
+base: 2026-12-01T16:43:24.004Z
+as_of: 2026-12-01T16:43:58.319Z
 done:
+- 084/4.2
 reopened:
+- 084/4.2 stale evidence: README.md (at 2026-12-01T16:43:57.606Z)
 open_questions:
+- Q162 archive 084-upstream-compat-contract? (task 084-upstream-compat-contract, 2026-12-01)
 resolved:
 - Q152 plan ready for 080-readme-truth (round 4, PM and architect fixes). Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: approved by the lead under the owner's delegation: PM PASS, architect PASS (re-plan round 2); two wording fixes applied by the lead
 - Q153 archive 080-readme-truth? (task 080-readme-truth, 2026-12-01) answer: PM FAIL (proof wording), architect PASS with text fixes; apply before archive
@@ -18,5 +21,5 @@ resolved:
 - Q160 archive 083-task-commit-git-rm? (task 083-task-commit-git-rm, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM approve, architect approve, no blocker.
 - Q161 plan ready for 084-upstream-compat-contract. Approve to start the tasks? (task 084-upstream-compat-contract, 2026-12-01) answer: Approved. PM and architect approved with changes, applied in d613b3a. The owner accepted the weekly cost (about 40 Actions minutes a month) and the issues: write grant to the report job on 2026-12-01.
 - and 151 more in .ctx/questions.json
-next: 084/1.1  Add `scripts/upstream-lib.mjs` and `tests/gov/upstream-lib.test.ts`. The module exports `parseMode(argv)` for `--record`, `--list`, and `--compare --version <v>`, `upstreamCmd(version)` that gives `SPECCTX_UPSTREAM_CMD` split on spaces, or else `npx -y @fission-ai/openspec@<v>`, and `report(lines)` that prints one line per difference and returns the exit code. Build the package string from parts so the line matches no `CALL` pattern of `tests/gov/no-openspec-wire.test.ts`. The test needs no network.
-evidence: 0 task(s), 0 command, 0 manual
+next: no open task
+evidence: 12 task(s), 12 command, 0 manual
