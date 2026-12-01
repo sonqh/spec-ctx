@@ -32,28 +32,27 @@ function slugs(text: string): string[] {
 }
 
 describe("REQ-GOV-016 README leads with outcomes", () => {
-  test("SCN-GOV-016-1 the first lines name the task, the proof, and the CLI line", () => {
+  test("SCN-GOV-016-1 the introduction names task context and stable IDs", () => {
     const first = lines.slice(0, lines.findIndex((l) => l.startsWith("## "))).join("\n");
     expect(first).toContain("task");
-    expect(first).toContain("done");
-    expect(first).toContain("with or without the OpenSpec CLI");
+    expect(first).toContain("stable IDs");
+    expect(first).not.toContain("Verify");
+    expect(section("## See what your agent gets").join("\n")).toContain("with or without the OpenSpec CLI");
     expect(readme).not.toContain("No OpenSpec CLI required");
   });
 
-  test("SCN-GOV-016-2 the table names the four outcomes, and the file stays short", () => {
-    const table = section("## What you get").join("\n");
-    for (const w of ["context", "check", "task done", "stale", "handoff write"]) expect(table, w).toContain(w);
+  test("SCN-GOV-016-2 the workflow is optional and the file stays short", () => {
+    const workflow = section("## Optional task workflow and CI").join("\n");
+    for (const w of ["check", "task done", "stale evidence", "handoff write"]) expect(workflow, w).toContain(w);
     expect(lines.length).toBeLessThanOrEqual(180);
   });
 });
 
-describe("REQ-GOV-017 README names the OpenSpec listing", () => {
-  test("SCN-GOV-017-1 the listing sentence, the link, and no claim of official support", () => {
-    expect(readme).toContain("](https://openspec.dev/docs/community)");
-    expect(readme).toContain("Listed in the OpenSpec Community");
-    expect(readme).toContain("independent project");
-    for (const l of lines.filter((x) => x.toLowerCase().includes("endorse"))) expect(l, l).toContain("not endorse");
-    for (const w of ["official support", "certif", "partner"]) expect(lines.filter((x) => x.toLowerCase().includes(w)), w).toEqual([]);
+describe("REQ-GOV-017 README upstream references", () => {
+  test("SCN-GOV-017-1 the listing and claims of official support are absent", () => {
+    for (const w of ["openspec.dev/docs/community", "listed in the openspec community", "openspec does not endorse", "official support", "certif", "partner"]) {
+      expect(readme.toLowerCase(), w).not.toContain(w);
+    }
   });
 
   test("SCN-GOV-017-2 the README keeps the OpenSpec#1967 link and drops 2157", () => {

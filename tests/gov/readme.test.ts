@@ -16,41 +16,28 @@ function section(head: string): string[] {
 }
 
 describe("README order", () => {
-  test("SCN-GOV-006-1 line 3 is a short headline with task, and the sections come in the new order", () => {
+  test("SCN-GOV-006-1 line 3 is a short headline with task, and retrieval comes before the optional workflow", () => {
     expect(lines[0]).toBe("# spec-ctx");
     const headline = lines[2]!;
     expect(headline.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(25);
     expect(headline).toContain("task");
     let at = -1;
-    for (const h of ["## What you get", "## Why it exists", "## Measured", "## Quickstart", "## See it work", "## How it works", "## Your agent and CI", "## Documentation", "## Limits", "## Contribute", "## License"]) {
+    for (const h of ["## See what your agent gets", "## Try it on your OpenSpec project", "## Look up context from different starting points", "## Measured", "## Optional task workflow and CI", "## Documentation", "## Limits", "## License"]) {
       const i = lines.indexOf(h);
       expect(i, h).toBeGreaterThan(at);
       at = i;
     }
-    for (const gone of ["## Demo", "## The problem", "## What OpenSpec is", "## The optional loop skill", "## Status", "## The life cycle for agents"]) expect(lines.indexOf(gone), gone).toBe(-1);
-    // the table holds the header, the rule, and four outcomes
-    const table = section("## What you get").filter((l) => l.startsWith("| "));
-    expect(table[0]).toBe("| Without | With spec-ctx |");
-    expect(table).toHaveLength(6);
     // the status lines live in Limits
     const limits = section("## Limits").join("\n");
     expect(limits).toContain("Archived: ");
     expect(limits).toContain("0.6.0");
   });
 
-  test("SCN-GOV-006-5 See it work holds six numbered steps, each with its SVG clip and a You see line", () => {
-    const from = lines.indexOf("## See it work");
-    const to = lines.indexOf("## How it works");
-    let at = from;
-    for (let n = 1; n <= 6; n++) {
-      const i = lines.findIndex((l, k) => k > at && k < to && l.startsWith(`### ${n}. `));
-      expect(i, `### ${n}.`).toBeGreaterThan(at);
-      const near = lines.slice(i + 1, i + 5);
-      const img = near.findIndex((l) => new RegExp(`^!\\[[^\\]]+\\]\\(https://raw\\.githubusercontent\\.com/sonqh/spec-ctx/main/docs/demo/clips/${n}-[a-z]+\\.svg\\)$`).test(l));
-      expect(img, `clip ${n}`).toBeGreaterThan(-1);
-      expect(near[img + 1] ?? "", `you see ${n}`).toMatch(/^You see: /);
-      at = i;
-    }
+  test("SCN-GOV-006-5 the example shows task context and its sources", () => {
+    const example = section("## See what your agent gets").join("\n");
+    expect(example).toContain("npx -y spec-ctx context add-mfa/1.1");
+    for (const value of ["REQ-UA-002", "SCN-UA-002-1", "src/login.ts:1", "tests/login.test.ts:1"]) expect(example).toContain(value);
+    expect(example).not.toContain("task start");
   });
 
   test("SCN-GOV-006-2 maintainer content lives in docs/CONTRIBUTING.md", () => {
