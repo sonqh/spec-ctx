@@ -144,7 +144,7 @@ function taskIssues(content: string, path: string, numbering: boolean): Issue[] 
 }
 
 /** REQ-CHK-017 every issue of one active change, as validateChangeDeltaSpecs reports them. */
-export function validateChange(changeDir: string, mainSpecsDir: string, retired: ReadonlySet<string> = new Set()): Issue[] {
+export function validateChange(changeDir: string, mainSpecsDir: string): Issue[] {
   const issues: Issue[] = [];
   const specsDir = join(changeDir, "specs");
   let total = 0;
@@ -153,7 +153,7 @@ export function validateChange(changeDir: string, mainSpecsDir: string, retired:
   if (hasRoot) issues.push({ level: "ERROR", path: "spec.md", message: "Delta spec found at specs/spec.md. Delta specs must live under a capability path (e.g. specs/<capability-path>/spec.md) — a file at the specs/ root is ignored when the change is applied or archived." });
   for (const { id, file } of discoverSpecFiles(specsDir)) {
     const mainFile = join(mainSpecsDir, ...id.split("/"), "spec.md");
-    const r = validateDelta(readFileSync(file, "utf8"), `${id}/spec.md`, existsSync(mainFile) ? readFileSync(mainFile, "utf8") : null, retired);
+    const r = validateDelta(readFileSync(file, "utf8"), `${id}/spec.md`, existsSync(mainFile) ? readFileSync(mainFile, "utf8") : null);
     issues.push(...r.issues);
     total += r.deltas;
   }

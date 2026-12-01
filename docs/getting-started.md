@@ -212,6 +212,8 @@ The archive does. It matches a MODIFIED delta to the main spec by header text. A
 
 Paste it into the delta above the MODIFIED block. Archive then moves the new title into `openspec/specs/greeting/spec.md` under the same ID.
 
+A scenario is different. A MODIFIED block keeps every scenario title, because OpenSpec matches a scenario by its full title. A new title reads as a lost scenario, and `check` and `archive` refuse it. To retitle a scenario, write a REMOVED block and an ADDED block with a new ID.
+
 ## The gate
 
 `gate` runs `check --strict`, both markdown linters, the native validate, and a 500 character length check on active deltas. It stops at the first failure.

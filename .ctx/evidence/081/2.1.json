@@ -1,0 +1,55 @@
+{
+  "at": "2026-12-01T07:24:15.494Z",
+  "diff": [
+    "tests/fixtures/validate/delta-modified-retired-omitted/decisions/retired-ids.md",
+    "tests/fixtures/validate/delta-modified-retired-omitted/expected.json",
+    "tests/fixtures/validate/delta-modified-retired-omitted/openspec/changes/chg/.openspec.yaml",
+    "tests/fixtures/validate/delta-modified-retired-omitted/openspec/changes/chg/proposal.md",
+    "tests/fixtures/validate/delta-modified-retired-omitted/openspec/changes/chg/specs/alpha/spec.md",
+    "tests/fixtures/validate/delta-modified-retired-omitted/openspec/changes/chg/tasks.md",
+    "tests/fixtures/validate/delta-modified-retired-omitted/openspec/specs/alpha/spec.md",
+    "tests/fixtures/validate/delta-modified-scenario-retitled/expected.json",
+    "tests/fixtures/validate/delta-modified-scenario-retitled/openspec/changes/chg/.openspec.yaml",
+    "tests/fixtures/validate/delta-modified-scenario-retitled/openspec/changes/chg/proposal.md",
+    "tests/fixtures/validate/delta-modified-scenario-retitled/openspec/changes/chg/specs/alpha/spec.md",
+    "tests/fixtures/validate/delta-modified-scenario-retitled/openspec/changes/chg/tasks.md",
+    "tests/fixtures/validate/delta-modified-scenario-retitled/openspec/specs/alpha/spec.md",
+    "tests/fixtures/validate/rules.json"
+  ],
+  "files": {
+    "decisions/retired-ids.md": "08fdcce4f2758d236131755806dccd15575255108121f54d31fdab4e12b98a38",
+    "scripts/record-validate-goldens.mjs": "c6656f49ee0d8c914fed5d5e80fec9397c62f9d524638b0a6c4be172132fa6d0",
+    "tests/fixtures/validate/delta-modified-retired-omitted/decisions/retired-ids.md": "ce8ce79e97443ba6134dd8fa75725c7c2b51c2f26c6587b97995715745023430",
+    "tests/fixtures/validate/delta-modified-retired-omitted/expected.json": "2bfc42cb7b36873ebdbcb0d701d2d6c29662ea08cdbf3ffab1b56964be7f4e3b",
+    "tests/fixtures/validate/delta-modified-retired-omitted/openspec/changes/chg/.openspec.yaml": "8b9ca21166cdd3c46632a2940df3f168401ed9ca6c4739046c69727cb80aad68",
+    "tests/fixtures/validate/delta-modified-retired-omitted/openspec/changes/chg/proposal.md": "47a9d236f1d86e142322dc92567c848c56e3dacd085925b6d139b426714b581d",
+    "tests/fixtures/validate/delta-modified-retired-omitted/openspec/changes/chg/specs/alpha/spec.md": "d8e2922fb03e762b47091b5e968ed89ddfdead312c4e935ffc18d8083063121b",
+    "tests/fixtures/validate/delta-modified-retired-omitted/openspec/changes/chg/tasks.md": "bada2e513e4b68ac36f47c7220506e446aee7c1f4138f1c5ecc7ad9d5c156f4b",
+    "tests/fixtures/validate/delta-modified-retired-omitted/openspec/specs/alpha/spec.md": "2f62b313c46a023096aafe561fa2afcf70255c912654512f04770c5b6e79ef7f",
+    "tests/fixtures/validate/delta-modified-scenario-retitled/expected.json": "c2104aea21368f59c89be8e3b1824b0f486f7d6677005a8b2e790c90ad54ddc9",
+    "tests/fixtures/validate/delta-modified-scenario-retitled/openspec/changes/chg/.openspec.yaml": "8b9ca21166cdd3c46632a2940df3f168401ed9ca6c4739046c69727cb80aad68",
+    "tests/fixtures/validate/delta-modified-scenario-retitled/openspec/changes/chg/proposal.md": "47a9d236f1d86e142322dc92567c848c56e3dacd085925b6d139b426714b581d",
+    "tests/fixtures/validate/delta-modified-scenario-retitled/openspec/changes/chg/specs/alpha/spec.md": "a10ee2be22c4d126edc4b059a1ec28597b7bd0bc2f29a4129d403c5ed9627c0f",
+    "tests/fixtures/validate/delta-modified-scenario-retitled/openspec/changes/chg/tasks.md": "bada2e513e4b68ac36f47c7220506e446aee7c1f4138f1c5ecc7ad9d5c156f4b",
+    "tests/fixtures/validate/delta-modified-scenario-retitled/openspec/specs/alpha/spec.md": "b5546208a9bebfd8ce8b12458f3ef95996903f1a0f2069567a65692f97ef59b4",
+    "tests/fixtures/validate/rules.json": "a1256570ba3e026ef6e20a1f296bd67120d51da0faba9efc251a13a60d9162dc"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T07:24:14.985Z",
+      "reason": "decisions/retired-ids.md named in task 2.1 text changed in 3.1"
+    }
+  ],
+  "reqs": [
+    "REQ-CHK-016"
+  ],
+  "task": "081/2.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node scripts/record-validate-goldens.mjs --list && test -f tests/fixtures/validate/delta-modified-scenario-retitled/expected.json && test -f tests/fixtures/validate/delta-modified-retired-omitted/expected.json && git diff --quiet -- tests/fixtures/validate ':!tests/fixtures/validate/rules.json' && bun test tests/validate",
+    "exit": 0,
+    "stderr_tail": "\n 35 pass\n 0 fail\n 406 expect() calls\nRan 35 tests across 6 files. [110.00ms]",
+    "stdout_sha256": "8f9a6fd031f571f98cfe49eac2af079a55c675015317bad17608274cf64c28e2"
+  }
+}

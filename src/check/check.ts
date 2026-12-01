@@ -211,7 +211,7 @@ export function check(root: string, cfg: Config, data: Index, strict: boolean): 
     if ((e.kind === "req" || e.kind === "adr") && retired.has(e.id) && e.status !== "archived") {
       findings.push([e.file, e.line, "reused-id", e.id]);
     }
-    // REQ-CHK-021 a retired scenario ID in a block of an active change. The main spec and archived changes keep their copies.
+    // REQ-GOV-002 a retired scenario ID in a block of an active change. The main spec and archived changes keep their copies.
     if (e.kind === "scn" && retired.has(e.id) && e.file.startsWith("openspec/changes/") && !e.file.startsWith("openspec/changes/archive/") && e.status !== "removed") {
       findings.push([e.file, e.line, "reused-id", e.id]);
     }

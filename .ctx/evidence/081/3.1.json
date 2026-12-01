@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-01T07:29:13.557Z",
+  "diff": [
+    "CHANGELOG.md",
+    "decisions/retired-ids.md",
+    "docs/getting-started.md",
+    "docs/verification/081.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "6bfaf7039b07e64150f3d5684723dc1bc18a0e93a4b1bcfef2e57f3278b46c4c",
+    "decisions/retired-ids.md": "08fdcce4f2758d236131755806dccd15575255108121f54d31fdab4e12b98a38",
+    "docs/dogfood/openspec-companion.md": "35e770bc754ae95ae5f258d251e1a4803bae2fec2e159375dfbaff503a9010b1",
+    "docs/getting-started.md": "16558098d0392587f2b0e9e485e8135bec1e975b574df7a7343e09befa10191a",
+    "docs/verification/081.md": "3a2adb1a0033029d477e0735ba8217df74dc94e8c15cbd9c7633d2dbe20ed659",
+    "openspec/specs/check/spec.md": "d506038e5b1aa9b82ecfd81bbad9cc870088e043e1451c16db6b4c2dd0d479c5",
+    "src/check/check.ts": "3a3ae08c8a6a84f530ca6b66eaf87b3152c129ddc4811944c9d3bda37e85731f"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T07:29:12.595Z",
+      "reason": "archive review fixes from PM and architect"
+    }
+  ],
+  "reqs": [
+    "REQ-GOV-002"
+  ],
+  "task": "081/3.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 docs/verification/081.md docs/getting-started.md CHANGELOG.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/081.md docs/getting-started.md && grep -q \"081-scenario-match-by-name\" CHANGELOG.md && node dist/cli.js check --strict",
+    "exit": 0,
+    "stderr_tail": "",
+    "stdout_sha256": "3364379b58f87c24f9ef0915231ae5a9644054266f31fd6205d707908111cf0e"
+  }
+}
