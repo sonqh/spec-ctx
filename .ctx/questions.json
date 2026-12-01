@@ -1574,5 +1574,13 @@
     "verdict": "approved",
     "answer": "Owner approved the build on 2026-12-01. PM and architect approved with changes, applied at 273d6e6.",
     "resolved_at": "2026-12-01T07:21:48.983Z"
+  },
+  {
+    "n": 156,
+    "asked_at": "2026-12-01T07:27:18.915Z",
+    "task": "081-scenario-match-by-name",
+    "text": "archive 081-scenario-match-by-name?",
+    "status": "open",
+    "stage": "archive"
   }
 ]

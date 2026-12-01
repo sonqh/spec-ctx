@@ -83,7 +83,7 @@ The newest file is `docs/metrics/2026-12-01.md`.
 
 | change | Context ratio | Passing checks | Stale evidence reopens | Median task seconds | Open findings |
 | --- | --- | --- | --- | --- | --- |
-| total | 0.0114 (n=218) | 0.96 (373/389) | 107 (of 225 reopens) | 47 (n=218) | 0 (0 baselined + 0 new) |
+| total | 0.0114 (n=220) | 0.96 (377/393) | 110 (of 232 reopens) | 48 (n=220) | 0 (0 baselined + 0 new) |
 
 [OpenSpec dogfood report](https://github.com/sonqh/spec-ctx/blob/main/docs/dogfood/openspec-companion.md)
 
@@ -106,7 +106,7 @@ Install the `specctx-run` skill with `npx -y spec-ctx init --skills`. An agent u
 
 - npm currently installs 0.6.0. For `gate`, that version starts the OpenSpec CLI through `npx`. The `new change` and `archive` commands are part of the unreleased 0.7.
 - The local run journal lives in `.ctx/local/`. Set `SPECCTX_JOURNAL=0` to turn it off.
-- Archived: 001 to 025, 027 to 034, 036 to 077, and 080.
+- Archived: 001 to 025, 027 to 034, 036 to 077, 080, and 081.
 - The ID scheme has a proposal in [OpenSpec#1967](https://github.com/Fission-AI/OpenSpec/issues/1967#issuecomment-6414314730).
 
 ## License
