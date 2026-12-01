@@ -20,3 +20,11 @@ IDs that were removed. Never reuse them.
 | REQ-GOV-018 | 2026-12-01 | never allocated to a spec: 080-readme-truth dropped the requirement. The 0.6.0 line of the README is a plain fact that the release of 0.7.0 removes (lead review, PM) |
 | SCN-GOV-018-1 | 2026-12-01 | never allocated to a spec: 080-readme-truth dropped the requirement. The 0.6.0 line of the README is a plain fact that the release of 0.7.0 removes (lead review, PM) |
 | SCN-GOV-018-2 | 2026-12-01 | never allocated to a spec: 080-readme-truth dropped the requirement. The 0.6.0 line of the README is a plain fact that the release of 0.7.0 removes (lead review, PM) |
+| SCN-CHK-020-1 | 2026-12-01 | retired by 081-scenario-match-by-name |
+| SCN-CHK-020-2 | 2026-12-01 | retired by 081-scenario-match-by-name |
+| SCN-CHK-020-3 | 2026-12-01 | retired by 081-scenario-match-by-name |
+| SCN-CHK-021-1 | 2026-12-01 | retired by 081-scenario-match-by-name |
+| SCN-CHK-021-2 | 2026-12-01 | retired by 081-scenario-match-by-name |
+| SCN-CHK-021-3 | 2026-12-01 | retired by 081-scenario-match-by-name |
+| SCN-CHK-021-4 | 2026-12-01 | retired by 081-scenario-match-by-name |
+| SCN-CHK-021-5 | 2026-12-01 | retired by 081-scenario-match-by-name |
