@@ -16,7 +16,7 @@ export interface Config {
   ids: { caps: string[]; task_pattern: string; paths: Record<string, string>; brackets: boolean };
   bundle: { budget: number; depth: number };
   verify: { timeout_s: number };
-  gate: { markdown: string[]; base: string; /** REQ-DIST-020 true when spec-ctx.toml still holds the key [gate] openspec. It has no effect. */ legacyOpenspec: boolean };
+  gate: { markdown: string[]; base: string; /** REQ-DIST-024 the opt in command of the upstream validate. An empty string is off. */ openspec: string };
   /** REQ-LOOP-003 the Verify failure cap and the archive stop (024/D6, ADR-006 item 4). */
   /** REQ-LOOP-020 `commit` opts in to one git commit per task (ADR-012). */
   loop: { max_attempts: number; archive: "ask" | "auto"; commit: "off" | "task" };
@@ -41,7 +41,7 @@ export function defaults(): Config {
     bundle: { budget: 8000, depth: 1 },
     verify: { timeout_s: 600 },
     // REQ-DIST-002 the gate lints nothing unless the project opts in (022/D1, ADR-006 item 9)
-    gate: { markdown: [], base: "origin/main", legacyOpenspec: false },
+    gate: { markdown: [], base: "origin/main", openspec: "" },
     loop: { max_attempts: 3, archive: "ask", commit: "off" },
     cli: { run: "specctx" },
   };
@@ -111,8 +111,11 @@ export function loadConfig(root: string): Config {
   // REQ-DIST-002 the globs that gate lints
   const gate = sec("gate");
   if ("markdown" in gate) cfg.gate.markdown = strList(gate.markdown, "gate.markdown");
-  // REQ-DIST-020 the key [gate] openspec loads with any value and has no effect. gate prints a note.
-  if ("openspec" in gate) cfg.gate.legacyOpenspec = true;
+  // REQ-DIST-024 the key [gate] openspec is a command string. An empty string is off. Any other type is a config error (082/D8).
+  if ("openspec" in gate) {
+    if (typeof gate.openspec !== "string") throw new ConfigError(`${CONFIG_FILE}: gate.openspec must be a string.`);
+    cfg.gate.openspec = gate.openspec;
+  }
   // REQ-ADOPT-008 the ref whose merge base with HEAD holds the baseline that gate compares with (020/D5)
   if ("base" in gate) {
     if (typeof gate.base !== "string" || !gate.base.trim()) throw new ConfigError(`${CONFIG_FILE}: gate.base must be a string that is not empty.`);

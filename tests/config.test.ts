@@ -1,4 +1,4 @@
-// Covers: REQ-DIST-002, REQ-DIST-020, REQ-LOOP-003, REQ-LOOP-020, SCN-DIST-002-12
+// Covers: REQ-DIST-002, REQ-DIST-024, REQ-LOOP-003, REQ-LOOP-020, SCN-DIST-024-3, SCN-DIST-024-4, SCN-DIST-024-5
 import { afterEach, describe, expect, test } from "vitest";
 import { existsSync } from "node:fs";
 import { defaults, loadConfig } from "../src/config.ts";
@@ -53,14 +53,31 @@ describe("config", () => {
     expect(text).toContain("spec-ctx repository");
   });
 
-  test("SCN-DIST-002-12 [gate] openspec loads with any value and has no effect", async () => {
+  test("SCN-DIST-024-3 the 0.6.0 value loads and init writes no openspec key", async () => {
     p = new Project();
-    expect(loadConfig(p.root).gate.legacyOpenspec).toBe(false);
-    for (const v of ['"openspec"', "3", '""']) {
+    expect(loadConfig(p.root).gate.openspec).toBe("");
+    p.write("spec-ctx.toml", '[gate]\nopenspec = "npx -y @fission-ai/openspec@latest"\n');
+    expect(loadConfig(p.root).gate.openspec).toBe("npx -y @fission-ai/openspec@latest");
+    p.cleanup();
+    p = new Project(null);
+    expect((await p.run("init")).code).toBe(0);
+    expect(p.read("spec-ctx.toml")).not.toContain("openspec =");
+  });
+
+  test("SCN-DIST-024-4 a key that is not a string is a config error for every command", async () => {
+    p = new Project();
+    for (const v of ["5", "true"]) {
       p.write("spec-ctx.toml", `[gate]\nopenspec = ${v}\n`);
-      expect(loadConfig(p.root).gate.legacyOpenspec, v).toBe(true);
-      expect((await p.run("status")).code, v).toBe(0);
+      const r = await p.run("status");
+      expect(r.code, v).not.toBe(0);
+      expect(r.err, v).toContain("spec-ctx.toml: gate.openspec must be a string.");
     }
+  });
+
+  test("SCN-DIST-024-5 an empty key is off", () => {
+    p = new Project();
+    p.write("spec-ctx.toml", '[gate]\nopenspec = ""\n');
+    expect(loadConfig(p.root).gate.openspec).toBe("");
   });
 
   test("the config changes what build scans", async () => {
