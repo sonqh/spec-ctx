@@ -1,13 +1,12 @@
 {
-  "at": "2026-12-01T15:12:22.241Z",
-  "bundle_chars": 6974,
+  "at": "2026-12-01T15:27:07.708Z",
   "diff": [],
   "files": {
     "tests/baseline/baseline.test.ts": "322fda255efce04b68939ca20a21a9902e6cdc39441a85284cf4a06b4b32d58b",
     "tests/check/deferred.test.ts": "b7bdf6087cd125ffdf179c3d1edec66a6348b1e9fe62295d49337fae07e88847",
     "tests/cli/color.test.ts": "90c0a474902852545217f6e1d16e3957428f0d740452d182dcc5a7551fcf8dd5",
     "tests/cli/gate-length.test.ts": "686ee0c9ab01ef4793397589992dcac95f6b9f87ba993b23c80168ed5448e577",
-    "tests/cli/gate.test.ts": "dbb0a8db11cd9de905e88ba703138cae2d5eb5aa7005bc71d7934f5963767b6e",
+    "tests/cli/gate.test.ts": "a73fcf9df497f59275abf5b83f2d9c8feab9ae616e0abfdaeb3e287c02f8b51a",
     "tests/cli/nextstep.test.ts": "d20063287dcd1c59ea18833fdb1cca3e79284fda2b42b3794ea9f70445fd1a95",
     "tests/cli/run-prefix.test.ts": "7276ba453078bdfb8e3254f4daf7fb8ab8f17893c7c7886b93f3590b10b20848",
     "tests/cli/run-repo.test.ts": "1a2f7ea32a376bac7f79a45d6ef632b31ba4ac0119ca8fa91be4ce11cc47cd58",
@@ -28,18 +27,21 @@
     {
       "at": "2026-12-01T15:10:05.868Z",
       "reason": "stale evidence: tests/cli/gate.test.ts"
+    },
+    {
+      "at": "2026-12-01T15:24:38.956Z",
+      "reason": "review changes: no JSON report is a failure"
     }
   ],
   "reqs": [
     "REQ-DIST-021"
   ],
-  "started_at": "2026-12-01T15:11:21.142Z",
   "task": "082/1.1",
   "tool_version": "0.6.0",
   "verify": {
     "command": "bun run typecheck && bun test && ! git grep -n \"process.env.SPECCTX_OPENSPEC = \" -- tests ':!tests/cli/gate.test.ts' ':!tests/loop/next.test.ts' ':!tests/loop/planning.test.ts' ':!tests/init/init.test.ts' ':!tests/gate/upstream-gate.test.ts'",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 1191 pass\n 0 fail\n 6558 expect() calls\nRan 1191 tests across 183 files. [57.09s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 1198 pass\n 0 fail\n 6756 expect() calls\nRan 1198 tests across 184 files. [54.43s]",
     "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
   }
 }
