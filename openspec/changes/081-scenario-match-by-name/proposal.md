@@ -13,7 +13,12 @@ Change 076 added REQ-CHK-020 and REQ-CHK-021. They match a MODIFIED scenario by 
 
 ## Layer and benefit
 
-Layer 2, the gate. It adds no feature. It restores the compatibility promise of ADR-014: no delta passes `check --strict` and fails upstream validate. The measure is C2, the `check --strict` verdict equals upstream on `tests/fixtures/validate`, for the two new fixtures as well.
+This is a bug fix that restores ADR-014 contract C5. ADR-007 allows a bug fix. It is not a layer 1 change, so it adds no recall gain. It adds no feature. It keeps the companion promise: no delta passes `check --strict` and fails upstream validate or archive.
+
+Measures:
+
+- C2: the native verdict of `check --strict` equals upstream 2.2.0 on both new fixtures.
+- C5: `archive` refuses a retitled or retired-omitted scenario, as upstream does. SCN-CHK-016-6 covers that writer path.
 
 ## Out of scope
 
