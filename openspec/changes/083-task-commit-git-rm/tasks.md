@@ -8,4 +8,4 @@
 
 ## 3. Close
 
-- [ ] 3.1 Run the full CI steps on this machine. Fix any failure that the change caused. [REQ-TASK-013] Verify: `bun run ci:local`
+- [x] 3.1 Run the full CI steps on this machine. Fix any failure that the change caused. [REQ-TASK-013] Verify: `bun run ci:local`
