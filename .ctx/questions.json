@@ -1585,5 +1585,13 @@
     "verdict": "approved",
     "answer": "PM and architect approved at the archive stop. Review fixes applied in 8190513 and 7a8c590.",
     "resolved_at": "2026-12-01T07:29:21.008Z"
+  },
+  {
+    "n": 157,
+    "asked_at": "2026-12-01T14:58:29.771Z",
+    "task": "082-openspec-gate-opt-in",
+    "text": "plan ready for 082-openspec-gate-opt-in. Approve to start the tasks?",
+    "status": "open",
+    "stage": "plan"
   }
 ]
