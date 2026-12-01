@@ -1,16 +1,14 @@
 # Handoff
 change: 079-amendment-edges
 current: none
-base: none
-as_of: 2026-12-01T01:45:58.293Z
+base: 2026-12-01T01:45:58.293Z
+as_of: 2026-12-01T09:19:48.457Z
 done:
-- 079/1.1
-- 079/1.2
 - 079/2.1
-- 079/3.1
 reopened:
 - 081/1.1 archive review fixes from PM and architect (at 2026-12-01T07:29:06.446Z)
 - 081/3.1 archive review fixes from PM and architect (at 2026-12-01T07:29:12.596Z)
+- 079/2.1 main merged 081, which retagged src/check/check.ts (at 2026-12-01T09:19:44.319Z)
 open_questions:
 - Q162 079 paused on 2026-12-01 by the owner for a direction review (ADR-014). Resume or drop after the owner decides. (task 079-amendment-edges, 2026-12-01)
 resolved:
