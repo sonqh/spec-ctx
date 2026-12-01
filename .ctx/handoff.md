@@ -6,9 +6,7 @@ as_of: none
 done:
 reopened:
 open_questions:
-- Q159 plan ready for 083-task-commit-git-rm. Approve to start the tasks? (task 083-task-commit-git-rm, 2026-12-01)
 resolved:
-- Q149 plan ready for 080-readme-truth. Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: round 1: PM FAIL (try-it still demos the loop; REQ-GOV-018 goes false at release; no Limits section; Quickstart links lost), architect PASS with changes
 - Q150 plan ready for 080-readme-truth. Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: approved by the lead under the owner's delegation: PM PASS round 2, architect PASS round 2; three small text fixes applied before build
 - Q151 plan ready for 080-readme-truth (re-plan under the owner brief of 2026-12-01). Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: re-plan round 1: PM FAIL (order, stale evidence missing, line cap, homes for status/version/report), architect PASS with test changes
 - Q152 plan ready for 080-readme-truth (round 4, PM and architect fixes). Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: approved by the lead under the owner's delegation: PM PASS, architect PASS (re-plan round 2); two wording fixes applied by the lead
@@ -18,6 +16,7 @@ resolved:
 - Q156 archive 081-scenario-match-by-name? (task 081-scenario-match-by-name, 2026-12-01) answer: PM and architect approved at the archive stop. Review fixes applied in 8190513 and 7a8c590.
 - Q157 plan ready for 082-openspec-gate-opt-in. Approve to start the tasks? (task 082-openspec-gate-opt-in, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM and architect approved with changes, applied. Owner asked for this change on 2026-12-01.
 - Q158 archive 082-openspec-gate-opt-in? (task 082-openspec-gate-opt-in, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM approve, architect approve with changes, changes applied.
-- and 148 more in .ctx/questions.json
+- Q159 plan ready for 083-task-commit-git-rm. Approve to start the tasks? (task 083-task-commit-git-rm, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM and architect approved with changes, applied. Owner asked for this fix on 2026-12-01.
+- and 149 more in .ctx/questions.json
 next: no open task
 evidence: 0 task(s), 0 command, 0 manual
