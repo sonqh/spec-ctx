@@ -1,18 +1,16 @@
 {
-  "at": "2026-12-01T02:42:28.932Z",
+  "at": "2026-12-01T02:51:00.590Z",
+  "bundle_chars": 8136,
   "diff": [
-    "README.md",
-    "tests/action/rerun-docs.sh",
-    "tests/gov/own-repo.test.ts",
-    "tests/gov/readme-truth.test.ts",
-    "tests/gov/readme.test.ts"
+    "docs/verification/080.md"
   ],
   "files": {
-    "README.md": "5827e28202c04c659d7a68846326b5e0bcc0932fb198a36efc0ffd002e0dceed",
-    "docs/reference.md": "5cdd80b88ab5b81107eb1c8995854767042f14554e942542fb8264f782f58f64",
+    "README.md": "fd309b531aca29a82b1161309b0becc027935899c8becfffc342cf0811ba9566",
+    "docs/reference.md": "d29b1096a2715c5c5cce13cec9de5d5b6bd8b922531f8c07113c93ce417d69c6",
+    "docs/verification/080.md": "e3b80b50f6126e48e2231370fe5ebc6eeb29c431b6f4ebac542f66676b8cd710",
     "tests/action/rerun-docs.sh": "98780cccf1d937ddf3b327bcdcd24c65436306404b72007464c6f1c56adc0711",
     "tests/gov/demo.test.ts": "454289522b6115d6ee6f809329bcf88042f2e257d037c28c2ce224299a7d1f76",
-    "tests/gov/own-repo.test.ts": "07e880fa4b7f4898642e4ebfce9b6f1150241b7fb87e499f6fb4585d56eba2ca",
+    "tests/gov/own-repo.test.ts": "87d56179f0ca3c417c5d2c2a7eb7b6c06f960bb6aa5bea44394fd0c75b0aa0ea",
     "tests/gov/readme-links.test.ts": "6ee741f31d3ed27ae767dfa30d9cc0e895c87b727eae8c1690ba8ba63166d168",
     "tests/gov/readme-truth.test.ts": "5b3ad9c0943fd7a8ae99e3031369db634928498ff996eab0e9e1e529654a6b8b",
     "tests/gov/readme.test.ts": "2c2ce29adfd093e83a34e3c00e5d067743fc7f2a8803314f759de058d1ba0aac",
@@ -29,6 +27,10 @@
     {
       "at": "2026-12-01T02:41:32.312Z",
       "reason": "stale evidence: README.md"
+    },
+    {
+      "at": "2026-12-01T02:48:09.556Z",
+      "reason": "owner review: wording, Measured header, adopt undo, Action text"
     }
   ],
   "reqs": [
@@ -41,12 +43,13 @@
     "REQ-GOV-012",
     "REQ-DIST-012"
   ],
+  "started_at": "2026-12-01T02:48:51.612Z",
   "task": "080/1.3",
   "tool_version": "0.6.0",
   "verify": {
     "command": "node dist/cli.js lint tells --baseline 0 README.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation README.md && bun run typecheck && bun test tests/gov/readme.test.ts tests/gov/own-repo.test.ts tests/gov/readme-links.test.ts tests/gov/readme-truth.test.ts tests/gov/try-readme.test.ts tests/gov/demo.test.ts tests/stats/append.test.ts && bash tests/action/rerun-docs.sh && bun test && bash tests/parity/run.sh",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 36 pass\n 0 fail\n 271 expect() calls\nRan 36 tests across 7 files. [586.00ms]\n\n 1160 pass\n 0 fail\n 6496 expect() calls\nRan 1160 tests across 182 files. [51.15s]",
-    "stdout_sha256": "e0283d7f42233ff1466f2e1fb458393b3cbbd92e56ac8e9ca2c613ab7ff72cdc"
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 36 pass\n 0 fail\n 274 expect() calls\nRan 36 tests across 7 files. [629.00ms]\n\n 1160 pass\n 0 fail\n 6499 expect() calls\nRan 1160 tests across 182 files. [52.73s]",
+    "stdout_sha256": "c85629426d394a4ac6fda6fd52724fd3dcc26a716c5502ab4f7d01fabaa71589"
   }
 }

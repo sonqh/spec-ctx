@@ -49,7 +49,7 @@ describe("REQ-GOV-014 README block for an own repo", () => {
     const h = lines.indexOf(HEAD);
     const end = lines.findIndex((l, i) => i > h && l.startsWith("### New project"));
     const body = lines.slice(h, end).join("\n");
-    for (const w of ["spec-ctx.toml", ".claude/skills", ".agents/skills", "openspec/config.yaml", ".gitignore", "git checkout openspec/", "revert", "adopt-report.md"]) expect(body, w).toContain(w);
+    for (const w of ["spec-ctx.toml", ".claude/skills", ".agents/skills", "openspec/config.yaml", ".gitignore", "git checkout openspec/ spec-ctx.toml", "revert", "adopt-report.md"]) expect(body, w).toContain(w);
     expect(body).toMatch(/`adopt` only adds IDs to headers/);
     // the fence test: a heading inside a fenced block does not count
     expect(headingsOutsideFences(["```bash", "## not a heading", "```"])).toEqual([]);
