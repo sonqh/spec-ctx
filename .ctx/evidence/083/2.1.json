@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-01T15:59:51.905Z",
+  "bundle_chars": 7761,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/reference.md",
+    "docs/verification/083.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "3c2212f65713b4381ec2677eabdaf9dfed1225b359826e74b8c68db491412e83",
+    "docs/reference.md": "6a582e4536471814ab333be6ba8587e0bb6dfe3bd61a32a48da71fdf0429a9da",
+    "docs/verification/083.md": "ad6bcdc92e39ad0939cd91b5b621fe92b7d630623fa68db534127e38c100c837",
+    "tests/tasks/commit-git-rm.test.ts": "c98f33cea8bcb3cf02b7a42b77a80fc452605f969457fe871682e3ff40f36452"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-013"
+  ],
+  "started_at": "2026-12-01T15:59:33.751Z",
+  "task": "083/2.1",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 docs/reference.md docs/verification/083.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md docs/verification/083.md && bun test tests/gov tests/tasks/commit-git-rm.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 67 pass\n 0 fail\n 563 expect() calls\nRan 67 tests across 18 files. [6.31s]",
+    "stdout_sha256": "c16ca2a0164ab877a67f0fe5f630ff917c05228f3628ef3faa085544f063706a"
+  }
+}
