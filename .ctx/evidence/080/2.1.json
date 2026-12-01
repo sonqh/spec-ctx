@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-01T02:27:06.587Z",
+  "bundle_chars": 8019,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/verification/080.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "9004024aeef55916dcc10cffc026ab599b3b575757620dec5672675461546b36",
+    "docs/verification/080.md": "509ab333de8165f683a1b411b4ec0817d8a06b108f727ae50f03831e300fcb27",
+    "tests/gov/own-repo.test.ts": "da77b9665bd6cec6adbefde3c6e53a7d9c2fa726c899926de6aa1f3efea9dbec",
+    "tests/gov/readme.test.ts": "0db04c25c3835bfcd05ddabdf09d556e5261d1c2d726422dc1e60de3ea03bb27"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-006",
+    "REQ-GOV-014"
+  ],
+  "started_at": "2026-12-01T02:26:43.960Z",
+  "task": "080/2.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 docs/verification/080.md CHANGELOG.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/080.md CHANGELOG.md && grep -q \"080-readme-truth\" CHANGELOG.md && bun test tests/gov/readme.test.ts tests/gov/own-repo.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 8 pass\n 0 fail\n 97 expect() calls\nRan 8 tests across 2 files. [13.00ms]",
+    "stdout_sha256": "cb43e1b9de772b7afa8d3025f36e8ce7e9df75038e75846fd1d803f7a4c3f3f0"
+  }
+}
