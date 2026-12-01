@@ -1,5 +1,6 @@
 [
-  { "input": "BUG-0042", "expected": ["BUG-0042", "FR-001", "AMD-001"] },
-  { "input": "FB-007", "expected": ["FB-007", "FR-003"] },
-  { "input": "FR-001", "expected": ["FR-001", "ADR-001", "AMD-001", "BUG-0042", "FR-002", "FR-003"] }
+  { "input": "BUG-0042", "expected": ["BUG-0042", "FR-001", "AMD-003"], "absent": ["AMD-001", "AMD-002", "FB-007"] },
+  { "input": "FB-007", "expected": ["FB-007", "FR-003"], "absent": ["AMD-003", "BUG-0042"] },
+  { "input": "FR-001", "expected": ["FR-001", "ADR-001", "AMD-003", "BUG-0042", "FR-002", "FR-003"], "absent": ["AMD-001", "AMD-002", "FR-004", "FB-007"] },
+  { "input": "FR-004", "expected": ["FR-004", "FR-005", "AMD-004"], "absent": ["AMD-003", "BUG-0042"] }
 ]

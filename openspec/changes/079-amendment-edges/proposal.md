@@ -7,7 +7,7 @@ ADR-011 item 2 of 0.8 asks for `amends` and `supersedes` edges. In the reference
 - The scan reads `Amends: <ID>` and `Supersedes: <ID>` lines under an entry, next to `Refs:`. Each target also joins the `refs` of the entry, so `related` follows the edge.
 - A new module `src/index/amend.ts` computes the current entry of an ID. The latest amendment is the highest-ordered amender at any depth. A superseded entry points to its successor.
 - `context` and `bundle` print the card of an amended entry with the text of its latest amendment and the label `current: <ID>`. The stale text never prints.
-- `related` and `bundle` replace a superseded entry or an older amendment with its current ID. `query` keeps them and labels them `current: <ID>`. `bundle --block` prints the current text.
+- `related` and `bundle` replace a superseded entry or an older amendment with its current ID. `query` keeps them and labels them `current: <ID>`.
 - `check` reports a cycle, an order that the number cannot decide, an entry that is both amended and superseded, and a target of the wrong kind. A target that does not exist is a `dangling-ref`, as for `Refs:`.
 - A repository with no edge line gets the same index and the same output as before.
 

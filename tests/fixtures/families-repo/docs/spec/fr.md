@@ -14,3 +14,13 @@ Refs: FR-001
 The tool makes a link that opens a report for read only.
 
 Refs: FR-001
+
+### FR-004 Archive a report
+The tool keeps every report for 30 days.
+
+Refs: ADR-001
+
+### FR-005 Archive a report for longer
+The tool keeps every report for 90 days.
+
+Supersedes: FR-004

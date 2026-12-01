@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: REQ-CHK-025 Amendment edge rules
-`check` SHALL report these hard findings. `amend-cycle` is a cycle over `Amends:` or `Supersedes:`. `amend-order` is a target whose rivals have different ID prefixes or the same number. `amend-superseded` is an entry that both kinds of edge name. `amend-target` is a target that is not a `req` or a declared kind. A missing target is `dangling-ref`.
+`check` SHALL report these hard findings. `amend-cycle` is a cycle over `Amends:` or `Supersedes:`. `amend-order` is a target whose rivals, all amenders at any depth, have different ID prefixes or the same number. `amend-superseded` is an entry that both kinds of edge name. `amend-target` is a target that is not a `req` or a declared kind. A missing target is `dangling-ref`.
 
 Refs: REQ-IDX-019, REQ-CHK-022
 

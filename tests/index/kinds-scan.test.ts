@@ -46,14 +46,14 @@ describe("declared kinds in the scan", () => {
     p = new Project(FIXTURE);
     p.append("docs/spec/fr.md", "\n### FR-0012 Too long\nText.\n\n### FR-12 Too short\n");
     const idx = await p.build();
-    expect(idx.entries.filter((e: any) => e.kind === "fr").map((e: any) => e.id)).toEqual(["FR-001", "FR-002", "FR-003"]);
+    expect(idx.entries.filter((e: any) => e.kind === "fr").map((e: any) => e.id)).toEqual(["FR-001", "FR-002", "FR-003", "FR-004", "FR-005"]);
   });
 
   test("a scenario header after a declared header does not break the scan", async () => {
     p = new Project(FIXTURE);
-    p.append("docs/spec/fr.md", "\n### Requirement: REQ-AA-001 A req\nText.\n\n### FR-004 After\n\n#### Scenario: SCN-AA-001-1 Late\n- **WHEN** x\n- **THEN** y\n");
+    p.append("docs/spec/fr.md", "\n### Requirement: REQ-AA-001 A req\nText.\n\n### FR-006 After\n\n#### Scenario: SCN-AA-001-1 Late\n- **WHEN** x\n- **THEN** y\n");
     const idx = await p.build();
-    expect(of(idx, "FR-004")).toHaveLength(1);
+    expect(of(idx, "FR-006")).toHaveLength(1);
     expect(of(idx, "REQ-AA-001")[0].scenarios).toEqual([]);
   });
 

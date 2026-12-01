@@ -21,3 +21,4 @@ IDs that were removed. Never reuse them.
 | SCN-IDS-007-1 | 2026-11-30 | dropped from 078 before it reached a main spec |
 | SCN-IDS-007-2 | 2026-11-30 | dropped from 078 before it reached a main spec |
 | SCN-IDS-007-3 | 2026-11-30 | dropped from 078 before it reached a main spec |
+| SCN-QRY-031-4 | 2026-12-01 | dropped from 079 before it reached a main spec |

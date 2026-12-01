@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: REQ-QRY-031 Current text on a card
-`context` and `bundle` SHALL print the card of an entry whose current entry differs with the label `| current: <ID>` after the trust columns. The body of the card is the text of the current entry. That body prints once. A later card of the same current entry prints its head only, and the card with the body is never dropped. The `--json` block adds `current`. `bundle --block` prints the current text.
+`context` and `bundle` SHALL print the card of an entry whose current entry differs with the label `| current: <ID>` after the trust columns. The body of the card is the text of the current entry. That body prints once. A later card of the same current entry prints its head only, and the card with the body is never dropped. The `--json` block adds `current`.
 
 Refs: REQ-IDX-020, REQ-QRY-004
 
@@ -17,12 +17,8 @@ Refs: REQ-IDX-020, REQ-QRY-004
 - **WHEN** `context FR-001 --json` runs
 - **THEN** the block of FR-001 sets `current` to AMD-002
 
-#### Scenario: SCN-QRY-031-4 Block mode
-- **WHEN** `bundle FR-001 --block` runs and AMD-002 is the latest amendment
-- **THEN** the output holds the text of AMD-002 and not the text of FR-001
-
 ### Requirement: REQ-QRY-032 Stale entries leave the walk
-`related` and `bundle` SHALL replace a superseded entry or an older amendment found by the walk with its current ID, with or without `--all`. The reason reads `amends X`, `amended by X`, `supersedes X`, or `superseded by X`. `query` SHALL keep a stale entry and end its line with `current: <ID>`. A requested ID prints even when it is stale.
+`related` and `bundle` SHALL replace a superseded entry or an older amendment found by the walk with its current ID, with or without `--all`. The reason is from the side of the listed entry: `amends X`, `amended by X`, `supersedes X`, or `superseded by X`. `query` SHALL keep a stale entry and end its line with `current: <ID>`. A requested ID prints even when it is stale.
 
 Refs: REQ-IDX-020, REQ-QRY-031
 
@@ -40,4 +36,4 @@ Refs: REQ-IDX-020, REQ-QRY-031
 
 #### Scenario: SCN-QRY-032-4 Edge reasons
 - **WHEN** `related AMD-002` runs and AMD-002 amends FR-001
-- **THEN** the reason of FR-001 is `amends AMD-002` and not `ref from`
+- **THEN** the FR-001 row reads `amended by AMD-002`, the AMD-002 row reads `amends FR-001`, and none reads `ref from`
