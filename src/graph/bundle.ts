@@ -1,6 +1,7 @@
 // REQ-QRY-003 canonical text with one provenance line per block, in a fixed order, within a budget.
 import { statSync } from "node:fs";
 import { isAbsolute, join, normalize } from "node:path";
+import { amendMaps } from "../index/amend.ts";
 import { canon, poolOf } from "../index/canonical.ts";
 import { blockRange, readText } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
@@ -72,6 +73,8 @@ export interface BlockInfo {
   reason: string;
   provenance: string;
   evidence: string | null;
+  /** REQ-QRY-031 the current entry whose text the card prints. Absent when the entry is current. */
+  current?: string;
 }
 
 export interface BundleResult {
@@ -224,12 +227,17 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
     else if (e.kind === "req") ev = trust.reqState(e.id);
     return { provenance: prov, evidence: ev };
   };
+  // REQ-QRY-031 an entry whose current entry differs prints the current text and the label (079/D6)
+  const am = amendMaps(entries);
   const blk: Blk[] = blocks.map(([e, reason, cls]) => {
-    const body = blockText(e, files);
+    const cid = ids.get(e.id) === e ? am.current.get(e.id) : undefined;
+    const ce = cid ? ids.get(cid) : undefined;
+    const body = blockText(ce && ce !== e ? ce : e, files);
     const l = labels(e, reason);
-    const suffix = ` | ${l.provenance}` + (l.evidence ? ` | ${l.evidence}` : "");
-    return { id: e.id, head: provenance(e, reason, suffix), body: body ? body + "\n" : "", cls, st: 0,
-      info: { id: e.id, file: e.file, line: e.line, status: e.status, reason, ...l } };
+    const label = ce && ce !== e ? ` | current: ${ce.id}` : "";
+    const suffix = ` | ${l.provenance}` + (l.evidence ? ` | ${l.evidence}` : "") + label;
+    return { id: e.id, head: provenance(e, reason, suffix), body: body ? body + "\n" : "", cls, st: 0, key: bodyKey(ce && ce !== e ? ce : e),
+      info: { id: e.id, file: e.file, line: e.line, status: e.status, reason, ...l, ...(label ? { current: ce!.id } : {}) } };
   });
   // REQ-QRY-021 the files that a requested task names, as class 1 cards after the code and test lines (060/D4)
   const named: Blk[] = [];
@@ -241,7 +249,7 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
       for (const path of te.paths ?? []) {
         if (taken.has(path) || !isFile(root, path)) continue;
         taken.add(path);
-        named.push({ id: path, head: `-- ${path} | ${path} | active | named by ${t} | declared\n`, body: "", cls: 5, st: 0,
+        named.push({ id: path, head: `-- ${path} | ${path} | active | named by ${t} | declared\n`, body: "", cls: 5, st: 0, key: path,
           info: { id: path, file: path, line: 0, status: "active", reason: `named by ${t}`, provenance: "declared", evidence: null } });
       }
     }
@@ -301,6 +309,15 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
     b.st = 2;
     used += n;
   }
+  // REQ-QRY-031 one card holds the body of a current text. The first card with the full body keeps it and the later cards print their head.
+  const holder = new Map<string, Blk>();
+  for (const b of blk) if (b.body && b.st === 2 && !holder.has(b.key)) holder.set(b.key, b);
+  for (const b of blk) {
+    const h = holder.get(b.key);
+    if (!h || h === b || !b.body || !b.st) continue;
+    b.body = "";
+    b.st = 2;
+  }
   const omitted = blk.filter((b) => !b.st).map((b) => b.id);
   const bodyOmitted = blk.filter((b) => b.st === 1).map((b) => b.id);
   // REQ-QRY-022 the note of the first requested task with no requirement that the index holds. It prints after the pinned blocks.
@@ -323,6 +340,11 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
   return { text, omitted, body_omitted: bodyOmitted, chars: cpLen(text), budget, complete: omitted.length === 0 && bodyOmitted.length === 0, used, blocks: printed };
 }
 
+/** REQ-QRY-031 the key of a body is its place. Copies of one ID in a delta, the main spec, and the archive keep their own bodies. */
+function bodyKey(e: Entry): string {
+  return `${e.file}:${e.line}`;
+}
+
 /** REQ-QRY-020 a block with its head, its body, and its state: 0 none, 1 card, 2 full. */
 interface Blk {
   id: string;
@@ -330,6 +352,8 @@ interface Blk {
   body: string;
   cls: number;
   st: number;
+  /** REQ-QRY-031 the ID whose text the body holds. Cards with one key share one body. */
+  key: string;
   info: BlockInfo;
 }
 

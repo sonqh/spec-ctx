@@ -1,4 +1,5 @@
 // REQ-QRY-002 IDs reachable from a start ID, with the reason each one was included.
+import { amendMaps } from "../index/amend.ts";
 import { canon, poolOf } from "../index/canonical.ts";
 import { DEFAULT_RULES, type ChangeRules } from "../index/changepath.ts";
 import type { Entry } from "../index/types.ts";
@@ -60,7 +61,11 @@ export function walkFound(entries: Entry[], start: string, depth: number, all = 
     for (const x of frontier) {
       const ex = ids.get(x);
       if (ex) {
-        for (const r of ex.refs) if (add(r, `ref from ${x}`, dd)) nxt.push(r);
+        // REQ-QRY-032 an edge reads from the side of the listed entry: the target is amended by x, x amends the target
+        for (const r of ex.refs) {
+          const reason = ex.amends?.includes(r) ? `amended by ${x}` : ex.supersedes?.includes(r) ? `superseded by ${x}` : `ref from ${x}`;
+          if (add(r, reason, dd)) nxt.push(r);
+        }
         if (ex.kind === "req") {
           for (const sid of ex.scenarios ?? []) if (add(sid, `scenario of ${x}`, dd)) nxt.push(sid);
         }
@@ -75,13 +80,30 @@ export function walkFound(entries: Entry[], start: string, depth: number, all = 
         else if (k === "task") reason = `task cites ${x}`;
         else if (k === "code") reason = `implements ${x}`;
         else if (k === "test") reason = `covers ${x}`;
+        else if (ey?.amends?.includes(x)) reason = `amends ${x}`;
+        else if (ey?.supersedes?.includes(x)) reason = `supersedes ${x}`;
         else reason = `ref to ${x}`;
         if (add(y, reason, dd)) nxt.push(y);
       }
     }
     frontier = nxt;
   }
-  return found;
+  return replaceStale(entries, start, found);
+}
+
+/**
+ * REQ-QRY-032 a superseded entry or an older amendment that the walk found becomes its current ID, with its reason and place.
+ * The start stays as requested. With or without --all (079/D7).
+ */
+function replaceStale(entries: Entry[], start: string, found: Map<string, Hit>): Map<string, Hit> {
+  const am = amendMaps(entries);
+  if (!am.stale.size) return found;
+  const out = new Map<string, Hit>();
+  for (const [id, hit] of found) {
+    const to = am.stale.has(id) ? (am.current.get(id) ?? id) : id;
+    if (to !== start && !out.has(to)) out.set(to, hit);
+  }
+  return out;
 }
 
 /** The main version of a modified requirement, or undefined. */

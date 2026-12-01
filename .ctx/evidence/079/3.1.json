@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-01T01:44:12.558Z",
+  "bundle_chars": 7440,
+  "diff": [
+    "src/graph/bundle.ts",
+    "src/graph/query.ts",
+    "src/graph/related.ts",
+    "tests/query/amend.test.ts"
+  ],
+  "files": {
+    "src/graph/bundle.ts": "a30fc0a51ce38046f13db4d85523253ed107002b1164332616d08fad4e8cdc7a",
+    "src/graph/query.ts": "fa3eefe3a82f2021cf566b978221f79a9dbc96aa4547888b347e84b3ac0f0913",
+    "src/graph/related.ts": "2bdb8081fd8be6405dcf78d21c8146f36aae27f5f12d4407e5dfb6a0b7bbef8d",
+    "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b",
+    "tests/query/amend.test.ts": "64451f6043b13629f8816049370685ccfcdec903f4a9617328db225b0a86a150"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-QRY-031",
+    "REQ-QRY-032"
+  ],
+  "started_at": "2026-12-01T01:39:28.747Z",
+  "task": "079/3.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/query/amend.test.ts && bun test && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 8 pass\n 0 fail\n 36 expect() calls\nRan 8 tests across 1 file. [89.00ms]\n\n 1208 pass\n 0 fail\n 6616 expect() calls\nRan 1208 tests across 190 files. [48.40s]",
+    "stdout_sha256": "d00e6854129a7201d02022c2b36ecbf402bae1955c1bed4826341d998073ca5d"
+  }
+}
