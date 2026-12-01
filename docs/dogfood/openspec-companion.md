@@ -4,7 +4,7 @@ Date: 2026-12-01. This report gives the evidence for [ADR-014](../../decisions/A
 
 ## Setup
 
-- Upstream: `@fission-ai/openspec` 2.2.0, the latest release and the pinned version.
+- Upstream: [`@fission-ai/openspec`](https://www.npmjs.com/package/@fission-ai/openspec) 2.2.0, tag [`v2.2.0`](https://github.com/Fission-AI/OpenSpec/tree/v2.2.0), the latest release and the pinned version.
 - spec-ctx path A: the published `spec-ctx@0.6.0` from npm.
 - spec-ctx path B: a build of `main` at `682b11f`, which holds 0.7.
 - The project: one capability `user-auth` with one requirement and one scenario, and one change `add-mfa` with a proposal, a design, an ADDED delta, and task `1.1`. Plain upstream grammar, with no IDs.
@@ -49,7 +49,7 @@ A cold install was not measured. Its download time is unknown.
 - `adopt` does not lock a user out of OpenSpec. Upstream validate and upstream archive both pass on ID headers.
 - No command or document removes the adopted IDs. The only way back is `git checkout` or a revert of the adopt commit. `adopt-report.md` lists each change. The rollback in `adopt --help` is internal. It undoes its own write when `check` finds a new problem.
 - A stranger meets two rough edges first. `context` with free text says `no such file`. A task that cites no requirement prints "cites no requirement".
-- Upstream has an `openspec context` command with another meaning. It builds a working set across repos.
+- Upstream has an `openspec context` command with another meaning. It builds a working set across repos, see [`src/commands/context.ts`](https://github.com/Fission-AI/OpenSpec/blob/144692617240da9d96ccbb41eae320833e910074/src/commands/context.ts).
 
 ## Upstream drift
 
