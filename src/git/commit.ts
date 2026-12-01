@@ -42,7 +42,7 @@ export function deletedSinceHead(root: string): string[] {
 
 /**
  * 070/D3 commit these paths alone. Untracked paths that exist and that git does not ignore get `git add` first.
- * A path that is neither tracked nor added drops. Other staged work stays staged, because of `--only`.
+ * A path that is neither tracked, in HEAD, nor added drops. Other staged work stays staged, because of `--only`.
  */
 export function commitPaths(root: string, paths: string[], message: string): CommitResult {
   if (!inGitRepo(root)) return { kind: "no-git" };
@@ -53,7 +53,11 @@ export function commitPaths(root: string, paths: string[], message: string): Com
     const a = git(root, ["add", "--", ...untracked]);
     if (a.status !== 0) return { kind: "failed", error: firstLine(a.err) };
   }
+  // 083/D1 a path is tracked when the index lists it or HEAD holds it. `git rm` leaves the index and stays in HEAD.
+  // 083/D2 with no HEAD yet, `ls-tree` fails and gives an empty list.
   const tracked = new Set(zlist(git(root, ["ls-files", "-z", "--", ...uniq]).out));
+  const inHead = git(root, ["ls-tree", "-r", "-z", "--name-only", "HEAD", "--", ...uniq]);
+  if (inHead.status === 0) for (const p of zlist(inHead.out)) tracked.add(p);
   const take = uniq.filter((p) => tracked.has(p));
   if (take.length === 0) return { kind: "nothing" };
   // nothing changed against HEAD on these paths: git would refuse the commit
