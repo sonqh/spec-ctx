@@ -1,0 +1,15 @@
+## 1. Matching and findings
+
+- [ ] 1.1 Match a scenario by its full title in `scenarioDiff` of `src/validate/delta.ts`, with the multiplicity rule of upstream `diffScenarioNames`. Drop the `retired` parameter and the `dropped` result, `dropMessage`, and `isDropMessage`. Remove the filter in `src/validate/findings.ts`. Remove the `retired` set from `validateDelta`, `validateChange` in `src/validate/change.ts`, and `validateRepo` in `src/validate/run.ts`. Remove it from `mergeSpec` in `src/archive/merge.ts` and from `src/archive/plan.ts`. Rewrite `tests/validate/scenario-id.test.ts`. It tests a retitle, a retired omission, and a duplicate title as ERROR, in `validateDelta` and through `check` and `archive`. It tests that `check` reports a retired scenario ID in an active delta and in no archived delta. It covers SCN-CHK-016-6 and SCN-GOV-002-2. [REQ-CHK-016] [REQ-GOV-002] Verify: `bun run typecheck && bun test tests/validate tests/archive tests/check`
+
+## 2. Fixtures
+
+- [ ] 2.1 Add the fixtures `delta-modified-scenario-retitled` and `delta-modified-retired-omitted` under `tests/fixtures/validate`, and name both in the rule `delta: scenario loss against the main spec` in `tests/fixtures/validate/rules.json`. The second holds `decisions/retired-ids.md`. Ask the lead to run `node scripts/record-validate-goldens.mjs --record`. The 38 old `expected.json` files must stay unchanged, and `git status` must show only the two new ones. [REQ-CHK-016] Verify: `node scripts/record-validate-goldens.mjs --list && test -f tests/fixtures/validate/delta-modified-scenario-retitled/expected.json && test -f tests/fixtures/validate/delta-modified-retired-omitted/expected.json && bun test tests/validate`
+
+## 3. Docs and record
+
+- [ ] 3.1 Add the REMOVED rows for the scenarios SCN-CHK-020-1 to 3 and SCN-CHK-021-1 to 5 to `decisions/retired-ids.md` by hand. Use the reason `retired by 081-scenario-match-by-name`. Then add one paragraph to `## A retitle under a stable ID` in `docs/getting-started.md`. It says that a MODIFIED block keeps every scenario title, because OpenSpec matches a scenario by its full title. A scenario retitle is a REMOVED block plus an ADDED block with a new ID. The README, the reference, and the skill describe no ID match for scenarios, so they stay. Add the entry for change 081 under `## Unreleased` in `CHANGELOG.md`. Create `docs/verification/081.md`. It holds the safety facts of design, the recorder run, and the note that only two goldens are new. It says that the REQ rows of REQ-CHK-020 and REQ-CHK-021 go to `retired-ids.md` after the archive. [REQ-GOV-002] Verify: `node dist/cli.js lint tells --baseline 0 docs/verification/081.md docs/getting-started.md CHANGELOG.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/081.md docs/getting-started.md && grep -q "081-scenario-match-by-name" CHANGELOG.md && node dist/cli.js check --strict`
+
+## 4. Full run
+
+- [ ] 4.1 Run the whole CI on this machine. [REQ-CHK-016] Verify: `bun run ci:local`
