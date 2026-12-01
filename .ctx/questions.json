@@ -1541,5 +1541,13 @@
     "verdict": "approved",
     "answer": "approved by the lead under the owner's delegation: PM PASS, architect PASS (re-plan round 2); two wording fixes applied by the lead",
     "resolved_at": "2026-12-01T02:35:48.497Z"
+  },
+  {
+    "n": 153,
+    "asked_at": "2026-12-01T02:45:19.147Z",
+    "task": "080-readme-truth",
+    "text": "archive 080-readme-truth?",
+    "status": "open",
+    "stage": "archive"
   }
 ]
