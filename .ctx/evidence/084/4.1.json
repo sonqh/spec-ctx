@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-01T16:36:35.502Z",
+  "diff": [],
+  "files": {
+    "docs/upstream.md": "2b7287fa8cc104fd7d62c283ed1498811f05fc45eff7fae342f33ef5bf526ec3",
+    "tests/gov/companion-wording.test.ts": "4eba6e49c477f9c3411ad0e004e9c27f5bad6d6fbc30b2c7ef9a9f5604846352",
+    "tests/gov/upstream-docs.test.ts": "369782246db51247f9ff97587628b1c8f854c8bd4a7d5107e8f4b9919a68b275"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-021"
+  ],
+  "task": "084/4.1",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/gov/upstream-docs.test.ts tests/gov/companion-wording.test.ts && node dist/cli.js lint tells --baseline 0 docs/upstream.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/upstream.md",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 7 pass\n 0 fail\n 245 expect() calls\nRan 7 tests across 2 files. [15.00ms]",
+    "stdout_sha256": "3df7301968773111563035a779312b7f221798f97c3ad741bc1999dc8b38a1ba"
+  }
+}
