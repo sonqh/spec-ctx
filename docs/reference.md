@@ -24,7 +24,7 @@ Install the skill alone with `npx skills add sonqh/spec-ctx` or `specctx init --
 - It copies the templates with ID placeholders to `openspec/templates/spec-driven-ids/`. The project keeps the stock `schema: spec-driven`.
 - It adds the spec-ctx `rules` and `operations` to `openspec/config.yaml`. Upstream OpenSpec injects the rules into every artifact instruction.
 - It installs the `specctx-run` skill and its three aliases into `.claude/skills/` and `.agents/skills/`.
-- It makes `openspec/specs/`, `openspec/changes/archive/`, and `openspec/config.yaml` when they are missing. It starts no OpenSpec program.
+- It makes `openspec/specs/`, `openspec/changes/archive/`, and `openspec/config.yaml` when they are missing. It runs no OpenSpec program. spec-ctx works with or without the OpenSpec CLI, and OpenSpec stays the authority on the grammar.
 - It adds four lines to `.gitignore`: `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, and `.ctx/gate-log.jsonl`. The rest of `.ctx/` is meant for git, `questions.json` included. `.ctx/local/` holds the run journal and `verify.log`, and its own `.gitignore` keeps it out of git.
 
 ## Two paths
@@ -205,9 +205,9 @@ A task reaches the same delta entries and the design decisions that its line nam
 | `adopt` | IDs for a project without them. `--dry-run` writes nothing. |
 | `baseline write`, `prune` | The debt ratchet in `.ctx/baseline.json`. |
 | `new change <name>` | Create `openspec/changes/<name>/` with `.openspec.yaml` (`schema: spec-driven` and the local date), as OpenSpec 2.2.0 does. Add `openspec/specs/`, `openspec/changes/archive/`, and a one line config when none exists. It exits 1 for a bad name, an existing change, or a schema other than `spec-driven`, and writes nothing. It has no `--json`. |
-| `archive <change>` | Merge the delta specs of `openspec/changes/<change>/` into `openspec/specs/`, then move the change to `openspec/changes/archive/YYYY-MM-DD-<name>/` with the local date. The merge applies RENAMED, REMOVED, MODIFIED, then ADDED, by requirement name. A new capability takes the `## Purpose` of its delta, or the OpenSpec placeholder. It starts no OpenSpec process. It refuses and writes nothing in these cases. A RENAMED line has no pair. A name repeats, or it sits in two sections. MODIFIED or RENAMED names a missing spec. A scenario drops. A change has no delta and no `skip_specs`. The target spec has a structure fault. A rebuilt spec has a validator error. An open task refuses without `-y`. The proposal rules (`## Why` of 50 to 1000 characters, `## What Changes` not empty) print as warnings. Flag: `-y`, `--yes`, `--json`. `--json` prints one object: `change`, `archived` (the folder name), `specs` (one `{capability, added, modified, removed, renamed}` per written spec), and `warnings`. |
+| `archive <change>` | Merge the delta specs of `openspec/changes/<change>/` into `openspec/specs/`, then move the change to `openspec/changes/archive/YYYY-MM-DD-<name>/` with the local date. The merge applies RENAMED, REMOVED, MODIFIED, then ADDED, by requirement name. A new capability takes the `## Purpose` of its delta, or the OpenSpec placeholder. It runs the native merge. It refuses and writes nothing in these cases. A RENAMED line has no pair. A name repeats, or it sits in two sections. MODIFIED or RENAMED names a missing spec. A scenario drops. A change has no delta and no `skip_specs`. The target spec has a structure fault. A rebuilt spec has a validator error. An open task refuses without `-y`. The proposal rules (`## Why` of 50 to 1000 characters, `## What Changes` not empty) print as warnings. Flag: `-y`, `--yes`, `--json`. `--json` prints one object: `change`, `archived` (the folder name), `specs` (one `{capability, added, modified, removed, renamed}` per written spec), and `warnings`. |
 | `commit task`, `plan`, `archive` | One git commit for one scope of work, with `[loop] commit = "task"`. With `"off"` each prints `commit: off`. See [One commit per task](#one-commit-per-task). |
-| `gate` | `check`, the baseline against the merge base, both markdown linters, the native spec rules, and the 500 character length check on active deltas. The `validate` step starts no OpenSpec process. With `--strict` it prints `ok` from the `check` step. Without `--strict` it fails on an error of the native rules that the baseline does not hold. The lint step skips the rule `synonym-rotation` of `lint ste`, so a file that fails `lint ste` on that rule alone still passes the gate. |
+| `gate` | `check`, the baseline against the merge base, both markdown linters, the native spec rules, and the 500 character length check on active deltas. The native `validate` step runs no OpenSpec process. With `[gate] openspec` set, the `upstream` step then runs that command and compares the verdicts. With `--strict` it prints `ok` from the `check` step. Without `--strict` it fails on an error of the native rules that the baseline does not hold. The lint step skips the rule `synonym-rotation` of `lint ste`, so a file that fails `lint ste` on that rule alone still passes the gate. |
 | `lint tells`, `lint ste` | The two markdown linters. Flags: `--baseline`, `--disable`, `--json`, `--selftest`. |
 | `stats` | The metrics of this repository. `--write` saves them to `docs/metrics/`. A second write on the same day keeps the old change rows and the gate rows, adds rows for new changes, and recomputes the total. It also sets the path and the total row under `## Measured` in `README.md`, when that section has both. |
 | `help <command>` | The page of one command. `specctx <command> --help` prints the same page. |
@@ -252,6 +252,7 @@ timeout_s = 600
 [gate]
 markdown = []                           # globs that gate lints. Empty means no lint. This repo opts in.
 base = "origin/main"  # the ref whose merge base holds the baseline that gate compares with
+openspec = ""                           # opt in: the command of the upstream validate. Empty means off.
 
 [loop]
 max_attempts = 3                        # Verify failures on one task before task done writes a question
@@ -262,6 +263,8 @@ commit = "off"                          # "task" writes one git commit per task,
 run = "specctx"                         # the prefix of every command that spec-ctx prints. init writes npx -y spec-ctx@<version> under npx.
 ```
 
+The key `[gate] openspec` opts in to the validate of the OpenSpec CLI. It holds a command. `gate` runs `<command> validate --all --no-interactive --json`, with `--strict` for `gate --strict`, in the project root, after every native step passed. It prints `upstream: ok` or `upstream: fail`, and names each difference from the native verdict. The variable `SPECCTX_OPENSPEC` wins over the key. A set but empty variable is off, and so is an empty key. The 0.6.0 value `npx -y @fission-ai/openspec@latest` opts in too, and `init` never writes the key. Pin the version, for example `@fission-ai/openspec@2.2.0`. Upstream has no baseline, so a baselined fault fails `upstream`. A difference between the two verdicts is a spec-ctx bug. See [Report a bug](#report-a-bug) and `https://github.com/sonqh/spec-ctx/issues`.
+
 The change name is the first folder under the fixed prefix of the `changes` glob. The fixed prefix is the literal path before the first wildcard. With `work/changes/**/*.md`, the file `work/changes/a/tasks.md` belongs to the change `a`. Under an `archive/` folder, the change is the next folder without its date. A file directly under the prefix has the change `main`. With several globs, the first glob that matches the path and yields a folder wins. `check`, `next`, and `gate --rerun` still read `openspec/changes`.
 
 With `brackets = true`, `init --schema` installs templates with `[REQ-<CAP>-NNN]` and `[SCN-<CAP>-NNN-N]` in the headers. The merged rules show the same form. Task citations, `Refs:` lines, and tags stay bare. After you change the value, run `specctx init --schema` again. It switches each template and rule that you did not edit. It keeps the ones you edited, unless you add `--force`.
@@ -270,7 +273,7 @@ Two environment variables change the engine:
 
 | Variable | Effect |
 | --- | --- |
-| `SPECCTX_OPENSPEC` | No effect since 0.7. spec-ctx starts no OpenSpec program. The key `[gate] openspec` loads with any value and has no effect too. `gate` prints one note on stderr when the key is present. |
+| `SPECCTX_OPENSPEC` | The command of the upstream validate. It wins over `[gate] openspec`. An empty value turns the step off. Only `gate` reads it. |
 | `SPECCTX_BASELINE_SUBJECT` | The commit subject that the `baseline` step of `gate` tests for `baseline:`. It replaces the subject of `HEAD`. Tests set it. |
 
 ## The specctx-run skill
@@ -378,7 +381,7 @@ With `rerun: true` the action runs `specctx gate --rerun` and no other step. It 
     strict: true
 ```
 
-The action runs `specctx gate`: `check --strict`, both markdown linters, the native validate, and the length check. `SPECCTX_OPENSPEC` and `[gate] openspec` have no effect since 0.7. spec-ctx starts no OpenSpec program, so an offline machine needs nothing.
+The action runs `specctx gate`: `check --strict`, both markdown linters, the native validate, and the length check. By default the action runs no OpenSpec program, so an offline machine needs nothing. When `[gate] openspec` or `SPECCTX_OPENSPEC` holds a command, the action runs the upstream validate after the native one.
 
 ### The security boundary of rerun
 

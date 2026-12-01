@@ -1,4 +1,4 @@
-// Covers: REQ-CLI-001, REQ-CLI-006, REQ-CLI-011
+// Covers: REQ-CLI-001, REQ-CLI-006, REQ-CLI-011, REQ-DIST-022
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -137,6 +137,17 @@ describe("per command help", () => {
       const r = await p.run("help", "gate");
       expect(r.code).toBe(0);
       expect(r.out.replace(/\s+/g, " ")).toContain("The lint step skips the rule `synonym-rotation` of `lint ste`.");
+    } finally {
+      p.cleanup();
+    }
+  });
+
+  test("REQ-DIST-022 help gate says what the key [gate] openspec adds", async () => {
+    const p = new Project(null);
+    try {
+      const r = await p.run("help", "gate");
+      expect(r.code).toBe(0);
+      expect(r.out.replace(/\s+/g, " ")).toContain("With [gate] openspec set, it also runs that command on the specs and names each difference.");
     } finally {
       p.cleanup();
     }

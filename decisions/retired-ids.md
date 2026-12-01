@@ -30,3 +30,7 @@ IDs that were removed. Never reuse them.
 | SCN-CHK-021-5 | 2026-12-01 | retired by 081-scenario-match-by-name |
 | REQ-CHK-020 | 2026-12-01 | Removed by 081: upstream matches scenarios by full title (ADR-014 C5) |
 | REQ-CHK-021 | 2026-12-01 | Removed by 081: upstream refuses an omitted scenario (ADR-014 C5) |
+| SCN-DIST-020-1 | 2026-12-01 | retired by 082-openspec-gate-opt-in |
+| SCN-DIST-020-2 | 2026-12-01 | retired by 082-openspec-gate-opt-in |
+| SCN-DIST-020-3 | 2026-12-01 | retired by 082-openspec-gate-opt-in |
+| REQ-DIST-020 | 2026-12-01 | retired by 082-openspec-gate-opt-in: the key opts in to the upstream check again (REQ-DIST-022) |

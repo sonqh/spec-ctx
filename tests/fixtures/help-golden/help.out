@@ -12,7 +12,7 @@ Read:
   `impact <path>`              Print the requirements a file touches, the tasks that cite them, and the commands that check them.
   `bundle <ID|path|change...>` Print the spec text for the IDs, files, or changes and their links.
   `check`                      Find ID and link errors.
-  `gate`                       Run `check`, the baseline against the merge base of [gate] base, the markdown linters, the spec rules of OpenSpec 2.2.0, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. Stop at the first failure.
+  `gate`                       Run `check`, the baseline against the merge base of [gate] base, the markdown linters, the spec rules of OpenSpec 2.2.0, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. With [gate] openspec set, it also runs that command on the specs and names each difference. Stop at the first failure.
   `task next`                  Show the next open task.
   `task verify <task>`         Run the `Verify:` command of a task. Write nothing.
   `stats`                      Show five metrics for each change and the gate runs.

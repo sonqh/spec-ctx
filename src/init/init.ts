@@ -408,7 +408,7 @@ export function ignoredNote(root: string): string | null {
 /** REQ-SCH-003 where the templates with the ID placeholders are. Printed after the schema step (018/D5, 025/D4). */
 export const TEMPLATES_NOTE = `templates: ${TEMPLATES_DIR}/ (spec.md, tasks.md hold the ID placeholders)`;
 
-/** REQ-DIST-002 REQ-DIST-020 the parts of the OpenSpec layout that the project lacks, as paths under the root. */
+/** REQ-DIST-002 the parts of the OpenSpec layout that the project lacks, as paths under the root. */
 export function layoutMissing(root: string): string[] {
   const out: string[] = [];
   if (!existsSync(join(root, "openspec/specs"))) out.push("openspec/specs/");
@@ -417,7 +417,7 @@ export function layoutMissing(root: string): string[] {
   return out;
 }
 
-/** REQ-DIST-020 create the missing layout, as `new change` scaffolds it. No OpenSpec process runs. */
+/** REQ-DIST-002 create the missing layout, as `new change` scaffolds it. No OpenSpec process runs. */
 function ensureLayout(root: string): string[] {
   const made = layoutMissing(root);
   for (const rel of made) {
@@ -442,7 +442,7 @@ export function runInit(root: string, o: InitOpts): InitResult {
   const same = files.every(([rel, data]) => existsSync(join(root, rel)) && (rel === CONFIG_FILE || readFileSync(join(root, rel)).equals(data)));
   // REQ-DIST-013 a skills refresh in a project with spec-ctx.toml touches only the skill folders (038/D3)
   const skillsOnly = o.skills && !o.schema && existsSync(join(root, CONFIG_FILE));
-  // REQ-DIST-002 REQ-DIST-020 the OpenSpec layout is part of what init sets up
+  // REQ-DIST-002 the OpenSpec layout is part of what init sets up
   const layoutDone = skillsOnly || layoutMissing(root).length === 0;
   const ignoreDone = layoutDone && (skillsOnly || existsSync(join(root, GITIGNORE)) && GITIGNORE_LINES.every((l) => ignoreLines(readFileSync(join(root, GITIGNORE), "utf8")).has(l)));
   if (same && ignoreDone && !o.force) {
@@ -480,7 +480,7 @@ export function runInit(root: string, o: InitOpts): InitResult {
     writeFileSync(p, data);
     res.written.push(rel);
   }
-  // REQ-DIST-020 the layout comes before the config merge, so --schema merges into the file that init made
+  // REQ-DIST-002 the layout comes before the config merge, so --schema merges into the file that init made
   // with --schema the merge line below names the config, so the bare line stays out
   if (!skillsOnly) res.written.push(...ensureLayout(root).filter((rel) => !(o.schema && rel === "openspec/config.yaml")));
   if (o.schema) {

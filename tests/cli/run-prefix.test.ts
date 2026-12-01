@@ -8,7 +8,6 @@ import { NO_ID_FIXTURE, OPENSPEC_STUB, Project } from "../helpers.ts";
 const RUN = "node dist/cli.js";
 let p: Project;
 beforeEach(() => {
-  process.env.SPECCTX_OPENSPEC = OPENSPEC_STUB;
   delete process.env.SPECCTX_RERUN;
   p = new Project();
   rmSync(p.path(".ctx/evidence/001/1.1.json"), { force: true });

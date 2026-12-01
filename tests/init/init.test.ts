@@ -1,4 +1,4 @@
-// Covers: REQ-DIST-002, REQ-DIST-020, REQ-SCH-003, REQ-SKL-002, SCN-DIST-002-13
+// Covers: REQ-DIST-002, REQ-SCH-003, REQ-SKL-002, SCN-DIST-002-13
 import { afterEach, describe, expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, readdirSync, readFileSync } from "node:fs";
@@ -336,10 +336,9 @@ describe("init", () => {
     expect(existsSync(p.path("openspec/specs"))).toBe(true);
     expect(existsSync(p.path("openspec/changes/archive"))).toBe(true);
     expect(p.read("openspec/config.yaml")).toBe("schema: spec-driven\n");
-    // the shell value of SPECCTX_OPENSPEC has no effect, and a second run has nothing to do
+    // init writes no key, and a second run has nothing to do
     p.cleanup();
     p = new Project(null);
-    process.env.SPECCTX_OPENSPEC = "openspec";
     const r = await p.run("init");
     expect(r.code, r.err).toBe(0);
     expect(p.read("spec-ctx.toml")).not.toContain("openspec =");

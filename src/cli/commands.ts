@@ -187,8 +187,8 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       return runRerun(root, cfg, { strict: !!f.strict, base: (f.base as string | undefined) || cfg.gate.base, json }, io);
     }
     const { runGate } = await import("./gate.ts");
-    // REQ-DIST-020 the key [gate] openspec has no effect. One line on stderr keeps stdout and --json as they are.
-    if (cfg.gate.legacyOpenspec) io.err("note: [gate] openspec has no effect. Remove the key.\n");
+    // REQ-DIST-022 the opt in upstream validate. The variable wins over the key, and an empty value is off (082/D8).
+    const { resolveUpstream } = await import("./upstream.ts");
     const strict = !!f.strict;
     return runGate(root, {
       strict,
@@ -197,6 +197,7 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       base: cfg.gate.base,
       baselineSubject: process.env.SPECCTX_BASELINE_SUBJECT,
       json,
+      upstream: resolveUpstream(cfg.gate.openspec),
       check: async () => {
         const { buildIndex } = await import("../index/build.ts");
         const { check } = await import("../check/check.ts");

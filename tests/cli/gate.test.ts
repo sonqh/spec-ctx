@@ -1,9 +1,10 @@
-// Covers: REQ-CLI-004, REQ-LINT-003, REQ-ADOPT-007, REQ-ADOPT-008, REQ-DIST-002, REQ-DIST-020, SCN-DIST-002-12
+// Covers: REQ-CLI-004, REQ-LINT-003, REQ-ADOPT-007, REQ-ADOPT-008, REQ-DIST-002, REQ-DIST-022, SCN-DIST-002-12, SCN-CLI-004-6
 import { afterEach, describe, expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { Project, REPO } from "../helpers.ts";
+import { agreeingReport } from "../gate/shim.ts";
 import { git, gitRepo } from "../baseline/ratchet.test.ts";
 
 let p: Project;
@@ -18,7 +19,6 @@ const CLI = join(REPO, "dist/cli.js");
 describe("gate", () => {
   test("SCN-CLI-004-1 a clean tree prints an ok line per gate", async () => {
     p = new Project();
-    process.env.SPECCTX_OPENSPEC = "true";
     const r = await p.run("gate", "--strict", "--markdown", "openspec/**/*.md decisions/*.md");
     expect(r.out).toMatch(/^check: ok \(strict\)\nbaseline: skipped \(no git repository\)\nlinters: ok \(\d+ file\(s\)\)\nvalidate: ok \(strict\)\nspec-length: ok\n$/);
     expect(r.code).toBe(0);
@@ -28,7 +28,6 @@ describe("gate", () => {
     p = new Project();
     p.append("openspec/specs/alpha/spec.md", "\nRefs: REQ-NOPE-001\n");
     p.write("decisions/bad.md", "# Bad\n\nOne; two.\n");
-    process.env.SPECCTX_OPENSPEC = "/bin/false";
     const r = await p.run("gate");
     expect(r.code).toBe(1);
     expect(r.out.startsWith("check: fail\n")).toBe(true);
@@ -40,7 +39,6 @@ describe("gate", () => {
   test("a lint error fails the second gate and a validate error the third", async () => {
     p = new Project();
     p.write("decisions/bad.md", "# Bad\n\nThe tool reads; it writes.\n");
-    process.env.SPECCTX_OPENSPEC = "true";
     const r = await p.run("gate", "--markdown", "decisions/*.md");
     expect(r.code).toBe(1);
     expect(r.out).toContain("linters: fail, 1 new finding(s) in 1 file(s)\ndecisions/bad.md  ste:semicolon  1 (baseline 0)\n");
@@ -57,7 +55,6 @@ describe("gate", () => {
   test("SCN-CLI-004-4 the lint detail has a summary line and stops at 50 lines", async () => {
     p = new Project();
     for (let i = 0; i < 60; i++) p.write(`docs/f${String(i).padStart(2, "0")}.md`, "# F\n\nOne \u2014 two.\n");
-    process.env.SPECCTX_OPENSPEC = "true";
     const r = await p.run("gate", "--markdown", "docs/*.md");
     expect(r.code).toBe(1);
     const lines = r.out.trimEnd().split("\n");
@@ -74,7 +71,6 @@ describe("gate", () => {
     p = new Project();
     p.write("docs/notes.md", "# Notes\n\nOne \u2014 two.\n");
     p.write(".ctx/baseline.json", JSON.stringify(["lint docs/notes.md tells:dash 1"]) + "\n");
-    process.env.SPECCTX_OPENSPEC = "true";
     const ok = await p.run("gate", "--markdown", "docs/*.md");
     expect(ok.code, ok.out).toBe(0);
     expect(ok.out).toContain("linters: ok (1 file(s), 1 baselined)");
@@ -89,7 +85,6 @@ describe("gate", () => {
     p.write("decisions/bad.md", "# Bad\n\nThe tool reads; it writes.\n");
     p.write("docs/ok.md", "# Ok\n\nThe tool reads the file.\n");
     p.write("spec-ctx.toml", '[gate]\nmarkdown = ["docs/*.md"]\n');
-    process.env.SPECCTX_OPENSPEC = "true";
     const r = await p.run("gate");
     expect(r.out, r.out).toContain("linters: ok (1 file(s)");
     expect(r.code).toBe(0);
@@ -98,29 +93,35 @@ describe("gate", () => {
     expect(o.out).toContain("linters: fail");
   });
 
-  test("SCN-CLI-004-6 SCN-DIST-002-12 the validate step starts no OpenSpec command and [gate] openspec has no effect (073/D7)", async () => {
+  test("SCN-CLI-004-6 SCN-DIST-002-12 [gate] openspec opts in: validate then upstream, and an empty Purpose still fails natively (082/D2)", async () => {
     p = new Project();
-    // a stand-in for openspec that records that it ran
-    p.write("fake-openspec.sh", "#!/bin/sh\necho ran > ran.txt\n");
+    // a stand-in for openspec that records that it ran and exits 0
+    p.write("report.json", agreeingReport(p, false));
+    p.write("fake-openspec.sh", "#!/bin/sh\necho ran > ran.txt\ncat report.json\n");
     p.write("spec-ctx.toml", '[gate]\nopenspec = "sh ./fake-openspec.sh"\n');
     const r = await p.run("gate", "--markdown", "openspec/**/*.md");
     expect(r.code, r.out).toBe(0);
-    expect(r.out).toContain("validate: ok");
-    expect(r.err).toContain("note: [gate] openspec has no effect. Remove the key.\n");
+    expect(r.out).toContain("validate: ok\nupstream: ok\n");
+    expect(existsSync(p.path("ran.txt"))).toBe(true);
+    // with no key the gate prints no upstream line and starts nothing
+    p.write("spec-ctx.toml", "");
+    rmSync(p.path("ran.txt"));
+    const off = await p.run("gate", "--markdown", "openspec/**/*.md");
+    expect(off.code, off.out).toBe(0);
+    expect(off.out).not.toContain("upstream");
     expect(existsSync(p.path("ran.txt"))).toBe(false);
-    p.write("spec-ctx.toml", '[gate]\nopenspec = "/bin/false"\n');
-    const f = await p.run("gate", "--markdown", "openspec/**/*.md");
-    expect(f.code, f.out).toBe(0);
-    expect(f.out).toContain("validate: ok");
-    // a spec with an empty Purpose fails the plain gate at validate, and the strict gate at check
+    // a spec with an empty Purpose fails the plain gate at validate, and the strict gate at check. Upstream does not run.
+    p.write("spec-ctx.toml", '[gate]\nopenspec = "sh ./fake-openspec.sh"\n');
     p.write("openspec/specs/gamma/spec.md", "# gamma\n\n## Purpose\n\n## Requirements\n");
     const plain = await p.run("gate", "--markdown", "openspec/**/*.md");
     expect(plain.code).toBe(1);
     expect(plain.out).toContain("validate: fail\nopenspec/specs/gamma/spec.md:1  invalid-spec  spec/gamma  file: Spec must have a Purpose section");
+    expect(plain.out).not.toContain("upstream");
     const strict = await p.run("gate", "--strict", "--markdown", "openspec/**/*.md");
     expect(strict.code).toBe(1);
     expect(strict.out).toContain("check: fail");
     expect(strict.out).not.toContain("validate:");
+    expect(strict.out).not.toContain("upstream");
     expect(existsSync(p.path("ran.txt"))).toBe(false);
   });
 
@@ -148,7 +149,7 @@ describe("gate", () => {
     expect(existsSync(CLI)).toBe(true);
     const r = spawnSync(process.execPath, [CLI, "gate", "--root", p.root], {
       encoding: "utf8",
-      env: { PATH: "/nonexistent", SPECCTX_OPENSPEC: "true", HOME: p.root },
+      env: { PATH: "/nonexistent", HOME: p.root },
     });
     expect(r.stdout).toMatch(/^check: ok\nbaseline: skipped \(no git repository\)\nlinters: ok \(\d+ file\(s\)\)\nvalidate: ok\nspec-length: ok\n$/);
     expect(r.stdout.split("\n").filter((l) => l.includes("skipped"))).toEqual(["baseline: skipped (no git repository)"]);
@@ -185,7 +186,6 @@ describe("gate baseline step", () => {
 
   test("SCN-ADOPT-008-1 a new entry fails the gate before the linters", async () => {
     p = withNewEntry();
-    process.env.SPECCTX_OPENSPEC = "true";
     const r = await p.run("gate", "--markdown", "openspec/**/*.md");
     expect(r.code).toBe(1);
     expect(r.out).toBe("check: ok\nbaseline: fail, 1 new entry\nuncovered REQ-UA-002\n");
@@ -206,7 +206,6 @@ describe("gate baseline step", () => {
     gitRepo(p, ["lint docs/a.md tells:dash 1"]);
     const many = Array.from({ length: 60 }, (_, i) => `uncovered REQ-ZZ-${String(i).padStart(3, "0")}`);
     p.write(".ctx/baseline.json", JSON.stringify(["lint docs/a.md tells:dash 2", ...many], null, 2) + "\n");
-    process.env.SPECCTX_OPENSPEC = "true";
     const r = await p.run("gate", "--markdown", "openspec/**/*.md");
     expect(r.code).toBe(1);
     const lines = r.out.trimEnd().split("\n");
@@ -220,7 +219,6 @@ describe("gate baseline step", () => {
 
   test("SCN-ADOPT-008-2 a baseline: subject passes, from the commit or from the env var", async () => {
     p = withNewEntry();
-    process.env.SPECCTX_OPENSPEC = "true";
     process.env.SPECCTX_BASELINE_SUBJECT = "baseline: adopt day one";
     const e = await p.run("gate", "--markdown", "openspec/**/*.md");
     expect(e.code, e.out).toBe(0);
@@ -240,7 +238,6 @@ describe("gate baseline step", () => {
   test("SCN-ADOPT-008-3 no merge base or no file at the merge base skips the step", async () => {
     p = new Project();
     gitRepo(p, BASE);
-    process.env.SPECCTX_OPENSPEC = "true";
     p.write("spec-ctx.toml", '[gate]\nbase = "origin/nope"\n');
     const r = await p.run("gate", "--markdown", "openspec/**/*.md");
     expect(r.code, r.out).toBe(0);
@@ -256,7 +253,6 @@ describe("gate baseline step", () => {
   test("an unchanged or smaller baseline passes with baseline: ok", async () => {
     p = new Project();
     gitRepo(p, [...BASE, "uncovered REQ-UA-002"]);
-    process.env.SPECCTX_OPENSPEC = "true";
     const same = await p.run("gate", "--markdown", "openspec/**/*.md");
     expect(same.code, same.out).toBe(0);
     expect(same.out).toContain("check: ok\nbaseline: ok\nlinters: ok");
@@ -279,7 +275,6 @@ describe("gate log", () => {
   // Covers: REQ-STAT-005
   test("SCN-STAT-005-4 SCN-CLI-004-7 two gate runs append two lines with the six steps in order", async () => {
     p = new Project();
-    process.env.SPECCTX_OPENSPEC = "true";
     expect((await p.run("gate", "--markdown", "openspec/**/*.md")).code).toBe(0);
     expect((await p.run("gate", "--markdown", "openspec/**/*.md")).code).toBe(0);
     const lines = log();
@@ -293,7 +288,6 @@ describe("gate log", () => {
   // Covers: REQ-STAT-005
   test("SCN-STAT-005-7 the log line records whether the run was strict", async () => {
     p = new Project();
-    process.env.SPECCTX_OPENSPEC = "true";
     expect((await p.run("gate", "--markdown", "openspec/**/*.md")).code).toBe(0);
     expect((await p.run("gate", "--strict", "--markdown", "openspec/**/*.md")).code).toBe(0);
     expect(log().map((l) => l.strict)).toEqual([false, true]);
@@ -302,7 +296,6 @@ describe("gate log", () => {
   test("SCN-STAT-005-1 a failure at lint tells logs ok false and the step", async () => {
     p = new Project();
     p.write("decisions/bad.md", "# Bad\n\nThe tool reads; it writes — fast.\n");
-    process.env.SPECCTX_OPENSPEC = "true";
     expect((await p.run("gate", "--markdown", "decisions/*.md")).code).toBe(1);
     expect(log().at(-1)).toMatchObject({ ok: false, failed_step: "lint tells", steps: ["check", "baseline", "lint tells", "lint ste"] });
   });

@@ -11,8 +11,8 @@ export const PARITY_FIXTURE = join(REPO, "tests/fixtures/parity-repo");
 export const NO_ID_FIXTURE = join(REPO, "tests/fixtures/no-id-repo");
 export const KEBAB_FIXTURE = join(REPO, "tests/fixtures/kebab-repo");
 export const DUP_KEY_FIXTURE = join(REPO, "tests/fixtures/dup-key-repo");
-/** REQ-DIST-020 inert since 076. No command reads SPECCTX_OPENSPEC. Tests that still set it keep compiling, and a later cleanup removes them. */
-export const OPENSPEC_STUB = "true";
+/** REQ-DIST-021 an empty value of SPECCTX_OPENSPEC is off. Tests that still pass it keep compiling and start no upstream process. */
+export const OPENSPEC_STUB = "";
 
 /**
  * REQ-GOV-012 REQ-GOV-013 a recording `npx` in a fresh temp dir (053/D3). It appends its arguments to a log and exits 1,

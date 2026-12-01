@@ -223,7 +223,7 @@ Refs: REQ-GOV-006, REQ-ADOPT-006
 ### Requirement: REQ-GOV-015 No OpenSpec CLI in CI
 `scripts/no-openspec.sh` SHALL set up a shim directory with `openspec` and `npx`. A call to `openspec`, or to `npx` with `openspec` or `fission-ai` in its arguments, SHALL write a marker and exit 127. `scripts/ci-local.sh` and `ci.yml` SHALL put the directory first on the PATH before the test steps and assert no marker after them. No other script SHALL run OpenSpec, but the four `scripts/record-*-goldens.mjs`, which pin 2.2.0.
 
-Refs: ADR-011, REQ-GOV-004, REQ-DIST-020
+Refs: ADR-011, REQ-GOV-004, REQ-DIST-021
 
 #### Scenario: SCN-GOV-015-1 Clean run
 - **WHEN** `bash scripts/ci-local.sh` runs its steps with the shim first on the PATH
@@ -275,3 +275,20 @@ Refs: REQ-GOV-016
 #### Scenario: SCN-GOV-019-2 Verify caveat
 - **WHEN** the test reads `README.md`
 - **THEN** one line holds `Verify`, `configured check passed`, and `does not prove`
+
+### Requirement: REQ-GOV-020 Companion wording
+No user-facing file SHALL say that spec-ctx needs no OpenSpec CLI. The guide and the reference SHALL say that it works with or without the CLI. The files are the README, the `docs/` pages that are not dated records, the skills and their copies, and the help text. They also include the `package.json` description, `CLAUDE.md`, and the `## Unreleased` section of `CHANGELOG.md`.
+
+Refs: ADR-014, REQ-GOV-016
+
+#### Scenario: SCN-GOV-020-1 No needs-nothing wording
+- **WHEN** the test reads the listed files
+- **THEN** none holds `needs no OpenSpec`, `No OpenSpec CLI needed`, `No OpenSpec CLI required`, `starts no OpenSpec`, or `No OpenSpec program runs`
+
+#### Scenario: SCN-GOV-020-2 The companion sentence
+- **WHEN** the test reads `docs/getting-started.md`, `docs/reference.md`, and `package.json`
+- **THEN** the guide and the reference say `with or without the OpenSpec CLI`, and the `description` names OpenSpec requirements
+
+#### Scenario: SCN-GOV-020-3 Bug link and no endorsement wording
+- **WHEN** the test reads `src/cli/upstream.ts` and the files of SCN-GOV-020-1
+- **THEN** the bug link names `github.com/sonqh/spec-ctx` and never the OpenSpec repository, and no file says `official`, `endorsed`, or `supported by OpenSpec`

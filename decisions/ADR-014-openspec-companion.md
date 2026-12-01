@@ -85,13 +85,15 @@ Each item names one OpenSpec change. None exists yet.
 1. `080-readme-truth`: write the README again with the `ste-humanize` skill. Retrieval leads, and the loop skill follows as an option. Correct the Status section, add the 0.6.0 note, and document how to undo `adopt`. This blocks 0.7.0.
 2. `081-scenario-match-by-name`: match a MODIFIED scenario by its whole title again, remove REQ-CHK-020 and REQ-CHK-021, and keep the check for a retired ID in an active change. This blocks 0.7.0.
 3. Release 0.7.0 when the owner asks, with a `release:` commit.
-4. `082-upstream-compat-contract`: C1 to C7 as requirements, the weekly workflow, and a docs page for a repo that uses both CLIs.
-5. `083-external-recall-bench`: label 20 tasks on 2 or 3 public OpenSpec repos that the owner does not own. Labels come from the task text and the delta, never from tags added by hand.
-6. `084-context-first-touch`: free text in `context` points to `query`, and a task that cites no requirement falls back to the deltas of its change.
-7. `085-query-log`: the query log of ADR-010.
+4. `083-upstream-compat-contract`: C1 to C7 as requirements, the weekly workflow, and a docs page for a repo that uses both CLIs.
+5. `084-external-recall-bench`: label 20 tasks on 2 or 3 public OpenSpec repos that the owner does not own. Labels come from the task text and the delta, never from tags added by hand.
+6. `085-context-first-touch`: free text in `context` points to `query`, and a task that cites no requirement falls back to the deltas of its change.
+7. `086-query-log`: the query log of ADR-010.
 8. Change 078 lands on `main` with the guard above.
 
 ## What stops
+
+2026-12-01: the owner approved one gate feature, the opt-in upstream validate of change 082. The upstream contract change becomes 083, and later items shift by one.
 
 - Change 079, as designed.
 - `split` and the file limit.

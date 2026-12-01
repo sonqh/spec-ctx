@@ -1,12 +1,13 @@
-// Covers: REQ-LOOP-023, REQ-LOOP-024, REQ-LOOP-001, REQ-DIST-020, SCN-DIST-020-1, SCN-LOOP-023-3, SCN-LOOP-024-1, SCN-LOOP-024-2, SCN-LOOP-024-3
+// Covers: REQ-LOOP-023, REQ-LOOP-024, REQ-LOOP-001, REQ-DIST-021, SCN-DIST-021-1, SCN-DIST-021-2, SCN-LOOP-023-3, SCN-LOOP-024-1, SCN-LOOP-024-2, SCN-LOOP-024-3
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { chmodSync, existsSync, rmSync } from "node:fs";
 import { NO_ID_FIXTURE, Project } from "../helpers.ts";
 
 // A change goes from nothing to complete planning in one temp copy of the no-ID fixture.
-// SPECCTX_OPENSPEC names a script that writes a marker file. No command may run it.
+// A recording npx is first on the PATH. The default run starts nothing. A second run puts a marker script in SPECCTX_OPENSPEC.
 
 let p: Project;
+let pathBefore: string | undefined;
 // the tasks cite no requirement, so check finds a fault and exits 1. The gate stops at its first failure and exits 1 too.
 const CHECK_CODE = 1;
 const GATE_CODE = 1;
@@ -19,10 +20,16 @@ beforeEach(() => {
   rmSync(p.path("openspec/changes/add-mfa"), { recursive: true });
   p.write("marker.sh", `#!/bin/sh\ntouch "${p.path("marker")}"\nexit 1\n`);
   chmodSync(p.path("marker.sh"), 0o755);
-  process.env.SPECCTX_OPENSPEC = p.path("marker.sh");
+  // REQ-DIST-021 a recording npx. The default run must leave no record.
+  p.write("bin/npx", `#!/bin/sh\necho "$@" >> "${p.path("npx.log")}"\nexit 1\n`);
+  chmodSync(p.path("bin/npx"), 0o755);
+  pathBefore = process.env.PATH;
+  process.env.PATH = `${p.path("bin")}:${pathBefore ?? ""}`;
 });
 afterEach(() => {
   delete process.env.SPECCTX_OPENSPEC;
+  if (pathBefore === undefined) delete process.env.PATH;
+  else process.env.PATH = pathBefore;
   p.cleanup();
 });
 
@@ -51,6 +58,7 @@ describe("planning from files", () => {
     expect((await p.run("check", "--strict")).code).toBe(CHECK_CODE);
     expect((await p.run("gate", "--strict")).code).toBe(GATE_CODE);
     expect(existsSync(p.path("marker"))).toBe(false);
+    expect(existsSync(p.path("npx.log"))).toBe(false);
   });
 
   test("SCN-LOOP-024-2 a change that names another schema stops next", async () => {
@@ -70,7 +78,21 @@ describe("planning from files", () => {
     expect(await next()).toMatchObject({ state: "planning_unsupported" });
   });
 
-  test("SCN-DIST-020-1 init, new change, context, next, check, gate, and archive start no OpenSpec process", async () => {
+  test("SCN-DIST-021-1 init, new change, context, next, check, gate, and archive start no process by default", async () => {
+    const o = await initToArchive(true);
+    expect(o.gate).not.toContain("upstream");
+    expect(existsSync(p.path("npx.log"))).toBe(false);
+    expect(existsSync(p.path("marker"))).toBe(false);
+  });
+
+  test("SCN-DIST-021-2 the variable has no effect on any command but gate", async () => {
+    process.env.SPECCTX_OPENSPEC = p.path("marker.sh");
+    await initToArchive(false);
+    expect(existsSync(p.path("marker"))).toBe(false);
+    expect(existsSync(p.path("npx.log"))).toBe(false);
+  });
+
+  async function initToArchive(withGate: boolean): Promise<{ gate: string }> {
     expect((await p.run("init")).code).toBe(0);
     expect((await p.run("new", "change", "marked")).code).toBe(0);
     const dir = "openspec/changes/marked";
@@ -83,9 +105,9 @@ describe("planning from files", () => {
     expect(c.out).toContain("REQ-FRESH-001");
     await next();
     await p.run("check", "--strict");
-    await p.run("gate", "--strict");
+    const g = withGate ? await p.run("gate", "--strict") : { out: "" };
     const a = await p.run("archive", "marked", "-y");
     expect(a.code, a.err).toBe(0);
-    expect(existsSync(p.path("marker"))).toBe(false);
-  });
+    return { gate: g.out };
+  }
 });
