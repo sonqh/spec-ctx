@@ -141,6 +141,7 @@ The roles agreed on option D after one review. The record:
 - spec-ctx depends on upstream for its grammar. A new upstream rule costs a port.
 - spec-ctx gives up a grammar of its own. Amendment records and file splits wait for a user who asks.
 - The work on branch `feat/0.8-record-model` stays there until each item returns by this order.
+- That branch holds IDs that `main` does not know: REQ-IDX-016 to REQ-IDX-020, REQ-CHK-022 to REQ-CHK-025, REQ-QRY-031 and REQ-QRY-032, with their scenarios. `id new` on `main` would hand them out again. Before a change on `main` allocates an ID in one of these capabilities, merge the specs and `decisions/retired-ids.md` of that branch, or allocate above its highest number. The README `Archived:` line and the total row of `## Measured` also conflict, so `stats --write` runs again after the merge.
 - The 1.0 date depends on an external OpenSpec user, which the owner cannot schedule.
 
 Refs: ADR-003, ADR-007, ADR-008, ADR-010, ADR-011, ADR-013
