@@ -67,6 +67,34 @@ specctx gate --strict
 
 Both paths have an end to end test on upstream OpenSpec: `tests/paths/fresh.sh` and `tests/paths/existing.sh`. `tests/paths/rules-only.sh` shows that the merged `rules` reach the stock `spec-driven` schema.
 
+## How it finds the context
+
+The ID is the stable key. A reword of a header does not change it. The index is the graph of IDs: tasks, requirements, scenarios, decisions, code tags, and test tags. A decision record joins the graph through its `Refs:` line.
+
+```mermaid
+graph LR
+  T["task add-mfa/1.3"] -->|cites| R["REQ-UA-004"]
+  R -->|scenario| S1["SCN-UA-004-1"]
+  R -->|scenario| S2["SCN-UA-004-2"]
+  R -->|"// REQ tag"| C["src/login.ts"]
+  R -->|"Covers:"| X["tests/login.test.ts"]
+```
+
+The ID is the stable key. A reword of a header does not change it. The index is the graph of IDs: tasks, requirements, scenarios, decisions, code tags, and test tags. A decision record joins the graph through its `Refs:` line.
+
+`context <task|ID|path|change>` walks the edges of this graph inside a character budget. It prints one provenance line for each block. `query <term>` finds an ID by a word. `bundle <ID>` prints one body.
+
+`related` prints each neighbor and the reason for the link:
+
+```text
+$ specctx related REQ-UA-004
+scn  SCN-UA-004-1  active  openspec/changes/add-mfa/specs/user-auth/spec.md:8  scenario of REQ-UA-004
+scn  SCN-UA-004-2  active  openspec/changes/add-mfa/specs/user-auth/spec.md:12  scenario of REQ-UA-004
+task  add-mfa/1.3  done  openspec/changes/add-mfa/tasks.md:7  task cites REQ-UA-004
+code  src/login.ts:1  active  src/login.ts:1  implements REQ-UA-004
+test  tests/login.test.ts:1  active  tests/login.test.ts:1  covers REQ-UA-004
+```
+
 ## Ask for the context
 
 `specctx context <task|ID|path|change>` takes one input and prints the spec text that relates to it, with one provenance line for each block.
@@ -247,6 +275,45 @@ Two environment variables change the engine:
 | `SPECCTX_OPENSPEC` | No effect since 0.7. spec-ctx starts no OpenSpec program. The key `[gate] openspec` loads with any value and has no effect too. `gate` prints one note on stderr when the key is present. |
 | `SPECCTX_BASELINE_SUBJECT` | The commit subject that the `baseline` step of `gate` tests for `baseline:`. It replaces the subject of `HEAD`. Tests set it. |
 
+## The specctx-run skill
+
+`init --all` installs one skill, `specctx-run`, under `.claude/skills` and `.agents/skills`. The user types one prompt, such as "build this" or "continue". The skill loops until the change reaches the archive or a human must decide.
+
+1. It runs `specctx next --json`. The engine reads the files on disk and prints one action, such as `start`, `fix`, or `archive`.
+2. It runs the exact commands of that action.
+3. It runs `specctx handoff write` and repeats.
+
+It stops for a human at the plan and before archive. A Verify command that fails three times writes a question and stops too. The agent never opens `openspec/specs/` by hand, never ticks a checkbox, and never runs `/opsx:apply`. `specctx-bootstrap`, `specctx-next`, and `specctx-done` stay for one release as aliases of `specctx-run`. The skill is in [`skills/`](https://github.com/sonqh/spec-ctx/blob/main/skills/).
+
+You can run the same commands by hand:
+
+```bash
+npx -y spec-ctx new change <name>       # a new change folder. Needs 0.7. The skill plans it
+npx -y spec-ctx task next               # the next task and the command that proves it
+npx -y spec-ctx task start <task>       # only the spec that this task needs
+npx -y spec-ctx task done <task>        # runs that command. A pass ticks the box.
+npx -y spec-ctx handoff write           # the state of the work for the next session
+```
+
+`status` prints a `next:` line that asks for plan approval with `handoff ask --plan`. The skill handles that step.
+
+A later edit can break a task that passed. `check --strict` names each task whose files changed after its Verify passed. While a change has an open task or no task, it prints a `deferred:` line for the delta items it did not test yet.
+
+## Report a bug
+
+spec-ctx keeps a small run journal on your machine. It helps the team see where first runs fail. Nothing leaves your machine unless you file a report.
+
+- What it holds: one JSON line per command in `.ctx/local/runs.jsonl`. Each line has the time, the version, the command name, the exit code, the run time, and signals such as `init-ok` or `empty-context`.
+- What it never holds: flag values, paths, IDs, change names, spec text, or error messages.
+- Where it is: `.ctx/local/` in the project root. A `.gitignore` of `*` in that folder keeps it out of git. The file rotates at 256 KB.
+- How to turn it off: set `SPECCTX_JOURNAL=0`.
+- How to file a bug:
+  1. Run `specctx report > report.md`.
+  2. Read `report.md`. Remove what you do not want to share.
+  3. Run `gh issue create -R sonqh/spec-ctx --body-file report.md`.
+
+`specctx report` only prints. It never runs `gh` and never uses the network.
+
 ## One commit per task
 
 With `[loop] commit = "task"` in `spec-ctx.toml`, the loop writes three kinds of commits for a change. ADR-012 records the decision. The default is `"off"`, so spec-ctx writes no commit until you opt in.
@@ -304,4 +371,25 @@ With `rerun: true` the action runs `specctx gate --rerun` and no other step. It 
 - A push that creates a branch gives forty zeros. The rerun prints `rerun: base is the zero commit (a new branch), nothing to compare` and passes.
 - After a force push the old commit may be missing from the clone. The rerun then prints `rerun: base <ref> is not in this clone. Fetch it or use fetch-depth: 0` and exits 1.
 
-The security boundary is in the README, section GitHub Action.
+### The plain gate step
+
+```yaml
+- uses: sonqh/spec-ctx@v0
+  with:
+    version: latest   # npm version, or a git spec such as github:sonqh/spec-ctx#main
+    strict: true
+```
+
+The action runs `specctx gate`: `check --strict`, both markdown linters, the native validate, and the length check. `SPECCTX_OPENSPEC` and `[gate] openspec` have no effect since 0.7. spec-ctx starts no OpenSpec program, so an offline machine needs nothing.
+
+### The security boundary of rerun
+
+A Verify command is code from the pull request. The boundary:
+
+- Use the `pull_request` and `push` events only. The action exits 1 on any other event.
+- Never use `pull_request_target` or `workflow_run` with code from a pull request. The action exits 1 on `pull_request_target`.
+- Set `permissions: contents: read`.
+- Give the job no secrets.
+- For fork pull requests, turn on the repository setting that asks for approval before a workflow runs.
+- Check out with `fetch-depth: 0`. The merge base needs full history.
+
