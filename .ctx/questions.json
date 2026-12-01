@@ -1635,7 +1635,10 @@
     "asked_at": "2026-12-01T16:20:35.395Z",
     "task": "084-upstream-compat-contract",
     "text": "plan ready for 084-upstream-compat-contract. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Approved. PM and architect approved with changes, applied in d613b3a. The owner accepted the weekly cost (about 40 Actions minutes a month) and the issues: write grant to the report job on 2026-12-01.",
+    "resolved_at": "2026-12-01T16:29:42.764Z"
   }
 ]
