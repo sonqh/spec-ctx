@@ -4,7 +4,7 @@
 
 ## 2. Fixtures
 
-- [ ] 2.1 Add the fixtures `delta-modified-scenario-retitled` and `delta-modified-retired-omitted` under `tests/fixtures/validate`, and name both in the rule `delta: scenario loss against the main spec` in `tests/fixtures/validate/rules.json`. The second holds `decisions/retired-ids.md`. Ask the lead to run `node scripts/record-validate-goldens.mjs --record`. The 37 old fixtures must stay unchanged, and `git status` must show only the two new ones. If the recorder cannot run, the task stays open. [REQ-CHK-016] Verify: `node scripts/record-validate-goldens.mjs --list && test -f tests/fixtures/validate/delta-modified-scenario-retitled/expected.json && test -f tests/fixtures/validate/delta-modified-retired-omitted/expected.json && git diff --quiet -- tests/fixtures/validate ':!tests/fixtures/validate/rules.json' && bun test tests/validate`
+- [x] 2.1 Add the fixtures `delta-modified-scenario-retitled` and `delta-modified-retired-omitted` under `tests/fixtures/validate`, and name both in the rule `delta: scenario loss against the main spec` in `tests/fixtures/validate/rules.json`. The second holds `decisions/retired-ids.md`. Ask the lead to run `node scripts/record-validate-goldens.mjs --record`. The 37 old fixtures must stay unchanged, and `git status` must show only the two new ones. If the recorder cannot run, the task stays open. [REQ-CHK-016] Verify: `node scripts/record-validate-goldens.mjs --list && test -f tests/fixtures/validate/delta-modified-scenario-retitled/expected.json && test -f tests/fixtures/validate/delta-modified-retired-omitted/expected.json && git diff --quiet -- tests/fixtures/validate ':!tests/fixtures/validate/rules.json' && bun test tests/validate`
 
 ## 3. Docs and record
 
