@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-01T02:26:37.978Z",
+  "bundle_chars": 8111,
+  "diff": [
+    "scripts/try.sh"
+  ],
+  "files": {
+    "scripts/try.sh": "0fef41a412d3190ddef55aab095c7ce643fb117f55af5972c04ca0829bf1ea3d",
+    "tests/gov/try-script.test.ts": "5c676ea13a75736de2a5f910129f4b8e738e3c8f2d6a3a62c0ae19f2cebcc616"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-013"
+  ],
+  "started_at": "2026-12-01T02:26:36.763Z",
+  "task": "080/1.3",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun test tests/gov/try-script.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 4 pass\n 0 fail\n 12 expect() calls\nRan 4 tests across 1 file. [1054.00ms]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}
