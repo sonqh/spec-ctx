@@ -1,10 +1,12 @@
 # Handoff
-change: none
+change: 080-readme-truth
 current: none
-base: 2026-11-30T10:35:03.986Z
-as_of: none
+base: 2026-12-01T02:26:37.978Z
+as_of: 2026-12-01T02:27:06.587Z
 done:
+- 080/2.1
 reopened:
+- 080/1.1 stale evidence: README.md (at 2026-12-01T02:27:34.033Z)
 open_questions:
 resolved:
 - Q141 plan ready for 076-no-openspec-cli. Approve to start the tasks? (task 076-no-openspec-cli, 2026-11-30) answer: round 1: architect FAIL (SCH-005/006 deltas, whole-ID match, shim isolation, recorder exemption, split 2.1), PM PASS with cuts
@@ -19,4 +21,4 @@ resolved:
 - Q150 plan ready for 080-readme-truth. Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: approved by the lead under the owner's delegation: PM PASS round 2, architect PASS round 2; three small text fixes applied before build
 - and 140 more in .ctx/questions.json
 next: no open task
-evidence: 0 task(s), 0 command, 0 manual
+evidence: 4 task(s), 4 command, 0 manual
