@@ -12,6 +12,7 @@ reopened:
 - 080/1.3 re-plan under the owner brief of 2026-12-01 (at 2026-12-01T02:31:05.603Z)
 - 080/2.1 re-plan under the owner brief of 2026-12-01 (at 2026-12-01T02:31:05.950Z)
 open_questions:
+- Q152 plan ready for 080-readme-truth (round 4, PM and architect fixes). Approve to start the tasks? (task 080-readme-truth, 2026-12-01)
 resolved:
 - Q142 plan ready for 076-no-openspec-cli. Approve to start the tasks? (task 076-no-openspec-cli, 2026-11-30) answer: round 2: PM PASS, architect FAIL on REQ-CHK-021 safety
 - Q143 plan ready for 076-no-openspec-cli. Approve to start the tasks? (task 076-no-openspec-cli, 2026-11-30) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS round 2, architect PASS round 3 with two wording edits applied before build, gate --strict exit 0

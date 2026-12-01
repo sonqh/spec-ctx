@@ -1530,5 +1530,13 @@
     "verdict": "rejected",
     "answer": "re-plan round 1: PM FAIL (order, stale evidence missing, line cap, homes for status/version/report), architect PASS with test changes",
     "resolved_at": "2026-12-01T02:34:20.043Z"
+  },
+  {
+    "n": 152,
+    "asked_at": "2026-12-01T02:34:59.170Z",
+    "task": "080-readme-truth",
+    "text": "plan ready for 080-readme-truth (round 4, PM and architect fixes). Approve to start the tasks?",
+    "status": "open",
+    "stage": "plan"
   }
 ]

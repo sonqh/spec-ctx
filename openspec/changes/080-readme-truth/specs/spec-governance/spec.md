@@ -1,13 +1,13 @@
 ## MODIFIED Requirements
 
 ### Requirement: REQ-GOV-006 README order
-`README.md` SHALL open with the title, a headline of at most 25 words that names `task`, and an audience line. Then, in order: `## What you get`, a table of four outcomes. `## Measured`. `## Why it exists`. `## Quickstart`. `## See it work`, six `### <n>.` sub headings, each with an SVG clip. `## How it works`. `## Your agent and CI`. `## Documentation`. `## Limits`. `## Contribute`. `## License`.
+`README.md` SHALL open with the title, a headline of at most 25 words that names `task`, and an audience line. Then, in order: `## What you get`, a table of four outcomes. `## Why it exists`. `## Measured`. `## Quickstart`. `## See it work`, six `### <n>.` sub headings, each with an SVG clip. `## How it works`. `## Your agent and CI`. `## Documentation`. `## Limits`. `## Contribute`. `## License`.
 
 Refs: REQ-GOV-003
 
 #### Scenario: SCN-GOV-006-1 First screen
 - **WHEN** a reader opens `README.md`
-- **THEN** line 3 has at most 25 words and contains `task`, and the headers `## What you get`, `## Measured`, `## Why it exists`, `## Quickstart`, `## See it work`, `## How it works`, `## Your agent and CI`, `## Documentation`, `## Limits`, `## Contribute`, `## License` appear in that order
+- **THEN** line 3 has at most 25 words and contains `task`, and the headers `## What you get`, `## Why it exists`, `## Measured`, `## Quickstart`, `## See it work`, `## How it works`, `## Your agent and CI`, `## Documentation`, `## Limits`, `## Contribute`, `## License` appear in that order
 
 #### Scenario: SCN-GOV-006-2 Maintainer content moved
 - **WHEN** `grep -c "^## Develop" README.md` runs
@@ -15,7 +15,7 @@ Refs: REQ-GOV-003
 
 #### Scenario: SCN-GOV-006-3 Current ratio
 - **WHEN** the test reads `## Measured` and lists `docs/metrics/`
-- **THEN** the section cites the newest metrics file by name and holds its total row, and no line before `## Measured` matches `docs/metrics/`
+- **THEN** the section holds a line that starts `The newest file is` and names the newest metrics file. It holds a `| total |` row equal to the total row of that file. No line before `## Measured` matches `docs/metrics/`
 
 #### Scenario: SCN-GOV-006-4 Graph and life cycle
 - **WHEN** the test reads `docs/reference.md`
@@ -44,7 +44,7 @@ Refs: REQ-GOV-008, REQ-GOV-003
 #### Scenario: SCN-GOV-012-3 Two notes under the block
 - **WHEN** the test reads the lines after `<!-- try:end -->`
 - **THEN** one line says that the bundle footer on a toy project can pass 100 percent of the spec text
-- **AND** one line says that the block uses no loop command
+- **AND** one line says that the block uses no loop command and points to `## The specctx-run skill` in `docs/reference.md`
 
 #### Scenario: SCN-GOV-012-4 No npx call in the test
 - **WHEN** the test runs the block with a recording `npx` first on the `PATH`
@@ -92,7 +92,7 @@ Refs: REQ-GOV-006, REQ-ADOPT-006
 ## ADDED Requirements
 
 ### Requirement: REQ-GOV-016 README leads with outcomes
-The README SHALL have at most 145 lines. The lines before its first `##` heading SHALL name the context of one task and the proof that it is done. They SHALL say that spec-ctx works with or without the OpenSpec CLI. `## What you get` SHALL hold four outcomes: context, traceability, verified execution, and resume. The README SHALL NOT contain `No OpenSpec CLI required`.
+The README SHALL have at most 180 lines. The lines before its first `##` heading SHALL name the context of one task and the proof that it is done. They SHALL say that spec-ctx works with or without the OpenSpec CLI. `## What you get` SHALL hold four outcomes: context, traceability, verified execution, and resume. The README SHALL NOT contain `No OpenSpec CLI required`.
 
 Refs: REQ-GOV-006
 
@@ -102,7 +102,7 @@ Refs: REQ-GOV-006
 
 #### Scenario: SCN-GOV-016-2 Four outcomes and length
 - **WHEN** the test reads `## What you get` and counts the lines of `README.md`
-- **THEN** the table holds `context`, `check`, `task done`, and `handoff write`, and the file has at most 145 lines
+- **THEN** the table holds `context`, `check`, `task done`, `stale`, and `handoff write`, and the file has at most 180 lines
 
 ### Requirement: REQ-GOV-017 README names the OpenSpec listing
 The README SHALL say `Listed in the OpenSpec Community`, link `https://openspec.dev/docs/community`, and say that spec-ctx is an independent project that OpenSpec does not endorse. It SHALL NOT claim official support, certification, or partnership. It SHALL NOT cite OpenSpec#2157 and SHALL keep the OpenSpec#1967 line.

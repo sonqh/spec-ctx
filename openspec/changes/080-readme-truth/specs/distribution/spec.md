@@ -7,4 +7,4 @@ Refs: REQ-DIST-010, REQ-DIST-011
 
 #### Scenario: SCN-DIST-012-1 Boundary in the README
 - **WHEN** a reader opens the `## GitHub Action rerun` section of `docs/reference.md`
-- **THEN** it names `pull_request_target`, `workflow_run`, `contents: read`, secrets, the approval setting for fork pull requests, and `fetch-depth: 0`
+- **THEN** it names `pull_request_target`, `workflow_run`, `contents: read`, secrets, the approval setting for fork pull requests, and `fetch-depth: 0`, and `README.md` links `docs/reference.md#github-action-rerun`

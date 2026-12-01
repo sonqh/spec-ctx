@@ -4,8 +4,8 @@ The README reads as technical documentation. It starts with stable IDs and the l
 
 ## What Changes
 
-- Rewrite `README.md` as a benefit-first introduction of at most 145 lines. It leads with four outcomes. The agent gets the context of one task. Each requirement links to its code and tests. A task closes only after its Verify command passes. A new session resumes. Stable IDs are the means.
-- Say what spec-ctx complements and what it does not replace. Say "Listed in the OpenSpec Community", never endorsement. Say that it works with or without the OpenSpec CLI.
+- Rewrite `README.md` as a benefit-first introduction of about 140 lines. It leads with four outcomes. The agent gets the context of one task. Each requirement links to its code and tests. A task closes only after its Verify command passes, and `check --strict` flags evidence that went stale. A new session resumes. Stable IDs are the means.
+- Say what spec-ctx complements. Say "Listed in the OpenSpec Community", never endorsement. Say it works with or without the OpenSpec CLI.
 - Show the numbers of `docs/metrics/` in plain words, with their limits.
 - Say what works on 0.6.0 and what needs 0.7. Say what a passing Verify proves. Name the files that `init --all` and `adopt` write, and how to undo `adopt`.
 - Move the long try-it block to `docs/getting-started.md`, and the Mermaid graph, the loop skill detail, the Action security boundary, and the journal detail to `docs/reference.md`. Keep the six clips as one story.
@@ -18,7 +18,7 @@ Layer 2 documentation that steers a user to layer 1 (ADR-014 item 080, ADR-007).
 
 Measures:
 
-- The README has at most 145 lines, down from 285.
+- The README has at most 140 lines, down from 285.
 - The lines before the first section name the context of one task and the proof that it is done.
 - Every README command runs on a temp OpenSpec 2.2.0 project, with `spec-ctx@0.6.0` and with the local build.
 - README and moved docs pass `lint tells` and `lint ste` with 0 findings. Every README test passes.
