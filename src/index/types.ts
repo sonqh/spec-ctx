@@ -16,6 +16,10 @@ export interface Entry {
   canonical: boolean;
   refs: string[];
   scenarios?: string[];
+  /** REQ-IDX-019 IDs that an `Amends:` line names. Set only when the entry has such a line. */
+  amends?: string[];
+  /** REQ-IDX-019 IDs that a `Supersedes:` line names. Set only when the entry has such a line. */
+  supersedes?: string[];
   /** REQ-IDX-009 paths that an active task line names in backticks. */
   paths?: string[];
   /** REQ-IDX-012 `design:<key>/D<n>` links of a task. The only stored link. */

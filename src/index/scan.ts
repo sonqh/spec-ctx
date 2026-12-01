@@ -18,6 +18,8 @@ const REQ_HDR = new RegExp(`^### Requirement:${S}*(?:(REQ-[A-Z]{2,6}-\\d{3})|\\[
 const SCN_HDR = new RegExp(`^#### Scenario:${S}*(?:(SCN-[A-Z]{2,6}-\\d{3}-\\d+)|\\[(SCN-[A-Z]{2,6}-\\d{3}-\\d+)\\](?=${S}|$))?${S}*(.*)$`, "s");
 const ADR_HDR = new RegExp(`^# (ADR-\\d{3})${S}+(.*)$`, "s");
 const REFS_RE = new RegExp(`^Refs:${S}*(.+)$`, "s");
+// REQ-IDX-019 the typed edge lines. Group 1 is the edge, group 2 the IDs.
+const EDGE_RE = new RegExp(`^(Amends|Supersedes):${S}*(.+)$`, "s");
 const TASK_REQ = new RegExp(`\\[(REQ-[A-Z]{2,6}-\\d{3}(?:${S}*,${S}*REQ-[A-Z]{2,6}-\\d{3})*)\\]`, "g");
 // REQ-IDX-008 the first marker and ID start the tag. Every REQ ID to the end of the line counts, with word boundaries (045/D5).
 const CODE_TAG = new RegExp(`(?://|#|/\\*|\\*)${S}*(REQ-[A-Z]{2,6}-\\d{3})\\b`);
@@ -355,8 +357,24 @@ export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], probl
     m = REFS_RE.exec(pyStrip(line));
     if (m && curEntry !== null) {
       for (const ref of pyStrip(m[1]!).split(COMMA)) {
-        if (sc.idFull.test(ref)) curEntry.refs.push(ref);
-        else problems.push([rpath, i, "bad-ref", ref]);
+        // REQ-IDX-019 a target that an edge line holds already joined refs once
+        if (sc.idFull.test(ref)) {
+          if (!(curEntry.amends?.includes(ref) || curEntry.supersedes?.includes(ref)) || !curEntry.refs.includes(ref)) curEntry.refs.push(ref);
+        } else problems.push([rpath, i, "bad-ref", ref]);
+      }
+      continue;
+    }
+    // REQ-IDX-019 `Amends:` and `Supersedes:` read like `Refs:`. The target joins refs once.
+    m = EDGE_RE.exec(pyStrip(line));
+    if (m && curEntry !== null) {
+      const key = m[1] === "Amends" ? "amends" : "supersedes";
+      for (const ref of pyStrip(m[2]!).split(COMMA)) {
+        if (!sc.idFull.test(ref)) {
+          problems.push([rpath, i, "bad-ref", ref]);
+          continue;
+        }
+        (curEntry[key] ??= []).push(ref);
+        if (!curEntry.refs.includes(ref)) curEntry.refs.push(ref);
       }
       continue;
     }
