@@ -1591,7 +1591,10 @@
     "asked_at": "2026-12-01T14:58:29.771Z",
     "task": "082-openspec-gate-opt-in",
     "text": "plan ready for 082-openspec-gate-opt-in. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Approved by the lead under the owner's delegation: PM and architect approved with changes, applied. Owner asked for this change on 2026-12-01.",
+    "resolved_at": "2026-12-01T15:03:22.011Z"
   }
 ]
