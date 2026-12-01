@@ -1536,7 +1536,10 @@
     "asked_at": "2026-12-01T01:32:52.066Z",
     "task": "079-amendment-edges",
     "text": "plan ready for 079-amendment-edges. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "rejected",
+    "answer": "round 1: PM FAIL (latest-amendment rule picks stale text in a mixed chain), architect FAIL (target set, sort key, edge reasons, bundle --block)",
+    "resolved_at": "2026-12-01T01:34:28.542Z"
   }
 ]
