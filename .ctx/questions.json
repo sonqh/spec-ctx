@@ -1580,7 +1580,10 @@
     "asked_at": "2026-12-01T07:27:18.915Z",
     "task": "081-scenario-match-by-name",
     "text": "archive 081-scenario-match-by-name?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "PM and architect approved at the archive stop. Review fixes applied in 8190513 and 7a8c590.",
+    "resolved_at": "2026-12-01T07:29:21.008Z"
   }
 ]

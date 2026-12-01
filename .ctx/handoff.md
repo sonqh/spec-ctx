@@ -1,15 +1,14 @@
 # Handoff
-change: 081-scenario-match-by-name
+change: none
 current: none
-base: 2026-12-01T07:24:16.564Z
-as_of: 2026-12-01T07:26:53.218Z
+base: 2026-12-01T07:26:53.218Z
+as_of: none
 done:
-- 081/4.1
 reopened:
+- 081/1.1 archive review fixes from PM and architect (at 2026-12-01T07:29:06.446Z)
+- 081/3.1 archive review fixes from PM and architect (at 2026-12-01T07:29:12.596Z)
 open_questions:
-- Q156 archive 081-scenario-match-by-name? (task 081-scenario-match-by-name, 2026-12-01)
 resolved:
-- Q146 plan ready for 077-task-commit-new-files. Approve to start the tasks? (task 077-task-commit-new-files, 2026-11-30) answer: approved by the lead under the owner's delegation: PM PASS with cuts, architect PASS with changes, changes applied before build
 - Q147 archive 077-task-commit-new-files? (task 077-task-commit-new-files, 2026-11-30) answer: architect FAIL: the printed fix (run task done again) hits 'task is done'; PM PASS
 - Q148 archive 077-task-commit-new-files? (task 077-task-commit-new-files, 2026-11-30) answer: approved by the lead under the owner's delegation: PM PASS, architect PASS round 2, ci:local 16/16
 - Q149 plan ready for 080-readme-truth. Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: round 1: PM FAIL (try-it still demos the loop; REQ-GOV-018 goes false at release; no Limits section; Quickstart links lost), architect PASS with changes
@@ -19,6 +18,7 @@ resolved:
 - Q153 archive 080-readme-truth? (task 080-readme-truth, 2026-12-01) answer: PM FAIL (proof wording), architect PASS with text fixes; apply before archive
 - Q154 archive 080-readme-truth? (task 080-readme-truth, 2026-12-01) answer: approved by the lead under the owner's delegation: PM and architect findings applied, verified by the lead line by line; ci:local 16/16
 - Q155 plan ready for 081-scenario-match-by-name. Approve to start the tasks? (task 081-scenario-match-by-name, 2026-12-01) answer: Owner approved the build on 2026-12-01. PM and architect approved with changes, applied at 273d6e6.
-- and 145 more in .ctx/questions.json
+- Q156 archive 081-scenario-match-by-name? (task 081-scenario-match-by-name, 2026-12-01) answer: PM and architect approved at the archive stop. Review fixes applied in 8190513 and 7a8c590.
+- and 146 more in .ctx/questions.json
 next: no open task
-evidence: 4 task(s), 4 command, 0 manual
+evidence: 0 task(s), 0 command, 0 manual

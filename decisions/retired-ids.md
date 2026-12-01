@@ -28,3 +28,5 @@ IDs that were removed. Never reuse them.
 | SCN-CHK-021-3 | 2026-12-01 | retired by 081-scenario-match-by-name |
 | SCN-CHK-021-4 | 2026-12-01 | retired by 081-scenario-match-by-name |
 | SCN-CHK-021-5 | 2026-12-01 | retired by 081-scenario-match-by-name |
+| REQ-CHK-020 | 2026-12-01 | Removed by 081: upstream matches scenarios by full title (ADR-014 C5) |
+| REQ-CHK-021 | 2026-12-01 | Removed by 081: upstream refuses an omitted scenario (ADR-014 C5) |
