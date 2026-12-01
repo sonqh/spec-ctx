@@ -8,7 +8,7 @@
 
 ## 2. Run checks of C1, C5, and C7
 
-- [ ] 2.1 Add `scripts/upstream-check.mjs` and `tests/gov/upstream-check.test.ts`. The script copies fixture repos of `tests/fixtures/` into temp dirs. It runs `adopt` and `archive` of `dist/cli.js` and validates each tree with `--strict`. It runs `new change` in its own repo and checks it with `status --change` only. It fills the four `init` templates into a change folder with one spec delta and validates that folder. It exits 1 and names the file on a rejection. The test uses a fake command and clears `SPECCTX_RERUN`. [REQ-GOV-023] Verify: `bun run typecheck && bun test tests/gov/upstream-check.test.ts`
+- [x] 2.1 Add `scripts/upstream-check.mjs` and `tests/gov/upstream-check.test.ts`. The script copies fixture repos of `tests/fixtures/` into temp dirs. It runs `adopt` and `archive` of `dist/cli.js` and validates each tree with `--strict`. It runs `new change` in its own repo and checks it with `status --change` only. It fills the four `init` templates into a change folder with one spec delta and validates that folder. It exits 1 and names the file on a rejection. The test uses a fake command and clears `SPECCTX_RERUN`. [REQ-GOV-023] Verify: `bun run typecheck && bun test tests/gov/upstream-check.test.ts`
 - [ ] 2.2 Add `scripts/upstream-keys.json` and `tests/gov/upstream-keys.test.ts`. The JSON lists the keys of each file per design D6, with the source file and tag. The test runs `init --all` and `new change` in a temp dir and checks each written key against the list of its file. It checks that `operations.<id>` holds only `guidance`. [REQ-GOV-024] Verify: `bun run typecheck && bun test tests/gov/upstream-keys.test.ts`
 
 ## 3. The weekly workflow
