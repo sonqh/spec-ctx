@@ -85,7 +85,6 @@ describe("deferred notice", () => {
     p.write(TASKS, task(" "));
     // check alone shows the line for this project, so the gate output proves that the gate leaves it out
     expect((await strict()).out).toMatch(LINE);
-    process.env.SPECCTX_OPENSPEC = "/bin/false";
     try {
       const g = await p.run("gate", "--strict");
       expect(g.code).toBe(1);

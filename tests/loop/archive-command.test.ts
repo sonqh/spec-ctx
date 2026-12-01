@@ -1,10 +1,9 @@
 // Covers: REQ-LOOP-022, REQ-CLI-007, REQ-CLI-010, SCN-LOOP-022-1, SCN-CLI-007-6
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { OPENSPEC_STUB, Project } from "../helpers.ts";
+import { Project } from "../helpers.ts";
 
 let p: Project | undefined;
 beforeEach(() => {
-  process.env.SPECCTX_OPENSPEC = OPENSPEC_STUB;
   delete process.env.SPECCTX_RERUN;
 });
 afterEach(() => {
@@ -27,7 +26,7 @@ describe("the archive command of next", () => {
     const j = JSON.parse(n.out) as { action: string; command: string; human: boolean };
     expect(j).toMatchObject({ action: "archive", command: "node dist/cli.js archive 001-x -y", human: false });
     expect(last((await p.run("status")).out)).toBe("next: node dist/cli.js archive 001-x -y");
-    expect(n.out).not.toContain(OPENSPEC_STUB);
+    expect(n.out).not.toContain("SPECCTX_OPENSPEC");
   });
 
   test("the command does not name the OpenSpec command or SPECCTX_OPENSPEC", async () => {

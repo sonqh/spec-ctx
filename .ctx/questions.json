@@ -1588,6 +1588,28 @@
   },
   {
     "n": 157,
+    "asked_at": "2026-12-01T14:58:29.771Z",
+    "task": "082-openspec-gate-opt-in",
+    "text": "plan ready for 082-openspec-gate-opt-in. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Approved by the lead under the owner's delegation: PM and architect approved with changes, applied. Owner asked for this change on 2026-12-01.",
+    "resolved_at": "2026-12-01T15:03:22.011Z"
+  },
+  {
+    "n": 158,
+    "asked_at": "2026-12-01T15:21:34.468Z",
+    "task": "082-openspec-gate-opt-in",
+    "text": "archive 082-openspec-gate-opt-in?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Approved by the lead under the owner's delegation: PM approve, architect approve with changes, changes applied.",
+    "resolved_at": "2026-12-01T15:29:50.789Z"
+  },
+  {
+    "n": 159,
     "asked_at": "2026-11-30T17:05:07.143Z",
     "task": "078-id-families",
     "text": "plan ready for 078-id-families. Approve to start the tasks?",
@@ -1598,7 +1620,7 @@
     "resolved_at": "2026-11-30T17:06:51.019Z"
   },
   {
-    "n": 158,
+    "n": 160,
     "asked_at": "2026-11-30T17:16:34.733Z",
     "task": "078-id-families",
     "text": "archive 078-id-families?",
@@ -1609,7 +1631,7 @@
     "resolved_at": "2026-11-30T17:18:12.685Z"
   },
   {
-    "n": 159,
+    "n": 161,
     "asked_at": "2026-11-30T17:23:29.160Z",
     "task": "078-id-families",
     "text": "archive 078-id-families?",
@@ -1620,7 +1642,7 @@
     "resolved_at": "2026-11-30T17:24:07.616Z"
   },
   {
-    "n": 160,
+    "n": 162,
     "asked_at": "2026-12-01T01:32:52.066Z",
     "task": "079-amendment-edges",
     "text": "plan ready for 079-amendment-edges. Approve to start the tasks?",
@@ -1631,7 +1653,7 @@
     "resolved_at": "2026-12-01T01:34:28.542Z"
   },
   {
-    "n": 161,
+    "n": 163,
     "asked_at": "2026-12-01T01:35:21.682Z",
     "task": "079-amendment-edges",
     "text": "plan ready for 079-amendment-edges. Approve to start the tasks?",
@@ -1642,7 +1664,7 @@
     "resolved_at": "2026-12-01T01:36:18.630Z"
   },
   {
-    "n": 162,
+    "n": 164,
     "asked_at": "2026-12-01T01:48:25.526Z",
     "task": "079-amendment-edges",
     "text": "079 paused on 2026-12-01 by the owner for a direction review (ADR-014). Resume or drop after the owner decides.",

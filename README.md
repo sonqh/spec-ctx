@@ -83,7 +83,7 @@ The newest file is `docs/metrics/2026-12-01.md`.
 
 | change | Context ratio | Passing checks | Stale evidence reopens | Median task seconds | Open findings |
 | --- | --- | --- | --- | --- | --- |
-| total | 0.0114 (n=221) | 0.96 (386/402) | 110 (of 239 reopens) | 47 (n=221) | 0 (0 baselined + 0 new) |
+| total | 0.0115 (n=224) | 0.96 (385/401) | 112 (of 238 reopens) | 48 (n=224) | 0 (0 baselined + 0 new) |
 
 [OpenSpec dogfood report](https://github.com/sonqh/spec-ctx/blob/main/docs/dogfood/openspec-companion.md)
 
@@ -91,7 +91,7 @@ The newest file is `docs/metrics/2026-12-01.md`.
 
 Install the `specctx-run` skill with `npx -y spec-ctx init --skills`. An agent using the skill can pick the next task, load its context, and run its `Verify:` command before marking it done. `task done` records evidence. A passing Verify shows that the configured check passed. It does not prove the implementation is correct. `handoff write` saves progress for the next session.
 
-`check` reports broken links. `check --strict` can flag stale evidence. The GitHub Action runs `specctx gate`. For `rerun: true`, see the [security boundary](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#github-action-rerun).
+`check` reports broken links. `check --strict` can flag stale evidence. The GitHub Action runs `specctx gate`. Set `[gate] openspec` to also run the validate of the OpenSpec CLI after the native one. For `rerun: true`, see the [security boundary](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#github-action-rerun).
 
 [Agent skill](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#the-specctx-run-skill) · [Full loop transcript](https://github.com/sonqh/spec-ctx/blob/main/docs/demo/loop.txt)
 
@@ -104,10 +104,10 @@ Install the `specctx-run` skill with `npx -y spec-ctx init --skills`. An agent u
 
 ## Limits
 
-- npm currently installs 0.6.0. For `gate`, that version starts the OpenSpec CLI through `npx`. The `new change` and `archive` commands are part of the unreleased 0.7.
+- Upgrading from 0.6.0: a `[gate] openspec` key now runs the OpenSpec validate after the native one. [From 0.6.0](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#from-060)
 - OpenSpec matches a scenario by its full title. To rename a scenario, remove it and add it again with a new ID. [Details](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#a-retitle-under-a-stable-id)
 - The local run journal lives in `.ctx/local/`. Set `SPECCTX_JOURNAL=0` to turn it off.
-- Archived: 001 to 025, 027 to 034, 036 to 078, 080, and 081.
+- Archived: 001 to 025, 027 to 034, 036 to 078, and 080 to 082.
 - The ID scheme has a proposal in [OpenSpec#1967](https://github.com/Fission-AI/OpenSpec/issues/1967#issuecomment-6414314730).
 
 ## License

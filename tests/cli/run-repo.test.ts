@@ -4,7 +4,6 @@ import { loadConfig } from "../../src/config.ts";
 import { OPENSPEC_STUB, Project, REPO } from "../helpers.ts";
 
 beforeEach(() => {
-  process.env.SPECCTX_OPENSPEC = OPENSPEC_STUB;
   delete process.env.SPECCTX_RERUN;
 });
 afterEach(() => {

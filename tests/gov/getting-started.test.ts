@@ -1,4 +1,4 @@
-// Covers: REQ-ADOPT-009
+// Covers: REQ-ADOPT-009, REQ-DIST-022, REQ-DIST-024, REQ-GOV-020
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -22,5 +22,15 @@ describe("getting started guide", () => {
     expect(guide).not.toContain(".tgz");
     expect(guide).not.toContain("task backfill");
     expect(readme).toContain("](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md)");
+  });
+
+  test("REQ-GOV-020 REQ-DIST-022 REQ-DIST-024 the guide says it works with or without the CLI and explains the 0.6.0 key", () => {
+    expect(guide).toContain("with or without the OpenSpec CLI");
+    const from = guide.slice(guide.indexOf("## From 0.6.0"));
+    expect(from).toContain("`[gate] openspec`");
+    expect(from).toContain('`""`');
+    expect(from).toContain("after the native validate");
+    expect(from).toContain("A baselined fault fails the `upstream` step");
+    expect(from).toContain("reference.md#config-reference");
   });
 });

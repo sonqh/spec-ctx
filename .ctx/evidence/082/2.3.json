@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-01T15:25:52.036Z",
+  "diff": [
+    "src/cli/help.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out"
+  ],
+  "files": {
+    "src/cli/help.ts": "a71f97a263ae193ad022723063be382190c702fe74a175dcb5386fe69454033f",
+    "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
+    "tests/fixtures/help-golden/help.out": "cbb2029481392d2b4e13813eda5adbd87151332b3ff5c80f40db9b56bd399f64",
+    "tests/fixtures/help-golden/pages.out": "1206222b33e52fa3db85ce5ae10c3112ce91ff7212784560d3c77206498a2f6b",
+    "tests/gate/no-process.test.ts": "918ec1a836dc844d83fa86030bcb9576424dcc4081dd4aff77f8fe38a01804ac"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T15:14:22.311Z",
+      "reason": "add a test that asserts the help sentence"
+    },
+    {
+      "at": "2026-12-01T15:25:48.372Z",
+      "reason": "review changes: no JSON report is a failure"
+    }
+  ],
+  "reqs": [
+    "REQ-DIST-022"
+  ],
+  "task": "082/2.3",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && SPECCTX_HELP_RECORD=1 bun test tests/cli/help.test.ts && bun test tests/cli/help.test.ts tests/gate/no-process.test.ts && git diff --quiet -- tests/fixtures/parity-golden && git diff --stat -- tests/fixtures/help-golden",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 11 pass\n 0 fail\n 141 expect() calls\nRan 11 tests across 1 file. [61.00ms]\n\n 13 pass\n 0 fail\n 143 expect() calls\nRan 13 tests across 2 files. [68.00ms]",
+    "stdout_sha256": "aa79b8358201de7d0fa89938d7a9f45aac62b23582a5239349cdd65203b2ea88"
+  }
+}

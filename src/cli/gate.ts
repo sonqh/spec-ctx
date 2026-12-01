@@ -1,4 +1,4 @@
-// REQ-LOOP-011 REQ-STAT-005 REQ-CLI-009 REQ-CLI-004 specctx gate: check, the baseline against the merge base, both linters, openspec validate, spec length. Stops at the first failure.
+// REQ-LOOP-011 REQ-STAT-005 REQ-CLI-009 REQ-CLI-004 specctx gate: check, the baseline against the merge base, both linters, the opt in upstream validate, spec length. Stops at the first failure.
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import type { Io } from "../main.ts";
@@ -17,6 +17,8 @@ export interface GateOpts {
   base: string;
   /** REQ-ADOPT-008 the commit subject to test for `baseline:`. Absent, the step reads git (020/D4). */
   baselineSubject?: string;
+  /** REQ-DIST-022 the opt in upstream validate, or null when it is off. */
+  upstream?: import("./upstream.ts").Upstream | null;
   check: () => Promise<{ code: number; out: string }>;
 }
 
@@ -27,7 +29,8 @@ export const GATE_LOG = ".ctx/gate-log.jsonl";
 export const LINT_DETAIL_CAP = 50;
 
 export const GATE_STEPS = ["check", "baseline", "lint tells", "lint ste", "validate", "spec-length"] as const;
-type Step = (typeof GATE_STEPS)[number];
+/** REQ-DIST-022 `upstream` joins the log only when it runs, so GATE_STEPS keeps its six names. */
+type Step = (typeof GATE_STEPS)[number] | "upstream";
 
 /** REQ-STAT-005 one JSON line per gate run, after the last step or at the first failure. */
 export function appendGateLog(root: string, line: { at: string; ok: boolean; failed_step: string | null; duration_s: number; steps: string[]; strict: boolean }): void {
@@ -83,7 +86,7 @@ async function gateSteps(root: string, o: GateOpts, io: Io, ran: Step[]): Promis
   io.out(`linters: ok (${files} file(s)${baselined ? `, ${baselined} baselined` : ""})\n`);
 
   ran.push("validate");
-  // gate 4: REQ-CLI-004 the native validator. No OpenSpec process starts, and [gate] openspec is not read here (073/D7).
+  // gate 4: REQ-CLI-004 the native validator. It starts no OpenSpec process. The opt in upstream step follows it (082/D2).
   // In strict mode the check step ran it already and failed on any finding, so this step runs no second pass.
   if (!o.strict) {
     const bad = await validateErrors(root);
@@ -93,6 +96,15 @@ async function gateSteps(root: string, o: GateOpts, io: Io, ran: Step[]): Promis
     }
   }
   io.out(`validate: ok${o.strict ? " (strict)" : ""}\n`);
+
+  // gate 4b: REQ-DIST-022 REQ-DIST-023 the opt in upstream validate. It runs only when every native step before it passed (082/D2).
+  if (o.upstream) {
+    ran.push("upstream");
+    const { upstreamStep } = await import("./upstream.ts");
+    const u = upstreamStep(root, o.upstream, o.strict);
+    io.out(u.text);
+    if (!u.ok) return "upstream";
+  }
 
   ran.push("spec-length");
   // gate 5: the length of every requirement in the deltas of active changes
