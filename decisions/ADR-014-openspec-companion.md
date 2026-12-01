@@ -38,7 +38,9 @@ We choose option D.
 3. The native validate, archive, and `new change` of 0.7 stay. spec-ctx claims parity with the pinned upstream version only. It never accepts grammar that the latest upstream release rejects. A new upstream rule that rejects more gets a port within one change cycle. Other upstream changes wait.
 4. spec-ctx adds no grammar to a path that upstream validates. Extensions live in `spec-ctx.toml`, in a `**Key**:` metadata form that upstream skips, or outside `openspec/changes/*/specs/`. Each extension is opt in.
 5. "No OpenSpec CLI required" leaves the headline. The README says that spec-ctx works with or without the OpenSpec CLI.
-6. Never call the listing "official support" or "endorsement".
+6. The product matches the description on the OpenSpec community page: a CLI that assigns stable IDs and gives agents the relevant specs for each task. Retrieval comes first in the README and in the order of work.
+7. The loop is a skill. `specctx-run` drives `next`, `task start`, and `task done`, and an agent triggers it. The README shows the skill after retrieval, as an option. The loop commands stay in the CLI, because the skill calls them.
+8. Never call the listing "official support" or "endorsement".
 
 ## Changes to ADR-011
 
@@ -80,7 +82,7 @@ The test:
 
 Each item names one OpenSpec change. None exists yet.
 
-1. `080-readme-truth`: correct the Status section, add the 0.6.0 note, document how to undo `adopt`, and use the new line. This blocks 0.7.0.
+1. `080-readme-truth`: write the README again with the `ste-humanize` skill. Retrieval leads, and the loop skill follows as an option. Correct the Status section, add the 0.6.0 note, and document how to undo `adopt`. This blocks 0.7.0.
 2. `081-scenario-match-by-name`: match a MODIFIED scenario by its whole title again, remove REQ-CHK-020 and REQ-CHK-021, and keep the check for a retired ID in an active change. This blocks 0.7.0.
 3. Release 0.7.0 when the owner asks, with a `release:` commit.
 4. `082-upstream-compat-contract`: C1 to C7 as requirements, the weekly workflow, and a docs page for a repo that uses both CLIs.
