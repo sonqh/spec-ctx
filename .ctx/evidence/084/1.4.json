@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-01T16:32:13.866Z",
+  "bundle_chars": 7963,
+  "diff": [
+    "scripts/record-planning-goldens.mjs",
+    "tests/gov/compare-planning.test.ts"
+  ],
+  "files": {
+    "scripts/record-planning-goldens.mjs": "f5b1b74385561c49d850a0d28f704479dc363381eaba9b710b469f4facbe1d54",
+    "tests/gov/compare-planning.test.ts": "11b4fd3b297057129029e48e37a6484bca5c764a29f16c82690b4cb846270c50"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-022"
+  ],
+  "started_at": "2026-12-01T16:31:42.116Z",
+  "task": "084/1.4",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/gov/compare-planning.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 2 pass\n 0 fail\n 8 expect() calls\nRan 2 tests across 1 file. [686.00ms]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}
