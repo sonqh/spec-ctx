@@ -1547,7 +1547,10 @@
     "asked_at": "2026-12-01T02:45:19.147Z",
     "task": "080-readme-truth",
     "text": "archive 080-readme-truth?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "rejected",
+    "answer": "PM FAIL (proof wording), architect PASS with text fixes; apply before archive",
+    "resolved_at": "2026-12-01T02:47:58.806Z"
   }
 ]
