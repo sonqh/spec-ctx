@@ -1547,7 +1547,10 @@
     "asked_at": "2026-12-01T01:35:21.682Z",
     "task": "079-amendment-edges",
     "text": "plan ready for 079-amendment-edges. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "approved by the lead under the owner's delegation: PM PASS round 2, architect PASS round 2; three text fixes applied before build",
+    "resolved_at": "2026-12-01T01:36:18.630Z"
   }
 ]
