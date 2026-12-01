@@ -202,6 +202,8 @@ $ specctx check --strict
 
 The task, the code tag, and the test tag still point at `REQ-GRT-001`. spec-ctx does not care about the title.
 
+A scenario is different. A MODIFIED block keeps every scenario title, because OpenSpec matches a scenario by its full title. A new title reads as a lost scenario, and `check` and `archive` refuse it. To retitle a scenario, write a REMOVED block and an ADDED block with a new ID.
+
 The archive does. It matches a MODIFIED delta to the main spec by header text. A second change that retitles `REQ-GRT-001` in a MODIFIED block needs a RENAMED block, or `specctx archive` refuses the delta. `specctx check` prints the block to paste, through the rule `retitle-needs-renamed`:
 
 ```markdown
