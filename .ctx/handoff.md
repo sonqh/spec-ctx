@@ -6,6 +6,7 @@ as_of: none
 done:
 reopened:
 open_questions:
+- Q150 plan ready for 080-readme-truth. Approve to start the tasks? (task 080-readme-truth, 2026-12-01)
 resolved:
 - Q140 archive 075-native-planning? (task 075-native-planning, 2026-11-30) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS, review fixes applied and checked, ci:local 14/14
 - Q141 plan ready for 076-no-openspec-cli. Approve to start the tasks? (task 076-no-openspec-cli, 2026-11-30) answer: round 1: architect FAIL (SCH-005/006 deltas, whole-ID match, shim isolation, recorder exemption, split 2.1), PM PASS with cuts

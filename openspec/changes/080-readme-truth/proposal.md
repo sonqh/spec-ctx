@@ -5,10 +5,10 @@ The README says things that are no longer true. The Status section says the sche
 ## What Changes
 
 - Rewrite `README.md` with the `ste-humanize` skill. Retrieval leads: IDs through `adopt`, then `context`, `query`, `related`, and `bundle`. The loop skill `specctx-run` follows as an option.
-- Say that spec-ctx works with or without the OpenSpec CLI. Say it is an independent project that OpenSpec lists under Community projects and does not endorse. Link the community page.
-- Add one line: until 0.7.0 ships, `npx -y spec-ctx` installs 0.6.0. That version needs the OpenSpec CLI for `gate` and has no `new change` or `archive`. The retrieval path works on both.
-- Add how to undo `adopt`.
-- MODIFIED: REQ-GOV-006, REQ-GOV-012, REQ-GOV-014 (section order). ADDED: three README requirements.
+- Add `## Limits`. Say that spec-ctx works with or without the OpenSpec CLI. Say it is an independent project that OpenSpec lists under Community projects and does not endorse. Link the community page.
+- Add one line in the README, with no requirement: until 0.7.0 ships, `npx -y spec-ctx` installs 0.6.0. That version needs the OpenSpec CLI for `gate` and has no `new change` or `archive`. The retrieval path works on both. The release removes the line.
+- Add how to undo `adopt` to the own-repo section. The try-it block shows retrieval only.
+- MODIFIED: REQ-GOV-006 (order, `## Limits`), REQ-GOV-012 (retrieval only), REQ-GOV-014 (order, undo of `adopt`). ADDED: REQ-GOV-016 and REQ-GOV-017.
 - Change the README tests that pin the old order. No code in `src/` changes. No golden changes: the lint goldens read a frozen corpus copy.
 
 ## Layer and benefit
