@@ -1503,7 +1503,10 @@
     "asked_at": "2026-12-01T02:19:28.618Z",
     "task": "080-readme-truth",
     "text": "plan ready for 080-readme-truth. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "rejected",
+    "answer": "round 1: PM FAIL (try-it still demos the loop; REQ-GOV-018 goes false at release; no Limits section; Quickstart links lost), architect PASS with changes",
+    "resolved_at": "2026-12-01T02:21:17.501Z"
   }
 ]
