@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-01T16:43:24.004Z",
+  "bundle_chars": 7969,
+  "diff": [
+    "CHANGELOG.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "238dca4b9f400be2f44eb1821e3f064886b1c37489c2a8a21a0611b92977d1a7"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-025"
+  ],
+  "started_at": "2026-12-01T16:39:31.928Z",
+  "task": "084/5.2",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun run ci:local",
+    "exit": 0,
+    "stderr_tail": "$ bash scripts/ci-local.sh",
+    "stdout_sha256": "4bcb906326ce94eeb1c4440a26faa7e8c5ae00080bd6933b77f1956f9466faa8"
+  }
+}
