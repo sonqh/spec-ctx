@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: REQ-TASK-013 Commit per task
-When `[loop] commit` is `"task"`, a passing `task done`, a `--manual` close, and a repair run SHALL commit the paths of the task with `git commit --only`. The paths are the evidence files and diff, the paths deleted since `task start`, the evidence files, and `tasks.md`. A `git rm` path counts. The subject SHALL be `<task id>: <task text>`, 72 characters at most. A failed commit SHALL print the git error on stderr, keep the task done, and exit 0.
+When `[loop] commit` is `"task"`, a passing `task done`, a `--manual` close, and a repair run SHALL commit the paths of the task with `git commit --only`. The paths are the files and diff of the evidence, the paths deleted since `task start`, the evidence file, and `tasks.md`. A `git rm` path counts. The subject SHALL be `<task id>: <task text>`, 72 characters at most. A failed commit SHALL print the git error on stderr, keep the task done, and exit 0.
 
 Refs: ADR-012, REQ-TASK-003, REQ-TASK-009
 

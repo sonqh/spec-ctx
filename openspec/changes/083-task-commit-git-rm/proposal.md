@@ -9,11 +9,12 @@ The cause is in `commitPaths` of `src/git/commit.ts`. It keeps only the paths th
 - A path counts as tracked when the index lists it or `HEAD` holds it. Then `git commit --only` records the deletion.
 - A repo with no `HEAD` yet keeps its rule: only the index counts.
 - The guard for "nothing changed" and the untracked-left warning of REQ-TASK-016 stay as they are.
-- Other staged work stays staged and out of the commit.
+- Staged additions and changes of other paths stay staged and out of the commit.
+- A deletion joins the commit the same way for `rm` and `git rm`, even for an unrelated tracked file (design D6).
 
 ## Layer and benefit
 
-Layer 2, a bug fix (ADR-007 item 3). The skills close a task and trust that its commit holds the work. The measure is a check on the next change: 084 needs 0 hand commits after a `git rm` task.
+Layer 2, a bug fix (ADR-007 item 3). The skills close a task and trust that its commit holds the work. The measure is a check on the next change with a `git rm` task: it needs 0 hand commits. A test pins it.
 
 ## Out of scope
 
