@@ -12,13 +12,14 @@ const BEGIN = "<!-- try:begin -->";
 const END = "<!-- try:end -->";
 const NPX = "npx -y spec-ctx";
 
-// The `context` commands of the block, and the text that the output of each must hold. A new `context` line in the README is one entry here.
+// The `context` commands of the block, and the text that the output of each must hold. A new `context` line in the block is one entry here.
 const CONTEXT_CHECKS = [
   { command: "context add-mfa/1.1", has: ["REQ-UA-002", "SCN-UA-002-1", "src/login.ts"] },
   { command: "context src/login.ts", has: ["REQ-UA-002"] },
 ];
 
-const readme = readFileSync(join(REPO, "README.md"), "utf8");
+// REQ-GOV-012 the block lives in the guide, and the README links it (tests/gov/readme-truth.test.ts checks the link).
+const readme = readFileSync(join(REPO, "docs/getting-started.md"), "utf8");
 
 /** The text between the two markers, without the fence lines. */
 function markedBlock(text: string): string {
@@ -111,23 +112,19 @@ describe("README try-it block", () => {
     }
   }, TEST_MS);
 
-  test("SCN-GOV-012-2 the heading follows What OpenSpec is, and the markers appear once each", () => {
-    const heads = readme.split("\n").filter((l) => l.startsWith("## "));
-    const i = heads.indexOf("## What OpenSpec is");
-    expect(i).toBeGreaterThan(-1);
-    expect(heads[i + 1]).toBe("## Try it in two minutes");
+  test("SCN-GOV-012-2 the guide holds the heading and the markers once each", () => {
+    expect(readme.split("\n")).toContain("## Try it on a toy project");
     expect(readme.split(BEGIN)).toHaveLength(2);
     expect(readme.split(END)).toHaveLength(2);
     expect(readme.indexOf(BEGIN)).toBeLessThan(readme.indexOf(END));
     // the marked block sits inside that section
-    const sec = readme.indexOf("## Try it in two minutes");
-    expect(readme.indexOf(BEGIN)).toBeGreaterThan(sec);
+    expect(readme.indexOf(BEGIN)).toBeGreaterThan(readme.indexOf("## Try it on a toy project"));
   }, TEST_MS);
 
   test("SCN-GOV-012-3 two notes follow the block: the footer share and the loop pointer", () => {
     const after = sectionAfterEnd(readme);
     expect(after.some((l) => l.includes("100 percent"))).toBe(true);
-    expect(after.some((l) => l.includes("no loop command") && l.includes("## The optional loop skill"))).toBe(true);
+    expect(after.some((l) => l.includes("no loop command") && l.includes("## The specctx-run skill") && l.includes("docs/reference.md"))).toBe(true);
   }, TEST_MS);
 
   test("SCN-GOV-012-4 the block makes no npx call in the test", () => {

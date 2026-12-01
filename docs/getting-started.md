@@ -16,6 +16,66 @@ npx -y spec-ctx@latest init --all
 
 The rest of this guide writes `npx -y spec-ctx@latest` as `specctx`. `npm install -g spec-ctx` puts `specctx` on your path.
 
+## Try it on a toy project
+
+Paste this block in a shell. It builds a toy OpenSpec project, gives each requirement an ID, and asks for the context of one task. It needs Node 22, `git`, and `npx`. It runs on any spec-ctx version, including the 0.6.0 that `npx` installs today.
+
+<!-- try:begin -->
+```bash
+set -e
+mkdir -p spec-ctx-try && cd spec-ctx-try && git init -q
+mkdir -p openspec/specs/user-auth openspec/changes/add-mfa/specs/user-auth src tests
+cat > openspec/specs/user-auth/spec.md <<'MD'
+# user-auth
+
+## Requirements
+
+### Requirement: Login with a password
+The system SHALL let a user log in with a username and a password.
+
+#### Scenario: Correct password
+- **WHEN** a user enters a correct password
+- **THEN** the user is logged in
+MD
+cat > openspec/changes/add-mfa/proposal.md <<'MD'
+## Why
+Passwords alone are weak.
+
+## What Changes
+- Ask for a TOTP code after the password.
+MD
+cat > openspec/changes/add-mfa/specs/user-auth/spec.md <<'MD'
+## ADDED Requirements
+
+### Requirement: TOTP second factor
+The system SHALL ask for a TOTP code after a correct password.
+
+#### Scenario: Correct code
+- **WHEN** a user enters a correct TOTP code
+- **THEN** the user is logged in
+MD
+cat > openspec/changes/add-mfa/tasks.md <<'MD'
+## 1. Login
+
+- [ ] 1.1 Add the TOTP prompt to the login form
+MD
+printf '## Context\nThe login form has one step.\n' > openspec/changes/add-mfa/design.md
+printf '// REQ-UA-002\nexport const prompt = "password";\n' > src/login.ts
+printf '// Covers: REQ-UA-002\n' > tests/login.test.ts
+npx -y spec-ctx init --all
+npx -y spec-ctx adopt
+sed -i.bak 's/^- \[ \] 1.1 Add the TOTP prompt to the login form$/- [ ] 1.1 Add the TOTP prompt to the login form [REQ-UA-002] Verify: `grep -q totp src\/login.ts`/' openspec/changes/add-mfa/tasks.md && rm openspec/changes/add-mfa/tasks.md.bak
+npx -y spec-ctx query totp
+npx -y spec-ctx bundle REQ-UA-002
+npx -y spec-ctx context add-mfa/1.1
+npx -y spec-ctx context src/login.ts
+```
+<!-- try:end -->
+
+On a toy project the bundle footer can show more than 100 percent of the spec text, because the tree is tiny. On a real repo the share is small.
+
+The block uses no loop command. `## The specctx-run skill` in [the reference](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md) shows the loop.
+
 ## Fresh path
 
 Start in a Node project that has a `src/` and a `test/` folder and runs `node --test`.
