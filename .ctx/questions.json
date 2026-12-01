@@ -1624,7 +1624,10 @@
     "asked_at": "2026-12-01T16:02:38.879Z",
     "task": "083-task-commit-git-rm",
     "text": "archive 083-task-commit-git-rm?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Approved by the lead under the owner's delegation: PM approve, architect approve, no blocker.",
+    "resolved_at": "2026-12-01T16:03:32.570Z"
   }
 ]

@@ -1,15 +1,12 @@
 # Handoff
-change: 083-task-commit-git-rm
+change: none
 current: none
-base: 2026-12-01T15:59:51.905Z
-as_of: 2026-12-01T16:02:17.598Z
+base: 2026-12-01T16:02:17.598Z
+as_of: none
 done:
-- 083/3.1
 reopened:
 open_questions:
-- Q160 archive 083-task-commit-git-rm? (task 083-task-commit-git-rm, 2026-12-01)
 resolved:
-- Q150 plan ready for 080-readme-truth. Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: approved by the lead under the owner's delegation: PM PASS round 2, architect PASS round 2; three small text fixes applied before build
 - Q151 plan ready for 080-readme-truth (re-plan under the owner brief of 2026-12-01). Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: re-plan round 1: PM FAIL (order, stale evidence missing, line cap, homes for status/version/report), architect PASS with test changes
 - Q152 plan ready for 080-readme-truth (round 4, PM and architect fixes). Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: approved by the lead under the owner's delegation: PM PASS, architect PASS (re-plan round 2); two wording fixes applied by the lead
 - Q153 archive 080-readme-truth? (task 080-readme-truth, 2026-12-01) answer: PM FAIL (proof wording), architect PASS with text fixes; apply before archive
@@ -19,6 +16,7 @@ resolved:
 - Q157 plan ready for 082-openspec-gate-opt-in. Approve to start the tasks? (task 082-openspec-gate-opt-in, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM and architect approved with changes, applied. Owner asked for this change on 2026-12-01.
 - Q158 archive 082-openspec-gate-opt-in? (task 082-openspec-gate-opt-in, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM approve, architect approve with changes, changes applied.
 - Q159 plan ready for 083-task-commit-git-rm. Approve to start the tasks? (task 083-task-commit-git-rm, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM and architect approved with changes, applied. Owner asked for this fix on 2026-12-01.
-- and 149 more in .ctx/questions.json
+- Q160 archive 083-task-commit-git-rm? (task 083-task-commit-git-rm, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM approve, architect approve, no blocker.
+- and 150 more in .ctx/questions.json
 next: no open task
-evidence: 3 task(s), 3 command, 0 manual
+evidence: 0 task(s), 0 command, 0 manual
