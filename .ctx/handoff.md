@@ -6,6 +6,7 @@ as_of: none
 done:
 reopened:
 open_questions:
+- Q149 plan ready for 080-readme-truth. Approve to start the tasks? (task 080-readme-truth, 2026-12-01)
 resolved:
 - Q139 archive 075-native-planning? (task 075-native-planning, 2026-11-30) answer: PM and architect PASS; apply 4 small fixes before archive
 - Q140 archive 075-native-planning? (task 075-native-planning, 2026-11-30) answer: approved by the lead under the owner's delegation (ADR-011 Delivery): PM PASS, architect PASS, review fixes applied and checked, ci:local 14/14
