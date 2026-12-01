@@ -1525,7 +1525,10 @@
     "asked_at": "2026-12-01T02:32:37.471Z",
     "task": "080-readme-truth",
     "text": "plan ready for 080-readme-truth (re-plan under the owner brief of 2026-12-01). Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "rejected",
+    "answer": "re-plan round 1: PM FAIL (order, stale evidence missing, line cap, homes for status/version/report), architect PASS with test changes",
+    "resolved_at": "2026-12-01T02:34:20.043Z"
   }
 ]
