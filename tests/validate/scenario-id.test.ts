@@ -1,4 +1,4 @@
-// Covers: REQ-CHK-020, REQ-CHK-021, SCN-CHK-020-1, SCN-CHK-020-2, SCN-CHK-020-3, SCN-CHK-021-1, SCN-CHK-021-2, SCN-CHK-021-3, SCN-CHK-021-4, SCN-CHK-021-5
+// Covers: REQ-CHK-016, REQ-GOV-002, SCN-CHK-016-6, SCN-GOV-002-2
 import { afterEach, describe, expect, test } from "vitest";
 import { existsSync } from "node:fs";
 import { validateDelta } from "../../src/validate/delta.ts";
@@ -8,52 +8,47 @@ const sc = (id: string, title: string): string => `#### Scenario: ${id} ${title}
 const req = (scs: string[]): string => `### Requirement: REQ-AA-001\nThe system SHALL do it.\n\n${scs.join("\n")}`;
 const main = (scs: string[]): string => `## Purpose\nx\n\n## Requirements\n${req(scs)}`;
 const mod = (scs: string[]): string => `## MODIFIED Requirements\n\n${req(scs)}`;
-const run = (delta: string, m: string, retired: string[] = []): string[] =>
-  validateDelta(delta, "a/spec.md", m, new Set(retired)).issues.map((i) => `${i.level} ${i.message.split(". ")[0]}`);
+const run = (delta: string, m: string): string[] =>
+  validateDelta(delta, "a/spec.md", m).issues.map((i) => `${i.level} ${i.message.split(". ")[0]}`);
+const omits = (...titles: string[]): string =>
+  `ERROR MODIFIED "REQ-AA-001" omits scenario(s) the current spec still has: ${titles.map((t) => `"${t}"`).join(", ")}`;
 
-describe("scenario match by whole ID", () => {
-  test("SCN-CHK-020-1 a new title with the same ID is no loss", () => {
-    expect(run(mod([sc("SCN-AA-001-1", "New title")]), main([sc("SCN-AA-001-1", "Old title")]))).toEqual([]);
+describe("scenario match by full title", () => {
+  test("SCN-CHK-016-6 a new title with the same ID is a loss of the old title", () => {
+    expect(run(mod([sc("SCN-AA-001-1", "New title")]), main([sc("SCN-AA-001-1", "Old title")]))).toEqual([omits("SCN-AA-001-1 Old title")]);
   });
 
-  test("SCN-CHK-020-2 a title with no ID matches by the full title", () => {
-    const got = run(mod(["#### Scenario: New case\n- **WHEN** a\n- **THEN** b\n"]), main(["#### Scenario: Old case\n- **WHEN** a\n- **THEN** b\n"]));
-    expect(got.length).toBe(1);
-    expect(got[0]).toContain('ERROR MODIFIED "REQ-AA-001" omits scenario(s) the current spec still has: "Old case"');
+  test("SCN-CHK-016-6 a retired scenario omitted from a MODIFIED block is a loss", () => {
+    const got = run(mod([sc("SCN-AA-001-1", "A")]), main([sc("SCN-AA-001-1", "A"), sc("SCN-AA-001-2", "B")]));
+    expect(got).toEqual([omits("SCN-AA-001-2 B")]);
   });
 
-  test("SCN-CHK-020-3 the ID -10 does not stand for -1", () => {
-    const got = run(mod([sc("SCN-AA-001-10", "C")]), main([sc("SCN-AA-001-1", "A"), sc("SCN-AA-001-10", "B")]));
-    expect(got.length).toBe(1);
-    expect(got[0]).toContain('"SCN-AA-001-1 A"');
-    expect(got[0]).not.toContain('"SCN-AA-001-10');
-  });
-
-  test("SCN-CHK-020-3 a shared ID matches by the full title", () => {
-    const both = [sc("SCN-AA-001-1", "A"), sc("SCN-AA-001-1", "B")];
+  test("SCN-CHK-016-6 an identical block is no loss", () => {
+    const both = [sc("SCN-AA-001-1", "A"), sc("SCN-AA-001-2", "B")];
     expect(run(mod(both), main(both))).toEqual([]);
-    const got = run(mod([sc("SCN-AA-001-1", "A"), sc("SCN-AA-001-1", "C")]), main(both));
-    expect(got.length).toBe(1);
-    expect(got[0]).toContain('"SCN-AA-001-1 B"');
   });
 
-  test("SCN-CHK-020-1 a bracketed ID matches the bare ID", () => {
-    expect(run(mod([sc("[SCN-AA-001-1]", "New")]), main([sc("SCN-AA-001-1", "Old")]))).toEqual([]);
-  });
-});
-
-describe("retired scenarios", () => {
-  const m = main([sc("SCN-AA-001-1", "A"), sc("SCN-AA-001-2", "B")]);
-  const d = mod([sc("SCN-AA-001-1", "A")]);
-
-  test("SCN-CHK-021-1 SCN-CHK-021-3 a retired scenario may go, with one warning", () => {
-    expect(run(d, m, ["SCN-AA-001-2"])).toEqual(['WARNING MODIFIED "REQ-AA-001" drops retired SCN-AA-001-2']);
+  test("SCN-CHK-016-6 a title with no ID matches by the full title", () => {
+    const got = run(mod(["#### Scenario: New case\n- **WHEN** a\n- **THEN** b\n"]), main(["#### Scenario: Old case\n- **WHEN** a\n- **THEN** b\n"]));
+    expect(got).toEqual([omits("Old case")]);
   });
 
-  test("SCN-CHK-021-2 a scenario that is not retired still fails", () => {
-    const got = run(d, m, ["SCN-AA-001-3"]);
-    expect(got.length).toBe(1);
-    expect(got[0]).toContain("ERROR MODIFIED");
+  test("SCN-CHK-016-6 a duplicate title counts with multiplicity", () => {
+    const dup = [sc("SCN-AA-001-1", "A"), sc("SCN-AA-001-1", "A")];
+    expect(run(mod(dup), main(dup))).toEqual([]);
+    expect(run(mod([sc("SCN-AA-001-1", "A")]), main(dup))).toEqual([omits("SCN-AA-001-1 A")]);
+  });
+
+  test("SCN-CHK-016-6 a title that differs only in case is a loss", () => {
+    expect(run(mod([sc("SCN-AA-001-1", "a title")]), main([sc("SCN-AA-001-1", "A title")]))).toEqual([omits("SCN-AA-001-1 A title")]);
+  });
+
+  test("SCN-CHK-016-6 doubled interior whitespace is a loss", () => {
+    expect(run(mod([sc("SCN-AA-001-1", "A  title")]), main([sc("SCN-AA-001-1", "A title")]))).toEqual([omits("SCN-AA-001-1 A title")]);
+  });
+
+  test("SCN-CHK-016-6 a bracketed ID is another title", () => {
+    expect(run(mod([sc("[SCN-AA-001-1]", "New")]), main([sc("SCN-AA-001-1", "Old")]))).toEqual([omits("SCN-AA-001-1 Old")]);
   });
 });
 
@@ -80,40 +75,55 @@ afterEach(() => {
 });
 
 describe("check and archive", () => {
-  test("SCN-CHK-021-5 both accept an omitted retired scenario, and archive prints the warning", async () => {
+  test("SCN-CHK-016-6 both refuse an omitted retired scenario", async () => {
     p = project(true);
-    const c = await p.run("check", "--strict");
-    expect(c.out + c.err).not.toContain("invalid-spec");
-    const r = await p.run("archive", "chg", "-y");
-    expect(r.code, r.err).toBe(0);
-    expect(r.out + r.err).toContain('MODIFIED "REQ-XX-001 Alpha" drops retired SCN-XX-001-2');
-    expect(p.read("openspec/specs/alpha/spec.md")).not.toContain("SCN-XX-001-2");
-  });
-
-  test("SCN-CHK-021-5 both refuse an omitted scenario that is not retired", async () => {
-    p = project(false);
     const c = await p.run("check", "--strict");
     expect(c.code).toBe(1);
     expect(c.out + c.err).toContain("invalid-spec");
+    expect(c.out + c.err).toContain("SCN-XX-001-2 Two");
     const r = await p.run("archive", "chg", "-y");
     expect(r.code).toBe(1);
+    expect(r.out + r.err).toContain("SCN-XX-001-2 Two");
     expect(existsSync(p.path("openspec/changes/chg"))).toBe(true);
   });
 
-  test("SCN-CHK-021-4 check reports a retired scenario ID in an active delta", async () => {
+  test("SCN-CHK-016-6 both refuse a retitled scenario", async () => {
+    p = project(false);
+    p.write("openspec/changes/chg/specs/alpha/spec.md", DELTA.replace(sc("SCN-XX-001-1", "One"), `${sc("SCN-XX-001-1", "Uno")}\n${sc("SCN-XX-001-2", "Two")}`));
+    const c = await p.run("check", "--strict");
+    expect(c.code).toBe(1);
+    expect(c.out + c.err).toContain("SCN-XX-001-1 One");
+    const r = await p.run("archive", "chg", "-y");
+    expect(r.code).toBe(1);
+    expect(r.out + r.err).toContain("SCN-XX-001-1 One");
+  });
+
+  test("SCN-CHK-016-6 both refuse a duplicate title that the main spec holds twice", async () => {
+    p = project(false);
+    p.write("openspec/specs/alpha/spec.md", `${SPEC}\n${sc("SCN-XX-001-2", "Two")}`);
+    p.write("openspec/changes/chg/specs/alpha/spec.md", DELTA.replace(sc("SCN-XX-001-1", "One"), `${sc("SCN-XX-001-1", "One")}\n${sc("SCN-XX-001-2", "Two")}`));
+    const c = await p.run("check", "--strict");
+    expect(c.out + c.err).toContain("SCN-XX-001-2 Two");
+    const r = await p.run("archive", "chg", "-y");
+    expect(r.code).toBe(1);
+  });
+
+  test("SCN-GOV-002-2 check reports a retired scenario ID in an active delta", async () => {
     p = project(true);
     p.write("openspec/changes/chg/specs/alpha/spec.md", DELTA.replace(sc("SCN-XX-001-1", "One"), `${sc("SCN-XX-001-1", "One")}\n${sc("SCN-XX-001-2", "Two")}`));
     const c = await p.run("check");
-    expect(c.out + c.err).toMatch(/reused-id\s+1?\s*.*SCN-XX-001-2|SCN-XX-001-2/);
     expect(c.out + c.err).toContain("reused-id");
+    expect(c.out + c.err).toContain("SCN-XX-001-2");
   });
 
-  test("SCN-CHK-021-4 check reports no reused ID for the main spec or an archived delta", async () => {
+  test("SCN-GOV-002-2 check reports no reused ID for the main spec or an archived delta", async () => {
     p = project(true);
     p.write("openspec/changes/archive/2026-01-01-old/specs/alpha/spec.md", SPEC);
     p.write("openspec/changes/archive/2026-01-01-old/.openspec.yaml", "schema: spec-driven\ncreated: 2026-01-01\n");
-    // the main spec holds SCN-XX-001-2 as well, and the active delta omits it
+    p.write("openspec/changes/chg/specs/alpha/spec.md", DELTA.replace(sc("SCN-XX-001-1", "One"), `${sc("SCN-XX-001-1", "One")}\n${sc("SCN-XX-001-2", "Two")}`));
     const c = await p.run("check");
-    expect(c.out + c.err).not.toContain("reused-id");
+    expect(c.out + c.err).toContain("reused-id");
+    expect(c.out + c.err).not.toContain("openspec/specs/");
+    expect(c.out + c.err).not.toContain("archive/");
   });
 });

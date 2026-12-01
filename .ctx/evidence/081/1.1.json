@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-01T07:22:54.275Z",
+  "bundle_chars": 7947,
+  "diff": [
+    "src/archive/merge.ts",
+    "src/archive/plan.ts",
+    "src/check/check.ts",
+    "src/validate/change.ts",
+    "src/validate/delta.ts",
+    "src/validate/findings.ts",
+    "src/validate/run.ts",
+    "tests/validate/scenario-id.test.ts"
+  ],
+  "files": {
+    "src/archive/merge.ts": "971754ffd429ceae26ec351ff5a1b59aeafc94a54f81ba7aea6ba3401841065c",
+    "src/archive/plan.ts": "00c16eafd0248305bc4d78d973e7c6f071da2082b92e117c79e2799318a2f3ea",
+    "src/check/check.ts": "3a3ae08c8a6a84f530ca6b66eaf87b3152c129ddc4811944c9d3bda37e85731f",
+    "src/validate/change.ts": "441177aebeef6bfb0f88ddd9edcf4041f4386b06e5bba13211ca92407f8113c3",
+    "src/validate/delta.ts": "43b64e49da836f1d63ba3d52d105a998e47d76d5aac883855e63522d63459287",
+    "src/validate/findings.ts": "0597b90c37d09df6f6c78ee0b1ae3a849718e62fa30a27c37248f7a8b6994092",
+    "src/validate/run.ts": "394186ba3c8755bc4c1c080fe39dce6aaba09674458e112120d3e1c375985aa5",
+    "tests/validate/scenario-id.test.ts": "09f34c88f7315c968cc2a3011be7385cbd22f19608bb22bf7ad00b1f9971869e"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CHK-016",
+    "REQ-GOV-002"
+  ],
+  "started_at": "2026-12-01T07:22:04.720Z",
+  "task": "081/1.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/validate tests/archive tests/check && ! git grep -n \"CHK-02[01]\" -- src tests",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 164 pass\n 0 fail\n 1166 expect() calls\nRan 164 tests across 26 files. [1.54s]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}

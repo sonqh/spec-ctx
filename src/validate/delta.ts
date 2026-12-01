@@ -203,44 +203,25 @@ export function mainBlocks(content: string): Map<string, Block> {
   return out;
 }
 
-/** REQ-CHK-021 the warning for a retired scenario that a MODIFIED block drops. `name` is the requirement name, `scn` a scenario title. */
-export const dropMessage = (name: string, scn: string): string => `MODIFIED "${name}" drops retired ${scenarioIdOf(scn) ?? scn}`;
-/** REQ-CHK-021 true for a message that dropMessage made. `check` leaves it out of its findings. */
-export const isDropMessage = (message: string): boolean => /^MODIFIED ".*" drops retired /.test(message);
-
-/** REQ-CHK-020 the whole ID at the start of a scenario title, with or without brackets. `-1` never stands for `-10`. */
-const SCENARIO_ID = /^\[?(SCN-[A-Z0-9]+-\d+-\d+)(?:\]|(?=\s|$))/;
-export const scenarioIdOf = (name: string): string | null => SCENARIO_ID.exec(name)?.[1] ?? null;
-
 /**
- * REQ-CHK-020 REQ-CHK-021 the scenarios of a main block that the replacement lacks. A scenario matches by its whole ID.
- * A title with no ID, or an ID that two scenarios of one block share, matches by the full title.
- * A scenario whose ID is in `retired` is no loss. It goes to `dropped`.
+ * REQ-CHK-016 the scenarios of a main block that the replacement lacks, as upstream `diffScenarioNames` finds them.
+ * A scenario matches by its exact full title. A title that appears N times on one side and M times on the other leaves max(0, N - M) unmatched.
  */
-export function scenarioDiff(current: Block, incoming: Block, retired: ReadonlySet<string> = new Set()): { missing: string[]; added: string[]; dropped: string[]; currentCount: number; incomingCount: number } {
+export function scenarioDiff(current: Block, incoming: Block): { missing: string[]; added: string[]; currentCount: number; incomingCount: number } {
   const cur = scenarioBlocks(current.raw).map((s) => s.name);
   const inc = scenarioBlocks(incoming.raw).map((s) => s.name);
-  const keys = (names: string[]): string[] => {
-    const ids = names.map(scenarioIdOf);
-    const count = new Map<string, number>();
-    for (const i of ids) if (i !== null) count.set(i, (count.get(i) ?? 0) + 1);
-    return names.map((n, k) => (ids[k] !== null && count.get(ids[k]!) === 1 ? `id:${ids[k]}` : `title:${n}`));
-  };
   const unmatched = (names: string[], against: string[]): string[] => {
-    const nk = keys(names);
     const left = new Map<string, number>();
-    for (const k of keys(against)) left.set(k, (left.get(k) ?? 0) + 1);
+    for (const n of against) left.set(n, (left.get(n) ?? 0) + 1);
     const out: string[] = [];
-    names.forEach((n, i) => {
-      const k = left.get(nk[i]!) ?? 0;
-      if (k > 0) left.set(nk[i]!, k - 1);
+    for (const n of names) {
+      const k = left.get(n) ?? 0;
+      if (k > 0) left.set(n, k - 1);
       else out.push(n);
-    });
+    }
     return out;
   };
-  const gone = unmatched(cur, inc);
-  const isRetired = (n: string): boolean => { const id = scenarioIdOf(n); return id !== null && retired.has(id); };
-  return { missing: gone.filter((n) => !isRetired(n)), dropped: gone.filter(isRetired), added: unmatched(inc, cur), currentCount: cur.length, incomingCount: inc.length };
+  return { missing: unmatched(cur, inc), added: unmatched(inc, cur), currentCount: cur.length, incomingCount: inc.length };
 }
 
 export function scenarioBalance(d: { added: string[]; currentCount: number; incomingCount: number }): string {
@@ -265,7 +246,7 @@ export interface DeltaResult {
 }
 
 /** REQ-CHK-016 one delta file. `entry` is its path under `specs/`. `main` is the content of the main spec of the capability, or null. */
-export function validateDelta(content: string, entry: string, main: string | null, retired: ReadonlySet<string> = new Set()): DeltaResult {
+export function validateDelta(content: string, entry: string, main: string | null): DeltaResult {
   const issues: Issue[] = [];
   const lines = normalize(content).split("\n");
   lines.fill("", 0, frontmatterEnd(lines));
@@ -325,7 +306,7 @@ export function validateDelta(content: string, entry: string, main: string | nul
     dup(modifiedNames, normalizeName(b.name), `Duplicate requirement in MODIFIED: "${b.name}"`);
     checkBlock("MODIFIED", b);
   }
-  if (main !== null && modified.length) issues.push(...mainIssues(modified, renamed, main, entry, retired));
+  if (main !== null && modified.length) issues.push(...mainIssues(modified, renamed, main, entry));
   for (const n of removed) {
     deltas++;
     dup(removedSet, normalizeName(n), `Duplicate requirement in REMOVED: "${n}"`);
@@ -352,7 +333,7 @@ export function validateDelta(content: string, entry: string, main: string | nul
 }
 
 /** A MODIFIED block against the main spec: a dropped scenario is an ERROR, a replacement that grows past the limit is a WARNING. */
-function mainIssues(modified: Block[], renamed: { from: string; to: string }[], mainContent: string, entry: string, retired: ReadonlySet<string>): Issue[] {
+function mainIssues(modified: Block[], renamed: { from: string; to: string }[], mainContent: string, entry: string): Issue[] {
   const current = mainBlocks(mainContent);
   const renamedFrom = new Map(renamed.map((r) => [normalizeName(r.to), normalizeName(r.from)]));
   const blockFor = (name: string): Block | undefined => {
@@ -376,9 +357,7 @@ function mainIssues(modified: Block[], renamed: { from: string; to: string }[], 
     const next = bodyOf(b.raw);
     const curLen = bodyOf(cur.raw).length;
     if (next && next.length > MAX_REQUIREMENT_TEXT && next.length > curLen) out.push({ level: "WARNING", path: entry, message: `MODIFIED "${b.name}": ${M.REQUIREMENT_TOO_LONG}` });
-    const d = scenarioDiff(cur, b, retired);
-    // REQ-CHK-021 a retired scenario may go, with one warning for each
-    for (const id of d.dropped) out.push({ level: "WARNING", path: entry, message: dropMessage(b.name, id) });
+    const d = scenarioDiff(cur, b);
     if (d.missing.length === 0) continue;
     out.push({ level: "ERROR", path: entry, message: `MODIFIED "${b.name}" omits scenario(s) the current spec still has: ${d.missing.map((n) => `"${n}"`).join(", ")}. ${scenarioBalance(d)} Copy the omitted scenarios into the MODIFIED block (a MODIFIED requirement replaces the whole block, so archive refuses to drop them).` });
   }
