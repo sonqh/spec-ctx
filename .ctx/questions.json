@@ -1596,5 +1596,13 @@
     "verdict": "approved",
     "answer": "Approved by the lead under the owner's delegation: PM and architect approved with changes, applied. Owner asked for this change on 2026-12-01.",
     "resolved_at": "2026-12-01T15:03:22.011Z"
+  },
+  {
+    "n": 158,
+    "asked_at": "2026-12-01T15:21:34.468Z",
+    "task": "082-openspec-gate-opt-in",
+    "text": "archive 082-openspec-gate-opt-in?",
+    "status": "open",
+    "stage": "archive"
   }
 ]

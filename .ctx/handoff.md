@@ -1,13 +1,14 @@
 # Handoff
 change: 082-openspec-gate-opt-in
 current: none
-base: 2026-12-01T07:26:53.218Z
-as_of: none
+base: 2026-12-01T15:18:39.497Z
+as_of: 2026-12-01T15:19:07.868Z
 done:
+- 082/3.1
 reopened:
-- 081/1.1 archive review fixes from PM and architect (at 2026-12-01T07:29:06.446Z)
-- 081/3.1 archive review fixes from PM and architect (at 2026-12-01T07:29:12.596Z)
+- 082/3.1 stale evidence: README.md (at 2026-12-01T15:19:06.561Z)
 open_questions:
+- Q158 archive 082-openspec-gate-opt-in? (task 082-openspec-gate-opt-in, 2026-12-01)
 resolved:
 - Q148 archive 077-task-commit-new-files? (task 077-task-commit-new-files, 2026-11-30) answer: approved by the lead under the owner's delegation: PM PASS, architect PASS round 2, ci:local 16/16
 - Q149 plan ready for 080-readme-truth. Approve to start the tasks? (task 080-readme-truth, 2026-12-01) answer: round 1: PM FAIL (try-it still demos the loop; REQ-GOV-018 goes false at release; no Limits section; Quickstart links lost), architect PASS with changes
@@ -20,5 +21,5 @@ resolved:
 - Q156 archive 081-scenario-match-by-name? (task 081-scenario-match-by-name, 2026-12-01) answer: PM and architect approved at the archive stop. Review fixes applied in 8190513 and 7a8c590.
 - Q157 plan ready for 082-openspec-gate-opt-in. Approve to start the tasks? (task 082-openspec-gate-opt-in, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM and architect approved with changes, applied. Owner asked for this change on 2026-12-01.
 - and 147 more in .ctx/questions.json
-next: 082/1.1  Make the old variable inert in the tests before it gets an effect. Edit `tests/helpers.ts`: set `OPENSPEC_STUB` to the empty string and retag its comment from REQ-DIST-020 to REQ-DIST-021. An empty value is off, and `tests/preload.ts` gains `delete process.env.SPECCTX_OPENSPEC` next to its journal line. The `SPECCTX_OPENSPEC: OPENSPEC_STUB` entries in `tests/journal/signals.test.ts`, `tests/journal/cli-report.test.ts`, `tests/cli/color.test.ts`, and `tests/cli/startup.test.ts` need no edit. Delete each line `process.env.SPECCTX_OPENSPEC = ...;` from `tests/gate/rerun-cli.test.ts`, `tests/tasks/commit.test.ts`, `tests/baseline/baseline.test.ts`, `tests/cli/gate-length.test.ts`, `tests/cli/run-repo.test.ts`, `tests/cli/run-prefix.test.ts`, `tests/cli/nextstep.test.ts`, `tests/check/deferred.test.ts`, and these files under `tests/loop/`: `window`, `plan-stop`, `plan-flag`, `gate-strict`, `stale`, `fail-reason`, `gate-rerun-line`, `oracle-next`, `purpose-stop`, `archive-stop`, `repair-verify`, `archive-command`, and `cap-resolve`. In `tests/gov/gate-log.test.ts` drop the `SPECCTX_OPENSPEC: "true"` entry. Leave `tests/loop/next.test.ts`, which runs only `next`. Files that name a path of the stub keep their stub writes. Task 2.2 owns the other files that set the variable: `tests/cli/gate.test.ts`, `tests/loop/planning.test.ts`, and `tests/init/init.test.ts`.
-evidence: 0 task(s), 0 command, 0 manual
+next: no open task
+evidence: 8 task(s), 8 command, 0 manual
