@@ -80,8 +80,6 @@ graph LR
   R -->|"Covers:"| X["tests/login.test.ts"]
 ```
 
-The ID is the stable key. A reword of a header does not change it. The index is the graph of IDs: tasks, requirements, scenarios, decisions, code tags, and test tags. A decision record joins the graph through its `Refs:` line.
-
 `context <task|ID|path|change>` walks the edges of this graph inside a character budget. It prints one provenance line for each block. `query <term>` finds an ID by a word. `bundle <ID>` prints one body.
 
 `related` prints each neighbor and the reason for the link:
