@@ -110,7 +110,7 @@ Refs: ADR-012, REQ-LOOP-020
 - **THEN** the plan step names `commit plan <c>`, the archive step names `commit archive <c>`, and the text holds no `git commit`
 
 ### Requirement: REQ-SKL-008 Native planning steps
-The `plan` bullet and a `Planning artifacts` section of `specctx-run` SHALL give the planning steps and the section skeleton of `proposal.md`, `specs/<capability>/spec.md`, `design.md`, and `tasks.md`. They SHALL name no `openspec` command, so planning needs no OpenSpec CLI.
+The `plan` bullet and a `Planning artifacts` section of `specctx-run` SHALL give the planning steps and the section skeleton of `proposal.md`, `specs/<capability>/spec.md`, `design.md`, and `tasks.md`. They SHALL name no `openspec` command. The steps use `specctx` commands only.
 
 Refs: REQ-SKL-003, REQ-SKL-005, REQ-LOOP-024
 

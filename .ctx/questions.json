@@ -1646,7 +1646,10 @@
     "asked_at": "2026-12-01T16:46:43.567Z",
     "task": "084-upstream-compat-contract",
     "text": "archive 084-upstream-compat-contract?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Approved by the lead under the owner's delegation: PM approve, architect approve with changes, changes applied.",
+    "resolved_at": "2026-12-01T16:52:15.081Z"
   }
 ]
