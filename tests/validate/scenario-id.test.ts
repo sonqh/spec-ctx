@@ -18,7 +18,7 @@ describe("scenario match by full title", () => {
     expect(run(mod([sc("SCN-AA-001-1", "New title")]), main([sc("SCN-AA-001-1", "Old title")]))).toEqual([omits("SCN-AA-001-1 Old title")]);
   });
 
-  test("SCN-CHK-016-6 a retired scenario omitted from a MODIFIED block is a loss", () => {
+  test("SCN-CHK-016-6 a scenario omitted from a MODIFIED block is a loss", () => {
     const got = run(mod([sc("SCN-AA-001-1", "A")]), main([sc("SCN-AA-001-1", "A"), sc("SCN-AA-001-2", "B")]));
     expect(got).toEqual([omits("SCN-AA-001-2 B")]);
   });
@@ -103,9 +103,12 @@ describe("check and archive", () => {
     p.write("openspec/specs/alpha/spec.md", `${SPEC}\n${sc("SCN-XX-001-2", "Two")}`);
     p.write("openspec/changes/chg/specs/alpha/spec.md", DELTA.replace(sc("SCN-XX-001-1", "One"), `${sc("SCN-XX-001-1", "One")}\n${sc("SCN-XX-001-2", "Two")}`));
     const c = await p.run("check", "--strict");
+    expect(c.code).toBe(1);
+    expect(c.out + c.err).toContain("omits scenario(s)");
     expect(c.out + c.err).toContain("SCN-XX-001-2 Two");
     const r = await p.run("archive", "chg", "-y");
     expect(r.code).toBe(1);
+    expect(r.out + r.err).toContain("SCN-XX-001-2 Two");
   });
 
   test("SCN-GOV-002-2 check reports a retired scenario ID in an active delta", async () => {

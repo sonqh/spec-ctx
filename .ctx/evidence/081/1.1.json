@@ -1,6 +1,5 @@
 {
-  "at": "2026-12-01T07:22:54.275Z",
-  "bundle_chars": 7947,
+  "at": "2026-12-01T07:29:11.733Z",
   "diff": [
     "src/archive/merge.ts",
     "src/archive/plan.ts",
@@ -19,20 +18,25 @@
     "src/validate/delta.ts": "43b64e49da836f1d63ba3d52d105a998e47d76d5aac883855e63522d63459287",
     "src/validate/findings.ts": "0597b90c37d09df6f6c78ee0b1ae3a849718e62fa30a27c37248f7a8b6994092",
     "src/validate/run.ts": "394186ba3c8755bc4c1c080fe39dce6aaba09674458e112120d3e1c375985aa5",
-    "tests/validate/scenario-id.test.ts": "09f34c88f7315c968cc2a3011be7385cbd22f19608bb22bf7ad00b1f9971869e"
+    "tests/validate/scenario-id.test.ts": "773d638a61e31aa0c77b9e14d6e12f4190c8ef0dfe6ae0c346fb6078215d3e42"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T07:29:06.445Z",
+      "reason": "archive review fixes from PM and architect"
+    }
+  ],
   "reqs": [
     "REQ-CHK-016",
     "REQ-GOV-002"
   ],
-  "started_at": "2026-12-01T07:22:04.720Z",
   "task": "081/1.1",
   "tool_version": "0.6.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/validate tests/archive tests/check && ! git grep -n \"CHK-02[01]\" -- src tests",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 164 pass\n 0 fail\n 1166 expect() calls\nRan 164 tests across 26 files. [1.54s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 164 pass\n 0 fail\n 1181 expect() calls\nRan 164 tests across 26 files. [1428.00ms]",
     "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
   }
 }
