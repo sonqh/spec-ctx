@@ -247,13 +247,13 @@ Refs: REQ-GOV-006
 - **THEN** the section covers `task done`, stale evidence, `check`, and `handoff write`, and the file has at most 180 lines
 
 ### Requirement: REQ-GOV-017 README upstream references
-The README SHALL keep the OpenSpec#1967 link. It SHALL omit the Community listing paragraph and claims of official support, certification, or partnership.
+The README SHALL keep the OpenSpec#1967 link. It SHALL link to the OpenSpec Community listing in the introduction. It SHALL omit claims of official support, certification, or partnership.
 
 Refs: REQ-GOV-006
 
 #### Scenario: SCN-GOV-017-1 Listing paragraph
 - **WHEN** the test reads `README.md`
-- **THEN** it has no Community listing or claim of official support, certification, or partnership
+- **THEN** the introduction names and links the OpenSpec Community listing, and the README makes no claim of official support, certification, or partnership
 
 #### Scenario: SCN-GOV-017-2 Upstream link
 - **WHEN** the test reads `README.md`

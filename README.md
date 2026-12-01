@@ -4,6 +4,8 @@ Give your coding agent the specs for one OpenSpec task.
 
 spec-ctx is a local CLI. It uses stable IDs to link OpenSpec tasks to requirements, scenarios, and tagged code and tests. Run `context` before editing to see what applies and where it came from.
 
+Listed in the OpenSpec Community ([page](https://openspec.dev/docs/community))
+
 ## See what your agent gets
 
 ```bash

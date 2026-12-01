@@ -49,8 +49,10 @@ describe("REQ-GOV-016 README leads with outcomes", () => {
 });
 
 describe("REQ-GOV-017 README upstream references", () => {
-  test("SCN-GOV-017-1 the listing and claims of official support are absent", () => {
-    for (const w of ["openspec.dev/docs/community", "listed in the openspec community", "openspec does not endorse", "official support", "certif", "partner"]) {
+  test("SCN-GOV-017-1 the introduction links the listing", () => {
+    const intro = lines.slice(0, lines.indexOf("## See what your agent gets"));
+    expect(intro).toContain("Listed in the OpenSpec Community ([page](https://openspec.dev/docs/community))");
+    for (const w of ["official support", "certif", "partner"]) {
       expect(readme.toLowerCase(), w).not.toContain(w);
     }
   });
