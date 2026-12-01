@@ -6,7 +6,7 @@ import { REPO } from "../helpers.ts";
 
 const readme = readFileSync(join(REPO, "README.md"), "utf8");
 const reference = readFileSync(join(REPO, "docs/reference.md"), "utf8");
-const HEAD = "## Try it on your own repo";
+const HEAD = "## Try it on your OpenSpec project";
 
 /** The first bash block after a line, as its command lines. */
 function bashAfter(text: string, at: number): string[] {
@@ -16,20 +16,25 @@ function bashAfter(text: string, at: number): string[] {
   return lines.slice(open + 1, close).map((l) => l.replace(/\s+#.*$/, "").trim()).filter(Boolean);
 }
 
+function quickstart(): string {
+  const start = readme.indexOf(`\n${HEAD}\n`);
+  expect(start).toBeGreaterThan(-1);
+  const end = readme.indexOf("\n## ", start + HEAD.length + 2);
+  return readme.slice(start, end);
+}
+
 describe("REQ-GOV-014 README block for an own repo", () => {
-  test("SCN-GOV-014-1 the block follows Quickstart and holds three commands in order", () => {
-    const lines = readme.split("\n");
-    const q = lines.indexOf("## Quickstart");
-    const h = lines.indexOf(HEAD);
-    expect(h).toBeGreaterThan(q);
-    // no other section sits between Quickstart and the new one
-    expect(lines.slice(q + 1, h).filter((l) => l.startsWith("## "))).toEqual([]);
-    expect(bashAfter(readme, h)).toEqual(["npx -y spec-ctx init --all", "npx -y spec-ctx adopt", "npx -y spec-ctx context <task>"]);
-    const end = lines.findIndex((l, i) => i > h && l.startsWith("## "));
-    const body = lines.slice(h, end).join("\n");
-    expect(body).toMatch(/`init` prints the next command/);
-    // REQ-ADOPT-006 the gate step comes after the three commands
-    expect(body.indexOf("baseline write")).toBeGreaterThan(body.indexOf("context <task>"));
+  test("SCN-GOV-014-1 the quickstart shows setup, citation, and context in order", () => {
+    const body = quickstart();
+    expect(bashAfter(body, 0)).toEqual(["npx -y spec-ctx init", "npx -y spec-ctx adopt"]);
+    const citation = body.indexOf("[REQ-UA-002]");
+    expect(citation).toBeGreaterThan(body.indexOf("npx -y spec-ctx adopt"));
+    expect(body.indexOf("npx -y spec-ctx context add-mfa/1.1")).toBeGreaterThan(citation);
+  });
+
+  test("SCN-GOV-014-3 the quickstart lists the setup files and how to undo adoption", () => {
+    const body = quickstart();
+    for (const value of ["spec-ctx.toml", ".gitignore", "adopt-report.md", "revert the commit"]) expect(body).toContain(value);
   });
 
   test("SCN-GOV-014-2 the reference starts the existing path with the same three commands", () => {
@@ -37,7 +42,7 @@ describe("REQ-GOV-014 README block for an own repo", () => {
     const at = lines.indexOf("### Existing OpenSpec project");
     expect(at).toBeGreaterThan(-1);
     const cmds = bashAfter(reference, at).map((l) => l.replace(/^(npx( -y)? spec-ctx|specctx) /, ""));
-    expect(cmds.map((l) => l.split(" ")[0])).toEqual(["init", "adopt", "context"]);
+    expect(cmds).toEqual(["init", "adopt", "context <task>"]);
     // the gate lines follow under a later step
     const end = lines.findIndex((l, i) => i > at && l.startsWith("#"));
     const body = lines.slice(at, end).join("\n");

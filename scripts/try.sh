@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# REQ-GOV-013 the story of the README block "Try it in two minutes", run on a clone with the local dist/cli.js.
+# REQ-GOV-013 the six-step loop demo, run on a clone with the local dist/cli.js.
 # The project is tests/fixtures/no-id-repo plus docs/demo/specs/, so the bundle is a small share of the spec text.
 # Everything happens in a temp dir that the script removes at the end. Run `bun run build` first.
 set -euo pipefail

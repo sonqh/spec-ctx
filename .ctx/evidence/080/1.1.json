@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-01T02:48:50.973Z",
+  "bundle_chars": 8054,
+  "diff": [],
+  "files": {
+    "docs/reference.md": "d29b1096a2715c5c5cce13cec9de5d5b6bd8b922531f8c07113c93ce417d69c6",
+    "tests/gov/reference-moved.test.ts": "f9546d1d50ccf870b6e3dac3e2e594bd71dde9c94599cebe918c30d6a35193d5"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T02:27:34.032Z",
+      "reason": "stale evidence: README.md"
+    },
+    {
+      "at": "2026-12-01T02:31:04.766Z",
+      "reason": "re-plan under the owner brief of 2026-12-01"
+    },
+    {
+      "at": "2026-12-01T02:48:09.190Z",
+      "reason": "owner review: wording, Measured header, adopt undo, Action text"
+    }
+  ],
+  "reqs": [
+    "REQ-GOV-006",
+    "REQ-DIST-012"
+  ],
+  "started_at": "2026-12-01T02:48:46.764Z",
+  "task": "080/1.1",
+  "tool_version": "0.6.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 docs/reference.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md && bun run typecheck && bun test tests/gov/reference-moved.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 4 pass\n 0 fail\n 32 expect() calls\nRan 4 tests across 1 file. [11.00ms]",
+    "stdout_sha256": "d83b7d8cd2a11b0eb2851aacbbb6d49fdbe765088a82de2e4716b52deb1b71c2"
+  }
+}

@@ -11,7 +11,7 @@
   "delta: scenario, SHALL or MUST, length, steps": { "fail": ["delta-added-no-scenario", "delta-added-no-shall", "delta-added-long", "delta-added-no-steps"], "pass": ["delta-ok"] },
   "delta: orphan requirement": { "fail": ["delta-orphan-requirement"], "pass": ["delta-ok"] },
   "delta: file outside specs/<cap>/spec.md": { "fail": ["delta-outside-spec", "delta-root-spec"], "pass": ["delta-ok"] },
-  "delta: scenario loss against the main spec": { "fail": ["delta-modified-scenario-loss"], "pass": ["delta-ok", "delta-modified-no-main"] },
+  "delta: scenario loss against the main spec": { "fail": ["delta-modified-scenario-loss", "delta-modified-scenario-retitled", "delta-modified-retired-omitted"], "pass": ["delta-ok", "delta-modified-no-main"] },
   "change: no delta and skip_specs": { "fail": ["change-no-delta", "change-skip-specs-conflict"], "pass": ["change-skip-specs"] },
   "change: unknown metadata key": { "fail": ["change-unknown-key"], "pass": ["change-ok"] },
   "change: task numbers": { "fail": ["change-tasks-dup", "change-tasks-wrong-group"], "pass": ["change-ok"] },

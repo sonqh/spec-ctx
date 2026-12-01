@@ -54,18 +54,9 @@ describe("demo story", () => {
     expect(readFileSync(join(DEMO, "clips", "5-done.cast"), "utf8")).toContain("\\u001b[31mVerify failed (exit 1). The task stays open.");
   });
 
-  test("SCN-GOV-008-3 the numbers in the step 4 text of the README equal the bundle footer of the transcript", () => {
-    const footer = readFileSync(join(DEMO, "loop.txt"), "utf8").split("\n").find((l) => l.startsWith("-- bundle "))!;
-    const m = /^-- bundle (\d+) chars, (\d+(?:\.\d)?)% of /.exec(footer);
-    expect(m).not.toBeNull();
-    const readme = readFileSync(join(REPO, "README.md"), "utf8").split("\n");
-    const from = readme.indexOf("### 4. Only the spec this task needs");
-    const to = readme.indexOf("### 5. Done means Verify passed");
-    expect(from).toBeGreaterThan(0);
-    const step = readme.slice(from, to).join("\n");
-    const said = /You see: (\d+) characters, (\d+(?:\.\d)?) percent of the tree\./.exec(step);
-    expect(said).not.toBeNull();
-    expect(said![1]).toBe(m![1]);
-    expect(said![2]).toBe(m![2]);
+  test("SCN-GOV-008-3 the optional workflow section links the full transcript", () => {
+    const readme = readFileSync(join(REPO, "README.md"), "utf8");
+    const workflow = readme.split("\n## Optional task workflow and CI\n")[1]?.split("\n## ")[0];
+    expect(workflow).toContain("](https://github.com/sonqh/spec-ctx/blob/main/docs/demo/loop.txt)");
   });
 });
