@@ -83,7 +83,7 @@ The newest file is `docs/metrics/2026-12-01.md`.
 
 | change | Context ratio | Passing checks | Stale evidence reopens | Median task seconds | Open findings |
 | --- | --- | --- | --- | --- | --- |
-| total | 0.0115 (n=222) | 0.96 (388/404) | 113 (of 246 reopens) | 48 (n=222) | 0 (0 baselined + 0 new) |
+| total | 0.0115 (n=225) | 0.96 (397/413) | 113 (of 251 reopens) | 47 (n=225) | 0 (0 baselined + 0 new) |
 
 [OpenSpec dogfood report](https://github.com/sonqh/spec-ctx/blob/main/docs/dogfood/openspec-companion.md)
 
