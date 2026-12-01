@@ -7,7 +7,7 @@ import { REPO } from "../helpers.ts";
 const readme = readFileSync(join(REPO, "README.md"), "utf8");
 
 describe("README order", () => {
-  test("SCN-GOV-006-1 line 3 is a short tagline with IDs, and the story headers come first", () => {
+  test("SCN-GOV-006-1 line 3 is a short tagline with IDs, and the story headers come in the new order", () => {
     const lines = readme.split("\n");
     expect(lines[0]).toBe("# spec-ctx");
     const tagline = lines[2]!;
@@ -15,32 +15,35 @@ describe("README order", () => {
     expect(tagline).toContain("IDs");
     expect(lines[4]).toMatch(/^For teams that run /);
     let at = -1;
-    for (const h of ["## What OpenSpec is", "## The problem", "## What spec-ctx adds", "## See it work", "## Quickstart", "## How it finds the context", "## The life cycle for agents"]) {
+    for (const h of ["## What OpenSpec is", "## Try it in two minutes", "## Try it on your own repo", "## What spec-ctx adds", "## How it finds the context", "## See it work", "## The optional loop skill", "## Limits", "## Measured"]) {
       const i = lines.indexOf(h);
       expect(i, h).toBeGreaterThan(at);
       at = i;
     }
-    expect(lines.indexOf("## Demo")).toBe(-1);
+    for (const gone of ["## Demo", "## The problem", "## Quickstart", "## The life cycle for agents"]) expect(lines.indexOf(gone), gone).toBe(-1);
     // one paragraph says what OpenSpec is
-    const openspec = lines.slice(lines.indexOf("## What OpenSpec is") + 1, lines.indexOf("## The problem")).filter((l) => l.trim());
+    const openspec = lines.slice(lines.indexOf("## What OpenSpec is") + 1, lines.indexOf("## Try it in two minutes")).filter((l) => l.trim());
     expect(openspec).toHaveLength(1);
     expect(openspec[0]).toMatch(/^\[OpenSpec\]\(https:\/\/github\.com\/Fission-AI\/OpenSpec\) is a folder named `openspec\/`/);
-    const problem = lines.slice(lines.indexOf("## The problem"), lines.indexOf("## What spec-ctx adds"));
-    expect(problem.filter((l) => l.startsWith("- "))).toHaveLength(3);
-    const table = lines.slice(lines.indexOf("## What spec-ctx adds"), lines.indexOf("## See it work")).filter((l) => l.startsWith("| "));
+    const table = lines.slice(lines.indexOf("## What spec-ctx adds"), lines.indexOf("## How it finds the context")).filter((l) => l.startsWith("| "));
     expect(table[0]).toBe("| Without | With spec-ctx |");
     expect(table).toHaveLength(6);
     // the Verify gate is the last row
     expect(table[5]).toContain("Verify");
     expect(table.slice(2, 5).some((l) => l.includes("Verify"))).toBe(false);
-    const quick = lines.slice(lines.indexOf("## Quickstart")).filter((l) => /^npx -y spec-ctx /.test(l));
-    expect(quick.length).toBeGreaterThanOrEqual(3);
+    // the loop section shows the loop commands
+    const loop = lines.slice(lines.indexOf("## The optional loop skill"), lines.indexOf("## GitHub Action")).filter((l) => /^npx -y spec-ctx /.test(l));
+    expect(loop.length).toBeGreaterThanOrEqual(3);
+    // Limits holds the CLI line and the no-server line
+    const limits = lines.slice(lines.indexOf("## Limits"), lines.indexOf("## Measured")).join("\n");
+    expect(limits).toContain("works with or without the OpenSpec CLI");
+    expect(limits).toContain("no server");
   });
 
   test("SCN-GOV-006-5 See it work holds six numbered steps, each with its SVG clip between two paragraphs", () => {
     const lines = readme.split("\n");
     const from = lines.indexOf("## See it work");
-    const to = lines.indexOf("## Quickstart");
+    const to = lines.indexOf("## The optional loop skill");
     let at = from;
     for (let n = 1; n <= 6; n++) {
       const i = lines.findIndex((l, k) => k > at && k < to && l.startsWith(`### ${n}. `));
@@ -59,8 +62,8 @@ describe("README order", () => {
   test("SCN-GOV-006-4 the graph section holds a mermaid block, and the life cycle names the skills and the handoff", () => {
     const lines = readme.split("\n");
     const g = lines.indexOf("## How it finds the context");
-    const l = lines.indexOf("## The life cycle for agents");
-    const graph = lines.slice(g, l).join("\n");
+    const l = lines.indexOf("## The optional loop skill");
+    const graph = lines.slice(g, lines.indexOf("## See it work")).join("\n");
     const mermaid = /```mermaid\n([\s\S]*?)```/.exec(graph);
     expect(mermaid).not.toBeNull();
     expect(mermaid![1]).toMatch(/^graph LR/);

@@ -16,20 +16,44 @@ function bashAfter(text: string, at: number): string[] {
   return lines.slice(open + 1, close).map((l) => l.replace(/\s+#.*$/, "").trim()).filter(Boolean);
 }
 
+/** The `## ` lines of a list of lines, outside fenced blocks. */
+function headingsOutsideFences(lines: string[]): string[] {
+  let fenced = false;
+  const out: string[] = [];
+  for (const l of lines) {
+    if (l.startsWith("```")) fenced = !fenced;
+    else if (!fenced && l.startsWith("## ")) out.push(l);
+  }
+  return out;
+}
+
 describe("REQ-GOV-014 README block for an own repo", () => {
-  test("SCN-GOV-014-1 the block follows Quickstart and holds three commands in order", () => {
+  test("SCN-GOV-014-1 the block follows the try-it section and holds three commands in order", () => {
     const lines = readme.split("\n");
-    const q = lines.indexOf("## Quickstart");
+    const q = lines.indexOf("## Try it in two minutes");
     const h = lines.indexOf(HEAD);
+    expect(q).toBeGreaterThan(-1);
     expect(h).toBeGreaterThan(q);
-    // no other section sits between Quickstart and the new one
-    expect(lines.slice(q + 1, h).filter((l) => l.startsWith("## "))).toEqual([]);
+    // no other section sits between the try-it section and the new one, and a `## ` line in a fenced block does not count
+    expect(headingsOutsideFences(lines.slice(q + 1, h))).toEqual([]);
     expect(bashAfter(readme, h)).toEqual(["npx -y spec-ctx init --all", "npx -y spec-ctx adopt", "npx -y spec-ctx context <task>"]);
     const end = lines.findIndex((l, i) => i > h && l.startsWith("## "));
     const body = lines.slice(h, end).join("\n");
     expect(body).toMatch(/`init` prints the next command/);
     // REQ-ADOPT-006 the gate step comes after the three commands
     expect(body.indexOf("baseline write")).toBeGreaterThan(body.indexOf("context <task>"));
+  });
+
+  test("SCN-GOV-014-3 the text names the undo of adopt", () => {
+    const lines = readme.split("\n");
+    const h = lines.indexOf(HEAD);
+    const end = lines.findIndex((l, i) => i > h && l.startsWith("## "));
+    const body = lines.slice(h, end).join("\n");
+    for (const w of ["git checkout openspec/", "revert", "adopt-report.md"]) expect(body, w).toContain(w);
+    expect(body).toMatch(/`adopt` only adds IDs to headers/);
+    // the fence test: a heading inside a fenced block does not count
+    expect(headingsOutsideFences(["```bash", "## not a heading", "```"])).toEqual([]);
+    expect(headingsOutsideFences(["## a heading"])).toEqual(["## a heading"]);
   });
 
   test("SCN-GOV-014-2 the reference starts the existing path with the same three commands", () => {
