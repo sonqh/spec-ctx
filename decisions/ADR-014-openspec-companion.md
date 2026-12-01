@@ -1,6 +1,6 @@
 # ADR-014 A companion for OpenSpec projects
 
-Status: proposed. Date: 2026-12-01. The owner decides. The lead drafted it with the product owner, the architect, and the developer. It changes ADR-011 where the table below says so. ADR-003, ADR-007, and ADR-010 stay in force. ADR-013 stays proposed and parked.
+Status: accepted. Date: 2026-12-01. The owner accepted it after the merge of PR #45. The lead drafted it with the product owner, the architect, and the developer. It changes ADR-011 where the table below says so. ADR-003, ADR-007, and ADR-010 stay in force. ADR-013 stays proposed and parked.
 
 ## Context
 
