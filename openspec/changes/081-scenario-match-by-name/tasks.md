@@ -12,4 +12,4 @@
 
 ## 4. Full run
 
-- [ ] 4.1 Run the whole CI on this machine. [REQ-CHK-016] Verify: `bun run ci:local`
+- [x] 4.1 Run the whole CI on this machine. [REQ-CHK-016] Verify: `bun run ci:local`
