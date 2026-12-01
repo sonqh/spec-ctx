@@ -104,7 +104,7 @@ Install the `specctx-run` skill with `npx -y spec-ctx init --skills`. An agent u
 
 ## Limits
 
-- npm currently installs 0.6.0. For `gate`, that version starts the OpenSpec CLI through `npx`. The `new change` and `archive` commands are part of the unreleased 0.7.
+- Upgrading from 0.6.0: a `[gate] openspec` key now runs the OpenSpec validate after the native one. [From 0.6.0](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#from-060)
 - OpenSpec matches a scenario by its full title. To rename a scenario, remove it and add it again with a new ID. [Details](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#a-retitle-under-a-stable-id)
 - The local run journal lives in `.ctx/local/`. Set `SPECCTX_JOURNAL=0` to turn it off.
 - Archived: 001 to 025, 027 to 034, 036 to 077, 080, 081, and 082.

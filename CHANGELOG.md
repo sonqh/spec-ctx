@@ -2,7 +2,7 @@
 
 This file lists the notable changes in each release of `spec-ctx`. Versions follow semver.
 
-## Unreleased
+## 0.7.0
 
 Change 082-openspec-gate-opt-in. A layer 2 change that keeps the gate honest about the grammar (ADR-014, decisions 3 and 4). With `[gate] openspec` or `SPECCTX_OPENSPEC` set, `gate` runs `<command> validate --all --no-interactive --json` after the native validate and prints `upstream: ok` or `upstream: fail`. It names each item where the two verdicts differ and says that this is a spec-ctx bug (REQ-DIST-022, REQ-DIST-023, REQ-DIST-024). The variable wins, and a set but empty value is off. By default `gate` runs no OpenSpec process. A repo that still holds the 0.6.0 key opts in again, and a baselined fault fails `upstream`. Set the key to `""` to stop. The docs and the skill say that spec-ctx works with or without the OpenSpec CLI (REQ-GOV-020). See `docs/verification/082.md`.
 
