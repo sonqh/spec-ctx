@@ -1,6 +1,5 @@
 {
-  "at": "2026-12-01T15:14:38.909Z",
-  "bundle_chars": 8432,
+  "at": "2026-12-01T15:14:57.603Z",
   "diff": [],
   "files": {
     "CHANGELOG.md": "a50f638171ceda893fa86d8b4216d3dc9902839254d82595bd58b61cf839fbfa",
@@ -9,24 +8,29 @@
     "decisions/ADR-014-openspec-companion.md": "00272aad3c76414802241a6d5433d63192fab7c51c6ca85afbfc291b4dad0606",
     "docs/getting-started.md": "6217682ba1ef9a3df0eab063159bf6bb28c9686ae5679a34dff5dd81b4530602",
     "docs/reference.md": "7740802507ae318d02098a3c73725c8ccc70143ff85f2e7fa53334f6f5013805",
-    "tests/gov/getting-started.test.ts": "04f8fb601c6194a543100139465bb372652351e59ec282a0e706f6a1e58e58ea",
+    "tests/gov/getting-started.test.ts": "a9d2020dfb532e68e96cf118164aa857298b369cd96eaff665efe011e1e0aa08",
     "tests/gov/readme-truth.test.ts": "ed8521d51d4bb52bc6b50b1fdd9976dcea21d849c1c2d6f643254a834e5ac271",
     "tests/gov/readme.test.ts": "72d76aae4906bb7821ef12684e529af2a789542b5ec9cc52bbfbfdcf221cb560",
     "tests/gov/try-readme.test.ts": "9335e2bc04768626d99aeee57ff803e135b22a618a50e71a5b0e5cec32692e2a"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T15:14:56.215Z",
+      "reason": "add a test for the guide paragraph"
+    }
+  ],
   "reqs": [
     "REQ-DIST-022",
     "REQ-DIST-024",
     "REQ-GOV-020"
   ],
-  "started_at": "2026-12-01T15:14:37.924Z",
   "task": "082/3.1",
   "tool_version": "0.6.0",
   "verify": {
     "command": "node dist/cli.js lint tells --baseline 0 README.md docs/getting-started.md docs/reference.md CHANGELOG.md decisions/ADR-014-openspec-companion.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation README.md docs/getting-started.md docs/reference.md decisions/ADR-014-openspec-companion.md && grep -q \"083-upstream-compat-contract\" decisions/ADR-014-openspec-companion.md && ! grep -q \"ignores .\\[gate\\] openspec\" CHANGELOG.md && grep -q \"082-openspec-gate-opt-in\" CHANGELOG.md && ! grep -nE \"needs no OpenSpec|starts no OpenSpec|No OpenSpec program runs\" README.md docs/getting-started.md docs/reference.md && bun test tests/gov/readme.test.ts tests/gov/readme-truth.test.ts tests/gov/getting-started.test.ts tests/gov/try-readme.test.ts",
     "exit": 0,
-    "stderr_tail": "\n 19 pass\n 0 fail\n 124 expect() calls\nRan 19 tests across 4 files. [442.00ms]",
+    "stderr_tail": "\n 20 pass\n 0 fail\n 130 expect() calls\nRan 20 tests across 4 files. [610.00ms]",
     "stdout_sha256": "b82f1b7cea5921f588c0f0b8dbcf38e70986b29237299f65d176ad0c36e4146a"
   }
 }
