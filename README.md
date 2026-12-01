@@ -99,6 +99,7 @@ Install the `specctx-run` skill with `npx -y spec-ctx init --skills`. An agent u
 
 - [Getting started](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md)
 - [CLI and configuration reference](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md)
+- [A repo with both CLIs](https://github.com/sonqh/spec-ctx/blob/main/docs/upstream.md)
 - [Report a bug](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#report-a-bug)
 - [Contributing](https://github.com/sonqh/spec-ctx/blob/main/docs/CONTRIBUTING.md)
 

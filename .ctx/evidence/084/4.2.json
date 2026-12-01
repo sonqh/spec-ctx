@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-01T16:36:40.810Z",
+  "bundle_chars": 7601,
+  "diff": [],
+  "files": {
+    "README.md": "2b06e0803465fa6f44c8c9c5c2083d7172fa1edde808b1591ec5634683cbc090",
+    "docs/reference.md": "8bc34837ac4de34424268b57603010854a1b2300c5a773c21a3bc4cd785559d8",
+    "docs/upstream.md": "2b7287fa8cc104fd7d62c283ed1498811f05fc45eff7fae342f33ef5bf526ec3",
+    "tests/gov/companion-wording.test.ts": "4eba6e49c477f9c3411ad0e004e9c27f5bad6d6fbc30b2c7ef9a9f5604846352",
+    "tests/gov/readme-links.test.ts": "6ee741f31d3ed27ae767dfa30d9cc0e895c87b727eae8c1690ba8ba63166d168",
+    "tests/gov/readme.test.ts": "72d76aae4906bb7821ef12684e529af2a789542b5ec9cc52bbfbfdcf221cb560",
+    "tests/gov/upstream-docs.test.ts": "369782246db51247f9ff97587628b1c8f854c8bd4a7d5107e8f4b9919a68b275"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-021"
+  ],
+  "started_at": "2026-12-01T16:36:40.312Z",
+  "task": "084/4.2",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun test tests/gov/upstream-docs.test.ts tests/gov/readme.test.ts tests/gov/readme-links.test.ts tests/gov/companion-wording.test.ts && node dist/cli.js lint tells --baseline 0 README.md docs/reference.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation README.md docs/reference.md",
+    "exit": 0,
+    "stderr_tail": "\n 14 pass\n 0 fail\n 301 expect() calls\nRan 14 tests across 4 files. [44.00ms]",
+    "stdout_sha256": "302f653f4bdf58be5547f4f26c4147be471f4c8515aee678c05e68ecf5700707"
+  }
+}
