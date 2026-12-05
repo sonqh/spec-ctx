@@ -8,18 +8,19 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus, platform, arch } from "node:os";
 import { basename, dirname, join, matchesGlob, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { hasLabels, labelsOf, makeContext } from "./recall-labels.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..");
 const CLI = join(REPO, "dist/cli.js");
 const KINDS = ["reqs", "code", "tests"];
-const CANDIDATES = ["archived", "open"];
+const CANDIDATES = ["archived", "open", "archived-text"];
 
 const USAGE = `usage:
   recall.mjs --labels <file> --root <dir> [--labels <file> --root <dir>] [--out <dir>] [--date <yyyy-mm-dd>] [--runs <n>]
   recall.mjs --labels <file> --root <dir> --check
   recall.mjs --labels <file> --check-schema
-  recall.mjs --root <dir> --sample <n> --seed <s> [--candidates archived|open] [--changes <key,key>]
+  recall.mjs --root <dir> --sample <n> --seed <s> [--candidates archived|open|archived-text] [--changes <key,key>]
 Exit codes: 0 success, 2 bad input, 3 internal error.`;
 
 class InputError extends Error {}
@@ -51,7 +52,7 @@ function parseArgs(argv) {
   }
   if (a.date !== null && !/^\d{4}-\d{2}-\d{2}$/.test(a.date)) fail(`--date must be yyyy-mm-dd, not ${a.date}`);
   if (!Number.isInteger(a.runs) || a.runs < 1) fail("--runs must be a whole number of 1 or more");
-  if (!CANDIDATES.includes(a.candidates)) fail(`--candidates must be archived or open, not ${a.candidates}`);
+  if (!CANDIDATES.includes(a.candidates)) fail(`--candidates must be archived or open (or archived-text for an external repo), not ${a.candidates}`);
   return a;
 }
 
@@ -101,6 +102,15 @@ const keyOf = (task) => task.slice(0, task.indexOf("/"));
  * It reads the commits from git log, never from tags or evidence. Mode open: open tasks of active changes, with no commit filter.
  */
 function candidates(root, entries, scan, changes, mode = "archived") {
+  // REQ-STAT-013 done tasks of archived changes with at least one label by the text rule. No git call.
+  if (mode === "archived-text") {
+    const ctx = makeContext(root, entries, (f) => kindOf(f, scan));
+    const out = entries
+      .filter((e) => e.kind === "task" && e.status === "done" && e.file.includes("/changes/archive/") && (!changes || changes.includes(keyOf(e.id))))
+      .filter((e) => hasLabels(labelsOf(ctx, e)))
+      .map((e) => e.id);
+    return [...new Set(out)].sort();
+  }
   if (mode === "open") {
     const out = entries.filter((e) => e.kind === "task" && e.status !== "done" && !e.file.includes("/changes/archive/") && (!changes || changes.includes(keyOf(e.id)))).map((e) => e.id);
     return [...new Set(out)].sort();
@@ -157,8 +167,10 @@ function checkSchema(file) {
   for (const [k, t] of [["repo", "string"], ["budget", "number"], ["seed", "number"], ["sample", "number"]]) if (typeof d[k] !== t) fail(`${name}: the field ${k} must be a ${t}`);
   if (d.commit !== undefined && typeof d.commit !== "string") fail(`${name}: the field commit must be a string`);
   if (d.changes !== undefined && !isStrings(d.changes)) fail(`${name}: the field changes must be a list of strings`);
-  if (d.candidates !== undefined && !CANDIDATES.includes(d.candidates)) fail(`${name}: the field candidates must be archived or open`);
+  if (d.candidates !== undefined && !CANDIDATES.includes(d.candidates)) fail(`${name}: the field candidates must be archived or open, or archived-text`);
   if (d.candidates === "open" && typeof d.commit !== "string") fail(`${name}: candidates open needs the field commit. The open tasks change as the project moves on`);
+  if (d.candidates === "archived-text" && typeof d.commit !== "string") fail(`${name}: candidates archived-text needs the field commit. The pin is the frozen state`);
+  if (d.target !== undefined && typeof d.target !== "number") fail(`${name}: the field target must be a number`);
   if (!Array.isArray(d.tasks) || d.tasks.length === 0) fail(`${name}: the field tasks must be a list that is not empty`);
   for (const t of d.tasks) {
     if (typeof t.task !== "string") fail(`${name}: a task misses the field task`);
@@ -314,12 +326,23 @@ function score(file, d, root, head, runs) {
     matched_without_named: unnamed,
     recall_without_named: ratio(unnamed.total, labels.total),
     recall_without_named_by_kind: Object.fromEntries(KINDS.map((k) => [k, ratio(unnamed[k], labels[k])])),
+    // REQ-STAT-015 the median labels per task, the target, and the gap of each headline figure (085/D9)
+    median_labels: median(perTask.map((t) => t.total)),
+    archived_only: d.candidates === "archived-text",
+    target: d.target ?? null,
+    headline: headline(d.target ?? null, ratio(matched.reqs, labels.reqs), ratio(unnamed.code, labels.code), ratio(unnamed.tests, labels.tests)),
     complete: perTask.filter((t) => t.misses.length === 0).length,
     chars: { median: median(chars), max: Math.max(...chars) },
     runs,
     p95_ms: p95(timed),
     per_task: perTask,
   };
+}
+
+/** REQ-STAT-015 requirements with raw recall, code and tests without the named by cards. A gap is the target minus the figure. */
+function headline(target, reqs, code, tests) {
+  const one = (v) => ({ value: v, gap: target === null || v === null ? null : round(target - v), met: target === null || v === null ? null : v >= target });
+  return { reqs: one(reqs), code: one(code), tests: one(tests) };
 }
 
 const show = (x) => (x === null ? "n/a" : x.toFixed(2));
@@ -339,6 +362,12 @@ function markdown(r) {
     out.push(
       `| ${show(x.recall)} (${x.matched.total}/${x.labels.total}) | ${show(x.recall_by_kind.reqs)} (${x.matched.reqs}/${x.labels.reqs}) | ${show(x.recall_by_kind.code)} (${x.matched.code}/${x.labels.code}) | ${show(x.recall_by_kind.tests)} (${x.matched.tests}/${x.labels.tests}) | ${co.total} (reqs ${co.reqs}, code ${co.code}, tests ${co.tests}) | ${x.complete} of ${x.tasks} | ${x.labels.total} | ${x.chars.median} | ${x.chars.max} | ${x.p95_ms} |`,
     );
+    out.push("", `Median labels per task: ${x.median_labels}.`);
+    if (x.archived_only) out.push("", "The sample holds archived tasks only. A low requirement recall reflects archived deltas without IDs. It does not describe active tasks.");
+    if (x.target !== null) {
+      const row = (k, v) => `${k} ${show(v.value)} (gap ${v.gap === null ? "n/a" : v.gap.toFixed(2)}${v.met === false ? ", not met" : ""})`;
+      out.push("", `Target ${show(x.target)}: ${row("requirements", x.headline.reqs)}, ${row("code without named cards", x.headline.code)}, ${row("tests without named cards", x.headline.tests)}.`);
+    }
     out.push("", `Without the \`named by\` cards: recall ${show(x.recall_without_named)} (${x.matched_without_named.total}/${x.labels.total}), code ${show(x.recall_without_named_by_kind.code)}, tests ${show(x.recall_without_named_by_kind.tests)}. Cited requirements that lost their body: ${x.cited_body_lost}. body_recall ${show(x.body_recall)} (${x.body_counts.printed}/${x.body_counts.cited}). Mean body_omitted IDs per run: ${x.body_omitted_mean}. Mean truncated IDs per run: ${x.truncated_mean}.`);
     out.push("", "| task | matched | chars | misses |", "| --- | --- | --- | --- |");
     for (const t of x.per_task) out.push(`| ${t.task} | ${t.matched} of ${t.total} | ${t.chars} | ${t.misses.length ? t.misses.map((m) => `\`${m}\``).join(", ") : "none"} |`);
