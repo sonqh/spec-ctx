@@ -1668,7 +1668,9 @@
     "asked_at": "2026-12-05T07:30:41.404Z",
     "task": "085-external-recall-bench",
     "text": "review the label rule and the labels in bench/recall/external-*.json before the baseline run",
-    "status": "open",
-    "stage": "design"
+    "status": "resolved",
+    "stage": "design",
+    "answer": "Approved by the lead: rule and 5 samples per repo follow D3, no hand edits, check ok on all three. Owner reviews in the PR.",
+    "resolved_at": "2026-12-05T07:31:14.946Z"
   }
 ]
