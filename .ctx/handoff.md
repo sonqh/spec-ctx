@@ -1,18 +1,10 @@
 # Handoff
-change: 085-external-recall-bench
+change: none
 current: none
-base: 2026-12-05T07:36:33.471Z
-as_of: 2026-12-05T07:42:58.915Z
+base: 2026-12-05T07:42:58.915Z
+as_of: none
 done:
-- 085/1.1
-- 085/2.1
-- 085/3.1
-- 085/4.1
 reopened:
-- 085/1.1 fixes from the archive review (at 2026-12-05T07:42:14.315Z)
-- 085/2.1 fixes from the archive review (at 2026-12-05T07:42:29.565Z)
-- 085/3.1 fixes from the archive review (at 2026-12-05T07:42:39.396Z)
-- 085/4.1 fixes from the archive review (at 2026-12-05T07:42:55.719Z)
 open_questions:
 resolved:
 - Q156 archive 081-scenario-match-by-name? (task 081-scenario-match-by-name, 2026-12-01) answer: PM and architect approved at the archive stop. Review fixes applied in 8190513 and 7a8c590.
@@ -27,4 +19,4 @@ resolved:
 - Q165 archive 085-external-recall-bench? (task 085-external-recall-bench, 2026-12-05) answer: Approved by the lead under delegated archive-stop authority: architect PASS, PM PASS WITH CHANGES, all fixes applied; check --strict 0, ci:local ok.
 - and 155 more in .ctx/questions.json
 next: no open task
-evidence: 4 task(s), 4 command, 0 manual
+evidence: 0 task(s), 0 command, 0 manual
