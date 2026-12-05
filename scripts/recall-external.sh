@@ -49,6 +49,7 @@ for f in "${files[@]}"; do
   git -C "$dir" checkout --quiet FETCH_HEAD
   at=$(git -C "$dir" rev-parse HEAD)
   [ "$at" = "$commit" ] || { echo "recall-external.sh: $name is at $at, not $commit" >&2; exit 2; }
+  ls "$dir" | grep -qi '^licen[cs]e' || { echo "recall-external.sh: $name has no LICENSE file. Pick a repo with a license" >&2; exit 2; }
   node "$root/scripts/recall-external.mjs" --prepare --labels "$f" --root "$dir" >/dev/null
   node "$root/scripts/recall-external.mjs" --check --labels "$f" --root "$dir"
   run+=(--labels "$f" --root "$dir")

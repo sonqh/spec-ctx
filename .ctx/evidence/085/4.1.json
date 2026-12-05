@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-05T07:36:13.718Z",
+  "at": "2026-12-05T07:42:58.915Z",
   "diff": [
     "CHANGELOG.md",
     "docs/metrics/recall-external-2026-12-05.json",
@@ -7,17 +7,21 @@
     "docs/verification/085.md"
   ],
   "files": {
-    "CHANGELOG.md": "ea311d2d61d0bdb6d747cef7fc8b45294eff3dccc2e511470a30b17b03907795",
+    "CHANGELOG.md": "49337d44e6c2c53173713469d19afe3140fec725d544a9ccda2b5f0b785c6ca7",
     "CLAUDE.md": "90f26b02a159853530f0d10f2c17d8653478c5fe4698db94478c5864e2c74168",
     "docs/metrics/recall-external-2026-12-05.json": "32d97741ce882cc1387dced671935e60f34d728a5d8b8fb9b4c35177128d5f7c",
     "docs/metrics/recall-external-2026-12-05.md": "609a4899fdd14ab3ce663c4d245e60f020057a0281115e1ed09544561f2c3715",
-    "docs/verification/085.md": "e75eebfe05385d5980b198fb52344890d50043f9e916aef0458ade53df933179"
+    "docs/verification/085.md": "e1d22de3269b6291ea809a64fec868a73b648d9aa667f839c56bdd06fabfd918"
   },
   "kind": "command",
   "reopens": [
     {
       "at": "2026-12-05T07:36:10.619Z",
       "reason": "stale evidence: CHANGELOG.md"
+    },
+    {
+      "at": "2026-12-05T07:42:55.718Z",
+      "reason": "fixes from the archive review"
     }
   ],
   "reqs": [
@@ -33,6 +37,6 @@
     "command": "bun run build && ls docs/metrics/recall-external-*.json | grep -q . && ls docs/metrics/recall-external-*.md | grep -q . && grep -q \"same recall, same misses\" docs/verification/085.md && node dist/cli.js lint tells --baseline 0 docs/verification/085.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/085.md && grep -q \"Change 085-external-recall-bench.\" CHANGELOG.md",
     "exit": 0,
     "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs",
-    "stdout_sha256": "2cd2dd51e4779c90bbcad76bf6fe3af3f8ab6f154083e641b688dcb04acdc141"
+    "stdout_sha256": "516f22f767c703fcf29804dbc61ecf96758e20c8500eb47ee7816b0e52fff191"
   }
 }

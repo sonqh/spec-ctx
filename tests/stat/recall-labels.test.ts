@@ -1,6 +1,6 @@
 // Covers: REQ-STAT-011, REQ-STAT-013, REQ-STAT-015, SCN-STAT-011-1, SCN-STAT-011-2, SCN-STAT-013-1, SCN-STAT-013-2, SCN-STAT-015-1
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, symlinkSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -172,10 +172,30 @@ describe("scripts/recall.mjs archived-text", () => {
     // the median is the middle count of labels per task
     expect(j.median_labels).toBe([...tasks.map((t) => t.reqs.length + t.code.length + t.tests.length)].sort((a, b) => a - b)[1]);
     expect(j.archived_only).toBe(true);
+    // archived deltas hold no ID, so context prints no requirement and the requirement recall stays below the target
+    expect(j.recall_by_kind.reqs).toBeLessThan(0.9);
+    expect(j.headline.reqs.met).toBe(false);
+    const gap = (0.9 - j.recall_by_kind.reqs).toFixed(2);
     expect(j.headline.reqs.gap).toBe(Math.round((0.9 - j.recall_by_kind.reqs) * 1e4) / 1e4);
-    expect(j.headline.reqs.met).toBe(j.recall_by_kind.reqs >= 0.9);
     expect(md).toContain("Median labels per task");
     expect(md).toContain("archived tasks only");
-    if (j.headline.reqs.met === false) expect(md).toContain("not met");
+    expect(md).toContain(`Requirements ${j.recall_by_kind.reqs.toFixed(2)} (gap ${gap}, not met).`);
   }, TEST_MS);
+});
+
+describe("paths that leave the repo", () => {
+  test("SCN-STAT-011-1 a path with a dot dot segment, a leading slash, or a symlink makes no file label", async () => {
+    const mod = await lib();
+    const base = temp("specctx-paths-");
+    const root = join(base, "root");
+    mkdirSync(root);
+    writeFileSync(join(base, "outside.ts"), "export {};\n");
+    writeFileSync(join(root, "inside.ts"), "export {};\n");
+    symlinkSync(join(base, "outside.ts"), join(root, "link.ts"));
+    writeFileSync(join(root, "tasks.md"), `- [x] 1.1 Edit \`../outside.ts\`, \`${join(base, "outside.ts")}\`, \`link.ts\`, and \`inside.ts\`\n`);
+    const ctx = mod.makeContext(root, [], () => "code");
+    const l = mod.labelsOf(ctx, { kind: "task", file: "tasks.md", line: 1, id: "x/1.1" });
+    expect(l.code).toEqual(["inside.ts"]);
+    expect(l.dropped.paths).toBe(3);
+  });
 });

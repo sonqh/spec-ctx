@@ -1,7 +1,7 @@
 // REQ-STAT-011 the label rule of change 085 for an external repo (085/D3 and D4).
 // A label comes from the task text and the delta of its change. The rule reads no tag, no evidence, no index `paths` field, and no commit.
 // Node APIs only (ADR-001).
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 /** 085/D4 one scan table for every external repo. The setup step writes it to spec-ctx.toml. */
@@ -49,7 +49,9 @@ function walk(dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const f of readdirSync(dir).sort()) {
     const p = join(dir, f);
-    if (statSync(p).isDirectory()) walk(p, out);
+    const st = lstatSync(p);
+    if (st.isSymbolicLink()) continue;
+    if (st.isDirectory()) walk(p, out);
     else if (f.endsWith(".md")) out.push(p);
   }
   return out;
@@ -129,7 +131,9 @@ export function labelsOf(ctx, task) {
   const kinds = { code: new Set(), tests: new Set() };
   let paths = 0;
   for (const p of namedPaths(line)) {
-    const ok = existsSync(join(ctx.root, p)) && statSync(join(ctx.root, p)).isFile();
+    // a path with a .. segment or a leading slash leaves the repo. A symlink is no file here.
+    const inside = !p.startsWith("/") && !p.split("/").includes("..");
+    const ok = inside && existsSync(join(ctx.root, p)) && lstatSync(join(ctx.root, p)).isFile();
     const k = ok ? ctx.kindOf(p) : null;
     if (k) kinds[k].add(p);
     else paths++;

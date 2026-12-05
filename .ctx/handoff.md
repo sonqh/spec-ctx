@@ -1,18 +1,18 @@
 # Handoff
 change: 085-external-recall-bench
 current: none
-base: 2026-12-05T07:35:01.153Z
-as_of: 2026-12-05T07:36:33.471Z
+base: 2026-12-05T07:36:33.471Z
+as_of: 2026-12-05T07:42:58.915Z
 done:
 - 085/1.1
 - 085/2.1
 - 085/3.1
 - 085/4.1
 reopened:
-- 085/1.1 "stale evidence: scripts/recall.mjs" && node dist/cli.js task done 085/1.1 && node dist/cli.js task reopen 085/2.1 "stale evidence: scripts/recall.mjs" && node dist/cli.js task done 085/2.1 && node dist/cli.js task reopen 085/3.1 "stale evidence: scripts/recall.mjs" && node dist/cli.js task done 085/3.1 && node dist/cli.js task reopen 085/4.1 "stale evidence: CHANGELOG.md" && node dist/cli.js task done 085/4.1 (at 2026-12-05T07:35:38.044Z)
-- 085/2.1 stale evidence: scripts/recall.mjs (at 2026-12-05T07:35:43.196Z)
-- 085/3.1 stale evidence: scripts/recall.mjs (at 2026-12-05T07:35:53.071Z)
-- 085/4.1 stale evidence: CHANGELOG.md (at 2026-12-05T07:36:10.621Z)
+- 085/1.1 fixes from the archive review (at 2026-12-05T07:42:14.315Z)
+- 085/2.1 fixes from the archive review (at 2026-12-05T07:42:29.565Z)
+- 085/3.1 fixes from the archive review (at 2026-12-05T07:42:39.396Z)
+- 085/4.1 fixes from the archive review (at 2026-12-05T07:42:55.719Z)
 open_questions:
 - Q165 archive 085-external-recall-bench? (task 085-external-recall-bench, 2026-12-05)
 resolved:

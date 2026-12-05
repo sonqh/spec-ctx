@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-05T07:36:10.241Z",
+  "at": "2026-12-05T07:42:55.368Z",
   "diff": [
     "bench/recall/external-fyllocode.json",
     "bench/recall/external-interlock.json",
@@ -13,7 +13,7 @@
     "bench/recall/openspec-fixture.json": "4094ca4b78d75b7199f258211026b58e77207381bcbd20a194708836a750137a",
     "bench/recall/spec-ctx.json": "d8d60270b508131c8ccf0259f57dfb2c2518e8b9822b44bf4cb7fc7fb06acf0b",
     "docs/verification/085-labels.md": "8ab06aac962442345f55e79f9eca3b2abb1735b40ee12e852fd5c4cc9c807d2e",
-    "scripts/recall-external.sh": "99a0d049f5b5050d7127f24fcebd66286b517d6d143e480536bf8a49173c0f46",
+    "scripts/recall-external.sh": "44865f85b697935716bca8fe62d91fe62188442f00986df9886d2434294cff69",
     "scripts/recall.mjs": "d50d5bad4915fca60189458577d704c2ca9ac2772fcc7542805f54cffe28aecb"
   },
   "kind": "command",
@@ -21,6 +21,10 @@
     {
       "at": "2026-12-05T07:35:53.069Z",
       "reason": "stale evidence: scripts/recall.mjs"
+    },
+    {
+      "at": "2026-12-05T07:42:39.395Z",
+      "reason": "fixes from the archive review"
     }
   ],
   "reqs": [
