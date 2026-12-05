@@ -1678,7 +1678,10 @@
     "asked_at": "2026-12-05T07:39:41.626Z",
     "task": "085-external-recall-bench",
     "text": "archive 085-external-recall-bench?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Approved by the lead under delegated archive-stop authority: architect PASS, PM PASS WITH CHANGES, all fixes applied; check --strict 0, ci:local ok.",
+    "resolved_at": "2026-12-05T07:45:59.377Z"
   }
 ]
