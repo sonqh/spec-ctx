@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-05T07:42:29.163Z",
+  "diff": [],
+  "files": {
+    "bench/recall/openspec-fixture.json": "4094ca4b78d75b7199f258211026b58e77207381bcbd20a194708836a750137a",
+    "bench/recall/spec-ctx.json": "d8d60270b508131c8ccf0259f57dfb2c2518e8b9822b44bf4cb7fc7fb06acf0b",
+    "scripts/recall-labels.mjs": "93324aed857a0238edd2714bd19a2850ea466b8f604f790b8a9df1bf71dfd3d2",
+    "scripts/recall.mjs": "d50d5bad4915fca60189458577d704c2ca9ac2772fcc7542805f54cffe28aecb",
+    "tests/stat/recall-labels.test.ts": "cefbc5766b13df0638c058e31cf5df667587c29478e6faad11f739364b64be61",
+    "tests/stat/recall.test.ts": "4cf098cd712f3cc09859b818a924adcf12d1d39a0e8b8e42547f6aa9ac03db3e"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-05T07:35:38.042Z",
+      "reason": "\"stale evidence: scripts/recall.mjs\" && node dist/cli.js task done 085/1.1 && node dist/cli.js task reopen 085/2.1 \"stale evidence: scripts/recall.mjs\" && node dist/cli.js task done 085/2.1 && node dist/cli.js task reopen 085/3.1 \"stale evidence: scripts/recall.mjs\" && node dist/cli.js task done 085/3.1 && node dist/cli.js task reopen 085/4.1 \"stale evidence: CHANGELOG.md\" && node dist/cli.js task done 085/4.1"
+    },
+    {
+      "at": "2026-12-05T07:42:14.313Z",
+      "reason": "fixes from the archive review"
+    }
+  ],
+  "reqs": [
+    "REQ-STAT-011",
+    "REQ-STAT-013",
+    "REQ-STAT-015"
+  ],
+  "task": "085/1.1",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/stat/recall-labels.test.ts tests/stat/recall.test.ts && node scripts/recall.mjs --labels bench/recall/spec-ctx.json --labels bench/recall/openspec-fixture.json --check-schema",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 21 pass\n 0 fail\n 158 expect() calls\nRan 21 tests across 2 files. [8.51s]",
+    "stdout_sha256": "e0c791a197b079cc6d67d1001256a97f4c668812c0b1f84d16db91b6a94825c5"
+  }
+}

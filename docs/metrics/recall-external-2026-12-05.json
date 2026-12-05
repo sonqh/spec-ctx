@@ -1,0 +1,1622 @@
+{
+  "date": "2026-12-05",
+  "node": "22.23.5",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "spec_ctx_commit": "c1631333341031fd734f628750d904f554fd6b63",
+  "repos": [
+    {
+      "repo": "fyllocode",
+      "root_commit": "4e0c22592250888df86b5341a3592a8e1cdeba4d",
+      "labels_file": "external-fyllocode.json",
+      "labels_sha256": "1c8d2cd36ee684f1e31fff9eb84c6879500b443eed7b053b49f81e5db81f6663",
+      "budget": 8000,
+      "tasks": 20,
+      "labels": {
+        "total": 283,
+        "reqs": 259,
+        "code": 16,
+        "tests": 8
+      },
+      "matched": {
+        "total": 24,
+        "reqs": 0,
+        "code": 16,
+        "tests": 8
+      },
+      "recall": 0.0848,
+      "recall_by_kind": {
+        "reqs": 0,
+        "code": 1,
+        "tests": 1
+      },
+      "card_only": {
+        "total": 0,
+        "reqs": 0,
+        "code": 0,
+        "tests": 0
+      },
+      "cited_body_lost": 0,
+      "body_recall": null,
+      "body_counts": {
+        "cited": 0,
+        "printed": 0
+      },
+      "body_omitted_mean": 0,
+      "truncated_mean": 0,
+      "matched_without_named": {
+        "total": 0,
+        "reqs": 0,
+        "code": 0,
+        "tests": 0
+      },
+      "recall_without_named": 0,
+      "recall_without_named_by_kind": {
+        "reqs": 0,
+        "code": 0,
+        "tests": 0
+      },
+      "median_labels": 12.5,
+      "archived_only": true,
+      "target": 0.9,
+      "headline": {
+        "reqs": {
+          "value": 0,
+          "gap": 0.9,
+          "met": false
+        },
+        "code": {
+          "value": 0,
+          "gap": 0.9,
+          "met": false
+        },
+        "tests": {
+          "value": 0,
+          "gap": 0.9,
+          "met": false
+        }
+      },
+      "complete": 0,
+      "chars": {
+        "median": 777.5,
+        "max": 1449
+      },
+      "runs": 5,
+      "p95_ms": 196.8577,
+      "per_task": [
+        {
+          "task": "add-acp-multi-root-sessions/2.2",
+          "chars": 767,
+          "matched": 1,
+          "total": 15,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-AACC-006",
+            "REQ-AACC-007",
+            "REQ-ACPMUL-001",
+            "REQ-ACPMUL-002",
+            "REQ-ACPMUL-003",
+            "REQ-ACPMUL-004",
+            "REQ-ACPMUL-005",
+            "REQ-ACPMUL-006",
+            "REQ-ACPMUL-007",
+            "REQ-LFLP-003",
+            "REQ-LFLP-004",
+            "REQ-LFLP-013",
+            "REQ-WORWIN-007",
+            "REQ-WORWIN-008"
+          ]
+        },
+        {
+          "task": "add-acp-multi-root-sessions/6.2",
+          "chars": 1449,
+          "matched": 5,
+          "total": 19,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-AACC-006",
+            "REQ-AACC-007",
+            "REQ-ACPMUL-001",
+            "REQ-ACPMUL-002",
+            "REQ-ACPMUL-003",
+            "REQ-ACPMUL-004",
+            "REQ-ACPMUL-005",
+            "REQ-ACPMUL-006",
+            "REQ-ACPMUL-007",
+            "REQ-LFLP-003",
+            "REQ-LFLP-004",
+            "REQ-LFLP-013",
+            "REQ-WORWIN-007",
+            "REQ-WORWIN-008"
+          ]
+        },
+        {
+          "task": "add-lineage-browser-page/2.4",
+          "chars": 788,
+          "matched": 2,
+          "total": 11,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-LB-001",
+            "REQ-LB-002",
+            "REQ-LB-003",
+            "REQ-LB-004",
+            "REQ-LB-005",
+            "REQ-LB-006",
+            "REQ-LB-007",
+            "REQ-LB-008",
+            "REQ-PROOVE-006"
+          ]
+        },
+        {
+          "task": "add-multi-root-mcp-workspace/3.1",
+          "chars": 668,
+          "matched": 1,
+          "total": 13,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-ACPMUL-007",
+            "REQ-ACPMUL-008",
+            "REQ-BMHT-003",
+            "REQ-BMHT-004",
+            "REQ-BMHT-006",
+            "REQ-BMHT-007",
+            "REQ-MWA-001",
+            "REQ-MWA-002",
+            "REQ-MWA-003",
+            "REQ-MWA-004",
+            "REQ-MWA-005",
+            "REQ-MWA-006"
+          ]
+        },
+        {
+          "task": "add-spawned-session-folder-scope/3.2",
+          "chars": 1400,
+          "matched": 1,
+          "total": 8,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-AACC-007",
+            "REQ-FYLSPA-003",
+            "REQ-FYLSPA-004",
+            "REQ-FYLSPA-019",
+            "REQ-FYLSPA-020",
+            "REQ-FYLSPA-021",
+            "REQ-SSI-011"
+          ]
+        },
+        {
+          "task": "add-workspace-launcher-lifecycle/2.4",
+          "chars": 1106,
+          "matched": 2,
+          "total": 13,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-WORLIF-001",
+            "REQ-WORLIF-002",
+            "REQ-WORLIF-003",
+            "REQ-WORLIF-004",
+            "REQ-WORLIF-005",
+            "REQ-WORLIF-006",
+            "REQ-WORMOD-003",
+            "REQ-WORWIN-001",
+            "REQ-WORWIN-002",
+            "REQ-WORWIN-006",
+            "REQ-WORWIN-007"
+          ]
+        },
+        {
+          "task": "adjust-chat-sidebar-group-heights/1.1",
+          "chars": 789,
+          "matched": 1,
+          "total": 2,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-PS-004"
+          ]
+        },
+        {
+          "task": "cache-complete-acp-agent-capabilities/1.1",
+          "chars": 926,
+          "matched": 1,
+          "total": 6,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-AACC-001",
+            "REQ-AACC-002",
+            "REQ-AACC-003",
+            "REQ-AACC-004",
+            "REQ-AACC-005"
+          ]
+        },
+        {
+          "task": "consolidate-config-options-menu/2.5",
+          "chars": 498,
+          "matched": 0,
+          "total": 6,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-AACL-014",
+            "REQ-CSCC-001",
+            "REQ-CSCC-002",
+            "REQ-CSCC-003",
+            "REQ-CSCC-004",
+            "REQ-CSCC-005"
+          ]
+        },
+        {
+          "task": "define-project-workspace-user-terminology/2.3",
+          "chars": 1045,
+          "matched": 2,
+          "total": 12,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-WORLIF-007",
+            "REQ-WORPRE-001",
+            "REQ-WORPRE-002",
+            "REQ-WORPRE-003",
+            "REQ-WORPRE-004",
+            "REQ-WORSTO-007",
+            "REQ-WORWIN-001",
+            "REQ-WORWIN-006",
+            "REQ-WORWIN-007",
+            "REQ-WORWIN-008"
+          ]
+        },
+        {
+          "task": "harden-fyllo-action-markdown-parsing/1.2",
+          "chars": 807,
+          "matched": 1,
+          "total": 6,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-FAMP-001",
+            "REQ-FAMP-002",
+            "REQ-FAMP-003",
+            "REQ-FAMP-004",
+            "REQ-FAPC-002"
+          ]
+        },
+        {
+          "task": "improve-chat-prompt-timeline/4.1",
+          "chars": 531,
+          "matched": 0,
+          "total": 7,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CHAPRO-001",
+            "REQ-CHAPRO-002",
+            "REQ-CHAPRO-003",
+            "REQ-CHAPRO-004",
+            "REQ-CHAPRO-005",
+            "REQ-CHAPRO-006",
+            "REQ-CHAPRO-007"
+          ]
+        },
+        {
+          "task": "optimize-app-startup-shutdown/5.3",
+          "chars": 869,
+          "matched": 2,
+          "total": 21,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-AACL-001",
+            "REQ-AACL-004",
+            "REQ-AACL-008",
+            "REQ-ALO-001",
+            "REQ-ALO-002",
+            "REQ-ALO-003",
+            "REQ-ALO-004",
+            "REQ-ALO-005",
+            "REQ-ALO-006",
+            "REQ-ALO-007",
+            "REQ-ALO-008",
+            "REQ-BMHT-005",
+            "REQ-BMHT-006",
+            "REQ-LPSR-006",
+            "REQ-SIS-001",
+            "REQ-SIS-002",
+            "REQ-WORSTO-006",
+            "REQ-WORSTO-007",
+            "REQ-WORWIN-001"
+          ]
+        },
+        {
+          "task": "optimize-fyllo-spawn-async-control/8.2",
+          "chars": 420,
+          "matched": 0,
+          "total": 7,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-FSC-001",
+            "REQ-FSC-002",
+            "REQ-FSC-003",
+            "REQ-FSC-004",
+            "REQ-FSC-005",
+            "REQ-FYLSPA-013",
+            "REQ-FYLSPA-018"
+          ]
+        },
+        {
+          "task": "optimize-fyllo-spawn-async-control/8.6",
+          "chars": 430,
+          "matched": 0,
+          "total": 7,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-FSC-001",
+            "REQ-FSC-002",
+            "REQ-FSC-003",
+            "REQ-FSC-004",
+            "REQ-FSC-005",
+            "REQ-FYLSPA-013",
+            "REQ-FYLSPA-018"
+          ]
+        },
+        {
+          "task": "stabilize-fyllo-action-architecture/2.6",
+          "chars": 645,
+          "matched": 1,
+          "total": 26,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-FAPC-001",
+            "REQ-FAPC-002",
+            "REQ-FAPC-003",
+            "REQ-FAPC-004",
+            "REQ-FAPC-005",
+            "REQ-FAPC-006",
+            "REQ-FAR-001",
+            "REQ-FAR-002",
+            "REQ-FAR-003",
+            "REQ-FAR-004",
+            "REQ-FAR-005",
+            "REQ-FYLACT-001",
+            "REQ-FYLACT-002",
+            "REQ-FYLACT-003",
+            "REQ-FYLACT-004",
+            "REQ-FYLACT-005",
+            "REQ-FYLCOR-004",
+            "REQ-FYLCOR-005",
+            "REQ-FYLCOR-007",
+            "REQ-FYLCOR-010",
+            "REQ-FYLCOR-011",
+            "REQ-SA-001",
+            "REQ-SA-002",
+            "REQ-SA-003",
+            "REQ-SA-004"
+          ]
+        },
+        {
+          "task": "stabilize-fyllo-action-architecture/3.5",
+          "chars": 870,
+          "matched": 2,
+          "total": 27,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-FAPC-001",
+            "REQ-FAPC-002",
+            "REQ-FAPC-003",
+            "REQ-FAPC-004",
+            "REQ-FAPC-005",
+            "REQ-FAPC-006",
+            "REQ-FAR-001",
+            "REQ-FAR-002",
+            "REQ-FAR-003",
+            "REQ-FAR-004",
+            "REQ-FAR-005",
+            "REQ-FYLACT-001",
+            "REQ-FYLACT-002",
+            "REQ-FYLACT-003",
+            "REQ-FYLACT-004",
+            "REQ-FYLACT-005",
+            "REQ-FYLCOR-004",
+            "REQ-FYLCOR-005",
+            "REQ-FYLCOR-007",
+            "REQ-FYLCOR-010",
+            "REQ-FYLCOR-011",
+            "REQ-SA-001",
+            "REQ-SA-002",
+            "REQ-SA-003",
+            "REQ-SA-004"
+          ]
+        },
+        {
+          "task": "stabilize-fyllo-action-architecture/4.15",
+          "chars": 643,
+          "matched": 1,
+          "total": 26,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-FAPC-001",
+            "REQ-FAPC-002",
+            "REQ-FAPC-003",
+            "REQ-FAPC-004",
+            "REQ-FAPC-005",
+            "REQ-FAPC-006",
+            "REQ-FAR-001",
+            "REQ-FAR-002",
+            "REQ-FAR-003",
+            "REQ-FAR-004",
+            "REQ-FAR-005",
+            "REQ-FYLACT-001",
+            "REQ-FYLACT-002",
+            "REQ-FYLACT-003",
+            "REQ-FYLACT-004",
+            "REQ-FYLACT-005",
+            "REQ-FYLCOR-004",
+            "REQ-FYLCOR-005",
+            "REQ-FYLCOR-007",
+            "REQ-FYLCOR-010",
+            "REQ-FYLCOR-011",
+            "REQ-SA-001",
+            "REQ-SA-002",
+            "REQ-SA-003",
+            "REQ-SA-004"
+          ]
+        },
+        {
+          "task": "stabilize-fyllo-action-architecture/5.3",
+          "chars": 668,
+          "matched": 1,
+          "total": 26,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-FAPC-001",
+            "REQ-FAPC-002",
+            "REQ-FAPC-003",
+            "REQ-FAPC-004",
+            "REQ-FAPC-005",
+            "REQ-FAPC-006",
+            "REQ-FAR-001",
+            "REQ-FAR-002",
+            "REQ-FAR-003",
+            "REQ-FAR-004",
+            "REQ-FAR-005",
+            "REQ-FYLACT-001",
+            "REQ-FYLACT-002",
+            "REQ-FYLACT-003",
+            "REQ-FYLACT-004",
+            "REQ-FYLACT-005",
+            "REQ-FYLCOR-004",
+            "REQ-FYLCOR-005",
+            "REQ-FYLCOR-007",
+            "REQ-FYLCOR-010",
+            "REQ-FYLCOR-011",
+            "REQ-SA-001",
+            "REQ-SA-002",
+            "REQ-SA-003",
+            "REQ-SA-004"
+          ]
+        },
+        {
+          "task": "stabilize-fyllo-action-architecture/7.5",
+          "chars": 480,
+          "matched": 0,
+          "total": 25,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-FAPC-001",
+            "REQ-FAPC-002",
+            "REQ-FAPC-003",
+            "REQ-FAPC-004",
+            "REQ-FAPC-005",
+            "REQ-FAPC-006",
+            "REQ-FAR-001",
+            "REQ-FAR-002",
+            "REQ-FAR-003",
+            "REQ-FAR-004",
+            "REQ-FAR-005",
+            "REQ-FYLACT-001",
+            "REQ-FYLACT-002",
+            "REQ-FYLACT-003",
+            "REQ-FYLACT-004",
+            "REQ-FYLACT-005",
+            "REQ-FYLCOR-004",
+            "REQ-FYLCOR-005",
+            "REQ-FYLCOR-007",
+            "REQ-FYLCOR-010",
+            "REQ-FYLCOR-011",
+            "REQ-SA-001",
+            "REQ-SA-002",
+            "REQ-SA-003",
+            "REQ-SA-004"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "interlock",
+      "root_commit": "970e55c484dc2bd0f0ccc30330f353c708211212",
+      "labels_file": "external-interlock.json",
+      "labels_sha256": "bd909c9b30325a3bf1b5b44ef4c112f3ed59338009e46f91a8c1535004282c24",
+      "budget": 8000,
+      "tasks": 20,
+      "labels": {
+        "total": 320,
+        "reqs": 298,
+        "code": 13,
+        "tests": 9
+      },
+      "matched": {
+        "total": 19,
+        "reqs": 0,
+        "code": 10,
+        "tests": 9
+      },
+      "recall": 0.0594,
+      "recall_by_kind": {
+        "reqs": 0,
+        "code": 0.7692,
+        "tests": 1
+      },
+      "card_only": {
+        "total": 0,
+        "reqs": 0,
+        "code": 0,
+        "tests": 0
+      },
+      "cited_body_lost": 0,
+      "body_recall": null,
+      "body_counts": {
+        "cited": 0,
+        "printed": 0
+      },
+      "body_omitted_mean": 0,
+      "truncated_mean": 0,
+      "matched_without_named": {
+        "total": 0,
+        "reqs": 0,
+        "code": 0,
+        "tests": 0
+      },
+      "recall_without_named": 0,
+      "recall_without_named_by_kind": {
+        "reqs": 0,
+        "code": 0,
+        "tests": 0
+      },
+      "median_labels": 15.5,
+      "archived_only": true,
+      "target": 0.9,
+      "headline": {
+        "reqs": {
+          "value": 0,
+          "gap": 0.9,
+          "met": false
+        },
+        "code": {
+          "value": 0,
+          "gap": 0.9,
+          "met": false
+        },
+        "tests": {
+          "value": 0,
+          "gap": 0.9,
+          "met": false
+        }
+      },
+      "complete": 0,
+      "chars": {
+        "median": 826,
+        "max": 2662
+      },
+      "runs": 5,
+      "p95_ms": 249.6431,
+      "per_task": [
+        {
+          "task": "add-checkpoint-advisor/2.1",
+          "chars": 680,
+          "matched": 1,
+          "total": 9,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-EVATRI-003",
+            "REQ-HOOSPE-002",
+            "REQ-HOOSPE-003",
+            "REQ-SPECOM-001",
+            "REQ-SPECOM-002",
+            "REQ-SPECOM-003",
+            "REQ-SPECOM-004",
+            "REQ-SPEMAC-004"
+          ]
+        },
+        {
+          "task": "add-interlock-acp-host/3.4",
+          "chars": 485,
+          "matched": 0,
+          "total": 4,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-WH-001",
+            "REQ-WH-002",
+            "REQ-WH-003",
+            "REQ-WH-004"
+          ]
+        },
+        {
+          "task": "add-interlock-report/1.1",
+          "chars": 1507,
+          "matched": 3,
+          "total": 21,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-REPCOR-001",
+            "REQ-REPCOR-002",
+            "REQ-REPCOR-003",
+            "REQ-REPCOR-004",
+            "REQ-REPCOR-005",
+            "REQ-REPCOR-006",
+            "REQ-REPCOR-007",
+            "REQ-REPIND-001",
+            "REQ-REPIND-002",
+            "REQ-REPIND-003",
+            "REQ-REPIND-006",
+            "REQ-REPIND-007",
+            "REQ-REPIND-008",
+            "REQ-REPNON-001",
+            "REQ-REPNON-002",
+            "REQ-REPNON-003",
+            "REQ-REPNON-004",
+            "lib/drift.mjs"
+          ]
+        },
+        {
+          "task": "add-merge-confidence-gate/3.3",
+          "chars": 818,
+          "matched": 1,
+          "total": 15,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-REVMER-001",
+            "REQ-REVMER-002",
+            "REQ-REVMER-003",
+            "REQ-REVMER-004",
+            "REQ-REVMER-005",
+            "REQ-REVMER-006",
+            "REQ-REVMER-007",
+            "REQ-REVMER-008",
+            "REQ-REVMER-009",
+            "REQ-REVMER-010",
+            "REQ-REVMER-011",
+            "REQ-REVMER-012",
+            "REQ-SHICAP-005",
+            "REQ-VER-006"
+          ]
+        },
+        {
+          "task": "add-ship-outcome-evals/4.4",
+          "chars": 429,
+          "matched": 0,
+          "total": 22,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-EOF-001",
+            "REQ-EOF-002",
+            "REQ-EOF-003",
+            "REQ-EOF-004",
+            "REQ-EOF-005",
+            "REQ-EOH-001",
+            "REQ-EOH-002",
+            "REQ-EOH-003",
+            "REQ-EOH-004",
+            "REQ-EOH-005",
+            "REQ-EVAOUT-001",
+            "REQ-EVAOUT-002",
+            "REQ-EVAOUT-006",
+            "REQ-EVAOUT-007",
+            "REQ-EVAOUT-008",
+            "REQ-EVAOUT-009",
+            "REQ-EVAOUT-011",
+            "REQ-EVAOUT-012",
+            "REQ-REPCOR-008",
+            "REQ-REPCOR-009",
+            "REQ-REPCOR-010",
+            "REQ-REPCOR-011"
+          ]
+        },
+        {
+          "task": "audit-wave-handoff-evidence/2.1",
+          "chars": 612,
+          "matched": 1,
+          "total": 6,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-SHIHAN-001",
+            "REQ-SHIHAN-002",
+            "REQ-SHIHAN-003",
+            "REQ-WAV-013",
+            "REQ-WAV-014"
+          ]
+        },
+        {
+          "task": "flag-the-prose-a-reviewer-left-unread/2.4",
+          "chars": 900,
+          "matched": 0,
+          "total": 11,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-REVMER-036",
+            "REQ-REVPOL-011",
+            "REQ-REVPOL-012",
+            "REQ-REVSET-018",
+            "REQ-RRB-008",
+            "REQ-RRP-002",
+            "REQ-RRP-006",
+            "REQ-RRP-007",
+            "REQ-RRP-008",
+            "REQ-RRP-009",
+            "lib/settle-cli.mjs"
+          ]
+        },
+        {
+          "task": "harden-eval-suite-hygiene/7.2",
+          "chars": 495,
+          "matched": 0,
+          "total": 20,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-EVAAUT-006",
+            "REQ-EVAAUT-007",
+            "REQ-EVACAL-001",
+            "REQ-EVACAL-002",
+            "REQ-EVACAL-003",
+            "REQ-EVACAL-004",
+            "REQ-EVACAL-005",
+            "REQ-EVACAS-011",
+            "REQ-EVACAS-012",
+            "REQ-EVACAS-013",
+            "REQ-EVACAS-014",
+            "REQ-EVACAS-015",
+            "REQ-EVAGAT-001",
+            "REQ-EVAPRO-001",
+            "REQ-EVAPRO-002",
+            "REQ-EVAPRO-003",
+            "REQ-EVAPRO-004",
+            "REQ-EVAPRO-005",
+            "REQ-EVAPRO-006",
+            "REQ-EVAPRO-007"
+          ]
+        },
+        {
+          "task": "harden-eval-suite-hygiene/7.3",
+          "chars": 404,
+          "matched": 0,
+          "total": 20,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-EVAAUT-006",
+            "REQ-EVAAUT-007",
+            "REQ-EVACAL-001",
+            "REQ-EVACAL-002",
+            "REQ-EVACAL-003",
+            "REQ-EVACAL-004",
+            "REQ-EVACAL-005",
+            "REQ-EVACAS-011",
+            "REQ-EVACAS-012",
+            "REQ-EVACAS-013",
+            "REQ-EVACAS-014",
+            "REQ-EVACAS-015",
+            "REQ-EVAGAT-001",
+            "REQ-EVAPRO-001",
+            "REQ-EVAPRO-002",
+            "REQ-EVAPRO-003",
+            "REQ-EVAPRO-004",
+            "REQ-EVAPRO-005",
+            "REQ-EVAPRO-006",
+            "REQ-EVAPRO-007"
+          ]
+        },
+        {
+          "task": "harden-release-upgrade-path/2.12",
+          "chars": 910,
+          "matched": 1,
+          "total": 35,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CA-001",
+            "REQ-CA-002",
+            "REQ-CA-003",
+            "REQ-CA-004",
+            "REQ-CA-005",
+            "REQ-DISREL-001",
+            "REQ-DISREL-002",
+            "REQ-DISREL-003",
+            "REQ-DISREL-004",
+            "REQ-DISREL-005",
+            "REQ-DISUPG-001",
+            "REQ-DISUPG-002",
+            "REQ-DUC-001",
+            "REQ-DUC-002",
+            "REQ-DUC-003",
+            "REQ-EVAGAT-012",
+            "REQ-EVALOC-001",
+            "REQ-EVALOC-002",
+            "REQ-EVAOUT-010",
+            "REQ-GRASTA-001",
+            "REQ-GRASTA-002",
+            "REQ-HSP-013",
+            "REQ-HSP-014",
+            "REQ-SHIHAL-008",
+            "REQ-SHIRUN-021",
+            "REQ-SHIRUN-022",
+            "REQ-SPEAUT-001",
+            "REQ-SRP-018",
+            "REQ-SRP-019",
+            "REQ-SRP-020",
+            "REQ-SRP-021",
+            "REQ-SRP-022",
+            "REQ-SRP-023",
+            "REQ-SRP-024"
+          ]
+        },
+        {
+          "task": "harden-substantive-gates/1.2",
+          "chars": 790,
+          "matched": 1,
+          "total": 24,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-REVEVI-001",
+            "REQ-REVEVI-002",
+            "REQ-REVEVI-003",
+            "REQ-REVRUB-001",
+            "REQ-REVRUB-002",
+            "REQ-SHICAP-001",
+            "REQ-SHICAP-002",
+            "REQ-SHICAP-003",
+            "REQ-SHICAP-004",
+            "REQ-SHICOM-001",
+            "REQ-SHICOM-002",
+            "REQ-SHICOM-003",
+            "REQ-SHIPRO-001",
+            "REQ-SHIPRO-002",
+            "REQ-SHIPRO-003",
+            "REQ-SHIWAV-001",
+            "REQ-SHIWAV-002",
+            "REQ-SPECON-001",
+            "REQ-SPECON-002",
+            "REQ-SPECON-003",
+            "REQ-SPEDEC-001",
+            "REQ-SPEDEC-002",
+            "REQ-SPEDEC-003"
+          ]
+        },
+        {
+          "task": "judge-against-base-and-living-specs/3.2",
+          "chars": 1825,
+          "matched": 1,
+          "total": 18,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-REVDOM-001",
+            "REQ-REVDOM-002",
+            "REQ-REVDOM-003",
+            "REQ-REVDOM-004",
+            "REQ-REVMER-011",
+            "REQ-REVMER-013",
+            "REQ-REVPOL-005",
+            "REQ-REVPOL-006",
+            "REQ-REVPOL-007",
+            "REQ-REVPOL-008",
+            "REQ-SPESPE-001",
+            "REQ-SPESPE-002",
+            "REQ-SPESPE-003",
+            "REQ-VER-009",
+            "REQ-VER-010",
+            "REQ-VER-011",
+            "REQ-VER-012"
+          ]
+        },
+        {
+          "task": "make-the-run-surfaces-interactive/1.6",
+          "chars": 2662,
+          "matched": 3,
+          "total": 24,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-HOOSHI-006",
+            "REQ-HOOSHI-012",
+            "REQ-HOOSHI-014",
+            "REQ-HOOSHI-015",
+            "REQ-HOOSHI-016",
+            "REQ-HOOSHI-017",
+            "REQ-HOOSHI-018",
+            "REQ-HOOSPE-006",
+            "REQ-HOOSPE-007",
+            "REQ-HSP-010",
+            "REQ-HSP-018",
+            "REQ-SHIDIA-009",
+            "REQ-SPEAUT-002",
+            "REQ-SPECHE-001",
+            "REQ-SPECHE-002",
+            "REQ-SPECHE-003",
+            "REQ-SPECHE-004",
+            "REQ-SRF-001",
+            "REQ-SRF-002",
+            "REQ-SRF-003",
+            "REQ-SRF-004"
+          ]
+        },
+        {
+          "task": "name-workflow-spawn-overrides-and-stops/2.1",
+          "chars": 2088,
+          "matched": 2,
+          "total": 14,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-HOOSES-001",
+            "REQ-HOOSES-002",
+            "REQ-HOOSES-003",
+            "REQ-HSP-006",
+            "REQ-HSP-007",
+            "REQ-REPIND-001",
+            "REQ-RHA-010",
+            "REQ-RHA-011",
+            "REQ-SRP-002",
+            "REQ-SRP-009",
+            "REQ-SRP-010",
+            "REQ-SRP-011"
+          ]
+        },
+        {
+          "task": "remove-the-push-notification/3.2",
+          "chars": 834,
+          "matched": 0,
+          "total": 5,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-DISNPM-008",
+            "REQ-DISNPM-009",
+            "REQ-DISNPM-010",
+            "REQ-DISNPM-011",
+            "REQ-HOOSPE-005"
+          ]
+        },
+        {
+          "task": "route-prose-spawns-by-role/4.6",
+          "chars": 1236,
+          "matched": 2,
+          "total": 16,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-REVMER-028",
+            "REQ-REVREV-001",
+            "REQ-REVREV-002",
+            "REQ-REVREV-003",
+            "REQ-REVREV-004",
+            "REQ-REVSET-001",
+            "REQ-REVSET-002",
+            "REQ-REVSET-004",
+            "REQ-REVSET-005",
+            "REQ-REVSET-010",
+            "REQ-SR-001",
+            "REQ-SR-002",
+            "REQ-SR-003",
+            "REQ-SR-004"
+          ]
+        },
+        {
+          "task": "route-prose-spawns-by-role/5.4",
+          "chars": 1179,
+          "matched": 1,
+          "total": 15,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-REVMER-028",
+            "REQ-REVREV-001",
+            "REQ-REVREV-002",
+            "REQ-REVREV-003",
+            "REQ-REVREV-004",
+            "REQ-REVSET-001",
+            "REQ-REVSET-002",
+            "REQ-REVSET-004",
+            "REQ-REVSET-005",
+            "REQ-REVSET-010",
+            "REQ-SR-001",
+            "REQ-SR-002",
+            "REQ-SR-003",
+            "REQ-SR-004"
+          ]
+        },
+        {
+          "task": "run-without-a-user-installed-openspec/2.1",
+          "chars": 476,
+          "matched": 0,
+          "total": 18,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-AT-001",
+            "REQ-DISNPM-007",
+            "REQ-HSP-015",
+            "REQ-HSP-016",
+            "REQ-HSP-017",
+            "REQ-OC-004",
+            "REQ-OC-005",
+            "REQ-OC-006",
+            "REQ-OC-007",
+            "REQ-OC-008",
+            "REQ-OC-009",
+            "REQ-OC-010",
+            "REQ-OC-011",
+            "REQ-OC-012",
+            "REQ-OC-013",
+            "REQ-RHA-013",
+            "REQ-RMRD-008",
+            "REQ-RRP-002"
+          ]
+        },
+        {
+          "task": "shape-lanes-by-parallelism/1.3",
+          "chars": 773,
+          "matched": 1,
+          "total": 14,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-ER-001",
+            "REQ-LAN-001",
+            "REQ-LAN-002",
+            "REQ-LAN-003",
+            "REQ-LAN-005",
+            "REQ-LAN-006",
+            "REQ-LAN-007",
+            "REQ-LAN-008",
+            "REQ-PR-001",
+            "REQ-TD-003",
+            "REQ-WAV-003",
+            "REQ-WAV-004",
+            "REQ-WAV-009"
+          ]
+        },
+        {
+          "task": "surface-prompt-cache-cost/1.5",
+          "chars": 982,
+          "matched": 1,
+          "total": 9,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-EVAOUT-013",
+            "REQ-HSP-003",
+            "REQ-RHA-006",
+            "REQ-RHA-007",
+            "REQ-SHIRUN-016",
+            "REQ-SHIRUN-017",
+            "REQ-SHIRUN-018",
+            "lib/host/claude-cli.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "spek",
+      "root_commit": "c09d10f12b16cfdc7896d62f76fcec5637a061bb",
+      "labels_file": "external-spek.json",
+      "labels_sha256": "74db9a9ea6ff2ceefdabb4b4c1662c89b7eb340692c44dd852f079e5f9aea2fc",
+      "budget": 8000,
+      "tasks": 20,
+      "labels": {
+        "total": 153,
+        "reqs": 149,
+        "code": 4,
+        "tests": 0
+      },
+      "matched": {
+        "total": 4,
+        "reqs": 0,
+        "code": 4,
+        "tests": 0
+      },
+      "recall": 0.0261,
+      "recall_by_kind": {
+        "reqs": 0,
+        "code": 1,
+        "tests": null
+      },
+      "card_only": {
+        "total": 0,
+        "reqs": 0,
+        "code": 0,
+        "tests": 0
+      },
+      "cited_body_lost": 0,
+      "body_recall": null,
+      "body_counts": {
+        "cited": 0,
+        "printed": 0
+      },
+      "body_omitted_mean": 0,
+      "truncated_mean": 0,
+      "matched_without_named": {
+        "total": 0,
+        "reqs": 0,
+        "code": 0,
+        "tests": 0
+      },
+      "recall_without_named": 0,
+      "recall_without_named_by_kind": {
+        "reqs": 0,
+        "code": 0,
+        "tests": null
+      },
+      "median_labels": 6,
+      "archived_only": true,
+      "target": 0.9,
+      "headline": {
+        "reqs": {
+          "value": 0,
+          "gap": 0.9,
+          "met": false
+        },
+        "code": {
+          "value": 0,
+          "gap": 0.9,
+          "met": false
+        },
+        "tests": {
+          "value": null,
+          "gap": null,
+          "met": null
+        }
+      },
+      "complete": 0,
+      "chars": {
+        "median": 432,
+        "max": 698
+      },
+      "runs": 5,
+      "p95_ms": 169.9948,
+      "per_task": [
+        {
+          "task": "add-artifact-sort-options/1.7",
+          "chars": 409,
+          "matched": 0,
+          "total": 4,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CSA-003",
+            "REQ-CSA-004",
+            "REQ-CSA-005",
+            "REQ-CSA-006"
+          ]
+        },
+        {
+          "task": "add-change-detail-toc/4.1",
+          "chars": 587,
+          "matched": 1,
+          "total": 7,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CB-007",
+            "REQ-CB-008",
+            "REQ-CB-009",
+            "REQ-CB-010",
+            "REQ-CB-011",
+            "REQ-CB-012"
+          ]
+        },
+        {
+          "task": "add-change-lifecycle-foundation-and-p0/3.4",
+          "chars": 464,
+          "matched": 0,
+          "total": 6,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CB-001",
+            "REQ-CB-002",
+            "REQ-DV-005",
+            "REQ-OS-001",
+            "REQ-OS-003",
+            "REQ-VSCSID-003"
+          ]
+        },
+        {
+          "task": "add-change-lifecycle-foundation-and-p0/7.1",
+          "chars": 404,
+          "matched": 0,
+          "total": 6,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CB-001",
+            "REQ-CB-002",
+            "REQ-DV-005",
+            "REQ-OS-001",
+            "REQ-OS-003",
+            "REQ-VSCSID-003"
+          ]
+        },
+        {
+          "task": "add-intellij-tree-toggle/6.2",
+          "chars": 387,
+          "matched": 0,
+          "total": 6,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-INTPLU-003",
+            "REQ-INTTRE-004",
+            "REQ-INTTRE-005",
+            "REQ-INTTRE-006",
+            "REQ-INTTRE-007",
+            "REQ-INTTRE-008"
+          ]
+        },
+        {
+          "task": "add-schema-browsing/1.1",
+          "chars": 611,
+          "matched": 0,
+          "total": 17,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-INTEMB-013",
+            "REQ-OA-019",
+            "REQ-OA-020",
+            "REQ-OA-021",
+            "REQ-SB-001",
+            "REQ-SB-002",
+            "REQ-SB-003",
+            "REQ-SB-004",
+            "REQ-SB-005",
+            "REQ-SB-006",
+            "REQ-SB-007",
+            "REQ-SB-008",
+            "REQ-SB-009",
+            "REQ-SB-011",
+            "REQ-SB-012",
+            "REQ-SL-002",
+            "REQ-SR-001"
+          ]
+        },
+        {
+          "task": "add-sidebar-toggle/2.1",
+          "chars": 362,
+          "matched": 0,
+          "total": 6,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-SL-002",
+            "REQ-ST-001",
+            "REQ-ST-002",
+            "REQ-ST-004",
+            "REQ-ST-005",
+            "REQ-ST-006"
+          ]
+        },
+        {
+          "task": "add-spec-detail-toc/5.2",
+          "chars": 534,
+          "matched": 0,
+          "total": 10,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CM-005",
+            "REQ-MR-005",
+            "REQ-RS-005",
+            "REQ-SPEBRO-004",
+            "REQ-SPEBRO-005",
+            "REQ-SPEBRO-006",
+            "REQ-VSCSID-002",
+            "REQ-VSCSID-004",
+            "REQ-VSCSID-005",
+            "REQ-WI-006"
+          ]
+        },
+        {
+          "task": "fix-cached-cli-failures/1.4",
+          "chars": 445,
+          "matched": 0,
+          "total": 3,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CM-008",
+            "REQ-CSA-010",
+            "REQ-SB-007"
+          ]
+        },
+        {
+          "task": "fix-package-module-boundaries/1.1",
+          "chars": 573,
+          "matched": 1,
+          "total": 6,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CM-006",
+            "REQ-CM-010",
+            "REQ-UP-005",
+            "REQ-UP-008",
+            "REQ-UP-009"
+          ]
+        },
+        {
+          "task": "fix-package-module-boundaries/2.1",
+          "chars": 698,
+          "matched": 2,
+          "total": 7,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CM-006",
+            "REQ-CM-010",
+            "REQ-UP-005",
+            "REQ-UP-008",
+            "REQ-UP-009"
+          ]
+        },
+        {
+          "task": "fix-package-module-boundaries/5.3",
+          "chars": 432,
+          "matched": 0,
+          "total": 5,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CM-006",
+            "REQ-CM-010",
+            "REQ-UP-005",
+            "REQ-UP-008",
+            "REQ-UP-009"
+          ]
+        },
+        {
+          "task": "fix-theme-contrast/5.3",
+          "chars": 412,
+          "matched": 0,
+          "total": 4,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CB-006",
+            "REQ-SL-003",
+            "REQ-TT-002",
+            "REQ-TT-004"
+          ]
+        },
+        {
+          "task": "fix-ui-package-contrast/3.2",
+          "chars": 421,
+          "matched": 0,
+          "total": 8,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-GV-004",
+            "REQ-GV-006",
+            "REQ-GV-008",
+            "REQ-GV-011",
+            "REQ-TT-004",
+            "REQ-TV-002",
+            "REQ-UP-003",
+            "REQ-UP-010"
+          ]
+        },
+        {
+          "task": "fix-watcher-polling-on-network-mounts/4.3",
+          "chars": 432,
+          "matched": 0,
+          "total": 1,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-LR-007"
+          ]
+        },
+        {
+          "task": "mermaid-diagrams/11.3",
+          "chars": 500,
+          "matched": 0,
+          "total": 13,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CB-003",
+            "REQ-DR-001",
+            "REQ-DR-002",
+            "REQ-DR-003",
+            "REQ-DR-004",
+            "REQ-DR-005",
+            "REQ-DR-006",
+            "REQ-DR-007",
+            "REQ-DR-008",
+            "REQ-MR-009",
+            "REQ-OS-003",
+            "REQ-SEASEM-001",
+            "REQ-TT-006"
+          ]
+        },
+        {
+          "task": "spec-history-git-timestamp-cache/1.3",
+          "chars": 386,
+          "matched": 0,
+          "total": 5,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-GTC-001",
+            "REQ-GTC-002",
+            "REQ-GTC-003",
+            "REQ-OA-007",
+            "REQ-SPEHIS-001"
+          ]
+        },
+        {
+          "task": "support-custom-schemas/6.2",
+          "chars": 443,
+          "matched": 0,
+          "total": 8,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CB-003",
+            "REQ-CB-007",
+            "REQ-CSA-001",
+            "REQ-CSA-002",
+            "REQ-CSA-007",
+            "REQ-CSA-008",
+            "REQ-CSA-009",
+            "REQ-OS-003"
+          ]
+        },
+        {
+          "task": "support-custom-schemas/7.3",
+          "chars": 409,
+          "matched": 0,
+          "total": 8,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-CB-003",
+            "REQ-CB-007",
+            "REQ-CSA-001",
+            "REQ-CSA-002",
+            "REQ-CSA-007",
+            "REQ-CSA-008",
+            "REQ-CSA-009",
+            "REQ-OS-003"
+          ]
+        },
+        {
+          "task": "vscode-extension/3.2",
+          "chars": 361,
+          "matched": 0,
+          "total": 23,
+          "cited_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": [
+            "REQ-AA-001",
+            "REQ-AA-002",
+            "REQ-AA-003",
+            "REQ-AA-004",
+            "REQ-CM-001",
+            "REQ-CM-002",
+            "REQ-CM-003",
+            "REQ-CM-004",
+            "REQ-OS-001",
+            "REQ-OS-003",
+            "REQ-OS-004",
+            "REQ-OS-005",
+            "REQ-TP-001",
+            "REQ-TP-002",
+            "REQ-TP-003",
+            "REQ-VSCEXT-001",
+            "REQ-VSCEXT-002",
+            "REQ-VSCEXT-003",
+            "REQ-VSCEXT-004",
+            "REQ-WI-001",
+            "REQ-WI-002",
+            "REQ-WI-003",
+            "REQ-WI-004"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,510 @@
+{
+  "repo": "fyllocode",
+  "url": "https://github.com/Fioooooooo/FylloCode",
+  "license": "MIT",
+  "commit": "4e0c22592250888df86b5341a3592a8e1cdeba4d",
+  "tool": "0.7.0",
+  "budget": 8000,
+  "seed": 85,
+  "sample": 20,
+  "candidates": "archived-text",
+  "target": 0.9,
+  "scan": {
+    "specs": [
+      "openspec/specs/**/*.md"
+    ],
+    "changes": [
+      "openspec/changes/**/*.md"
+    ],
+    "decisions": [
+      "decisions/*.md"
+    ],
+    "code": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.js",
+      "**/*.mjs",
+      "**/*.cjs",
+      "**/*.vue",
+      "**/*.py"
+    ],
+    "tests": [
+      "**/test/**",
+      "**/tests/**",
+      "**/__tests__/**",
+      "**/*.test.*",
+      "**/*.spec.*"
+    ],
+    "ignore": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**"
+    ]
+  },
+  "dropped": {
+    "headers": 2,
+    "paths": 10
+  },
+  "tasks": [
+    {
+      "task": "add-acp-multi-root-sessions/2.2",
+      "reqs": [
+        "REQ-AACC-006",
+        "REQ-AACC-007",
+        "REQ-ACPMUL-001",
+        "REQ-ACPMUL-002",
+        "REQ-ACPMUL-003",
+        "REQ-ACPMUL-004",
+        "REQ-ACPMUL-005",
+        "REQ-ACPMUL-006",
+        "REQ-ACPMUL-007",
+        "REQ-LFLP-003",
+        "REQ-LFLP-004",
+        "REQ-LFLP-013",
+        "REQ-WORWIN-007",
+        "REQ-WORWIN-008"
+      ],
+      "code": [
+        "src/main/services/session/chat/session-workspace-service.ts"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-AACC-006 \"Additional directories capability 保持三态语义\"; REQ-AACC-007 \"Agent 可用性只在实际需要附加目录时受限\"; REQ-ACPMUL-001 \"ACP lifecycle 使用固定的 Workspace 目录集合\"; REQ-ACPMUL-002 \"Session 持久化完整 Workspace 授权快照\"; REQ-ACPMUL-003 \"Session snapshot 先于 Agent activation 完成 stale 校验\"; REQ-ACPMUL-004 \"Workspace reminder 安全投影完整 Session 授权\"; REQ-ACPMUL-005 \"Session attachment copy 使用不透明作用域 handle\"; REQ-ACPMUL-006 \"Member file resource 使用结构化 owner reference\"; REQ-ACPMUL-007 \"Apply 与 Archive Agent 保持 owner-only 目录范围\"; REQ-LFLP-003 \"主进程拥有预览路径和项目上下文\"; REQ-LFLP-004 \"可信根使用 canonical path 和已注册 worktree\"; REQ-LFLP-013 \"Chat preview 区分 Window trust 与 Agent Session scope\"; REQ-WORWIN-007 \"Collection Workspace 在 ACP multi-root 前禁止 Agent 启动\"; REQ-WORWIN-008 \"Chat header 区分 Session scope 与当前 Workspace\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "add-acp-multi-root-sessions/6.2",
+      "reqs": [
+        "REQ-AACC-006",
+        "REQ-AACC-007",
+        "REQ-ACPMUL-001",
+        "REQ-ACPMUL-002",
+        "REQ-ACPMUL-003",
+        "REQ-ACPMUL-004",
+        "REQ-ACPMUL-005",
+        "REQ-ACPMUL-006",
+        "REQ-ACPMUL-007",
+        "REQ-LFLP-003",
+        "REQ-LFLP-004",
+        "REQ-LFLP-013",
+        "REQ-WORWIN-007",
+        "REQ-WORWIN-008"
+      ],
+      "code": [
+        "src/main/ipc/session/chat.ts",
+        "src/renderer/src/composables/useChatAttachment.ts"
+      ],
+      "tests": [
+        "test/main/ipc/session/chat.spec.ts",
+        "test/preload/api/session/chat.spec.ts",
+        "test/renderer/src/components/chat-prompt-attachments.spec.ts"
+      ],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-AACC-006 \"Additional directories capability 保持三态语义\"; REQ-AACC-007 \"Agent 可用性只在实际需要附加目录时受限\"; REQ-ACPMUL-001 \"ACP lifecycle 使用固定的 Workspace 目录集合\"; REQ-ACPMUL-002 \"Session 持久化完整 Workspace 授权快照\"; REQ-ACPMUL-003 \"Session snapshot 先于 Agent activation 完成 stale 校验\"; REQ-ACPMUL-004 \"Workspace reminder 安全投影完整 Session 授权\"; REQ-ACPMUL-005 \"Session attachment copy 使用不透明作用域 handle\"; REQ-ACPMUL-006 \"Member file resource 使用结构化 owner reference\"; REQ-ACPMUL-007 \"Apply 与 Archive Agent 保持 owner-only 目录范围\"; REQ-LFLP-003 \"主进程拥有预览路径和项目上下文\"; REQ-LFLP-004 \"可信根使用 canonical path 和已注册 worktree\"; REQ-LFLP-013 \"Chat preview 区分 Window trust 与 Agent Session scope\"; REQ-WORWIN-007 \"Collection Workspace 在 ACP multi-root 前禁止 Agent 启动\"; REQ-WORWIN-008 \"Chat header 区分 Session scope 与当前 Workspace\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "add-lineage-browser-page/2.4",
+      "reqs": [
+        "REQ-LB-001",
+        "REQ-LB-002",
+        "REQ-LB-003",
+        "REQ-LB-004",
+        "REQ-LB-005",
+        "REQ-LB-006",
+        "REQ-LB-007",
+        "REQ-LB-008",
+        "REQ-PROOVE-006"
+      ],
+      "code": [],
+      "tests": [
+        "test/main/ipc/insight/lineage.spec.ts",
+        "test/preload/api/insight/lineage.spec.ts"
+      ],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-LB-001 \"系统提供项目级工作脉络浏览数据\"; REQ-LB-002 \"Browser 投影补充现有对象元信息并隔离缺失\"; REQ-LB-003 \"工作脉络状态采用稳定聚合规则\"; REQ-LB-004 \"Lineage 页面支持状态筛选与稳定选择\"; REQ-LB-005 \"Lineage 详情按 Session 展示演进路径\"; REQ-LB-006 \"Lineage 对象复用现有应用内入口\"; REQ-LB-007 \"Lineage 页面隔离加载、失败与项目切换状态\"; REQ-LB-008 \"Lineage Browser 保持现有持久化兼容\"; REQ-PROOVE-006 \"Governance health links to the lineage browser\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "add-multi-root-mcp-workspace/3.1",
+      "reqs": [
+        "REQ-ACPMUL-007",
+        "REQ-ACPMUL-008",
+        "REQ-BMHT-003",
+        "REQ-BMHT-004",
+        "REQ-BMHT-006",
+        "REQ-BMHT-007",
+        "REQ-MWA-001",
+        "REQ-MWA-002",
+        "REQ-MWA-003",
+        "REQ-MWA-004",
+        "REQ-MWA-005",
+        "REQ-MWA-006"
+      ],
+      "code": [
+        "src/main/infra/process/acp-process-pool.ts"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-ACPMUL-007 \"Apply 与 Archive Agent 保持 owner-only 目录范围\"; REQ-ACPMUL-008 \"ACP lifecycle 从固定授权快照派生 MCP Workspace descriptor\"; REQ-BMHT-003 \"HTTP 后端使用应用级共享 token\"; REQ-BMHT-004 \"HTTP 请求使用独立 server 实例与请求上下文\"; REQ-BMHT-006 \"HTTP host 可恢复且可安全关闭\"; REQ-BMHT-007 \"bundled MCP 保持 stdio 兼容\"; REQ-MWA-001 \"MCP activation 使用不可变 Workspace v2 descriptor\"; REQ-MWA-002 \"HTTP capability grant 绑定 activation 主体与 server scope\"; REQ-MWA-003 \"Grant 随 ACP activation 生命周期撤销与重签\"; REQ-MWA-004 \"Shared MCP resolver 只解析 descriptor allowlist\"; REQ-MWA-005 \"stdio activation 使用 Workspace JSON 与独立 child\"; REQ-MWA-006 \"MCP events 携带 Workspace 与 Folder identity\". Dropped 0 delta headers and 1 paths."
+    },
+    {
+      "task": "add-spawned-session-folder-scope/3.2",
+      "reqs": [
+        "REQ-AACC-007",
+        "REQ-FYLSPA-003",
+        "REQ-FYLSPA-004",
+        "REQ-FYLSPA-019",
+        "REQ-FYLSPA-020",
+        "REQ-FYLSPA-021",
+        "REQ-SSI-011"
+      ],
+      "code": [
+        "src/renderer/src/features/spawned-session-inspector/ui/SpawnedSessionDetailSlideover.vue"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-AACC-007 \"Agent 可用性只在实际需要附加目录时受限\"; REQ-FYLSPA-003 \"Tool 调用方身份只来自可信 Workspace 请求上下文\"; REQ-FYLSPA-004 \"Spawned ACP Session 固定继承父 Chat Session的 multi-root 授权\"; REQ-FYLSPA-019 \"prompt_to_agent不依赖spawn.session提供用户可观察性\"; REQ-FYLSPA-020 \"prompt_to_agent以字段description和可恢复错误指导Folder scope\"; REQ-FYLSPA-021 \"Spawned meta持久化显式Workspace或Folder scope\"; REQ-SSI-011 \"Inspection投影并展示持久化的Session scope\". Dropped 0 delta headers and 1 paths."
+    },
+    {
+      "task": "add-workspace-launcher-lifecycle/2.4",
+      "reqs": [
+        "REQ-WORLIF-001",
+        "REQ-WORLIF-002",
+        "REQ-WORLIF-003",
+        "REQ-WORLIF-004",
+        "REQ-WORLIF-005",
+        "REQ-WORLIF-006",
+        "REQ-WORMOD-003",
+        "REQ-WORWIN-001",
+        "REQ-WORWIN-002",
+        "REQ-WORWIN-006",
+        "REQ-WORWIN-007"
+      ],
+      "code": [
+        "src/main/services/workspace/workspace/workspace-service.ts"
+      ],
+      "tests": [
+        "test/main/services/workspace/workspace/workspace-service.spec.ts"
+      ],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-WORLIF-001 \"Collection Workspace 创建保持显式 kind 与原子成员校验\"; REQ-WORLIF-002 \"Workspace 编辑遵守 kind 与成员引用边界\"; REQ-WORLIF-003 \"Folder 重定位保持稳定 identity 并显式报告影响\"; REQ-WORLIF-004 \"Soft delete 关闭 runtime 后保留可恢复 tombstone\"; REQ-WORLIF-005 \"Deleted Workspace 可发现且仅按合法状态恢复\"; REQ-WORLIF-006 \"永久清理可重试且不扩大删除范围\"; REQ-WORMOD-003 \"Folder registry 原子维护 canonical path 唯一性\"; REQ-WORWIN-001 \"Application 提供 launcher window\"; REQ-WORWIN-002 \"Workspace 打开在独立窗口\"; REQ-WORWIN-006 \"打开文件夹解析 Folder Workspace\"; REQ-WORWIN-007 \"Collection Workspace 在 ACP multi-root 前禁止 Agent 启动\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "adjust-chat-sidebar-group-heights/1.1",
+      "reqs": [
+        "REQ-PS-004"
+      ],
+      "code": [
+        "src/renderer/src/components/chat/ChatSidebar.vue"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-PS-004 \"置顶会话组保留普通会话可视空间\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "cache-complete-acp-agent-capabilities/1.1",
+      "reqs": [
+        "REQ-AACC-001",
+        "REQ-AACC-002",
+        "REQ-AACC-003",
+        "REQ-AACC-004",
+        "REQ-AACC-005"
+      ],
+      "code": [
+        "src/shared/types/acp-agent.ts"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-AACC-001 \"Main 持久化完整的已选 ACP 初始化能力\"; REQ-AACC-002 \"Capability cache 兼容旧格式并保持可重建\"; REQ-AACC-003 \"并发 Agent 更新不丢失 cache entry\"; REQ-AACC-004 \"Main IPC 向 renderer 返回未裁剪的 capability snapshot\"; REQ-AACC-005 \"Renderer 接收完整能力且保持现有 prompt 行为\". Dropped 0 delta headers and 1 paths."
+    },
+    {
+      "task": "consolidate-config-options-menu/2.5",
+      "reqs": [
+        "REQ-AACL-014",
+        "REQ-CSCC-001",
+        "REQ-CSCC-002",
+        "REQ-CSCC-003",
+        "REQ-CSCC-004",
+        "REQ-CSCC-005"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-AACL-014 \"ACP Client 声明 boolean session config option 支持\"; REQ-CSCC-001 \"ChatPrompt 以单一入口展示可见 session 配置\"; REQ-CSCC-002 \"配置触发按钮提供 model 与 thought level 摘要\"; REQ-CSCC-003 \"菜单按 option 类型提供原生交互\"; REQ-CSCC-004 \"菜单始终消费 Agent 完整配置快照\"; REQ-CSCC-005 \"mode 隐藏规则封装在 ConfigOptions 内部\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "define-project-workspace-user-terminology/2.3",
+      "reqs": [
+        "REQ-WORLIF-007",
+        "REQ-WORPRE-001",
+        "REQ-WORPRE-002",
+        "REQ-WORPRE-003",
+        "REQ-WORPRE-004",
+        "REQ-WORSTO-007",
+        "REQ-WORWIN-001",
+        "REQ-WORWIN-006",
+        "REQ-WORWIN-007",
+        "REQ-WORWIN-008"
+      ],
+      "code": [],
+      "tests": [
+        "test/renderer/src/components/workspace-launcher-lifecycle.spec.ts",
+        "test/renderer/src/stores/workspace/workspace.spec.ts"
+      ],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-WORLIF-007 \"Workspace lifecycle UI 遵守 Project/Workspace 呈现术语\"; REQ-WORPRE-001 \"用户呈现术语与内部 Workspace 模型解耦\"; REQ-WORPRE-002 \"动态与共同界面不得误用内部上位概念\"; REQ-WORPRE-003 \"内部术语和状态不得未经投影直接展示\"; REQ-WORPRE-004 \"新增用户界面受统一规范和自动检查约束\"; REQ-WORSTO-007 \"Cutover 失败显示原生阻塞错误并退出\"; REQ-WORWIN-001 \"Application 提供 launcher window\"; REQ-WORWIN-006 \"打开文件夹解析 Folder Workspace\"; REQ-WORWIN-007 \"Collection Workspace 在 ACP multi-root 前禁止 Agent 启动\"; REQ-WORWIN-008 \"Chat header 区分 Session scope 与当前 Workspace\". Dropped 0 delta headers and 3 paths."
+    },
+    {
+      "task": "harden-fyllo-action-markdown-parsing/1.2",
+      "reqs": [
+        "REQ-FAMP-001",
+        "REQ-FAMP-002",
+        "REQ-FAMP-003",
+        "REQ-FAMP-004",
+        "REQ-FAPC-002"
+      ],
+      "code": [
+        "src/shared/fyllo-action/parser.ts"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-FAMP-001 \"Fyllo Action candidates use a standalone Markdown block boundary\"; REQ-FAMP-002 \"Streaming parsing commits actions only after structural closure\"; REQ-FAMP-003 \"All Action consumers share one Markdown analysis\"; REQ-FAMP-004 \"Source ordinal remains compatible with existing positional action IDs\"; REQ-FAPC-002 \"prompt.ts renders a stable injectable section\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "improve-chat-prompt-timeline/4.1",
+      "reqs": [
+        "REQ-CHAPRO-001",
+        "REQ-CHAPRO-002",
+        "REQ-CHAPRO-003",
+        "REQ-CHAPRO-004",
+        "REQ-CHAPRO-005",
+        "REQ-CHAPRO-006",
+        "REQ-CHAPRO-007"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CHAPRO-001 \"Timeline 保持现有 prompt 投影与显示门槛\"; REQ-CHAPRO-002 \"Timeline 使用紧凑等距的左对齐横线\"; REQ-CHAPRO-003 \"Timeline 指针区域连续命中最近 prompt\"; REQ-CHAPRO-004 \"Timeline 使用单一无轮次摘要浮层\"; REQ-CHAPRO-005 \"Active prompt 稳定跟随阅读参考线\"; REQ-CHAPRO-006 \"Timeline 滚动同步避免逐项布局读取\"; REQ-CHAPRO-007 \"Timeline 提供单一键盘导航入口\". Dropped 0 delta headers and 1 paths."
+    },
+    {
+      "task": "optimize-app-startup-shutdown/5.3",
+      "reqs": [
+        "REQ-AACL-001",
+        "REQ-AACL-004",
+        "REQ-AACL-008",
+        "REQ-ALO-001",
+        "REQ-ALO-002",
+        "REQ-ALO-003",
+        "REQ-ALO-004",
+        "REQ-ALO-005",
+        "REQ-ALO-006",
+        "REQ-ALO-007",
+        "REQ-ALO-008",
+        "REQ-BMHT-005",
+        "REQ-BMHT-006",
+        "REQ-LPSR-006",
+        "REQ-SIS-001",
+        "REQ-SIS-002",
+        "REQ-WORSTO-006",
+        "REQ-WORSTO-007",
+        "REQ-WORWIN-001"
+      ],
+      "code": [
+        "src/renderer/src/App.vue",
+        "src/renderer/src/main.ts"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-AACL-001 \"Main 在应用 ready 后预热全部全局已安装 ACP Agent\"; REQ-AACL-004 \"预热连接由 main 进程全局限流并复用\"; REQ-AACL-008 \"应用退出清理全部预热连接\"; REQ-ALO-001 \"应用在重型启动工作前显示轻量 startup shell\"; REQ-ALO-002 \"Startup shell 使用克制且可访问的 FylloCode 品牌 loading\"; REQ-ALO-003 \"Startup shell 与正式 renderer 复用同一窗口\"; REQ-ALO-004 \"Renderer bootstrap 区分 critical 与 background\"; REQ-ALO-005 \"Main 以 renderer interactive 信号调度后台预热\"; REQ-ALO-006 \"启动和退出编排入口保持集中可发现\"; REQ-ALO-007 \"应用退出采用可见退出优先的分阶段有界清理\"; REQ-ALO-008 \"Lifecycle performance 记录明确阶段而不记录敏感上下文\"; REQ-BMHT-005 \"ACP session 前执行共享 readiness 分流\"; REQ-BMHT-006 \"HTTP host 可恢复且可安全关闭\"; REQ-LPSR-006 \"Settlement 产生可操作的阻塞诊断\"; REQ-SIS-001 \"主入口在启动应用能力前取得单实例锁\"; REQ-SIS-002 \"第二实例请求复用主实例窗口\"; REQ-WORSTO-006 \"Bootstrap 明确验证 required cutover\"; REQ-WORSTO-007 \"Cutover 失败显示原生阻塞错误并退出\"; REQ-WORWIN-001 \"Application 提供 launcher window\". Dropped 0 delta headers and 2 paths."
+    },
+    {
+      "task": "optimize-fyllo-spawn-async-control/8.2",
+      "reqs": [
+        "REQ-FSC-001",
+        "REQ-FSC-002",
+        "REQ-FSC-003",
+        "REQ-FSC-004",
+        "REQ-FSC-005",
+        "REQ-FYLSPA-013",
+        "REQ-FYLSPA-018"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-FSC-001 \"fyllo-spawn 提供 cancel_session tool\"; REQ-FSC-002 \"被取消的 session 标记为 TURN_CANCELLED_BY_PARENT 并持久化为 error\"; REQ-FSC-003 \"取消未确认时的状态转换和资源释放\"; REQ-FSC-004 \"cancel_session 不影响并发限制和清理逻辑\"; REQ-FSC-005 \"Tool description 说明取消的语义和限制\"; REQ-FYLSPA-013 \"background prompt 在 durable dispatch 后返回 accepted且继续持有 turn\"; REQ-FYLSPA-018 \"Tool description 明确异步优先的使用指导并说明同步模式限制\". Dropped 1 delta headers and 0 paths."
+    },
+    {
+      "task": "optimize-fyllo-spawn-async-control/8.6",
+      "reqs": [
+        "REQ-FSC-001",
+        "REQ-FSC-002",
+        "REQ-FSC-003",
+        "REQ-FSC-004",
+        "REQ-FSC-005",
+        "REQ-FYLSPA-013",
+        "REQ-FYLSPA-018"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-FSC-001 \"fyllo-spawn 提供 cancel_session tool\"; REQ-FSC-002 \"被取消的 session 标记为 TURN_CANCELLED_BY_PARENT 并持久化为 error\"; REQ-FSC-003 \"取消未确认时的状态转换和资源释放\"; REQ-FSC-004 \"cancel_session 不影响并发限制和清理逻辑\"; REQ-FSC-005 \"Tool description 说明取消的语义和限制\"; REQ-FYLSPA-013 \"background prompt 在 durable dispatch 后返回 accepted且继续持有 turn\"; REQ-FYLSPA-018 \"Tool description 明确异步优先的使用指导并说明同步模式限制\". Dropped 1 delta headers and 0 paths."
+    },
+    {
+      "task": "stabilize-fyllo-action-architecture/2.6",
+      "reqs": [
+        "REQ-FAPC-001",
+        "REQ-FAPC-002",
+        "REQ-FAPC-003",
+        "REQ-FAPC-004",
+        "REQ-FAPC-005",
+        "REQ-FAPC-006",
+        "REQ-FAR-001",
+        "REQ-FAR-002",
+        "REQ-FAR-003",
+        "REQ-FAR-004",
+        "REQ-FAR-005",
+        "REQ-FYLACT-001",
+        "REQ-FYLACT-002",
+        "REQ-FYLACT-003",
+        "REQ-FYLACT-004",
+        "REQ-FYLACT-005",
+        "REQ-FYLCOR-004",
+        "REQ-FYLCOR-005",
+        "REQ-FYLCOR-007",
+        "REQ-FYLCOR-010",
+        "REQ-FYLCOR-011",
+        "REQ-SA-001",
+        "REQ-SA-002",
+        "REQ-SA-003",
+        "REQ-SA-004"
+      ],
+      "code": [
+        "src/shared/fyllo-action/identity.ts"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-FAPC-001 \"Shared registry defines exhaustive action contracts\"; REQ-FAPC-002 \"prompt.ts renders a stable injectable section\"; REQ-FAPC-003 \"System reminder injects fyllo-action-contract section\"; REQ-FAPC-004 \"Dynamic fields are escaped to protect reminder boundaries\"; REQ-FAPC-005 \"Knowledge candidate summary rejects line breaks\"; REQ-FAPC-006 \"Empty knowledge index still outputs admission instructions\"; REQ-FAR-001 \"Fyllo Action state includes ready status\"; REQ-FAR-002 \"Renderer registers ready actions immediately after parsing\"; REQ-FAR-003 \"Main creates ready state idempotently\"; REQ-FAR-004 \"Session ID and project ownership are validated\"; REQ-FAR-005 \"Action state persistence uses versioned envelope\"; REQ-FYLACT-001 \"Fyllo Action state machine is enforced by Main\"; REQ-FYLACT-002 \"Renderer sends transition commands instead of full state\"; REQ-FYLACT-003 \"Main enforces revision CAS\"; REQ-FYLACT-004 \"Batch transition updates multiple actions atomically\"; REQ-FYLACT-005 \"Unknown action types SHALL NOT be processed\"; REQ-FYLCOR-004 \"Knowledge flag action records low-cost candidates\"; REQ-FYLCOR-005 \"Users trigger capture by confirming knowledge flags\"; REQ-FYLCOR-007 \"Knowledge review action opens raw markdown review\"; REQ-FYLCOR-010 \"Knowledge flag capture waits for durable message append\"; REQ-FYLCOR-011 \"Knowledge review autosave handles rejection and teardown\"; REQ-SA-001 \"Attention count is derived from session state\"; REQ-SA-002 \"useSessionAttention provides component-level aggregation\"; REQ-SA-003 \"SessionItem badge follows display constraints\"; REQ-SA-004 \"Attention contributor uses shared predicates\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "stabilize-fyllo-action-architecture/3.5",
+      "reqs": [
+        "REQ-FAPC-001",
+        "REQ-FAPC-002",
+        "REQ-FAPC-003",
+        "REQ-FAPC-004",
+        "REQ-FAPC-005",
+        "REQ-FAPC-006",
+        "REQ-FAR-001",
+        "REQ-FAR-002",
+        "REQ-FAR-003",
+        "REQ-FAR-004",
+        "REQ-FAR-005",
+        "REQ-FYLACT-001",
+        "REQ-FYLACT-002",
+        "REQ-FYLACT-003",
+        "REQ-FYLACT-004",
+        "REQ-FYLACT-005",
+        "REQ-FYLCOR-004",
+        "REQ-FYLCOR-005",
+        "REQ-FYLCOR-007",
+        "REQ-FYLCOR-010",
+        "REQ-FYLCOR-011",
+        "REQ-SA-001",
+        "REQ-SA-002",
+        "REQ-SA-003",
+        "REQ-SA-004"
+      ],
+      "code": [
+        "src/shared/ipc/session/action.channels.ts",
+        "src/shared/ipc/session/action.schemas.ts"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-FAPC-001 \"Shared registry defines exhaustive action contracts\"; REQ-FAPC-002 \"prompt.ts renders a stable injectable section\"; REQ-FAPC-003 \"System reminder injects fyllo-action-contract section\"; REQ-FAPC-004 \"Dynamic fields are escaped to protect reminder boundaries\"; REQ-FAPC-005 \"Knowledge candidate summary rejects line breaks\"; REQ-FAPC-006 \"Empty knowledge index still outputs admission instructions\"; REQ-FAR-001 \"Fyllo Action state includes ready status\"; REQ-FAR-002 \"Renderer registers ready actions immediately after parsing\"; REQ-FAR-003 \"Main creates ready state idempotently\"; REQ-FAR-004 \"Session ID and project ownership are validated\"; REQ-FAR-005 \"Action state persistence uses versioned envelope\"; REQ-FYLACT-001 \"Fyllo Action state machine is enforced by Main\"; REQ-FYLACT-002 \"Renderer sends transition commands instead of full state\"; REQ-FYLACT-003 \"Main enforces revision CAS\"; REQ-FYLACT-004 \"Batch transition updates multiple actions atomically\"; REQ-FYLACT-005 \"Unknown action types SHALL NOT be processed\"; REQ-FYLCOR-004 \"Knowledge flag action records low-cost candidates\"; REQ-FYLCOR-005 \"Users trigger capture by confirming knowledge flags\"; REQ-FYLCOR-007 \"Knowledge review action opens raw markdown review\"; REQ-FYLCOR-010 \"Knowledge flag capture waits for durable message append\"; REQ-FYLCOR-011 \"Knowledge review autosave handles rejection and teardown\"; REQ-SA-001 \"Attention count is derived from session state\"; REQ-SA-002 \"useSessionAttention provides component-level aggregation\"; REQ-SA-003 \"SessionItem badge follows display constraints\"; REQ-SA-004 \"Attention contributor uses shared predicates\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "stabilize-fyllo-action-architecture/4.15",
+      "reqs": [
+        "REQ-FAPC-001",
+        "REQ-FAPC-002",
+        "REQ-FAPC-003",
+        "REQ-FAPC-004",
+        "REQ-FAPC-005",
+        "REQ-FAPC-006",
+        "REQ-FAR-001",
+        "REQ-FAR-002",
+        "REQ-FAR-003",
+        "REQ-FAR-004",
+        "REQ-FAR-005",
+        "REQ-FYLACT-001",
+        "REQ-FYLACT-002",
+        "REQ-FYLACT-003",
+        "REQ-FYLACT-004",
+        "REQ-FYLACT-005",
+        "REQ-FYLCOR-004",
+        "REQ-FYLCOR-005",
+        "REQ-FYLCOR-007",
+        "REQ-FYLCOR-010",
+        "REQ-FYLCOR-011",
+        "REQ-SA-001",
+        "REQ-SA-002",
+        "REQ-SA-003",
+        "REQ-SA-004"
+      ],
+      "code": [
+        "src/renderer/src/composables/useChatEventRail.ts"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-FAPC-001 \"Shared registry defines exhaustive action contracts\"; REQ-FAPC-002 \"prompt.ts renders a stable injectable section\"; REQ-FAPC-003 \"System reminder injects fyllo-action-contract section\"; REQ-FAPC-004 \"Dynamic fields are escaped to protect reminder boundaries\"; REQ-FAPC-005 \"Knowledge candidate summary rejects line breaks\"; REQ-FAPC-006 \"Empty knowledge index still outputs admission instructions\"; REQ-FAR-001 \"Fyllo Action state includes ready status\"; REQ-FAR-002 \"Renderer registers ready actions immediately after parsing\"; REQ-FAR-003 \"Main creates ready state idempotently\"; REQ-FAR-004 \"Session ID and project ownership are validated\"; REQ-FAR-005 \"Action state persistence uses versioned envelope\"; REQ-FYLACT-001 \"Fyllo Action state machine is enforced by Main\"; REQ-FYLACT-002 \"Renderer sends transition commands instead of full state\"; REQ-FYLACT-003 \"Main enforces revision CAS\"; REQ-FYLACT-004 \"Batch transition updates multiple actions atomically\"; REQ-FYLACT-005 \"Unknown action types SHALL NOT be processed\"; REQ-FYLCOR-004 \"Knowledge flag action records low-cost candidates\"; REQ-FYLCOR-005 \"Users trigger capture by confirming knowledge flags\"; REQ-FYLCOR-007 \"Knowledge review action opens raw markdown review\"; REQ-FYLCOR-010 \"Knowledge flag capture waits for durable message append\"; REQ-FYLCOR-011 \"Knowledge review autosave handles rejection and teardown\"; REQ-SA-001 \"Attention count is derived from session state\"; REQ-SA-002 \"useSessionAttention provides component-level aggregation\"; REQ-SA-003 \"SessionItem badge follows display constraints\"; REQ-SA-004 \"Attention contributor uses shared predicates\". Dropped 0 delta headers and 1 paths."
+    },
+    {
+      "task": "stabilize-fyllo-action-architecture/5.3",
+      "reqs": [
+        "REQ-FAPC-001",
+        "REQ-FAPC-002",
+        "REQ-FAPC-003",
+        "REQ-FAPC-004",
+        "REQ-FAPC-005",
+        "REQ-FAPC-006",
+        "REQ-FAR-001",
+        "REQ-FAR-002",
+        "REQ-FAR-003",
+        "REQ-FAR-004",
+        "REQ-FAR-005",
+        "REQ-FYLACT-001",
+        "REQ-FYLACT-002",
+        "REQ-FYLACT-003",
+        "REQ-FYLACT-004",
+        "REQ-FYLACT-005",
+        "REQ-FYLCOR-004",
+        "REQ-FYLCOR-005",
+        "REQ-FYLCOR-007",
+        "REQ-FYLCOR-010",
+        "REQ-FYLCOR-011",
+        "REQ-SA-001",
+        "REQ-SA-002",
+        "REQ-SA-003",
+        "REQ-SA-004"
+      ],
+      "code": [
+        "src/renderer/src/features/fyllo-action/index.ts"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-FAPC-001 \"Shared registry defines exhaustive action contracts\"; REQ-FAPC-002 \"prompt.ts renders a stable injectable section\"; REQ-FAPC-003 \"System reminder injects fyllo-action-contract section\"; REQ-FAPC-004 \"Dynamic fields are escaped to protect reminder boundaries\"; REQ-FAPC-005 \"Knowledge candidate summary rejects line breaks\"; REQ-FAPC-006 \"Empty knowledge index still outputs admission instructions\"; REQ-FAR-001 \"Fyllo Action state includes ready status\"; REQ-FAR-002 \"Renderer registers ready actions immediately after parsing\"; REQ-FAR-003 \"Main creates ready state idempotently\"; REQ-FAR-004 \"Session ID and project ownership are validated\"; REQ-FAR-005 \"Action state persistence uses versioned envelope\"; REQ-FYLACT-001 \"Fyllo Action state machine is enforced by Main\"; REQ-FYLACT-002 \"Renderer sends transition commands instead of full state\"; REQ-FYLACT-003 \"Main enforces revision CAS\"; REQ-FYLACT-004 \"Batch transition updates multiple actions atomically\"; REQ-FYLACT-005 \"Unknown action types SHALL NOT be processed\"; REQ-FYLCOR-004 \"Knowledge flag action records low-cost candidates\"; REQ-FYLCOR-005 \"Users trigger capture by confirming knowledge flags\"; REQ-FYLCOR-007 \"Knowledge review action opens raw markdown review\"; REQ-FYLCOR-010 \"Knowledge flag capture waits for durable message append\"; REQ-FYLCOR-011 \"Knowledge review autosave handles rejection and teardown\"; REQ-SA-001 \"Attention count is derived from session state\"; REQ-SA-002 \"useSessionAttention provides component-level aggregation\"; REQ-SA-003 \"SessionItem badge follows display constraints\"; REQ-SA-004 \"Attention contributor uses shared predicates\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "stabilize-fyllo-action-architecture/7.5",
+      "reqs": [
+        "REQ-FAPC-001",
+        "REQ-FAPC-002",
+        "REQ-FAPC-003",
+        "REQ-FAPC-004",
+        "REQ-FAPC-005",
+        "REQ-FAPC-006",
+        "REQ-FAR-001",
+        "REQ-FAR-002",
+        "REQ-FAR-003",
+        "REQ-FAR-004",
+        "REQ-FAR-005",
+        "REQ-FYLACT-001",
+        "REQ-FYLACT-002",
+        "REQ-FYLACT-003",
+        "REQ-FYLACT-004",
+        "REQ-FYLACT-005",
+        "REQ-FYLCOR-004",
+        "REQ-FYLCOR-005",
+        "REQ-FYLCOR-007",
+        "REQ-FYLCOR-010",
+        "REQ-FYLCOR-011",
+        "REQ-SA-001",
+        "REQ-SA-002",
+        "REQ-SA-003",
+        "REQ-SA-004"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-FAPC-001 \"Shared registry defines exhaustive action contracts\"; REQ-FAPC-002 \"prompt.ts renders a stable injectable section\"; REQ-FAPC-003 \"System reminder injects fyllo-action-contract section\"; REQ-FAPC-004 \"Dynamic fields are escaped to protect reminder boundaries\"; REQ-FAPC-005 \"Knowledge candidate summary rejects line breaks\"; REQ-FAPC-006 \"Empty knowledge index still outputs admission instructions\"; REQ-FAR-001 \"Fyllo Action state includes ready status\"; REQ-FAR-002 \"Renderer registers ready actions immediately after parsing\"; REQ-FAR-003 \"Main creates ready state idempotently\"; REQ-FAR-004 \"Session ID and project ownership are validated\"; REQ-FAR-005 \"Action state persistence uses versioned envelope\"; REQ-FYLACT-001 \"Fyllo Action state machine is enforced by Main\"; REQ-FYLACT-002 \"Renderer sends transition commands instead of full state\"; REQ-FYLACT-003 \"Main enforces revision CAS\"; REQ-FYLACT-004 \"Batch transition updates multiple actions atomically\"; REQ-FYLACT-005 \"Unknown action types SHALL NOT be processed\"; REQ-FYLCOR-004 \"Knowledge flag action records low-cost candidates\"; REQ-FYLCOR-005 \"Users trigger capture by confirming knowledge flags\"; REQ-FYLCOR-007 \"Knowledge review action opens raw markdown review\"; REQ-FYLCOR-010 \"Knowledge flag capture waits for durable message append\"; REQ-FYLCOR-011 \"Knowledge review autosave handles rejection and teardown\"; REQ-SA-001 \"Attention count is derived from session state\"; REQ-SA-002 \"useSessionAttention provides component-level aggregation\"; REQ-SA-003 \"SessionItem badge follows display constraints\"; REQ-SA-004 \"Attention contributor uses shared predicates\". Dropped 0 delta headers and 0 paths."
+    }
+  ]
+}
