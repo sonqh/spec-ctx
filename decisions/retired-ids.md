@@ -34,3 +34,9 @@ IDs that were removed. Never reuse them.
 | SCN-DIST-020-2 | 2026-12-01 | retired by 082-openspec-gate-opt-in |
 | SCN-DIST-020-3 | 2026-12-01 | retired by 082-openspec-gate-opt-in |
 | REQ-DIST-020 | 2026-12-01 | retired by 082-openspec-gate-opt-in: the key opts in to the upstream check again (REQ-DIST-022) |
+| REQ-GOV-026 | 2026-12-01 | never allocated to a main spec: merged in 084 review. REQ-GOV-025 holds the workflow and the issue, and REQ-GOV-021 holds the page |
+| SCN-GOV-026-1 | 2026-12-01 | never allocated to a main spec: merged in 084 review. REQ-GOV-025 holds the workflow and the issue, and REQ-GOV-021 holds the page |
+| SCN-GOV-026-2 | 2026-12-01 | never allocated to a main spec: merged in 084 review. REQ-GOV-025 holds the workflow and the issue, and REQ-GOV-021 holds the page |
+| REQ-GOV-027 | 2026-12-01 | never allocated to a main spec: merged in 084 review. REQ-GOV-025 holds the workflow and the issue, and REQ-GOV-021 holds the page |
+| SCN-GOV-027-1 | 2026-12-01 | never allocated to a main spec: merged in 084 review. REQ-GOV-025 holds the workflow and the issue, and REQ-GOV-021 holds the page |
+| SCN-GOV-027-2 | 2026-12-01 | never allocated to a main spec: merged in 084 review. REQ-GOV-025 holds the workflow and the issue, and REQ-GOV-021 holds the page |

@@ -9,7 +9,9 @@ const read = (rel: string): string => readFileSync(join(REPO, rel), "utf8");
 
 // The four scripts that record the goldens of OpenSpec 2.2.0 pin it on purpose.
 const RECORDERS = ["archive", "validate", "planning", "replay"].map((n) => `scripts/record-${n}-goldens.mjs`);
-const SELF = ["tests/gov/no-openspec-wire.test.ts", "tests/gov/no-openspec.test.ts", "scripts/no-openspec.sh"];
+// REQ-GOV-015 the two scripts of change 084 start upstream on purpose. The workflow runs node scripts and npm view only.
+const UPSTREAM_SCRIPTS = ["scripts/upstream-lib.mjs", "scripts/upstream-check.mjs"];
+const SELF = ["tests/gov/no-openspec-wire.test.ts", "tests/gov/no-openspec.test.ts", "scripts/no-openspec.sh", ...UPSTREAM_SCRIPTS];
 
 function files(dir: string): string[] {
   const out: string[] = [];

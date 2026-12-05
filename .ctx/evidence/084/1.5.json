@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-01T16:32:58.220Z",
+  "bundle_chars": 7791,
+  "diff": [
+    "scripts/record-replay-goldens.mjs",
+    "tests/gov/compare-replay.test.ts"
+  ],
+  "files": {
+    "scripts/record-replay-goldens.mjs": "44ba26ca8561afec6d73ca36811847d2543f3ca26b5717e8e6aa3206e6c0667c",
+    "tests/gov/compare-archive.test.ts": "3928f18ebe0f9d918e3610edb4f6836dc33dcfcb580a58ccfdc3c2a6fac37597",
+    "tests/gov/compare-planning.test.ts": "11b4fd3b297057129029e48e37a6484bca5c764a29f16c82690b4cb846270c50",
+    "tests/gov/compare-replay.test.ts": "d0628fb250f92d990ddf20033a2c2ff7bbb53c2b2f92bf250bce5169665a6e26",
+    "tests/gov/compare-validate.test.ts": "cf3de40ed94a1e9ce0dbb65499dc34ab53d71f69e43b637a20b66219360236d2"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-022"
+  ],
+  "started_at": "2026-12-01T16:32:14.558Z",
+  "task": "084/1.5",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/gov/compare-replay.test.ts tests/gov/compare-validate.test.ts tests/gov/compare-archive.test.ts tests/gov/compare-planning.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 9 pass\n 0 fail\n 47 expect() calls\nRan 9 tests across 4 files. [4.75s]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}

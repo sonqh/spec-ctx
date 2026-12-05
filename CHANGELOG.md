@@ -4,6 +4,8 @@ This file lists the notable changes in each release of `spec-ctx`. Versions foll
 
 ## Unreleased
 
+Change 084-upstream-compat-contract. A governance change (ADR-014, order item 4) that makes the contract C1 to C7 testable. The four recorder scripts gain `--compare --version <v>`. It runs upstream at that version, diffs against the stored goldens, writes nothing, and exits 1 on a difference. `--record` keeps the pin and refuses `SPECCTX_UPSTREAM_CMD`. The new `scripts/upstream-check.mjs` runs `adopt`, `new change`, `archive`, and the `init` templates in temp dirs and asks upstream to validate the result. `scripts/upstream-keys.json` lists the config keys that upstream defines, and a test checks the keys that spec-ctx writes. The new workflow `.github/workflows/upstream.yml` runs each week for the floor 2.2.0 and the npm latest version. It is no required check. A failure opens or updates one `upstream-drift` issue in this repository. The new page `docs/upstream.md` serves a repo that uses both CLIs. REQ-GOV-021 to REQ-GOV-025 are new, REQ-GOV-015 names the new scripts, and REQ-SKL-008 drops a phrase that REQ-GOV-020 bans. See `docs/verification/084.md`.
+
 Change 083-task-commit-git-rm. A bug fix of layer 2. With `[loop] commit = "task"`, `task done` left out a file that the task removed with `git rm`, and the lead committed it by hand. `commitPaths` kept only the paths that the index lists, and `git rm` takes a path out of the index. A path now counts as tracked when the index lists it or `HEAD` holds it. A deletion joins the task commit the same way for `rm` and `git rm`, even for an unrelated tracked file. Staged additions and changes of other paths stay staged (REQ-TASK-013). See `docs/verification/083.md`.
 
 ## 0.7.0

@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-01T16:49:32.184Z",
+  "diff": [
+    "CHANGELOG.md",
+    "decisions/retired-ids.md",
+    "docs/verification/084.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "238dca4b9f400be2f44eb1821e3f064886b1c37489c2a8a21a0611b92977d1a7",
+    "decisions/retired-ids.md": "012b9063f54319097d7caaad203bb0f234d06ae214d85f4ab6ca8b5db24b4fb2",
+    "docs/verification/084.md": "079d9b7a5575a63287b194e9c200d47cc0ed736877ad6831650c3fcca6493dbc",
+    "tests/gov/upstream-docs.test.ts": "0cccbe36e000e5b2cd1e9100082327fc73ba6fed297b7ad3251f392f2c3af93a",
+    "tests/skills/plan-native.test.ts": "402c2dbb55f48f31a3d8430527ac64c7845d5c51ece9eb5721b063c5764befee"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-01T16:40:44.516Z",
+      "reason": "CHANGELOG held a banned phrase (REQ-GOV-020), found by ci:local"
+    },
+    {
+      "at": "2026-12-01T16:49:31.579Z",
+      "reason": "stale evidence: tests/gov/upstream-docs.test.ts"
+    }
+  ],
+  "reqs": [
+    "REQ-GOV-021",
+    "REQ-SKL-008"
+  ],
+  "task": "084/5.1",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun test tests/skills/plan-native.test.ts tests/gov/upstream-docs.test.ts && node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/084.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation CHANGELOG.md docs/verification/084.md",
+    "exit": 0,
+    "stderr_tail": "\n 6 pass\n 0 fail\n 63 expect() calls\nRan 6 tests across 2 files. [12.00ms]",
+    "stdout_sha256": "5b7bcc07386f2566209808bcb30e3af8714ffccb7fdad6626ff30ba425ff604e"
+  }
+}

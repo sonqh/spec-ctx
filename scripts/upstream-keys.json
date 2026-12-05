@@ -1,0 +1,16 @@
+{
+  "note": "REQ-GOV-024 the keys that upstream defines, for each file that spec-ctx writes. Change it only with a note in the verification record of a change.",
+  "config.yaml": {
+    "source": "src/core/project-config.ts ProjectConfigSchema",
+    "tag": "v2.2.0",
+    "keys": ["schema", "context", "rules", "operations", "store", "githubCopilot", "skillsScope"],
+    "operationIds": ["apply", "archive"],
+    "operationIdsSource": "src/core/project-config.ts line 8, OPERATION_IDS, v2.2.0",
+    "operationKeys": ["guidance"]
+  },
+  ".openspec.yaml": {
+    "source": "src/core/change-metadata/schema.ts",
+    "tag": "v2.2.0",
+    "keys": ["schema", "created", "goal", "affected_areas", "initiative", "skip_specs", "retire_capabilities"]
+  }
+}

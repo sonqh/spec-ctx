@@ -83,7 +83,7 @@ The newest file is `docs/metrics/2026-12-01.md`.
 
 | change | Context ratio | Passing checks | Stale evidence reopens | Median task seconds | Open findings |
 | --- | --- | --- | --- | --- | --- |
-| total | 0.0115 (n=222) | 0.96 (388/404) | 113 (of 246 reopens) | 48 (n=222) | 0 (0 baselined + 0 new) |
+| total | 0.0115 (n=232) | 0.96 (400/416) | 113 (of 247 reopens) | 47 (n=232) | 0 (0 baselined + 0 new) |
 
 [OpenSpec dogfood report](https://github.com/sonqh/spec-ctx/blob/main/docs/dogfood/openspec-companion.md)
 
@@ -99,6 +99,7 @@ Install the `specctx-run` skill with `npx -y spec-ctx init --skills`. An agent u
 
 - [Getting started](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md)
 - [CLI and configuration reference](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md)
+- [A repo with both CLIs](https://github.com/sonqh/spec-ctx/blob/main/docs/upstream.md)
 - [Report a bug](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#report-a-bug)
 - [Contributing](https://github.com/sonqh/spec-ctx/blob/main/docs/CONTRIBUTING.md)
 
@@ -107,7 +108,7 @@ Install the `specctx-run` skill with `npx -y spec-ctx init --skills`. An agent u
 - Upgrading from 0.6.0: a `[gate] openspec` key now runs the OpenSpec validate after the native one. [From 0.6.0](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#from-060)
 - OpenSpec matches a scenario by its full title. To rename a scenario, remove it and add it again with a new ID. [Details](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#a-retitle-under-a-stable-id)
 - The local run journal lives in `.ctx/local/`. Set `SPECCTX_JOURNAL=0` to turn it off.
-- Archived: 001 to 025, 027 to 034, 036 to 077, 080, 081, 082, and 083.
+- Archived: 001 to 025, 027 to 034, 036 to 077, 080, 081, 082, 083, and 084.
 - The ID scheme has a proposal in [OpenSpec#1967](https://github.com/Fission-AI/OpenSpec/issues/1967#issuecomment-6414314730).
 
 ## License
