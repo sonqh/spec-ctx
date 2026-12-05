@@ -1657,7 +1657,10 @@
     "asked_at": "2026-12-05T07:21:34.265Z",
     "task": "085-external-recall-bench",
     "text": "plan ready for 085-external-recall-bench. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Approved by the lead under delegated plan-stop authority, after PM and architect PASS WITH CHANGES; changes applied in the revised plan.",
+    "resolved_at": "2026-12-05T07:25:10.508Z"
   }
 ]
