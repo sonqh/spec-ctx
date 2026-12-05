@@ -1,6 +1,5 @@
 {
-  "at": "2026-12-05T07:29:23.745Z",
-  "bundle_chars": 7493,
+  "at": "2026-12-05T07:35:52.693Z",
   "diff": [
     "scripts/recall-external.mjs",
     "scripts/recall-external.sh",
@@ -10,22 +9,27 @@
     "scripts/recall-external.mjs": "114d51c10c94f0183008ea7c4529fe548bd8d329e2d01167e8cfaff46a105643",
     "scripts/recall-external.sh": "99a0d049f5b5050d7127f24fcebd66286b517d6d143e480536bf8a49173c0f46",
     "scripts/recall-labels.mjs": "d7a1ee7a65790e563c2458a354f809fb6836f68a0d22349c6c987645dd68e051",
-    "scripts/recall.mjs": "6083e8b2b646f49cc51fdc26e3ff4ff6f050c5b00f694c595cf0494243355bb1",
+    "scripts/recall.mjs": "d50d5bad4915fca60189458577d704c2ca9ac2772fcc7542805f54cffe28aecb",
     "tests/stat/recall-external.test.ts": "d69c84fd717ae7bce243399284c38fb2a726b0aa5f0918dd643fcb4e6d2a2d50",
     "tests/stat/recall-labels.test.ts": "368ce88a4ba55d6700bb3fea38d21eb55aad0a23497401901cef80d5502c2921"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-05T07:35:43.194Z",
+      "reason": "stale evidence: scripts/recall.mjs"
+    }
+  ],
   "reqs": [
     "REQ-STAT-012",
     "REQ-STAT-014"
   ],
-  "started_at": "2026-12-05T07:27:56.370Z",
   "task": "085/2.1",
   "tool_version": "0.7.0",
   "verify": {
     "command": "bun run build && bun run typecheck && bun test tests/stat/recall-external.test.ts tests/stat/recall-labels.test.ts && bash -n scripts/recall-external.sh",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 10 pass\n 0 fail\n 84 expect() calls\nRan 10 tests across 2 files. [3.40s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 10 pass\n 0 fail\n 84 expect() calls\nRan 10 tests across 2 files. [3.27s]",
     "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
   }
 }

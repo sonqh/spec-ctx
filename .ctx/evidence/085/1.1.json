@@ -1,56 +1,34 @@
 {
-  "at": "2026-12-05T07:27:53.110Z",
-  "bundle_chars": 7785,
-  "diff": [
-    "scripts/recall-labels.mjs",
-    "scripts/recall.mjs",
-    "spec-ctx.toml",
-    "tests/fixtures/recall-external/docs/notes.md",
-    "tests/fixtures/recall-external/openspec/changes/archive/2026-01-01-add-alpha/specs/alpha/spec.md",
-    "tests/fixtures/recall-external/openspec/changes/archive/2026-01-01-add-alpha/tasks.md",
-    "tests/fixtures/recall-external/openspec/changes/archive/2026-01-02-rename-beta/specs/beta/spec.md",
-    "tests/fixtures/recall-external/openspec/changes/archive/2026-01-02-rename-beta/tasks.md",
-    "tests/fixtures/recall-external/openspec/changes/archive/2026-01-03-docs-only/tasks.md",
-    "tests/fixtures/recall-external/openspec/config.yaml",
-    "tests/fixtures/recall-external/openspec/specs/alpha/spec.md",
-    "tests/fixtures/recall-external/openspec/specs/beta/spec.md",
-    "tests/fixtures/recall-external/src/a.ts",
-    "tests/fixtures/recall-external/tests/a.cases.ts",
-    "tests/stat/recall-labels.test.ts"
-  ],
+  "at": "2026-12-05T07:36:33.471Z",
+  "bundle_chars": 7986,
+  "diff": [],
   "files": {
     "bench/recall/openspec-fixture.json": "4094ca4b78d75b7199f258211026b58e77207381bcbd20a194708836a750137a",
     "bench/recall/spec-ctx.json": "d8d60270b508131c8ccf0259f57dfb2c2518e8b9822b44bf4cb7fc7fb06acf0b",
     "scripts/recall-labels.mjs": "d7a1ee7a65790e563c2458a354f809fb6836f68a0d22349c6c987645dd68e051",
-    "scripts/recall.mjs": "6083e8b2b646f49cc51fdc26e3ff4ff6f050c5b00f694c595cf0494243355bb1",
-    "spec-ctx.toml": "41c7caf864f4c9dbd4f716d2aed2b51f9f413f04926047c2487e2e36f4acbe79",
-    "tests/fixtures/recall-external/docs/notes.md": "c461a35a09687f94ed0c844645032fa87cb313f0ca977f307421a9addf7ac38f",
-    "tests/fixtures/recall-external/openspec/changes/archive/2026-01-01-add-alpha/specs/alpha/spec.md": "2b8c927d2ccccfa4cc54aae0f373463b2268c5342bc989dfcf6d24e1c014d63c",
-    "tests/fixtures/recall-external/openspec/changes/archive/2026-01-01-add-alpha/tasks.md": "47d516542a835ed7c21d34d82c17c9b8903665513a03a53addf7c632df6b4371",
-    "tests/fixtures/recall-external/openspec/changes/archive/2026-01-02-rename-beta/specs/beta/spec.md": "30bb41b4262464284a77fb53d397870a221a4899e379f91ce79a9e1e29e68d0c",
-    "tests/fixtures/recall-external/openspec/changes/archive/2026-01-02-rename-beta/tasks.md": "09a26b109c5d8d93a06dc88f45322533841b0c0e119fa9b5b23bd99b4052225b",
-    "tests/fixtures/recall-external/openspec/changes/archive/2026-01-03-docs-only/tasks.md": "dfbbed0005ef7deddc02812b0e71f2904b5aa73847fa6f4f9a269534219ee6de",
-    "tests/fixtures/recall-external/openspec/config.yaml": "85b53dd24fbe7d19c8b0f0ddccf5e82600c5c372c76b57a2a89dc34dfb0fc5b9",
-    "tests/fixtures/recall-external/openspec/specs/alpha/spec.md": "2ce293b232fcd88eef29d29cf2e61bcb07e8b8bfa5a588299d599a8fd3055e2c",
-    "tests/fixtures/recall-external/openspec/specs/beta/spec.md": "127f032e3f225feffef0195d3f11489fca17d9f9228390d1b0064250e919cec8",
-    "tests/fixtures/recall-external/src/a.ts": "037ecd1db38c230c248787e60fd7bfc0cb0101b187b59535b6e7483be762d350",
-    "tests/fixtures/recall-external/tests/a.cases.ts": "b5d546753d33709dff508a6f2c2e547f432267fbb05b68d3da74fa5f7bda9f7a",
+    "scripts/recall.mjs": "d50d5bad4915fca60189458577d704c2ca9ac2772fcc7542805f54cffe28aecb",
     "tests/stat/recall-labels.test.ts": "368ce88a4ba55d6700bb3fea38d21eb55aad0a23497401901cef80d5502c2921",
     "tests/stat/recall.test.ts": "4cf098cd712f3cc09859b818a924adcf12d1d39a0e8b8e42547f6aa9ac03db3e"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-05T07:35:38.042Z",
+      "reason": "\"stale evidence: scripts/recall.mjs\" && node dist/cli.js task done 085/1.1 && node dist/cli.js task reopen 085/2.1 \"stale evidence: scripts/recall.mjs\" && node dist/cli.js task done 085/2.1 && node dist/cli.js task reopen 085/3.1 \"stale evidence: scripts/recall.mjs\" && node dist/cli.js task done 085/3.1 && node dist/cli.js task reopen 085/4.1 \"stale evidence: CHANGELOG.md\" && node dist/cli.js task done 085/4.1"
+    }
+  ],
   "reqs": [
     "REQ-STAT-011",
     "REQ-STAT-013",
     "REQ-STAT-015"
   ],
-  "started_at": "2026-12-05T07:25:21.333Z",
+  "started_at": "2026-12-05T07:36:19.531Z",
   "task": "085/1.1",
   "tool_version": "0.7.0",
   "verify": {
     "command": "bun run build && bun run typecheck && bun test tests/stat/recall-labels.test.ts tests/stat/recall.test.ts && node scripts/recall.mjs --labels bench/recall/spec-ctx.json --labels bench/recall/openspec-fixture.json --check-schema",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 20 pass\n 0 fail\n 155 expect() calls\nRan 20 tests across 2 files. [7.90s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 20 pass\n 0 fail\n 155 expect() calls\nRan 20 tests across 2 files. [7.83s]",
     "stdout_sha256": "e0c791a197b079cc6d67d1001256a97f4c668812c0b1f84d16db91b6a94825c5"
   }
 }

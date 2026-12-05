@@ -1,12 +1,20 @@
 # Handoff
 change: 085-external-recall-bench
-current: 085/3.1
-base: 2026-12-05T07:27:53.110Z
-as_of: 2026-12-05T07:29:23.745Z
+current: none
+base: 2026-12-05T07:35:01.153Z
+as_of: 2026-12-05T07:36:33.471Z
 done:
+- 085/1.1
 - 085/2.1
+- 085/3.1
+- 085/4.1
 reopened:
+- 085/1.1 "stale evidence: scripts/recall.mjs" && node dist/cli.js task done 085/1.1 && node dist/cli.js task reopen 085/2.1 "stale evidence: scripts/recall.mjs" && node dist/cli.js task done 085/2.1 && node dist/cli.js task reopen 085/3.1 "stale evidence: scripts/recall.mjs" && node dist/cli.js task done 085/3.1 && node dist/cli.js task reopen 085/4.1 "stale evidence: CHANGELOG.md" && node dist/cli.js task done 085/4.1 (at 2026-12-05T07:35:38.044Z)
+- 085/2.1 stale evidence: scripts/recall.mjs (at 2026-12-05T07:35:43.196Z)
+- 085/3.1 stale evidence: scripts/recall.mjs (at 2026-12-05T07:35:53.071Z)
+- 085/4.1 stale evidence: CHANGELOG.md (at 2026-12-05T07:36:10.621Z)
 open_questions:
+- Q165 archive 085-external-recall-bench? (task 085-external-recall-bench, 2026-12-05)
 resolved:
 - Q155 plan ready for 081-scenario-match-by-name. Approve to start the tasks? (task 081-scenario-match-by-name, 2026-12-01) answer: Owner approved the build on 2026-12-01. PM and architect approved with changes, applied at 273d6e6.
 - Q156 archive 081-scenario-match-by-name? (task 081-scenario-match-by-name, 2026-12-01) answer: PM and architect approved at the archive stop. Review fixes applied in 8190513 and 7a8c590.
@@ -19,5 +27,5 @@ resolved:
 - Q163 plan ready for 085-external-recall-bench. Approve to start the tasks? (task 085-external-recall-bench, 2026-12-05) answer: Approved by the lead under delegated plan-stop authority, after PM and architect PASS WITH CHANGES; changes applied in the revised plan.
 - Q164 review the label rule and the labels in bench/recall/external-*.json before the baseline run (task 085-external-recall-bench, 2026-12-05) answer: Approved by the lead: rule and 5 samples per repo follow D3, no hand edits, check ok on all three. Owner reviews in the PR.
 - and 154 more in .ctx/questions.json
-next: 085/3.1  Clone each repo of 085/D1 into its own temp dir and fetch only the pinned commit. Check that HEAD equals the pin. Check that the repo has a LICENSE file. Run `node scripts/recall-external.mjs --prepare` on each clone. Then run `--generate` with seed 85 and write `bench/recall/external-interlock.json`, `bench/recall/external-spek.json`, and `bench/recall/external-fyllocode.json`. Run `bash scripts/recall-external.sh --check`. Label no task by hand. Write the pin and the license in the `note` of the first task of each file. Write `docs/verification/085-labels.md` for the reviewer. It holds the rule of 085/D3 and 5 sample tasks of each repo with their labels. Then run `node dist/cli.js handoff ask --change 085-external-recall-bench "review the label rule and the labels in bench/recall/external-*.json before the baseline run"` and stop. The lead resolves that question, and the owner reviews the labels in the pull request. Task 4.1 starts only after the lead approves.
-evidence: 2 task(s), 2 command, 0 manual
+next: no open task
+evidence: 4 task(s), 4 command, 0 manual

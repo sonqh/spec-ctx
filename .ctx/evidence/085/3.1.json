@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-05T07:36:10.241Z",
+  "diff": [
+    "bench/recall/external-fyllocode.json",
+    "bench/recall/external-interlock.json",
+    "bench/recall/external-spek.json",
+    "docs/verification/085-labels.md"
+  ],
+  "files": {
+    "bench/recall/external-fyllocode.json": "1c8d2cd36ee684f1e31fff9eb84c6879500b443eed7b053b49f81e5db81f6663",
+    "bench/recall/external-interlock.json": "bd909c9b30325a3bf1b5b44ef4c112f3ed59338009e46f91a8c1535004282c24",
+    "bench/recall/external-spek.json": "74db9a9ea6ff2ceefdabb4b4c1662c89b7eb340692c44dd852f079e5f9aea2fc",
+    "bench/recall/openspec-fixture.json": "4094ca4b78d75b7199f258211026b58e77207381bcbd20a194708836a750137a",
+    "bench/recall/spec-ctx.json": "d8d60270b508131c8ccf0259f57dfb2c2518e8b9822b44bf4cb7fc7fb06acf0b",
+    "docs/verification/085-labels.md": "8ab06aac962442345f55e79f9eca3b2abb1735b40ee12e852fd5c4cc9c807d2e",
+    "scripts/recall-external.sh": "99a0d049f5b5050d7127f24fcebd66286b517d6d143e480536bf8a49173c0f46",
+    "scripts/recall.mjs": "d50d5bad4915fca60189458577d704c2ca9ac2772fcc7542805f54cffe28aecb"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-05T07:35:53.069Z",
+      "reason": "stale evidence: scripts/recall.mjs"
+    }
+  ],
+  "reqs": [
+    "REQ-STAT-012",
+    "REQ-STAT-014"
+  ],
+  "task": "085/3.1",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "node scripts/recall.mjs --labels bench/recall/external-interlock.json --labels bench/recall/external-spek.json --labels bench/recall/external-fyllocode.json --check-schema && git diff --quiet -- bench/recall/spec-ctx.json bench/recall/openspec-fixture.json && bash scripts/recall-external.sh --check && node dist/cli.js lint tells --baseline 0 docs/verification/085-labels.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/085-labels.md",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs",
+    "stdout_sha256": "f24e4b27e49a3d12533fa90fee65efce43a502adc4c73c50561ae887f0afdd85"
+  }
+}

@@ -365,8 +365,8 @@ function markdown(r) {
     out.push("", `Median labels per task: ${x.median_labels}.`);
     if (x.archived_only) out.push("", "The sample holds archived tasks only. A low requirement recall reflects archived deltas without IDs. It does not describe active tasks.");
     if (x.target !== null) {
-      const row = (k, v) => `${k} ${show(v.value)} (gap ${v.gap === null ? "n/a" : v.gap.toFixed(2)}${v.met === false ? ", not met" : ""})`;
-      out.push("", `Target ${show(x.target)}: ${row("requirements", x.headline.reqs)}, ${row("code without named cards", x.headline.code)}, ${row("tests without named cards", x.headline.tests)}.`);
+      const row = (k, v) => `${k} ${show(v.value)} (gap ${v.gap === null ? "n/a" : v.gap.toFixed(2)}${v.met === false ? ", not met" : ""}).`;
+      out.push("", `Target ${show(x.target)}. ${row("Requirements", x.headline.reqs)} ${row("Code without named cards", x.headline.code)} ${row("Tests without named cards", x.headline.tests)}`);
     }
     out.push("", `Without the \`named by\` cards: recall ${show(x.recall_without_named)} (${x.matched_without_named.total}/${x.labels.total}), code ${show(x.recall_without_named_by_kind.code)}, tests ${show(x.recall_without_named_by_kind.tests)}. Cited requirements that lost their body: ${x.cited_body_lost}. body_recall ${show(x.body_recall)} (${x.body_counts.printed}/${x.body_counts.cited}). Mean body_omitted IDs per run: ${x.body_omitted_mean}. Mean truncated IDs per run: ${x.truncated_mean}.`);
     out.push("", "| task | matched | chars | misses |", "| --- | --- | --- | --- |");

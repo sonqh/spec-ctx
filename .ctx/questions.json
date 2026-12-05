@@ -1672,5 +1672,13 @@
     "stage": "design",
     "answer": "Approved by the lead: rule and 5 samples per repo follow D3, no hand edits, check ok on all three. Owner reviews in the PR.",
     "resolved_at": "2026-12-05T07:31:14.946Z"
+  },
+  {
+    "n": 165,
+    "asked_at": "2026-12-05T07:39:41.626Z",
+    "task": "085-external-recall-bench",
+    "text": "archive 085-external-recall-bench?",
+    "status": "open",
+    "stage": "archive"
   }
 ]
