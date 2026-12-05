@@ -40,3 +40,4 @@ IDs that were removed. Never reuse them.
 | REQ-GOV-027 | 2026-12-01 | never allocated to a main spec: merged in 084 review. REQ-GOV-025 holds the workflow and the issue, and REQ-GOV-021 holds the page |
 | SCN-GOV-027-1 | 2026-12-01 | never allocated to a main spec: merged in 084 review. REQ-GOV-025 holds the workflow and the issue, and REQ-GOV-021 holds the page |
 | SCN-GOV-027-2 | 2026-12-01 | never allocated to a main spec: merged in 084 review. REQ-GOV-025 holds the workflow and the issue, and REQ-GOV-021 holds the page |
+| SCN-STAT-014-2 | 2026-12-05 | never allocated to a main spec: cut in 085 plan review. The help case added only plumbing |
