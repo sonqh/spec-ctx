@@ -1662,5 +1662,13 @@
     "verdict": "approved",
     "answer": "Approved by the lead under delegated plan-stop authority, after PM and architect PASS WITH CHANGES; changes applied in the revised plan.",
     "resolved_at": "2026-12-05T07:25:10.508Z"
+  },
+  {
+    "n": 164,
+    "asked_at": "2026-12-05T07:30:41.404Z",
+    "task": "085-external-recall-bench",
+    "text": "review the label rule and the labels in bench/recall/external-*.json before the baseline run",
+    "status": "open",
+    "stage": "design"
   }
 ]

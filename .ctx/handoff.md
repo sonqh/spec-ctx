@@ -1,11 +1,13 @@
 # Handoff
 change: 085-external-recall-bench
-current: none
-base: 2026-12-01T16:49:32.184Z
-as_of: none
+current: 085/3.1
+base: 2026-12-05T07:27:53.110Z
+as_of: 2026-12-05T07:29:23.745Z
 done:
+- 085/2.1
 reopened:
 open_questions:
+- Q164 review the label rule and the labels in bench/recall/external-*.json before the baseline run (task 085-external-recall-bench, 2026-12-05)
 resolved:
 - Q154 archive 080-readme-truth? (task 080-readme-truth, 2026-12-01) answer: approved by the lead under the owner's delegation: PM and architect findings applied, verified by the lead line by line; ci:local 16/16
 - Q155 plan ready for 081-scenario-match-by-name. Approve to start the tasks? (task 081-scenario-match-by-name, 2026-12-01) answer: Owner approved the build on 2026-12-01. PM and architect approved with changes, applied at 273d6e6.
@@ -18,5 +20,5 @@ resolved:
 - Q162 archive 084-upstream-compat-contract? (task 084-upstream-compat-contract, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM approve, architect approve with changes, changes applied.
 - Q163 plan ready for 085-external-recall-bench. Approve to start the tasks? (task 085-external-recall-bench, 2026-12-05) answer: Approved by the lead under delegated plan-stop authority, after PM and architect PASS WITH CHANGES; changes applied in the revised plan.
 - and 153 more in .ctx/questions.json
-next: 085/1.1  Write `tests/stat/recall-labels.test.ts` first, with `Covers: REQ-STAT-011, REQ-STAT-013`. Build the fixture `tests/fixtures/recall-external/` for every case of this change. It is a small OpenSpec project whose main spec headers hold no ID. It has two archived changes with ADDED, MODIFIED, REMOVED, and RENAMED deltas. Their tasks name existing and missing files, and one task has no label. One requirement carries a code tag and an evidence file, and no text names it. Then write `scripts/recall-labels.mjs` as 085/D3 and D4 say. Add the `archived-text` value to `scripts/recall.mjs` as 085/D6 says. It lists the candidates with no git call. The schema check fails when `commit` is missing. Cases: SCN-STAT-011-1, SCN-STAT-011-2, SCN-STAT-013-1 on a shallow clone, SCN-STAT-013-2.
-evidence: 0 task(s), 0 command, 0 manual
+next: 085/3.1  Clone each repo of 085/D1 into its own temp dir and fetch only the pinned commit. Check that HEAD equals the pin. Check that the repo has a LICENSE file. Run `node scripts/recall-external.mjs --prepare` on each clone. Then run `--generate` with seed 85 and write `bench/recall/external-interlock.json`, `bench/recall/external-spek.json`, and `bench/recall/external-fyllocode.json`. Run `bash scripts/recall-external.sh --check`. Label no task by hand. Write the pin and the license in the `note` of the first task of each file. Write `docs/verification/085-labels.md` for the reviewer. It holds the rule of 085/D3 and 5 sample tasks of each repo with their labels. Then run `node dist/cli.js handoff ask --change 085-external-recall-bench "review the label rule and the labels in bench/recall/external-*.json before the baseline run"` and stop. The lead resolves that question, and the owner reviews the labels in the pull request. Task 4.1 starts only after the lead approves.
+evidence: 2 task(s), 2 command, 0 manual
