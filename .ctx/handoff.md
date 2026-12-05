@@ -1,11 +1,12 @@
 # Handoff
-change: none
+change: 085-external-recall-bench
 current: none
 base: 2026-12-01T16:49:32.184Z
 as_of: none
 done:
 reopened:
 open_questions:
+- Q163 plan ready for 085-external-recall-bench. Approve to start the tasks? (task 085-external-recall-bench, 2026-12-05)
 resolved:
 - Q153 archive 080-readme-truth? (task 080-readme-truth, 2026-12-01) answer: PM FAIL (proof wording), architect PASS with text fixes; apply before archive
 - Q154 archive 080-readme-truth? (task 080-readme-truth, 2026-12-01) answer: approved by the lead under the owner's delegation: PM and architect findings applied, verified by the lead line by line; ci:local 16/16
@@ -18,5 +19,5 @@ resolved:
 - Q161 plan ready for 084-upstream-compat-contract. Approve to start the tasks? (task 084-upstream-compat-contract, 2026-12-01) answer: Approved. PM and architect approved with changes, applied in d613b3a. The owner accepted the weekly cost (about 40 Actions minutes a month) and the issues: write grant to the report job on 2026-12-01.
 - Q162 archive 084-upstream-compat-contract? (task 084-upstream-compat-contract, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM approve, architect approve with changes, changes applied.
 - and 152 more in .ctx/questions.json
-next: no open task
+next: 085/1.1  Write `tests/stat/recall-labels.test.ts` first, with `Covers: REQ-STAT-011, REQ-STAT-013`. Build the fixture `tests/fixtures/recall-external/` for every case of this change. It is a small OpenSpec project whose main spec headers hold no ID. It has two archived changes with ADDED, MODIFIED, REMOVED, and RENAMED deltas. Their tasks name existing and missing files, and one task has no label. One requirement carries a code tag and an evidence file, and no text names it. Then write `scripts/recall-labels.mjs` as 085/D3 and D4 say. Add the `archived-text` value to `scripts/recall.mjs` as 085/D6 says. It lists the candidates with no git call. The schema check fails when `commit` is missing. Cases: SCN-STAT-011-1, SCN-STAT-011-2, SCN-STAT-013-1 on a shallow clone, SCN-STAT-013-2.
 evidence: 0 task(s), 0 command, 0 manual

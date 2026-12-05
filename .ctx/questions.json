@@ -1651,5 +1651,13 @@
     "verdict": "approved",
     "answer": "Approved by the lead under the owner's delegation: PM approve, architect approve with changes, changes applied.",
     "resolved_at": "2026-12-01T16:52:15.081Z"
+  },
+  {
+    "n": 163,
+    "asked_at": "2026-12-05T07:21:34.265Z",
+    "task": "085-external-recall-bench",
+    "text": "plan ready for 085-external-recall-bench. Approve to start the tasks?",
+    "status": "open",
+    "stage": "plan"
   }
 ]
