@@ -1,0 +1,546 @@
+{
+  "repo": "interlock",
+  "url": "https://github.com/renzrollon/interlock",
+  "license": "MIT",
+  "commit": "970e55c484dc2bd0f0ccc30330f353c708211212",
+  "tool": "0.7.0",
+  "budget": 8000,
+  "seed": 85,
+  "sample": 20,
+  "candidates": "archived-text",
+  "target": 0.9,
+  "scan": {
+    "specs": [
+      "openspec/specs/**/*.md"
+    ],
+    "changes": [
+      "openspec/changes/**/*.md"
+    ],
+    "decisions": [
+      "decisions/*.md"
+    ],
+    "code": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.js",
+      "**/*.mjs",
+      "**/*.cjs",
+      "**/*.vue",
+      "**/*.py"
+    ],
+    "tests": [
+      "**/test/**",
+      "**/tests/**",
+      "**/__tests__/**",
+      "**/*.test.*",
+      "**/*.spec.*"
+    ],
+    "ignore": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**"
+    ]
+  },
+  "dropped": {
+    "headers": 20,
+    "paths": 29
+  },
+  "tasks": [
+    {
+      "task": "add-checkpoint-advisor/2.1",
+      "reqs": [
+        "REQ-EVATRI-003",
+        "REQ-HOOSPE-002",
+        "REQ-HOOSPE-003",
+        "REQ-SPECOM-001",
+        "REQ-SPECOM-002",
+        "REQ-SPECOM-003",
+        "REQ-SPECOM-004",
+        "REQ-SPEMAC-004"
+      ],
+      "code": [
+        "lib/limits.mjs"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-EVATRI-003 \"A judged-only dip on a single run is variance, not regression\"; REQ-HOOSPE-002 \"The status line and the pane SHALL repeat the CLI's own words from the lines it ran, and SHALL make no verdict of their own\"; REQ-HOOSPE-003 \"The pane SHALL draw the run on both surfaces by field, count writes and spawns without reading them as validity, and name the record it is not\"; REQ-SPECOM-001 \"The note table SHALL follow a stable contract a sibling of the ledger's\"; REQ-SPECOM-002 \"Rows SHALL be derived from findings that carry specGap, and the field SHALL be optional and never gate anything\"; REQ-SPECOM-003 \"The two writers SHALL append after adjudication, non-fatally, and say when they could not\"; REQ-SPECOM-004 \"Retrieval SHALL match by canonical path and be bounded\"; REQ-SPEMAC-004 \"The lines an observer of the spec flow keys on SHALL be pinned by token\". Dropped 9 delta headers and 0 paths."
+    },
+    {
+      "task": "add-interlock-acp-host/3.4",
+      "reqs": [
+        "REQ-WH-001",
+        "REQ-WH-002",
+        "REQ-WH-003",
+        "REQ-WH-004"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-WH-001 \"Hosts share a spawn and CLI boundary\"; REQ-WH-002 \"Claude Code remains the default host\"; REQ-WH-003 \"ACP is a second host adapter\"; REQ-WH-004 \"Code Mode is out of scope\". Dropped 0 delta headers and 1 paths."
+    },
+    {
+      "task": "add-interlock-report/1.1",
+      "reqs": [
+        "REQ-REPCOR-001",
+        "REQ-REPCOR-002",
+        "REQ-REPCOR-003",
+        "REQ-REPCOR-004",
+        "REQ-REPCOR-005",
+        "REQ-REPCOR-006",
+        "REQ-REPCOR-007",
+        "REQ-REPIND-001",
+        "REQ-REPIND-002",
+        "REQ-REPIND-003",
+        "REQ-REPIND-006",
+        "REQ-REPIND-007",
+        "REQ-REPIND-008",
+        "REQ-REPNON-001",
+        "REQ-REPNON-002",
+        "REQ-REPNON-003",
+        "REQ-REPNON-004"
+      ],
+      "code": [
+        "lib/drift.mjs",
+        "lib/outcomes.mjs",
+        "lib/report.mjs",
+        "lib/run-log.mjs"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-REPCOR-001 \"The reader never throws\"; REQ-REPCOR-002 \"A torn line costs one record, never the file\"; REQ-REPCOR-003 \"Metrics files are classified by schema, not by filename\"; REQ-REPCOR-004 \"The scan is bounded and truncation is reported\"; REQ-REPCOR-005 \"The report writes nothing\"; REQ-REPCOR-006 \"The window and change filters restrict the record set only\"; REQ-REPCOR-007 \"The output declares its own schema version\"; REQ-REPIND-001 \"Corpus coverage is reported before any indicator\"; REQ-REPIND-002 \"First-pass ship rate is derived from receipts and named as such\"; REQ-REPIND-003 \"Rework is reported as two separate figures\"; REQ-REPIND-006 \"Review-finding figures from different writers are kept apart\"; REQ-REPIND-007 \"Deterministic-gate exit health is reported per command\"; REQ-REPIND-008 \"Every indicator declares its source corpus\"; REQ-REPNON-001 \"The report always exits zero\"; REQ-REPNON-002 \"The report issues no verdict\"; REQ-REPNON-003 \"Nothing in the loop reads the report\"; REQ-REPNON-004 \"The explaining skill does not recompute or recommend\". Dropped 1 delta headers and 5 paths."
+    },
+    {
+      "task": "add-merge-confidence-gate/3.3",
+      "reqs": [
+        "REQ-REVMER-001",
+        "REQ-REVMER-002",
+        "REQ-REVMER-003",
+        "REQ-REVMER-004",
+        "REQ-REVMER-005",
+        "REQ-REVMER-006",
+        "REQ-REVMER-007",
+        "REQ-REVMER-008",
+        "REQ-REVMER-009",
+        "REQ-REVMER-010",
+        "REQ-REVMER-011",
+        "REQ-REVMER-012",
+        "REQ-SHICAP-005",
+        "REQ-VER-006"
+      ],
+      "code": [],
+      "tests": [
+        "test/spine/limits.test.mjs"
+      ],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-REVMER-001 \"The verdict SHALL be the worst band over every gating signal\"; REQ-REVMER-002 \"A flag SHALL lower the score and SHALL NOT move a band\"; REQ-REVMER-003 \"The score SHALL be bounded by the worst band and ordered by clean signals\"; REQ-REVMER-004 \"A missing result SHALL be unobserved; a missing tool SHALL be a flag; a missing unit suite SHALL never be a flag\"; REQ-REVMER-005 \"The risk signal SHALL be computed over the touched paths and SHALL never be red\"; REQ-REVMER-006 \"The verification signals SHALL read the final verification verdict, one band per outcome\"; REQ-REVMER-007 \"The coverage signal SHALL judge the change against the base, not against an absolute bar\"; REQ-REVMER-008 \"The pipeline signal SHALL read the platform's checks for the head commit\"; REQ-REVMER-009 \"The delta-conformance signal SHALL read the handoff's answers against the command's own checklist\"; REQ-REVMER-010 \"The change-shape signals SHALL read the diff, the ledger, drift and the run\"; REQ-REVMER-011 \"The command SHALL run offline, treat every absent input as unobserved, and exit on the verdict\"; REQ-REVMER-012 \"Every threshold the verdict applies SHALL be published by the limits surface and SHALL be cited by name in the output\"; REQ-SHICAP-005 \"The merge-band group SHALL be published by the limits surface and covered by the reader check\"; REQ-VER-006 \"The verification verdict SHALL carry the type check's own result\". Dropped 2 delta headers and 1 paths."
+    },
+    {
+      "task": "add-ship-outcome-evals/4.4",
+      "reqs": [
+        "REQ-EOF-001",
+        "REQ-EOF-002",
+        "REQ-EOF-003",
+        "REQ-EOF-004",
+        "REQ-EOF-005",
+        "REQ-EOH-001",
+        "REQ-EOH-002",
+        "REQ-EOH-003",
+        "REQ-EOH-004",
+        "REQ-EOH-005",
+        "REQ-EVAOUT-001",
+        "REQ-EVAOUT-002",
+        "REQ-EVAOUT-006",
+        "REQ-EVAOUT-007",
+        "REQ-EVAOUT-008",
+        "REQ-EVAOUT-009",
+        "REQ-EVAOUT-011",
+        "REQ-EVAOUT-012",
+        "REQ-REPCOR-008",
+        "REQ-REPCOR-009",
+        "REQ-REPCOR-010",
+        "REQ-REPCOR-011"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-EOF-001 \"A fixture is a self-contained repository holding an implementable change\"; REQ-EOF-002 \"Every fixture carries a reference implementation that proves it solvable\"; REQ-EOF-003 \"The fixture set covers distinct change shapes\"; REQ-EOF-004 \"A fixture is never executed inside the repository that carries it\"; REQ-EOF-005 \"Fixtures are not eval cases and are never discovered as one\"; REQ-EOH-001 \"Outcome-eval results accumulate in one committed append-only record\"; REQ-EOH-002 \"The record holds counts and measures only, copied by name\"; REQ-EOH-003 \"A result declares its schema and is never mistaken for another corpus\"; REQ-EOH-004 \"The identity of the measuring apparatus is recorded with the measurement\"; REQ-EOH-005 \"A failed append fails the eval run and nothing else\"; REQ-EVAOUT-001 \"An outcome eval grades the environment, not the transcript\"; REQ-EVAOUT-002 \"Every grader is an existing CLI decision\"; REQ-EVAOUT-006 \"The host's limits are declared, not left to inference\"; REQ-EVAOUT-007 \"The eval measures cost and effort and never fabricates a measurement\"; REQ-EVAOUT-008 \"Every fixture is run through a control arm as well as the loop\"; REQ-EVAOUT-009 \"The eval runs the default configuration of the loop\"; REQ-EVAOUT-011 \"A run that could not happen is distinguishable from a run that went badly\"; REQ-EVAOUT-012 \"No outcome-eval result feeds a decision\"; REQ-REPCOR-008 \"The outcome-eval history is read as a fourth corpus under the existing rules\"; REQ-REPCOR-009 \"Outcome-eval records are never folded into another corpus's figures\"; REQ-REPCOR-010 \"A filter that cannot apply to the history excludes it and says so\"; REQ-REPCOR-011 \"The history's figures license nothing about a gate\". Dropped 1 delta headers and 0 paths."
+    },
+    {
+      "task": "audit-wave-handoff-evidence/2.1",
+      "reqs": [
+        "REQ-SHIHAN-001",
+        "REQ-SHIHAN-002",
+        "REQ-SHIHAN-003",
+        "REQ-WAV-013",
+        "REQ-WAV-014"
+      ],
+      "code": [
+        "lib/waves.mjs"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-SHIHAN-001 \"Handoff evidence SHALL be audited on two conditions, not one\"; REQ-SHIHAN-002 \"The authoritative changed-path set SHALL be observed, with a declared fallback\"; REQ-SHIHAN-003 \"The audit verdict SHALL be recorded and SHALL NOT gate the run\"; REQ-WAV-013 \"A recorded batch SHALL retain the paths each task changed\"; REQ-WAV-014 \"Retaining paths and verdicts SHALL NOT add a way for a run to stop\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "flag-the-prose-a-reviewer-left-unread/2.4",
+      "reqs": [
+        "REQ-REVMER-036",
+        "REQ-REVPOL-011",
+        "REQ-REVPOL-012",
+        "REQ-REVSET-018",
+        "REQ-RRB-008",
+        "REQ-RRP-002",
+        "REQ-RRP-006",
+        "REQ-RRP-007",
+        "REQ-RRP-008",
+        "REQ-RRP-009"
+      ],
+      "code": [
+        "lib/settle-cli.mjs"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-REVMER-036 \"Prose a reviewer left unread SHALL be a flag on the ran signal, not a band\"; REQ-REVPOL-011 \"Declared counts-as-source paths SHALL be parsed like the other path lists and SHALL be read by the size signal and the proof of coverage alone\"; REQ-REVPOL-012 \"The counts-as-source list SHALL reach `review.ran` only through the proof of coverage, and only to keep an entry unread\"; REQ-REVSET-018 \"`interlock settle comment` SHALL name the prose a reviewer left unread on its last line\"; REQ-RRB-008 \"The prompt SHALL ask for the changed files an `unread` entry is about\"; REQ-RRP-002 \"The review record SHALL carry a proof computed from the ledgers and the diff\"; REQ-RRP-006 \"An `unread` entry SHALL be able to name the changed files it is about\"; REQ-RRP-007 \"An `unread` entry SHALL be prose-only when every file it names is changed prose that no brief requires\"; REQ-RRP-008 \"The proof SHALL class paths with the counts-as-source list the review was adjudicated by\"; REQ-RRP-009 \"`interlock review` and `interlock review proof` SHALL name what the proof listed apart\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "harden-eval-suite-hygiene/7.2",
+      "reqs": [
+        "REQ-EVAAUT-006",
+        "REQ-EVAAUT-007",
+        "REQ-EVACAL-001",
+        "REQ-EVACAL-002",
+        "REQ-EVACAL-003",
+        "REQ-EVACAL-004",
+        "REQ-EVACAL-005",
+        "REQ-EVACAS-011",
+        "REQ-EVACAS-012",
+        "REQ-EVACAS-013",
+        "REQ-EVACAS-014",
+        "REQ-EVACAS-015",
+        "REQ-EVAGAT-001",
+        "REQ-EVAPRO-001",
+        "REQ-EVAPRO-002",
+        "REQ-EVAPRO-003",
+        "REQ-EVAPRO-004",
+        "REQ-EVAPRO-005",
+        "REQ-EVAPRO-006",
+        "REQ-EVAPRO-007"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-EVAAUT-006 \"The skill reads transcripts before explaining a judged case\"; REQ-EVAAUT-007 \"The report names the transcripts that were read\"; REQ-EVACAL-001 \"Every judged grader is measured against human labels\"; REQ-EVACAL-002 \"Agreement is reported with its denominator and never as a verdict\"; REQ-EVACAL-003 \"Calibration runs offline against stored labels and stored judge votes\"; REQ-EVACAL-004 \"A transcript with no matching judge vote is reported, not dropped\"; REQ-EVACAL-005 \"A judged grader with no calibration set is stated, never assumed\"; REQ-EVACAS-011 \"A conditional instruction is tested on both sides\"; REQ-EVACAS-012 \"A twin case cites the case it twins, and the citation resolves\"; REQ-EVACAS-013 \"Every judged grader carries a calibration set or a recorded deferral\"; REQ-EVACAS-014 \"Surfaces with no observed failure are recorded by name, not filled with hypotheticals\"; REQ-EVACAS-015 \"The suite reports which model-facing surfaces it exercises\"; REQ-EVAGAT-001 \"The eval job is advisory until a baseline exists\"; REQ-EVAPRO-001 \"Promotion is a decision the CLI makes, not a judgement a reviewer re-argues\"; REQ-EVAPRO-002 \"The exit status is the promotion verdict\"; REQ-EVAPRO-003 \"Promotion requires repeated whole-run success, not eventual success\"; REQ-EVAPRO-004 \"A case with a judged grader additionally requires measured judge agreement\"; REQ-EVAPRO-005 \"The decision runs without a model and without the network\"; REQ-EVAPRO-006 \"An unreadable history entry is spoken, never skipped silently\"; REQ-EVAPRO-007 \"The promotion decision governs only the eval job's own blocking posture\". Dropped 0 delta headers and 1 paths."
+    },
+    {
+      "task": "harden-eval-suite-hygiene/7.3",
+      "reqs": [
+        "REQ-EVAAUT-006",
+        "REQ-EVAAUT-007",
+        "REQ-EVACAL-001",
+        "REQ-EVACAL-002",
+        "REQ-EVACAL-003",
+        "REQ-EVACAL-004",
+        "REQ-EVACAL-005",
+        "REQ-EVACAS-011",
+        "REQ-EVACAS-012",
+        "REQ-EVACAS-013",
+        "REQ-EVACAS-014",
+        "REQ-EVACAS-015",
+        "REQ-EVAGAT-001",
+        "REQ-EVAPRO-001",
+        "REQ-EVAPRO-002",
+        "REQ-EVAPRO-003",
+        "REQ-EVAPRO-004",
+        "REQ-EVAPRO-005",
+        "REQ-EVAPRO-006",
+        "REQ-EVAPRO-007"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-EVAAUT-006 \"The skill reads transcripts before explaining a judged case\"; REQ-EVAAUT-007 \"The report names the transcripts that were read\"; REQ-EVACAL-001 \"Every judged grader is measured against human labels\"; REQ-EVACAL-002 \"Agreement is reported with its denominator and never as a verdict\"; REQ-EVACAL-003 \"Calibration runs offline against stored labels and stored judge votes\"; REQ-EVACAL-004 \"A transcript with no matching judge vote is reported, not dropped\"; REQ-EVACAL-005 \"A judged grader with no calibration set is stated, never assumed\"; REQ-EVACAS-011 \"A conditional instruction is tested on both sides\"; REQ-EVACAS-012 \"A twin case cites the case it twins, and the citation resolves\"; REQ-EVACAS-013 \"Every judged grader carries a calibration set or a recorded deferral\"; REQ-EVACAS-014 \"Surfaces with no observed failure are recorded by name, not filled with hypotheticals\"; REQ-EVACAS-015 \"The suite reports which model-facing surfaces it exercises\"; REQ-EVAGAT-001 \"The eval job is advisory until a baseline exists\"; REQ-EVAPRO-001 \"Promotion is a decision the CLI makes, not a judgement a reviewer re-argues\"; REQ-EVAPRO-002 \"The exit status is the promotion verdict\"; REQ-EVAPRO-003 \"Promotion requires repeated whole-run success, not eventual success\"; REQ-EVAPRO-004 \"A case with a judged grader additionally requires measured judge agreement\"; REQ-EVAPRO-005 \"The decision runs without a model and without the network\"; REQ-EVAPRO-006 \"An unreadable history entry is spoken, never skipped silently\"; REQ-EVAPRO-007 \"The promotion decision governs only the eval job's own blocking posture\". Dropped 0 delta headers and 1 paths."
+    },
+    {
+      "task": "harden-release-upgrade-path/2.12",
+      "reqs": [
+        "REQ-CA-001",
+        "REQ-CA-002",
+        "REQ-CA-003",
+        "REQ-CA-004",
+        "REQ-CA-005",
+        "REQ-DISREL-001",
+        "REQ-DISREL-002",
+        "REQ-DISREL-003",
+        "REQ-DISREL-004",
+        "REQ-DISREL-005",
+        "REQ-DISUPG-001",
+        "REQ-DISUPG-002",
+        "REQ-DUC-001",
+        "REQ-DUC-002",
+        "REQ-DUC-003",
+        "REQ-EVAGAT-012",
+        "REQ-EVALOC-001",
+        "REQ-EVALOC-002",
+        "REQ-EVAOUT-010",
+        "REQ-GRASTA-001",
+        "REQ-GRASTA-002",
+        "REQ-HSP-013",
+        "REQ-HSP-014",
+        "REQ-SHIHAL-008",
+        "REQ-SHIRUN-021",
+        "REQ-SHIRUN-022",
+        "REQ-SPEAUT-001",
+        "REQ-SRP-018",
+        "REQ-SRP-019",
+        "REQ-SRP-020",
+        "REQ-SRP-021",
+        "REQ-SRP-022",
+        "REQ-SRP-023",
+        "REQ-SRP-024"
+      ],
+      "code": [
+        "scripts/postinstall-smoke.mjs"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CA-001 \"Every interlock subcommand SHALL accept only the flags it declares, and SHALL refuse any other flag by name\"; REQ-CA-002 \"Every flag the CLI reads, documents or is passed by a shipped surface SHALL be in a declared set\"; REQ-CA-003 \"Help SHALL be honoured after a subcommand and SHALL run nothing\"; REQ-CA-004 \"Each binary SHALL report its own version\"; REQ-CA-005 \"A two-word subcommand SHALL read its change name from the positional that follows it\"; REQ-DISREL-001 \"The installed tarball SHALL run every command the shipped surfaces call\"; REQ-DISREL-002 \"Every subcommand a shipped surface calls SHALL be in the smoke inventory\"; REQ-DISREL-003 \"Continuous integration SHALL install the release over the previous one before smoking it\"; REQ-DISREL-004 \"A scheduled canary SHALL re-validate the shipped bundle under the newest engine\"; REQ-DISREL-005 \"The plugin SHALL be validated under the oldest engine the CLI supports, read from code\"; REQ-DISUPG-001 \"A breaking CHANGELOG entry SHALL NOT ship in a patch release and SHALL carry an Upgrading subsection\"; REQ-DISUPG-002 \"The documentation SHALL say what an upgrade keeps and how to check both versions\"; REQ-DUC-001 \"A committed snapshot of the previous release's run state SHALL resume or be refused by name under the current CLI\"; REQ-DUC-002 \"The oldest committed run SHALL be readable by the current CLI\"; REQ-DUC-003 \"The current ship driver SHALL be exercised against the previous release's CLI where one is installed\"; REQ-EVAGAT-012 \"The full-suite run reads its runs-per-case from the published limits\"; REQ-EVALOC-001 \"The outcome eval SHALL grade an existing run root without spawning an agent\"; REQ-EVALOC-002 \"A graded local run SHALL be appended as a row that says what produced it\"; REQ-EVAOUT-010 \"The eval is manually invoked, bounded, and never runs on a pull request\"; REQ-GRASTA-001 \"An update SHALL rebuild a graph whose recorded schema or extractor differs from the current one\"; REQ-GRASTA-002 \"An update SHALL rebuild when an OpenSpec or memory input changed\"; REQ-HSP-013 \"The preflight SHALL name a CLI whose version differs from the plugin's\"; REQ-HSP-014 \"The doctor's test-profile row SHALL apply the same validation a run applies\"; REQ-SHIHAL-008 \"Every command the card prints SHALL run as printed\"; REQ-SHIRUN-021 \"The run-start event and the receipt SHALL record the CLI and plugin versions\"; REQ-SHIRUN-022 \"A trajectory line with a schema this CLI does not read SHALL be named, never folded in\"; REQ-SPEAUT-001 \"An unreadable autonomy record SHALL be preserved and named, never overwritten silently\"; REQ-SRP-018 \"A run subcommand SHALL refuse a run that has already closed\"; REQ-SRP-019 \"A run manifest the CLI cannot read SHALL be named for what it is\"; REQ-SRP-020 \"Run start SHALL remove a classification left by an earlier run and say so\"; REQ-SRP-021 \"Run start SHALL name a rebuilt plan on the start step\"; REQ-SRP-022 \"The test profile SHALL be validated before a run starts and before a batch is recorded\"; REQ-SRP-023 \"A manifest field an earlier release did not write SHALL be defaulted out loud\"; REQ-SRP-024 \"Every run SHALL record the CLI and plugin that produced it, and SHALL banner a mismatch\". Dropped 1 delta headers and 0 paths."
+    },
+    {
+      "task": "harden-substantive-gates/1.2",
+      "reqs": [
+        "REQ-REVEVI-001",
+        "REQ-REVEVI-002",
+        "REQ-REVEVI-003",
+        "REQ-REVRUB-001",
+        "REQ-REVRUB-002",
+        "REQ-SHICAP-001",
+        "REQ-SHICAP-002",
+        "REQ-SHICAP-003",
+        "REQ-SHICAP-004",
+        "REQ-SHICOM-001",
+        "REQ-SHICOM-002",
+        "REQ-SHICOM-003",
+        "REQ-SHIPRO-001",
+        "REQ-SHIPRO-002",
+        "REQ-SHIPRO-003",
+        "REQ-SHIWAV-001",
+        "REQ-SHIWAV-002",
+        "REQ-SPECON-001",
+        "REQ-SPECON-002",
+        "REQ-SPECON-003",
+        "REQ-SPEDEC-001",
+        "REQ-SPEDEC-002",
+        "REQ-SPEDEC-003"
+      ],
+      "code": [],
+      "tests": [
+        "test/spine/waves.test.mjs"
+      ],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-REVEVI-001 \"A dismissing verdict SHALL carry a checkable citation\"; REQ-REVEVI-002 \"A finding's severity SHALL be a recognized value or be rejected\"; REQ-REVEVI-003 \"The evidence rule SHALL be applied in the direction that fails closed\"; REQ-REVRUB-001 \"A dimension reviewer SHALL receive that dimension's written criteria\"; REQ-REVRUB-002 \"Re-review after remediation SHALL use the same criteria as the first pass\"; REQ-SHICAP-001 \"A cap SHALL be stated once and read from that statement\"; REQ-SHICAP-002 \"Recorded cap consumption SHALL reflect what the run consumed\"; REQ-SHICAP-003 \"Every advertised cap SHALL be enforced by code\"; REQ-SHICAP-004 \"The oversized-result check SHALL cover every text-bearing result field\"; REQ-SHICOM-001 \"The run SHALL branch on the verification verdict, not only on a self-reported halt\"; REQ-SHICOM-002 \"Task-completion recording SHALL surface its own failure\"; REQ-SHICOM-003 \"The summary SHALL name every degradation the run accepted\"; REQ-SHIPRO-001 \"Assembled prompts SHALL contain no coercion artifacts\"; REQ-SHIPRO-002 \"Every assembled ship prompt SHALL be covered by the integrity check\"; REQ-SHIPRO-003 \"Classifier tier policy SHALL be stated identically across hosts\"; REQ-SHIWAV-001 \"Path collision detection SHALL compare canonical paths\"; REQ-SHIWAV-002 \"Canonicalization SHALL NOT change which files a task is understood to touch\"; REQ-SPECON-001 \"The readiness gate SHALL derive the blocker count from the review's findings\"; REQ-SPECON-002 \"A self-reported count SHALL NOT satisfy the review-blockers check\"; REQ-SPECON-003 \"The continuity procedure SHALL NOT instruct an agent to write the gated number\"; REQ-SPEDEC-001 \"An agent-resolved row SHALL reference the design document by id\"; REQ-SPEDEC-002 \"Hedges that assert nothing SHALL count as no evidence\"; REQ-SPEDEC-003 \"An absent ledger SHALL be a failure, not an empty result\". Dropped 0 delta headers and 3 paths."
+    },
+    {
+      "task": "judge-against-base-and-living-specs/3.2",
+      "reqs": [
+        "REQ-REVDOM-001",
+        "REQ-REVDOM-002",
+        "REQ-REVDOM-003",
+        "REQ-REVDOM-004",
+        "REQ-REVMER-011",
+        "REQ-REVMER-013",
+        "REQ-REVPOL-005",
+        "REQ-REVPOL-006",
+        "REQ-REVPOL-007",
+        "REQ-REVPOL-008",
+        "REQ-SPESPE-001",
+        "REQ-SPESPE-002",
+        "REQ-SPESPE-003",
+        "REQ-VER-009",
+        "REQ-VER-010",
+        "REQ-VER-011",
+        "REQ-VER-012"
+      ],
+      "code": [],
+      "tests": [
+        "test/workflows.test.mjs"
+      ],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-REVDOM-001 \"The domain dimension SHALL be selected by rule, and a skip SHALL be spoken\"; REQ-REVDOM-002 \"The domain reviewer SHALL receive only the requirements in force, bounded at a requirement boundary and quoted as data\"; REQ-REVDOM-003 \"A requirement a finding cites SHALL be checked for shape, and a failed check SHALL be reported without dropping the finding\"; REQ-REVDOM-004 \"The domain context SHALL be available from the CLI with the same selection and text as a run\"; REQ-REVMER-011 \"The command SHALL run offline, treat every absent input as unobserved, and exit on the verdict\"; REQ-REVMER-013 \"The human-paths signal SHALL read the review policy committed at the base\"; REQ-REVPOL-005 \"The policy file SHALL NOT be able to change the survival arithmetic\"; REQ-REVPOL-006 \"Declared always-human-review paths SHALL be parsed like do-not-report paths and enforced only by the merge verdict\"; REQ-REVPOL-007 \"With a base reference, the enforced path lists SHALL be read from the base and the prose from the working tree, and a difference SHALL be reported\"; REQ-REVPOL-008 \"A ship run SHALL read the enforced path lists from the commit it started on\"; REQ-SPESPE-001 \"The spec audit SHALL report, per capability, measures defined by stated rules\"; REQ-SPESPE-002 \"The spec audit SHALL never block and SHALL state what it could not measure\"; REQ-SPESPE-003 \"This repository's living specs SHALL keep the structural invariants the audit measures\"; REQ-VER-009 \"The coverage reader SHALL compute a project total and changed-line coverage on canonical repository paths\"; REQ-VER-010 \"A coverage baseline SHALL be recorded only with a project total, and SHALL be usable only from an ancestor of the head\"; REQ-VER-011 \"The coverage input the merge verdict reads SHALL be produced by the CLI from the head report, the baseline and the diff\"; REQ-VER-012 \"Computing the base figure on demand SHALL run in a temporary worktree that is always removed\". Dropped 3 delta headers and 5 paths."
+    },
+    {
+      "task": "make-the-run-surfaces-interactive/1.6",
+      "reqs": [
+        "REQ-HOOSHI-006",
+        "REQ-HOOSHI-012",
+        "REQ-HOOSHI-014",
+        "REQ-HOOSHI-015",
+        "REQ-HOOSHI-016",
+        "REQ-HOOSHI-017",
+        "REQ-HOOSHI-018",
+        "REQ-HOOSPE-006",
+        "REQ-HOOSPE-007",
+        "REQ-HSP-010",
+        "REQ-HSP-018",
+        "REQ-SHIDIA-009",
+        "REQ-SPEAUT-002",
+        "REQ-SPECHE-001",
+        "REQ-SPECHE-002",
+        "REQ-SPECHE-003",
+        "REQ-SPECHE-004",
+        "REQ-SRF-001",
+        "REQ-SRF-002",
+        "REQ-SRF-003",
+        "REQ-SRF-004"
+      ],
+      "code": [
+        "hooks/mod.mjs",
+        "lib/prompt-rows.mjs"
+      ],
+      "tests": [
+        "test/spine/prompt-rows.test.mjs"
+      ],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-HOOSHI-006 \"The hooks module SHALL observe only, and the guarantee SHALL be pinned statically\"; REQ-HOOSHI-012 \"The module SHALL show a halt resume card on request, verbatim and bounded by a published cap\"; REQ-HOOSHI-014 \"A pane control SHALL draft a line the pane printed, and SHALL never submit it or replace a typed draft\"; REQ-HOOSHI-015 \"The meter pane SHALL draw the plan as a diagram above the board where the surface draws SVG, and SHALL keep the board on every surface\"; REQ-HOOSHI-016 \"The module SHALL tell a halt, a close, a quiet run and a checkpoint one time each, and SHALL toast the same words when no notification was sent\"; REQ-HOOSHI-017 \"The module SHALL suggest open change names and recent run ids for the plugin's own commands, and SHALL leave every other draft to the engine\"; REQ-HOOSHI-018 \"Below the mods floor a loaded module SHALL draw, tell and suggest nothing, SHALL say so one time, and SHALL keep the launch guard\"; REQ-HOOSPE-006 \"The spec meter SHALL observe only, from the pinned lines, and the guarantee SHALL be pinned statically\"; REQ-HOOSPE-007 \"At the checkpoint the spec pane SHALL draw the checkpoint card from the fields the meter holds, and SHALL read no artifact\"; REQ-HSP-010 \"The preflight SHALL report whether the host can load the plugin's hooks module, as advice\"; REQ-HSP-018 \"The SessionStart preflight SHALL list open change names and recent run ids in its report, from directory listings alone\"; REQ-SHIDIA-009 \"The plan SHALL also render as an SVG document built from the board's rows, pure and bounded by a published cap\"; REQ-SPEAUT-002 \"`interlock autonomy record <skill> --human-override` SHALL record a person's send-back against that skill alone\"; REQ-SPECHE-001 \"The checkpoint card SHALL be rendered by one pure, Node-free module, and its questions and outcomes SHALL be the checkpoint document's\"; REQ-SPECHE-002 \"Each outcome SHALL print the command it runs, and a send-back SHALL print no record line\"; REQ-SPECHE-003 \"`interlock checkpoint <change>` SHALL print the card in any session, from the change's own files, and SHALL only read\"; REQ-SPECHE-004 \"The spec skill SHALL print the card where it stops, and the line SHALL be pinned by token and left unread by the spec meter\"; REQ-SRF-001 \"`interlock run-log follow` SHALL print one line when the followed run halts or completes, and SHALL then exit 0\"; REQ-SRF-002 \"The end that counts SHALL be the run's latest, and the start-time race SHALL be said\"; REQ-SRF-003 \"The follower SHALL poll at the published meter tick, give up at the published launch-ledger age, and print no quiet line\"; REQ-SRF-004 \"The follower SHALL only read, SHALL say when there is nothing to follow, and its halt line SHALL be a record, never a request\". Dropped 0 delta headers and 1 paths."
+    },
+    {
+      "task": "name-workflow-spawn-overrides-and-stops/2.1",
+      "reqs": [
+        "REQ-HOOSES-001",
+        "REQ-HOOSES-002",
+        "REQ-HOOSES-003",
+        "REQ-HSP-006",
+        "REQ-HSP-007",
+        "REQ-REPIND-001",
+        "REQ-RHA-010",
+        "REQ-RHA-011",
+        "REQ-SRP-002",
+        "REQ-SRP-009",
+        "REQ-SRP-010",
+        "REQ-SRP-011"
+      ],
+      "code": [
+        "lib/host/claude-cli.mjs",
+        "lib/host/claude-env.mjs"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-HOOSES-001 \"A session that ends during a live ship run SHALL leave an interrupted-run note\"; REQ-HOOSES-002 \"The recorder SHALL never block, and SHALL be registered and tested as a process\"; REQ-HOOSES-003 \"The interrupted-run note SHALL be spoken from one text and SHALL never move an exit code\"; REQ-HSP-006 \"The preflight SHALL report the Claude Code environment that rewrites a run's routing, as advice\"; REQ-HSP-007 \"The SessionStart preflight SHALL surface unspoken interrupted-run notes\"; REQ-REPIND-001 \"Corpus coverage is reported before any indicator\"; REQ-RHA-010 \"A forced subagent model SHALL be recorded as the observed model-selection kind `forced`\"; REQ-RHA-011 \"The runner SHALL close the run when it receives SIGINT or SIGTERM\"; REQ-SRP-002 \"A briefing SHALL be a file whose first line carries its hash, and a host delivering it by reference SHALL fail closed a result that does not acknowledge that hash\"; REQ-SRP-009 \"The run program SHALL read the Workflow host's environment and version at start and decide the routing banners and the ping model\"; REQ-SRP-010 \"The runtime's concurrency SHALL be observed and bannered, never resized\"; REQ-SRP-011 \"Run start SHALL speak every unspoken interrupted-run note once\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "remove-the-push-notification/3.2",
+      "reqs": [
+        "REQ-DISNPM-008",
+        "REQ-DISNPM-009",
+        "REQ-DISNPM-010",
+        "REQ-DISNPM-011",
+        "REQ-HOOSPE-005"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-DISNPM-008 \"No shipped file SHALL name a credential variable, a credential file or the host's option variables, and the changelog SHALL NOT ship\"; REQ-DISNPM-009 \"No shipped code SHALL open a network connection\"; REQ-DISNPM-010 \"Every hook command SHALL be a plain path from the plugin root, and a sensitive option SHALL reach only a server's env or headers\"; REQ-DISNPM-011 \"The scan pack SHALL build the bundle onto a local branch and SHALL NOT push\"; REQ-HOOSPE-005 \"The spec run SHALL end at the checkpoint, at an accepted ship launch and at the session boundary, and the module SHALL own one status line\". Dropped 1 delta headers and 8 paths."
+    },
+    {
+      "task": "route-prose-spawns-by-role/4.6",
+      "reqs": [
+        "REQ-REVMER-028",
+        "REQ-REVREV-001",
+        "REQ-REVREV-002",
+        "REQ-REVREV-003",
+        "REQ-REVREV-004",
+        "REQ-REVSET-001",
+        "REQ-REVSET-002",
+        "REQ-REVSET-004",
+        "REQ-REVSET-005",
+        "REQ-REVSET-010",
+        "REQ-SR-001",
+        "REQ-SR-002",
+        "REQ-SR-003",
+        "REQ-SR-004"
+      ],
+      "code": [],
+      "tests": [
+        "test/spine/cli.test.mjs",
+        "test/spine/settle-cli.test.mjs"
+      ],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-REVMER-028 \"The ran signal's evidence SHALL name the depth the review record carries\"; REQ-REVREV-001 \"Two review depths SHALL be published by the limits surface, and no skill SHALL restate them\"; REQ-REVREV-002 \"`review-code` SHALL run at the published depth, `--strict` SHALL select the strict depth, and the record SHALL say which ran\"; REQ-REVREV-003 \"The lean depth SHALL give every blocker and warning two per-review skeptics, the strict depth two per-finding skeptics that run the check, and the evidence rule SHALL hold at both\"; REQ-REVREV-004 \"`settle --strict` SHALL pass the strict depth to every review pass of the loop, and the default SHALL be the CLI's\"; REQ-REVSET-001 \"The skill SHALL enter the loop only with `--review`, after the pull request exists, and SHALL produce its evidence in a fixed order\"; REQ-REVSET-002 \"`interlock review` SHALL write its record to `--out`, SHALL bind it to `--head`, and SHALL record the dimension record `--dimensions` names\"; REQ-REVSET-004 \"`interlock settle replies` SHALL compute each finding's status under the shared finding identity\"; REQ-REVSET-005 \"`interlock settle remediate-brief` SHALL brief a fix-only round under the ship loop's stop rule and the published cap\"; REQ-REVSET-010 \"`interlock settle fixer-result` SHALL accept a round only when the fixer's result accounts for every briefed finding\"; REQ-SR-001 \"The prose spawn roles and their routing SHALL be published, not restated\"; REQ-SR-002 \"`interlock routing <role>` SHALL resolve one role at a depth and speak any environment override\"; REQ-SR-003 \"Each prose spawn site SHALL read its role's routing before spawning and SHALL say when it could not\"; REQ-SR-004 \"The doctor SHALL report whether the host applies a per-call effort\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "route-prose-spawns-by-role/5.4",
+      "reqs": [
+        "REQ-REVMER-028",
+        "REQ-REVREV-001",
+        "REQ-REVREV-002",
+        "REQ-REVREV-003",
+        "REQ-REVREV-004",
+        "REQ-REVSET-001",
+        "REQ-REVSET-002",
+        "REQ-REVSET-004",
+        "REQ-REVSET-005",
+        "REQ-REVSET-010",
+        "REQ-SR-001",
+        "REQ-SR-002",
+        "REQ-SR-003",
+        "REQ-SR-004"
+      ],
+      "code": [],
+      "tests": [
+        "test/spine/settle-cli.test.mjs"
+      ],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-REVMER-028 \"The ran signal's evidence SHALL name the depth the review record carries\"; REQ-REVREV-001 \"Two review depths SHALL be published by the limits surface, and no skill SHALL restate them\"; REQ-REVREV-002 \"`review-code` SHALL run at the published depth, `--strict` SHALL select the strict depth, and the record SHALL say which ran\"; REQ-REVREV-003 \"The lean depth SHALL give every blocker and warning two per-review skeptics, the strict depth two per-finding skeptics that run the check, and the evidence rule SHALL hold at both\"; REQ-REVREV-004 \"`settle --strict` SHALL pass the strict depth to every review pass of the loop, and the default SHALL be the CLI's\"; REQ-REVSET-001 \"The skill SHALL enter the loop only with `--review`, after the pull request exists, and SHALL produce its evidence in a fixed order\"; REQ-REVSET-002 \"`interlock review` SHALL write its record to `--out`, SHALL bind it to `--head`, and SHALL record the dimension record `--dimensions` names\"; REQ-REVSET-004 \"`interlock settle replies` SHALL compute each finding's status under the shared finding identity\"; REQ-REVSET-005 \"`interlock settle remediate-brief` SHALL brief a fix-only round under the ship loop's stop rule and the published cap\"; REQ-REVSET-010 \"`interlock settle fixer-result` SHALL accept a round only when the fixer's result accounts for every briefed finding\"; REQ-SR-001 \"The prose spawn roles and their routing SHALL be published, not restated\"; REQ-SR-002 \"`interlock routing <role>` SHALL resolve one role at a depth and speak any environment override\"; REQ-SR-003 \"Each prose spawn site SHALL read its role's routing before spawning and SHALL say when it could not\"; REQ-SR-004 \"The doctor SHALL report whether the host applies a per-call effort\". Dropped 0 delta headers and 3 paths."
+    },
+    {
+      "task": "run-without-a-user-installed-openspec/2.1",
+      "reqs": [
+        "REQ-AT-001",
+        "REQ-DISNPM-007",
+        "REQ-HSP-015",
+        "REQ-HSP-016",
+        "REQ-HSP-017",
+        "REQ-OC-004",
+        "REQ-OC-005",
+        "REQ-OC-006",
+        "REQ-OC-007",
+        "REQ-OC-008",
+        "REQ-OC-009",
+        "REQ-OC-010",
+        "REQ-OC-011",
+        "REQ-OC-012",
+        "REQ-OC-013",
+        "REQ-RHA-013",
+        "REQ-RMRD-008",
+        "REQ-RRP-002"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-AT-001 \"Interlock SHALL never configure the advisor tool, and SHALL name no subagent an advisor\"; REQ-DISNPM-007 \"The bundle SHALL ship no top-level `bin/`, no compiled executable and no install-time download\"; REQ-HSP-015 \"The SessionStart preflight SHALL put the plugin's CLI and the provisioned OpenSpec on the session's PATH\"; REQ-HSP-016 \"The SessionStart preflight SHALL hand the plugin's data directory to the session's commands\"; REQ-HSP-017 \"A skill SHALL speak a session whose PATH has no plugin CLI\"; REQ-OC-004 \"Interlock SHALL pin one OpenSpec npm release as a lockfile with an integrity per package\"; REQ-OC-005 \"Provisioning SHALL install only the pinned lockfile, verified by npm, and place it only after it runs\"; REQ-OC-006 \"Provisioning SHALL leave a newer version's directory in place\"; REQ-OC-007 \"A provisioned launcher that PATH does not hold SHALL be named by its full path\"; REQ-OC-008 \"Provisioning SHALL name every reason it could not finish\"; REQ-OC-009 \"The provisioned launcher SHALL run the pinned OpenSpec with its telemetry off, and the plugin SHALL ship none\"; REQ-OC-010 \"The doctor SHALL name the OpenSpec it resolved and lead its fix with provisioning\"; REQ-OC-011 \"The doctor's OpenSpec Node warning SHALL apply only to an OpenSpec that runs on the user's Node\"; REQ-OC-012 \"The authoring skills SHALL provision when the OpenSpec CLI is missing\"; REQ-OC-013 \"An opt-in contract check SHALL measure a candidate OpenSpec against what the skills read\"; REQ-RHA-013 \"The runner SHALL forward host records to the CLI apart from the agents' results, and SHALL decide none of the lane banners\"; REQ-RMRD-008 \"The skill and its command family SHALL be named `settle`, and no shipped surface SHALL name the retired `mr`\"; REQ-RRP-002 \"The review record SHALL carry a proof computed from the ledgers and the diff\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "shape-lanes-by-parallelism/1.3",
+      "reqs": [
+        "REQ-ER-001",
+        "REQ-LAN-001",
+        "REQ-LAN-002",
+        "REQ-LAN-003",
+        "REQ-LAN-005",
+        "REQ-LAN-006",
+        "REQ-LAN-007",
+        "REQ-LAN-008",
+        "REQ-PR-001",
+        "REQ-TD-003",
+        "REQ-WAV-003",
+        "REQ-WAV-004",
+        "REQ-WAV-009"
+      ],
+      "code": [],
+      "tests": [
+        "test/spine/cli.test.mjs"
+      ],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-ER-001 \"A lane's effort is the effort of its hardest task's tier\"; REQ-LAN-001 \"A lane SHALL be formed by a canonical-path collision or by cohesion within one dependency layer\"; REQ-LAN-002 \"Cohesion SHALL stay within one dependency layer of one section, on one side of the test boundary\"; REQ-LAN-003 \"Every cohesion fold SHALL be reported with its kind\"; REQ-LAN-005 \"Lane length SHALL be bounded by a published cap\"; REQ-LAN-006 \"Tasks within a lane SHALL run in authored order at the lane's highest tier\"; REQ-LAN-007 \"A lane SHALL report an outcome for every task it was given\"; REQ-LAN-008 \"Serial single-lane batches SHALL fuse into one chain lane\"; REQ-PR-001 \"A reusable plan SHALL carry a fingerprint of the inputs it was derived from\"; REQ-TD-003 \"An absent edge set SHALL leave planning byte-identical\"; REQ-WAV-003 \"A task SHALL NOT run concurrently with a task it depends on\"; REQ-WAV-004 \"Singleton implementation waves fold onto the previous wave\"; REQ-WAV-009 \"Plan preview names the agent bill\". Dropped 1 delta headers and 0 paths."
+    },
+    {
+      "task": "surface-prompt-cache-cost/1.5",
+      "reqs": [
+        "REQ-EVAOUT-013",
+        "REQ-HSP-003",
+        "REQ-RHA-006",
+        "REQ-RHA-007",
+        "REQ-SHIRUN-016",
+        "REQ-SHIRUN-017",
+        "REQ-SHIRUN-018"
+      ],
+      "code": [
+        "lib/host/claude-cli.mjs"
+      ],
+      "tests": [
+        "test/spine/host.test.mjs"
+      ],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-EVAOUT-013 \"The eval's own model loop SHALL request caching for the prefix it measures\"; REQ-HSP-003 \"The preflight SHALL report prompt-cache lifetime configuration, as advice\"; REQ-RHA-006 \"Cache accounting SHALL be a separately declared host capability\"; REQ-RHA-007 \"A usage envelope's cache fields SHALL be carried through unchanged or not at all\"; REQ-SHIRUN-016 \"A run SHALL record cache-token figures alongside its output-token spend\"; REQ-SHIRUN-017 \"A host without cache accounting SHALL record unknown, not zero\"; REQ-SHIRUN-018 \"A run SHALL record the host session identifier that produced it\". Dropped 1 delta headers and 0 paths."
+    }
+  ]
+}

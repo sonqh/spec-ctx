@@ -1,0 +1,366 @@
+{
+  "repo": "spek",
+  "url": "https://github.com/spekhq/spek",
+  "license": "MIT",
+  "commit": "c09d10f12b16cfdc7896d62f76fcec5637a061bb",
+  "tool": "0.7.0",
+  "budget": 8000,
+  "seed": 85,
+  "sample": 20,
+  "candidates": "archived-text",
+  "target": 0.9,
+  "scan": {
+    "specs": [
+      "openspec/specs/**/*.md"
+    ],
+    "changes": [
+      "openspec/changes/**/*.md"
+    ],
+    "decisions": [
+      "decisions/*.md"
+    ],
+    "code": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.js",
+      "**/*.mjs",
+      "**/*.cjs",
+      "**/*.vue",
+      "**/*.py"
+    ],
+    "tests": [
+      "**/test/**",
+      "**/tests/**",
+      "**/__tests__/**",
+      "**/*.test.*",
+      "**/*.spec.*"
+    ],
+    "ignore": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**"
+    ]
+  },
+  "dropped": {
+    "headers": 4,
+    "paths": 6
+  },
+  "tasks": [
+    {
+      "task": "add-artifact-sort-options/1.7",
+      "reqs": [
+        "REQ-CSA-003",
+        "REQ-CSA-004",
+        "REQ-CSA-005",
+        "REQ-CSA-006"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CSA-003 \"Recency-based artifact ordering\"; REQ-CSA-004 \"User-selectable artifact tab ordering\"; REQ-CSA-005 \"Schema order sourced from the OpenSpec authority\"; REQ-CSA-006 \"Transparent fallback when schema order is unavailable\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "add-change-detail-toc/4.1",
+      "reqs": [
+        "REQ-CB-007",
+        "REQ-CB-008",
+        "REQ-CB-009",
+        "REQ-CB-010",
+        "REQ-CB-011",
+        "REQ-CB-012"
+      ],
+      "code": [
+        "packages/web/src/components/SpecsTabContent.tsx"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CB-007 \"Change detail TOC sidebar\"; REQ-CB-008 \"Change detail TOC updates on tab switch\"; REQ-CB-009 \"Change detail tab state persisted in URL\"; REQ-CB-010 \"Change detail scrollspy\"; REQ-CB-011 \"Change detail hash anchor navigation\"; REQ-CB-012 \"Specs tab heading slug prefix\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "add-change-lifecycle-foundation-and-p0/3.4",
+      "reqs": [
+        "REQ-CB-001",
+        "REQ-CB-002",
+        "REQ-DV-005",
+        "REQ-OS-001",
+        "REQ-OS-003",
+        "REQ-VSCSID-003"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CB-001 \"Change list with active/archived separation\"; REQ-CB-002 \"Change detail lifecycle banner\"; REQ-DV-005 \"Lifecycle statistics cards\"; REQ-OS-001 \"Scan OpenSpec directory structure\"; REQ-OS-003 \"Parse change artifacts\"; REQ-VSCSID-003 \"Changes TreeView\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "add-change-lifecycle-foundation-and-p0/7.1",
+      "reqs": [
+        "REQ-CB-001",
+        "REQ-CB-002",
+        "REQ-DV-005",
+        "REQ-OS-001",
+        "REQ-OS-003",
+        "REQ-VSCSID-003"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CB-001 \"Change list with active/archived separation\"; REQ-CB-002 \"Change detail lifecycle banner\"; REQ-DV-005 \"Lifecycle statistics cards\"; REQ-OS-001 \"Scan OpenSpec directory structure\"; REQ-OS-003 \"Parse change artifacts\"; REQ-VSCSID-003 \"Changes TreeView\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "add-intellij-tree-toggle/6.2",
+      "reqs": [
+        "REQ-INTPLU-003",
+        "REQ-INTTRE-004",
+        "REQ-INTTRE-005",
+        "REQ-INTTRE-006",
+        "REQ-INTTRE-007",
+        "REQ-INTTRE-008"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-INTPLU-003 \"Tool Window registration\"; REQ-INTTRE-004 \"Tree auto-refresh on file changes\"; REQ-INTTRE-005 \"Split pane layout\"; REQ-INTTRE-006 \"Tree panel visibility toggle\"; REQ-INTTRE-007 \"Tree visibility preference persistence\"; REQ-INTTRE-008 \"Deferred tree refresh while hidden\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "add-schema-browsing/1.1",
+      "reqs": [
+        "REQ-INTEMB-013",
+        "REQ-OA-019",
+        "REQ-OA-020",
+        "REQ-OA-021",
+        "REQ-SB-001",
+        "REQ-SB-002",
+        "REQ-SB-003",
+        "REQ-SB-004",
+        "REQ-SB-005",
+        "REQ-SB-006",
+        "REQ-SB-007",
+        "REQ-SB-008",
+        "REQ-SB-009",
+        "REQ-SB-011",
+        "REQ-SB-012",
+        "REQ-SL-002",
+        "REQ-SR-001"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-INTEMB-013 \"Schemas endpoints\"; REQ-OA-019 \"Schemas endpoint\"; REQ-OA-020 \"Schema detail endpoint\"; REQ-OA-021 \"Schemas in ApiAdapter\"; REQ-SB-001 \"Schema enumeration for a repo\"; REQ-SB-002 \"Schema definition read\"; REQ-SB-003 \"Schema name is validated before use as a path segment\"; REQ-SB-004 \"The repo's default schema is identified\"; REQ-SB-005 \"Active changes are attributed to their schema\"; REQ-SB-006 \"Degradation when the OpenSpec CLI is unavailable\"; REQ-SB-007 \"Schema reads stay off the scan hot path\"; REQ-SB-008 \"Schemas list view\"; REQ-SB-009 \"Schema detail view renders the workflow as an ordered flow\"; REQ-SB-011 \"Navigation between schemas and changes\"; REQ-SB-012 \"Surface parity for schema browsing\"; REQ-SL-002 \"Sidebar navigation\"; REQ-SR-001 \"Client-side routing\". Dropped 0 delta headers and 2 paths."
+    },
+    {
+      "task": "add-sidebar-toggle/2.1",
+      "reqs": [
+        "REQ-SL-002",
+        "REQ-ST-001",
+        "REQ-ST-002",
+        "REQ-ST-004",
+        "REQ-ST-005",
+        "REQ-ST-006"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-SL-002 \"Sidebar navigation\"; REQ-ST-001 \"Sidebar collapse toggle button\"; REQ-ST-002 \"Collapsed sidebar icon-only navigation\"; REQ-ST-004 \"Sidebar collapse state persistence\"; REQ-ST-005 \"Sidebar transition animation\"; REQ-ST-006 \"Mobile behavior unchanged\". Dropped 1 delta headers and 0 paths."
+    },
+    {
+      "task": "add-spec-detail-toc/5.2",
+      "reqs": [
+        "REQ-CM-005",
+        "REQ-MR-005",
+        "REQ-RS-005",
+        "REQ-SPEBRO-004",
+        "REQ-SPEBRO-005",
+        "REQ-SPEBRO-006",
+        "REQ-VSCSID-002",
+        "REQ-VSCSID-004",
+        "REQ-VSCSID-005",
+        "REQ-WI-006"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CM-005 \"Heading extraction utility\"; REQ-MR-005 \"Heading anchor ids\"; REQ-RS-005 \"Auto-restore most recent repo on reload\"; REQ-SPEBRO-004 \"Spec detail TOC sidebar\"; REQ-SPEBRO-005 \"Spec detail scrollspy\"; REQ-SPEBRO-006 \"Spec detail hash anchor navigation\"; REQ-VSCSID-002 \"Specs TreeView\"; REQ-VSCSID-004 \"TreeView item navigation\"; REQ-VSCSID-005 \"TreeView refresh on file changes\"; REQ-WI-006 \"Navigation with hash fragment\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "fix-cached-cli-failures/1.4",
+      "reqs": [
+        "REQ-CM-008",
+        "REQ-CSA-010",
+        "REQ-SB-007"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CM-008 \"A cached CLI failure is not an answer\"; REQ-CSA-010 \"Schema-order authority is cached per schema\"; REQ-SB-007 \"Schema reads stay off the scan hot path\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "fix-package-module-boundaries/1.1",
+      "reqs": [
+        "REQ-CM-006",
+        "REQ-CM-010",
+        "REQ-UP-005",
+        "REQ-UP-008",
+        "REQ-UP-009"
+      ],
+      "code": [
+        "packages/core/src/graph-node-id.ts"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CM-006 \"Published to the public npm registry\"; REQ-CM-010 \"Graph node id parsing\"; REQ-UP-005 \"React is a peer dependency\"; REQ-UP-008 \"Graph change node ids are interpreted in one place\"; REQ-UP-009 \"The published package is loadable by Node ESM\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "fix-package-module-boundaries/2.1",
+      "reqs": [
+        "REQ-CM-006",
+        "REQ-CM-010",
+        "REQ-UP-005",
+        "REQ-UP-008",
+        "REQ-UP-009"
+      ],
+      "code": [
+        "packages/ui/src/SpecGraph.tsx",
+        "packages/ui/src/timeline/grouping.ts"
+      ],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CM-006 \"Published to the public npm registry\"; REQ-CM-010 \"Graph node id parsing\"; REQ-UP-005 \"React is a peer dependency\"; REQ-UP-008 \"Graph change node ids are interpreted in one place\"; REQ-UP-009 \"The published package is loadable by Node ESM\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "fix-package-module-boundaries/5.3",
+      "reqs": [
+        "REQ-CM-006",
+        "REQ-CM-010",
+        "REQ-UP-005",
+        "REQ-UP-008",
+        "REQ-UP-009"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CM-006 \"Published to the public npm registry\"; REQ-CM-010 \"Graph node id parsing\"; REQ-UP-005 \"React is a peer dependency\"; REQ-UP-008 \"Graph change node ids are interpreted in one place\"; REQ-UP-009 \"The published package is loadable by Node ESM\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "fix-theme-contrast/5.3",
+      "reqs": [
+        "REQ-CB-006",
+        "REQ-SL-003",
+        "REQ-TT-002",
+        "REQ-TT-004"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CB-006 \"Custom task checkbox styling\"; REQ-SL-003 \"TaskProgress component\"; REQ-TT-002 \"Light theme CSS variables\"; REQ-TT-004 \"The palette is readable in every theme\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "fix-ui-package-contrast/3.2",
+      "reqs": [
+        "REQ-GV-004",
+        "REQ-GV-006",
+        "REQ-GV-008",
+        "REQ-GV-011",
+        "REQ-TT-004",
+        "REQ-TV-002",
+        "REQ-UP-003",
+        "REQ-UP-010"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-GV-004 \"Node visual encoding\"; REQ-GV-006 \"Edge rendering\"; REQ-GV-008 \"Hover highlight interaction\"; REQ-GV-011 \"Graph legend\"; REQ-TT-004 \"The palette is readable in every theme\"; REQ-TV-002 \"Timeline visualizes change lifecycle as bars\"; REQ-UP-003 \"The package defines an explicit colour contract\"; REQ-UP-010 \"The package's defaults are legible on the package's own surfaces\". Dropped 0 delta headers and 1 paths."
+    },
+    {
+      "task": "fix-watcher-polling-on-network-mounts/4.3",
+      "reqs": [
+        "REQ-LR-007"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-LR-007 \"Polling fallback on filesystems without native change events\". Dropped 0 delta headers and 0 paths."
+    },
+    {
+      "task": "mermaid-diagrams/11.3",
+      "reqs": [
+        "REQ-CB-003",
+        "REQ-DR-001",
+        "REQ-DR-002",
+        "REQ-DR-003",
+        "REQ-DR-004",
+        "REQ-DR-005",
+        "REQ-DR-006",
+        "REQ-DR-007",
+        "REQ-DR-008",
+        "REQ-MR-009",
+        "REQ-OS-003",
+        "REQ-SEASEM-001",
+        "REQ-TT-006"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CB-003 \"Change detail with tab navigation\"; REQ-DR-001 \"Diagram source is recognised in the two places OpenSpec content puts it\"; REQ-DR-002 \"A drawn diagram keeps its source reachable\"; REQ-DR-003 \"A diagram that cannot be drawn reports the failure and shows its source\"; REQ-DR-004 \"A diagram larger than the space available can be examined\"; REQ-DR-005 \"A diagram is drawn in the colours of the active theme\"; REQ-DR-006 \"Diagram source is treated as untrusted input\"; REQ-DR-007 \"Whether a surface draws is a property of that surface, and the source is the floor\"; REQ-DR-008 \"The drawing implementation is loaded only when a diagram is present\"; REQ-MR-009 \"Syntax highlighting for fenced code blocks\"; REQ-OS-003 \"Parse change artifacts\"; REQ-SEASEM-001 \"The searchable corpus is a list of documents\"; REQ-TT-006 \"A palette handed to a renderer that draws its own markup is accounted for where it is declared\". Dropped 0 delta headers and 2 paths."
+    },
+    {
+      "task": "spec-history-git-timestamp-cache/1.3",
+      "reqs": [
+        "REQ-GTC-001",
+        "REQ-GTC-002",
+        "REQ-GTC-003",
+        "REQ-OA-007",
+        "REQ-SPEHIS-001"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-GTC-001 \"Build timestamp cache from git log\"; REQ-GTC-002 \"In-memory cache keyed by repo path\"; REQ-GTC-003 \"Resync cache\"; REQ-OA-007 \"Resync cache endpoint\"; REQ-SPEHIS-001 \"Spec history data in API response\". Dropped 1 delta headers and 0 paths."
+    },
+    {
+      "task": "support-custom-schemas/6.2",
+      "reqs": [
+        "REQ-CB-003",
+        "REQ-CB-007",
+        "REQ-CSA-001",
+        "REQ-CSA-002",
+        "REQ-CSA-007",
+        "REQ-CSA-008",
+        "REQ-CSA-009",
+        "REQ-OS-003"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CB-003 \"Change detail with tab navigation\"; REQ-CB-007 \"Change detail TOC sidebar\"; REQ-CSA-001 \"Filesystem-driven artifact discovery\"; REQ-CSA-002 \"Artifact kind classification\"; REQ-CSA-007 \"Surface the schema name per change\"; REQ-CSA-008 \"Generic ChangeDetail artifacts contract\"; REQ-CSA-009 \"Surface parity for custom-schema artifacts\"; REQ-OS-003 \"Parse change artifacts\". Dropped 1 delta headers and 0 paths."
+    },
+    {
+      "task": "support-custom-schemas/7.3",
+      "reqs": [
+        "REQ-CB-003",
+        "REQ-CB-007",
+        "REQ-CSA-001",
+        "REQ-CSA-002",
+        "REQ-CSA-007",
+        "REQ-CSA-008",
+        "REQ-CSA-009",
+        "REQ-OS-003"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-CB-003 \"Change detail with tab navigation\"; REQ-CB-007 \"Change detail TOC sidebar\"; REQ-CSA-001 \"Filesystem-driven artifact discovery\"; REQ-CSA-002 \"Artifact kind classification\"; REQ-CSA-007 \"Surface the schema name per change\"; REQ-CSA-008 \"Generic ChangeDetail artifacts contract\"; REQ-CSA-009 \"Surface parity for custom-schema artifacts\"; REQ-OS-003 \"Parse change artifacts\". Dropped 1 delta headers and 0 paths."
+    },
+    {
+      "task": "vscode-extension/3.2",
+      "reqs": [
+        "REQ-AA-001",
+        "REQ-AA-002",
+        "REQ-AA-003",
+        "REQ-AA-004",
+        "REQ-CM-001",
+        "REQ-CM-002",
+        "REQ-CM-003",
+        "REQ-CM-004",
+        "REQ-OS-001",
+        "REQ-OS-003",
+        "REQ-OS-004",
+        "REQ-OS-005",
+        "REQ-TP-001",
+        "REQ-TP-002",
+        "REQ-TP-003",
+        "REQ-VSCEXT-001",
+        "REQ-VSCEXT-002",
+        "REQ-VSCEXT-003",
+        "REQ-VSCEXT-004",
+        "REQ-WI-001",
+        "REQ-WI-002",
+        "REQ-WI-003",
+        "REQ-WI-004"
+      ],
+      "code": [],
+      "tests": [],
+      "note": "Rule 085/D3 on the task text and the delta. Requirements: REQ-AA-001 \"ApiAdapter interface\"; REQ-AA-002 \"FetchAdapter for web\"; REQ-AA-003 \"MessageAdapter for VS Code Webview\"; REQ-AA-004 \"Adapter injection via React Context\"; REQ-CM-001 \"Standalone core package\"; REQ-CM-002 \"Scanner functions\"; REQ-CM-003 \"Task parser functions\"; REQ-CM-004 \"Shared type definitions\"; REQ-OS-001 \"Scan OpenSpec directory structure\"; REQ-OS-003 \"Parse change artifacts\"; REQ-OS-004 \"Read spec content\"; REQ-OS-005 \"Detect related changes for a spec\"; REQ-TP-001 \"Parse task checkboxes\"; REQ-TP-002 \"Group tasks by section\"; REQ-TP-003 \"Calculate task statistics\"; REQ-VSCEXT-001 \"Extension activation\"; REQ-VSCEXT-002 \"Webview Panel lifecycle\"; REQ-VSCEXT-003 \"Command registration\"; REQ-VSCEXT-004 \"Message handler for API requests\"; REQ-WI-001 \"Load React SPA in Webview\"; REQ-WI-002 \"Content Security Policy\"; REQ-WI-003 \"Workspace path injection\"; REQ-WI-004 \"Theme synchronization\". Dropped 0 delta headers and 1 paths."
+    }
+  ]
+}
