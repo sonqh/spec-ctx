@@ -1683,5 +1683,13 @@
     "verdict": "approved",
     "answer": "Approved by the lead under delegated archive-stop authority: architect PASS, PM PASS WITH CHANGES, all fixes applied; check --strict 0, ci:local ok.",
     "resolved_at": "2026-12-05T07:45:59.377Z"
+  },
+  {
+    "n": 166,
+    "asked_at": "2026-12-07T06:54:10.917Z",
+    "task": "086-upstream-drift-fix-loop",
+    "text": "plan ready for 086-upstream-drift-fix-loop. Approve to start the tasks?",
+    "status": "open",
+    "stage": "plan"
   }
 ]
