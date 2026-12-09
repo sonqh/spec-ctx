@@ -1,25 +1,29 @@
 {
-  "at": "2026-12-09T15:00:31.388Z",
-  "bundle_chars": 7922,
+  "at": "2026-12-09T15:26:44.574Z",
   "diff": [
     "CHANGELOG.md",
     "docs/verification/086.md"
   ],
   "files": {
-    "CHANGELOG.md": "d1da61bf26f3391dbcaa0ce95ed3004dc0945e07a02f898c4bfe81f36fb0ea99",
-    "docs/verification/086.md": "c65f29c0409f59a64ccb5759ea2462997c294be4d335dc0f5720dba3d9cfce1b"
+    "CHANGELOG.md": "c0751e9c90d2d71fffdca8aee9512e5a89cdd417e2374157f081e5685d1b3364",
+    "docs/verification/086.md": "3701bfa8c61457c871ae48bb9665ed02824fc2d6dc52b68cd98b85e37a933d6c"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-09T15:26:44.078Z",
+      "reason": "stale evidence: archive review edits to CHANGELOG.md and docs/verification/086.md"
+    }
+  ],
   "reqs": [
     "REQ-GOV-009"
   ],
-  "started_at": "2026-12-09T14:59:24.080Z",
   "task": "086/6.1",
   "tool_version": "0.7.0",
   "verify": {
     "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/086.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/086.md",
     "exit": 0,
     "stderr_tail": "",
-    "stdout_sha256": "11ff4a02a5ec711284bed530f6309b992773d1a7062192bc5d58689508bd61d6"
+    "stdout_sha256": "02dcec2e0b2e85de5d94ed471b1bdacd0149f9fed0e547e678238689f4fe0c49"
   }
 }
