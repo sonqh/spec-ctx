@@ -248,7 +248,9 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       const { addReopened } = await import("../handoff/handoff.ts");
       setBox(c.root, t, false);
       // REQ-TASK-005 no reopened-<n> copy. Git history keeps the old evidence, the local record keeps the reason (071/D1).
-      reopenEvidence(c.root, t, reason);
+      // REQ-TASK-019 the record keeps a diff base, so a repair with no task start keeps its diff. current.json stays (086/D3).
+      const { snapshotBase } = await import("../tasks/files.ts");
+      reopenEvidence(c.root, t, reason, snapshotBase(c.root));
       addReopened(c.root, entries, t.id, reason);
       if (c.json) print(c, { evidence: null, task: t.id });
       else c.io.out(`reopened ${t.id}.\n`);

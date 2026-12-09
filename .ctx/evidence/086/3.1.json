@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-09T14:58:29.208Z",
+  "bundle_chars": 7997,
+  "diff": [
+    "src/cli/workflow.ts",
+    "src/tasks/evidence.ts",
+    "src/tasks/files.ts",
+    "tests/tasks/reopen-base.test.ts",
+    "tests/tasks/stale-by-tag.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "257f3a6fdff50db529f970ce1525b44cf90b467357e2884771d6c3794f34b7dd",
+    "src/tasks/evidence.ts": "85d4769d3cc1cbca50a0f6b81c2cc667d69525778055d7fe0a330218220c5a11",
+    "src/tasks/files.ts": "d63c86f76c62e543993cfb4ee8bd90b078792d41d3fb0b83eff5d01040f4520d",
+    "tests/loop/next.test.ts": "19bb88fd441143af81fc72a0348184c754fd3a3eea9b4aaaaf5eb2f23b003629",
+    "tests/loop/oracle-next.test.ts": "6c67ea8a98940e3318ae711f6c72309092efcd4009d9ec4e4493999e8c58c563",
+    "tests/tasks/files.test.ts": "9cd64e1a1ae7a490efc0d514ebdc263008267be4be928a619e073601c79f22b7",
+    "tests/tasks/reopen-base.test.ts": "d23b566d20292c51229eea82a0edfebb912d664f43eb7045f97def22900e8860",
+    "tests/tasks/reopen-local.test.ts": "2c4053e421bf887363fb27bfaf6c1d1107bd55dc3b94aaaa04e6f2c58bd21a6e",
+    "tests/tasks/stale-by-tag.test.ts": "e3a6757909348ae9983200114843b052a2401755d85f757c84a1ca9fcd04aa5d"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-019",
+    "REQ-TASK-010"
+  ],
+  "started_at": "2026-12-09T14:57:32.643Z",
+  "task": "086/3.1",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/tasks/reopen-base.test.ts tests/tasks/reopen-local.test.ts tests/tasks/files.test.ts tests/tasks/stale-by-tag.test.ts tests/loop/oracle-next.test.ts tests/loop/next.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 50 pass\n 0 fail\n 352 expect() calls\nRan 50 tests across 6 files. [4.46s]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}

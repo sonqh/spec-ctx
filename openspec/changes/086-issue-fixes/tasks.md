@@ -9,7 +9,7 @@
 
 ## 3. Repair diff, #54
 
-- [ ] 3.1 In `reopenEvidence` of `src/tasks/evidence.ts`, write `base` from `snapshotBase` into the local reopen record (design D3). In `taskFiles` of `src/tasks/files.ts`, use the record base when `.ctx/current.json` holds no base of the task. Join the carried diff of the record with the diff since any base (design D4). Add `tests/tasks/reopen-base.test.ts`. It starts with `// Covers: REQ-TASK-019, REQ-TASK-010`. Cases: SCN-TASK-019-1, SCN-TASK-019-2, and SCN-TASK-010-3. [REQ-TASK-019] [REQ-TASK-010] Verify: `bun run typecheck && bun test tests/tasks/reopen-base.test.ts tests/tasks/reopen-local.test.ts tests/tasks/files.test.ts tests/tasks/stale-by-tag.test.ts tests/loop/oracle-next.test.ts tests/loop/next.test.ts`
+- [x] 3.1 In `reopenEvidence` of `src/tasks/evidence.ts`, write `base` from `snapshotBase` into the local reopen record (design D3). In `taskFiles` of `src/tasks/files.ts`, use the record base when `.ctx/current.json` holds no base of the task. Join the carried diff of the record with the diff since any base (design D4). Add `tests/tasks/reopen-base.test.ts`. It starts with `// Covers: REQ-TASK-019, REQ-TASK-010`. Cases: SCN-TASK-019-1, SCN-TASK-019-2, and SCN-TASK-010-3. [REQ-TASK-019] [REQ-TASK-010] Verify: `bun run typecheck && bun test tests/tasks/reopen-base.test.ts tests/tasks/reopen-local.test.ts tests/tasks/files.test.ts tests/tasks/stale-by-tag.test.ts tests/loop/oracle-next.test.ts tests/loop/next.test.ts`
 
 ## 4. Lint input, #56
 

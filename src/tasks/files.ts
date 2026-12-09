@@ -194,19 +194,20 @@ function carried(root: string, t: { id: string }): string[] {
 export function taskFiles(root: string, t: Pick<Task, "id" | "entry" | "verify">, dir: string, cur: Cur | null): TaskFiles {
   let diff: string[] = [];
   let cause: string | null = null;
-  if (cur?.task === t.id && cur.base) {
-    const d = touchedSince(root, cur.base);
+  // REQ-TASK-019 the base of task start wins. Else the base that task reopen kept in its record (086/D4).
+  const rec = readRecord(root, t);
+  const base = cur?.task === t.id && cur.base ? cur.base : rec?.base ?? null;
+  if (base) {
+    const d = touchedSince(root, base);
     if (d) diff = d;
     else cause = "base lost";
   } else {
     const h = git(root, ["rev-parse", "--verify", "-q", "HEAD"]);
     cause = !h || h.status !== 0 ? "no git repo" : "no task start";
   }
-  let carry: string[] = [];
-  if (cause) {
-    carry = carried(root, t);
-    diff = carry;
-  }
+  // REQ-TASK-010 the record diff carries with any base. Old reopened copies carry only with no base.
+  const carry = rec || cause ? carried(root, t) : [];
+  diff = [...new Set([...diff, ...carry])];
   const paths = [...namedFiles(root, t.entry.paths ?? []), ...(t.verify.command ? verifyFiles(root, dir, t.verify.command) : []), ...diff];
   const files = digests(root, [...new Set(paths)].sort());
   const note = cause
