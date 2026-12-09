@@ -1,6 +1,6 @@
 ## 1. Upstream drift, #59
 
-- [ ] 1.1 In `scrub` of `scripts/record-archive-goldens.mjs`, map `✖` to `×`. Record and compare both pass through it (design D1). Add `tests/gov/compare-mark.test.ts`. It starts with `// Covers: REQ-GOV-028`. It runs the archive recorder in compare mode with a fake `SPECCTX_UPSTREAM_CMD` in a temp copy, as `tests/gov/compare-archive.test.ts` does. Cases: SCN-GOV-028-1 and SCN-GOV-028-2. [REQ-GOV-028] Verify: `bun test tests/gov/compare-mark.test.ts tests/gov/compare-archive.test.ts`
+- [x] 1.1 In `scrub` of `scripts/record-archive-goldens.mjs`, map `✖` to `×`. Record and compare both pass through it (design D1). Add `tests/gov/compare-mark.test.ts`. It starts with `// Covers: REQ-GOV-028`. It runs the archive recorder in compare mode with a fake `SPECCTX_UPSTREAM_CMD` in a temp copy, as `tests/gov/compare-archive.test.ts` does. Cases: SCN-GOV-028-1 and SCN-GOV-028-2. [REQ-GOV-028] Verify: `bun test tests/gov/compare-mark.test.ts tests/gov/compare-archive.test.ts`
 
 ## 2. Commit, #64 and #57
 

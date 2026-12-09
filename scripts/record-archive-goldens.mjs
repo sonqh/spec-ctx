@@ -76,7 +76,8 @@ function produce(name, c, date) {
   try {
     cpSync(join(root, name), tmp, { recursive: true, filter: (s) => !/\/(case|expected|item-[^/]*)\.json$/.test(s) });
     const r = run(c, ["archive", meta.change, "-y"], tmp, name);
-    const scrub = (t) => t.split(tmp).join("<root>").split(date).join("DATE").replace(/\r/g, "");
+    // REQ-GOV-028 upstream prints the error mark as ✖ or ×, by terminal. The goldens hold ×.
+    const scrub = (t) => t.split(tmp).join("<root>").split(date).join("DATE").replace(/\r/g, "").replace(/✖/g, "×");
     const archive = existsSync(join(tmp, "openspec", "changes", "archive")) ? readdirSync(join(tmp, "openspec", "changes", "archive")).map(scrub).sort() : [];
     const specs = files(join(tmp, "openspec", "specs"));
     return { exit: r.status, output: scrub((r.stdout + r.stderr).trim()), archive, active: existsSync(join(tmp, "openspec", "changes", meta.change)), specs };

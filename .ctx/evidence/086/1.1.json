@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-09T14:56:05.286Z",
+  "bundle_chars": 7274,
+  "diff": [
+    "scripts/record-archive-goldens.mjs",
+    "tests/gov/compare-mark.test.ts"
+  ],
+  "files": {
+    "scripts/record-archive-goldens.mjs": "1f7039949959d0a4a184ea0c3741625cb5682aa0fee7fb3ca597ce46d8a960aa",
+    "tests/gov/compare-archive.test.ts": "3928f18ebe0f9d918e3610edb4f6836dc33dcfcb580a58ccfdc3c2a6fac37597",
+    "tests/gov/compare-mark.test.ts": "8f784f2f1c6bb5331def7977f70f3f75d01342cadd6eb6fc10bd0db063cafd00"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-028"
+  ],
+  "started_at": "2026-12-09T14:55:54.159Z",
+  "task": "086/1.1",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun test tests/gov/compare-mark.test.ts tests/gov/compare-archive.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 4 pass\n 0 fail\n 12 expect() calls\nRan 4 tests across 2 files. [3.19s]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}
