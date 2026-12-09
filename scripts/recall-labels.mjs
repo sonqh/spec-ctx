@@ -142,3 +142,6 @@ export function labelsOf(ctx, task) {
 }
 
 export const hasLabels = (l) => l.reqs.length + l.code.length + l.tests.length > 0;
+
+/** REQ-STAT-016 a card reason that comes from a change delta: `delta of <key>` or `delta in change of <key>` (087/D6). */
+export const isDeltaReason = (reason) => /^delta (of|in) /.test(reason);
