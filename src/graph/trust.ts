@@ -1,4 +1,4 @@
-// REQ-QRY-023 REQ-QRY-024 REQ-QRY-025 the trust labels of a card: the provenance class and the evidence state.
+// REQ-QRY-023 REQ-QRY-024 REQ-QRY-025 REQ-QRY-036 the trust labels of a card: the provenance class and the evidence state.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Entry } from "../index/types.ts";
@@ -10,7 +10,7 @@ import { fileSha256 } from "../util/hash.ts";
 export type Provenance = "declared" | "tagged" | "structural" | "verified";
 
 const TAGGED = ["implements", "covers", "tag at"];
-const STRUCTURAL = ["delta in", "design named in", "task names", "capability of", "requirement in", "capability touched by", "main version of"];
+const STRUCTURAL = ["delta in", "delta of", "design named in", "task names", "capability of", "requirement in", "capability touched by", "main version of"];
 
 /** REQ-QRY-023 the class of a reason, by its prefix (062/D1). An unknown prefix is declared. */
 export function provenanceClass(reason: string): Exclude<Provenance, "verified"> {
