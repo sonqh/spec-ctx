@@ -2,7 +2,7 @@
 
 This file lists the notable changes in each release of `spec-ctx`. Versions follow semver.
 
-## Unreleased
+## 0.7.1
 
 Change 086-issue-fixes. Layer 2 bug fixes and docs (ADR-007). Fixes for 0.7.1 from GitHub issues #54, #56, #57, #59, #62, #63, and part a of #64. The archive recorder maps the error mark `✖` to `×`, so the weekly upstream check no longer fails on the mark that a terminal picks (REQ-GOV-028). A failed task commit or `commit` command names the last line of the git output, then up to 10 lines under `git output:`. A hook prints its cause last (REQ-TASK-018). `commit plan` prints `left out: <path>` for each changed path it does not commit, and the commit module lists both sides of a `git mv` (REQ-LOOP-020). `task reopen` keeps a diff base in its local record, so the repair that `next` prints keeps its diff. `.ctx/current.json` does not change (REQ-TASK-019, REQ-TASK-010). `lint tells` and `lint ste` exit 2 when no file is named and stdin is empty (REQ-LINT-004). The reference no longer names `init --tools` or `--no-animation`, and a test checks the `init` flags of the reference (REQ-GOV-029). The README names a local install for an agent that calls spec-ctx often. Three tests and one recorder script now pass on macOS. See `docs/verification/086.md`.
 
