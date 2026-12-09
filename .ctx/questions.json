@@ -1711,7 +1711,10 @@
     "asked_at": "2026-12-09T16:19:31.046Z",
     "task": "087-context-first-touch",
     "text": "plan ready for 087-context-first-touch. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Approved by the owner on 2026-12-09 (decisions 1-8 as in PR #68). Continue until the next release is ready.",
+    "resolved_at": "2026-12-09T16:54:14.858Z"
   }
 ]
