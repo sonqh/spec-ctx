@@ -61,6 +61,13 @@ Your agent can run the same command alongside your usual OpenSpec workflow. If t
 
 Start with one task. Add a `REQ-UA-002` comment in the implementation and a `Covers: REQ-UA-002` comment in the test to include those locations in the bundle.
 
+If your agent calls spec-ctx many times in one task, install it in the project. `npx -y` resolves the package on each call, which took 0.4 to 0.9 seconds on one machine. A local call took about 0.05 seconds.
+
+```bash
+npm install -D spec-ctx
+npx spec-ctx context add-mfa/1.1
+```
+
 Want a ready-made example? [Try the toy project](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#try-it-on-a-toy-project).
 
 ## Look up context from different starting points
