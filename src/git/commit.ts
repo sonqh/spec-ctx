@@ -26,7 +26,7 @@ export type CommitResult =
   | { kind: "committed"; sha: string }
   | { kind: "nothing" }
   | { kind: "no-git" }
-  | { kind: "failed"; error: string };
+  | { kind: "failed"; error: string; lines: string[] };
 
 /** true when the root sits in a git work tree */
 export function inGitRepo(root: string): boolean {
@@ -51,7 +51,7 @@ export function commitPaths(root: string, paths: string[], message: string): Com
   const untracked = zlist(git(root, ["ls-files", "-z", "-o", "--exclude-standard", "--", ...uniq]).out).filter((p) => existsSync(join(root, p)));
   if (untracked.length) {
     const a = git(root, ["add", "--", ...untracked]);
-    if (a.status !== 0) return { kind: "failed", error: firstLine(a.err) };
+    if (a.status !== 0) return failed(a, "git add");
   }
   // 083/D1 a path is tracked when the index lists it or HEAD holds it. `git rm` leaves the index and stays in HEAD.
   // 083/D2 with no HEAD yet, `ls-tree` fails and gives an empty list.
@@ -64,13 +64,28 @@ export function commitPaths(root: string, paths: string[], message: string): Com
   const head = git(root, ["rev-parse", "--verify", "-q", "HEAD"]);
   if (head.status === 0 && git(root, ["diff", "--quiet", "HEAD", "--", ...take]).status === 0) return { kind: "nothing" };
   const c = git(root, ["commit", "-q", "--only", "-F", "-", "--", ...take], message);
-  if (c.status !== 0) return { kind: "failed", error: firstLine(c.err || c.out) || `git commit exited ${c.status}` };
+  if (c.status !== 0) return failed(c, "git commit");
   const sha = git(root, ["rev-parse", "HEAD"]).out.trim();
   return { kind: "committed", sha };
 }
 
-function firstLine(s: string): string {
-  return s.split("\n").map((l) => l.trim()).find(Boolean) ?? "";
+const nonEmpty = (s: string): string[] => s.split("\n").map((l) => l.trimEnd()).filter((l) => l.trim());
+
+/** REQ-TASK-018 a failed run keeps its output. Git sends the stdout of a hook to stderr, so stderr comes first (086/D2). */
+function failed(r: GitRun, what: string): CommitResult {
+  const lines = [...nonEmpty(r.err), ...nonEmpty(r.out)];
+  const error = (nonEmpty(r.err).at(-1) ?? nonEmpty(r.out).at(-1) ?? `${what} exited ${r.status}`).trim();
+  return { kind: "failed", error, lines };
+}
+
+/**
+ * REQ-TASK-018 the stderr text of a failed commit. The first line names the last line of the output, because git
+ * and its hooks write the cause last. A retry hint ends that line. The last 10 lines follow when there are more.
+ */
+export function failText(r: { error: string; lines: string[] }, retry: string | null): string {
+  let out = `specctx: commit failed: ${r.error}${retry ? `. Run ${retry} to retry.` : ""}\n`;
+  if (r.lines.length > 1) out += "git output:\n" + r.lines.slice(-10).map((l) => `  ${l.trim()}\n`).join("");
+  return out;
 }
 
 /** 070/D4 the subject `<task id>: <first sentence of the task text>`, 72 characters in all. */

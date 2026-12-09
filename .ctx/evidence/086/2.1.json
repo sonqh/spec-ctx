@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-09T14:56:47.122Z",
+  "bundle_chars": 7807,
+  "diff": [
+    "src/cli/workflow.ts",
+    "src/git/commit.ts",
+    "tests/tasks/commit-fail.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "8490d7194e1e5fd958c57e0c806aed569cbffdb1ef71841cfa0ef5870a6ebd10",
+    "src/git/commit.ts": "738d54294eb86c232d4d33849156ec9cb2abff63840ec377f2e6f274f44545b5",
+    "tests/loop/commit-stop.test.ts": "4f994486e75d4f6cc19accd7922c14dfc97089e3a5100c9d7eb202e51749abd8",
+    "tests/tasks/commit-fail.test.ts": "33f928bf7602cd99bc2ad1c52bda4178ed2d2351abef707aba06aa05a4cc0078",
+    "tests/tasks/commit.test.ts": "5bc3751a398a576a05f5baddbca0e37f9bfe79a44e368e7c14f5c2c2cb7c61b1"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-018",
+    "REQ-TASK-013"
+  ],
+  "started_at": "2026-12-09T14:56:09.536Z",
+  "task": "086/2.1",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/tasks/commit-fail.test.ts tests/tasks/commit.test.ts tests/loop/commit-stop.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 22 pass\n 0 fail\n 109 expect() calls\nRan 22 tests across 3 files. [5.32s]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}

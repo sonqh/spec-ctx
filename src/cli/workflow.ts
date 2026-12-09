@@ -301,7 +301,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
  */
 async function taskCommit(c: Ctx, t: { id: string; text: string; reqs: string[]; verify: { command: string | null }; entry: { file: string } }, rel: string, ev: { files: Record<string, string>; diff: string[] }): Promise<{ sha: string | null; line: string } | null> {
   if (c.cfg.loop.commit !== "task") return null;
-  const { commitPaths, taskCommitPaths, taskMessage, untrackedLeft } = await import("../git/commit.ts");
+  const { commitPaths, failText, taskCommitPaths, taskMessage, untrackedLeft } = await import("../git/commit.ts");
   const r = commitPaths(c.root, taskCommitPaths(c.root, ev, rel, t.entry.file), taskMessage(t.id, t.text, t.reqs, t.verify.command));
   // REQ-TASK-016 one warning for the untracked files that no commit holds. It adds nothing and keeps the exit code (077/D3).
   if ((r.kind === "committed" || r.kind === "nothing") && !c.json) {
@@ -314,7 +314,8 @@ async function taskCommit(c: Ctx, t: { id: string; text: string; reqs: string[];
   if (r.kind === "committed") return { sha: r.sha, line: `commit: ${r.sha.slice(0, 7)}\n` };
   if (r.kind === "nothing") return { sha: null, line: "commit: nothing to commit\n" };
   if (r.kind === "no-git") return { sha: null, line: "commit: skipped (no git repository)\n" };
-  c.io.err(`specctx: commit failed: ${r.error}. Run ${rc(c, `commit task ${t.id}`)} to retry.\n`);
+  // REQ-TASK-018 the cause, then the tail of the git output (086/D2)
+  c.io.err(failText(r, rc(c, `commit task ${t.id}`)));
   return { sha: null, line: "" };
 }
 
@@ -371,7 +372,7 @@ async function commitCommand(c: Ctx): Promise<number> {
     for (const p of leftOut) c.io.out(`left out: ${p}\n`);
   }
   if (r.kind === "failed") {
-    c.io.err(`specctx: commit failed: ${r.error}\n`);
+    c.io.err(g.failText(r, null)); // REQ-TASK-018
     return 1;
   }
   return 0;
