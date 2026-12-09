@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-09T16:59:51.228Z",
+  "bundle_chars": 7471,
+  "diff": [
+    "docs/metrics/before-087/recall-2026-12-09.json",
+    "docs/metrics/before-087/recall-2026-12-09.md",
+    "docs/metrics/before-087/recall-external-2026-12-09.json",
+    "docs/metrics/before-087/recall-external-2026-12-09.md"
+  ],
+  "files": {
+    "docs/metrics/before-087/recall-2026-12-09.json": "37a4976899d9ad6aec7d7ab96b5e97e10acb9e9bd8e2c40c186dc75d89789d7c",
+    "docs/metrics/before-087/recall-2026-12-09.md": "14978dd75e66117ca278026c1c81ecf160f0d8746de2022a1a745a36e7389bd6",
+    "docs/metrics/before-087/recall-external-2026-12-09.json": "ba0fdc5ba198d5a3ea9847f6d30afc592390cad1b92b6ceda7fad9e5976c33c6",
+    "docs/metrics/before-087/recall-external-2026-12-09.md": "19bab9d7ffb11ea93cf6a6743cffcc74b7440b8cf7a014036b61ae704a6d8403",
+    "tests/stat/recall-087.test.ts": "76ae19eb278897df4650607ee1ec70e4cfef60d7dd6b4b0cb2349909233f43e3"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-STAT-016",
+    "REQ-STAT-017"
+  ],
+  "started_at": "2026-12-09T16:56:16.580Z",
+  "task": "087/1.2",
+  "tool_version": "0.7.1",
+  "verify": {
+    "command": "bun run build && bun test tests/stat/recall-087.test.ts && ls docs/metrics/before-087/recall-*.json docs/metrics/before-087/recall-*.md docs/metrics/before-087/recall-external-*.json docs/metrics/before-087/recall-external-*.md && grep -q '\"query_p95_ms\"' docs/metrics/before-087/recall-external-*.json && grep -q '\"recall_without_delta\"' docs/metrics/before-087/recall-external-*.json && grep -q '\"query_recall_at_10\"' docs/metrics/before-087/recall-external-*.json",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 5 pass\n 0 fail\n 33 expect() calls\nRan 5 tests across 1 file. [3.65s]",
+    "stdout_sha256": "5cb2cc2e7d78f5832d46c470d0880b3076847721b8fd0282adc7a3667d3146df"
+  }
+}
