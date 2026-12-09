@@ -1,4 +1,4 @@
-// Covers: REQ-STAT-016, REQ-STAT-017, SCN-STAT-016-1, SCN-STAT-016-2, SCN-STAT-017-1, SCN-STAT-017-2
+// Covers: REQ-STAT-015, REQ-STAT-016, REQ-STAT-017, SCN-STAT-015-1, SCN-STAT-016-1, SCN-STAT-016-2, SCN-STAT-017-1, SCN-STAT-017-2
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -58,15 +58,15 @@ const T11: Label = { task: "001/1.1", reqs: ["REQ-AAA-001"], code: [], tests: []
 const T12: Label = { task: "001/1.2", reqs: ["REQ-AAA-002"], code: [], tests: [], note: "cited" };
 const T13: Label = { task: "001/1.3", reqs: ["REQ-BBB-001"], code: [], tests: [], note: "only the delta shows it" };
 
-function labels(root: string, tasks: Label[]): string {
+function labels(root: string, tasks: Label[], extra: Record<string, unknown> = {}): string {
   const file = join(root, "labels.json");
-  writeFileSync(file, JSON.stringify({ repo: "toy", budget: 8000, seed: 1, sample: tasks.length, changes: ["001"], tasks }, null, 2));
+  writeFileSync(file, JSON.stringify({ repo: "toy", budget: 8000, seed: 1, sample: tasks.length, changes: ["001"], tasks, ...extra }, null, 2));
   return file;
 }
 
-function run(root: string, tasks: Label[]): { repo: any; md: string; err: string } {
+function run(root: string, tasks: Label[], extra: Record<string, unknown> = {}): { repo: any; md: string; err: string } {
   const out = temp("specctx-recall087-out-");
-  const r = spawnSync(process.execPath, [SCRIPT, "--labels", labels(root, tasks), "--root", root, "--out", out, "--date", "2026-01-04", "--runs", "1"], { cwd: REPO, env: cleanEnv(), encoding: "utf8", timeout: TEST_MS });
+  const r = spawnSync(process.execPath, [SCRIPT, "--labels", labels(root, tasks, extra), "--root", root, "--out", out, "--date", "2026-01-04", "--runs", "1"], { cwd: REPO, env: cleanEnv(), encoding: "utf8", timeout: TEST_MS });
   expect(r.status, r.stderr).toBe(0);
   const files = readdirSync(out);
   const json = files.find((f) => f.endsWith(".json"))!;
@@ -75,6 +75,18 @@ function run(root: string, tasks: Label[]): { repo: any; md: string; err: string
 }
 
 describe("scripts/recall.mjs delta share and query time", () => {
+  test("SCN-STAT-015-1 a headline figure below the target prints not met, and one at the target prints none", () => {
+    const root = project();
+    // the second requirement is not on the card list of task 1.1, so the requirement recall is 2/3, below 0.9
+    const miss = run(root, [{ ...T11, reqs: ["REQ-AAA-002"] }, T12, T13], { target: 0.9 });
+    expect(miss.repo.headline.reqs.met).toBe(false);
+    expect(miss.md).toContain("Requirements 0.67 (gap 0.23, not met).");
+    const ok = run(root, [T11, T12, T13], { target: 0.9 });
+    expect(ok.repo.headline.reqs.met).toBe(true);
+    expect(ok.md).toContain("Requirements 1.00 (gap -0.10).");
+    expect(ok.md).not.toContain("Requirements 1.00 (gap -0.10, not met)");
+  }, TEST_MS);
+
   test("isDeltaReason is true for delta reasons only", () => {
     expect(isDeltaReason("delta of x")).toBe(true);
     expect(isDeltaReason("delta in y")).toBe(true);
