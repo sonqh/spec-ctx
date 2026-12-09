@@ -38,7 +38,7 @@ npx spec-ctx init --all
 specctx gate --strict
 ```
 
-`--tools <tool>` names your agent, such as `claude`, and skips the interactive picker. `--no-animation` keeps logs clean. `init --all` merges the ID rules into an existing `rules` key of `openspec/config.yaml` item by item and prints `merged openspec/config.yaml rules (<n> added)`.
+`init --all` asks no question. It merges the ID rules into an existing `rules` key of `openspec/config.yaml` item by item and prints `merged openspec/config.yaml rules (<n> added)`.
 
 ### Existing OpenSpec project
 

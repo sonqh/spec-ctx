@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-09T14:59:23.655Z",
+  "bundle_chars": 7941,
+  "diff": [
+    "README.md"
+  ],
+  "files": {
+    "README.md": "6d9e9f506b745a04d4e17f0652852ad9f54f96e1a978ce20549b368a8e8521b0",
+    "tests/gov/own-repo.test.ts": "243a69f37df7bfc0f711ddd0d373fca9176c7db3d99805e61536e85b48f3bd12"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-014"
+  ],
+  "started_at": "2026-12-09T14:59:21.200Z",
+  "task": "086/5.2",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun test tests/gov/own-repo.test.ts && node dist/cli.js lint tells --baseline 0 README.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation README.md",
+    "exit": 0,
+    "stderr_tail": "\n 3 pass\n 0 fail\n 15 expect() calls\nRan 3 tests across 1 file. [5.00ms]",
+    "stdout_sha256": "a393c0d64929f3c0fad62b08f3b4085d169647c55feb934cf9f5dde0c3fe44ba"
+  }
+}

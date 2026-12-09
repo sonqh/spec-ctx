@@ -349,7 +349,7 @@ Refs: REQ-LOOP-001, REQ-LOOP-007, REQ-CHK-011
 - **THEN** `next --json` prints `action: archive` again
 
 ### Requirement: REQ-LOOP-020 Commit config and the stop commits
-`[loop] commit` SHALL take `"off"` or `"task"`, default `"off"`. Another value SHALL exit 2. `init` SHALL write the key. `specctx commit task <id>`, `commit plan <c>`, and `commit archive <c>` SHALL commit the paths of a done task, of a planned change, and of an archived change. The archive form SHALL print `left out: <path>` for each other changed path. With `"off"` each SHALL print `commit: off`.
+`[loop] commit` SHALL take `"off"` or `"task"`, default `"off"`. Another value SHALL exit 2. `init` SHALL write the key. `specctx commit task <id>`, `commit plan <c>`, and `commit archive <c>` SHALL commit the paths of a done task, of a planned change, and of an archived change. The plan and archive forms SHALL print `left out: <path>` for each other changed path. A move counts as two paths. With `"off"` each SHALL print `commit: off`.
 
 Refs: ADR-012, REQ-LOOP-003
 
@@ -376,6 +376,10 @@ Refs: ADR-012, REQ-LOOP-003
 #### Scenario: SCN-LOOP-020-6 Archive leaves stray files out
 - **WHEN** the untracked `.claude/worktrees/w/a.txt` and a changed `src/c.ts` exist and `specctx commit archive 070` runs
 - **THEN** neither is in `HEAD`, and the output holds `left out: .claude/worktrees/w/a.txt` and `left out: src/c.ts`
+
+#### Scenario: SCN-LOOP-020-7 Plan names what it leaves out
+- **WHEN** a backlog folder `openspec/backlog/070/` was moved into the change folder with `git mv`, `docs/plan.md` changed, and `specctx commit plan 070` runs
+- **THEN** `HEAD` holds the change folder, and the output holds `left out: docs/plan.md` and `left out: openspec/backlog/070/proposal.md`, and `--json` lists both in `left_out`
 
 ### Requirement: REQ-LOOP-021 Next reopens a task whose Verify misses its requirement
 When no task of the change is open, `next` SHALL run `verify-misses-req` on the change with the baseline applied, before the gate. For the first finding it SHALL return `repair`, the state `oracle_missing`, the task, and the command `task reopen <task> "verify-misses-req: <REQs>"`. The reason SHALL name the rule, the task, the REQs, and the hint.

@@ -38,6 +38,8 @@ export interface ReopenRecord {
   at: string;
   reason: string;
   diff?: string[];
+  /** REQ-TASK-019 the diff base at the reopen, as task start takes it (086/D3) */
+  base?: { head: string; files: Record<string, string> };
   reopens: Reopen[];
 }
 
@@ -63,7 +65,9 @@ export function readRecord(root: string, t: { id: string }): ReopenRecord | null
   const v = readJson<Record<string, unknown>>(join(root, recordRel(t)));
   if (!v || typeof v !== "object" || Array.isArray(v) || typeof v.at !== "string" || typeof v.reason !== "string") return null;
   const diff = Array.isArray(v.diff) ? v.diff.filter((x): x is string => typeof x === "string") : undefined;
-  return { task: t.id, at: v.at, reason: v.reason, reopens: reopenList(v.reopens), ...(diff !== undefined ? { diff } : {}) };
+  const b = v.base as { head?: unknown; files?: unknown } | undefined;
+  const base = b && typeof b === "object" && typeof b.head === "string" && b.files && typeof b.files === "object" && !Array.isArray(b.files) ? { head: b.head, files: b.files as Record<string, string> } : undefined;
+  return { task: t.id, at: v.at, reason: v.reason, reopens: reopenList(v.reopens), ...(diff !== undefined ? { diff } : {}), ...(base ? { base } : {}) };
 }
 
 /** REQ-TASK-005 the `reopens` of the evidence in HEAD, when no record holds them (071/D2). One git call. */
@@ -118,14 +122,14 @@ export function writeEvidence(root: string, t: Task, fl: { files: Record<string,
  * REQ-TASK-005 reopen in place: write the local record, then delete the evidence file (071/D1).
  * Git history keeps the old evidence. An older record of the task merges into the new one.
  */
-export function reopenEvidence(root: string, t: Task, reason: string): ReopenRecord {
+export function reopenEvidence(root: string, t: Task, reason: string, base?: ReopenRecord["base"] | null): ReopenRecord {
   const rel = evidenceRel(t);
   const old = readJson<{ diff?: unknown; reopens?: unknown }>(join(root, rel));
   const prev = readRecord(root, t);
   const reopens = old ? reopenList(old.reopens) : prev ? reopenList(prev.reopens) : reopensAtHead(root, t);
   if (prev) reopens.push({ at: prev.at, reason: prev.reason });
   const diff = old && Array.isArray(old.diff) ? old.diff.filter((x): x is string => typeof x === "string") : prev?.diff;
-  const rec: ReopenRecord = { task: t.id, at: isoNow(), reason, reopens, ...(diff !== undefined ? { diff } : {}) };
+  const rec: ReopenRecord = { task: t.id, at: isoNow(), reason, reopens, ...(diff !== undefined ? { diff } : {}), ...(base ? { base } : {}) };
   ensureLocalDir(root);
   const abs = join(root, recordRel(t));
   mkdirSync(dirname(abs), { recursive: true });

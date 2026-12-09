@@ -169,10 +169,13 @@ export async function runLint(argv: string[], io: Io): Promise<number> {
     const { selftestTells, selftestSte } = await import("./selftest.ts");
     return linter === "tells" ? selftestTells(io) : selftestSte(io);
   }
-  return linter === "tells" ? runTells(a, io) : runSte(a, io, usage);
+  return linter === "tells" ? runTells(a, io, usage) : runSte(a, io, usage);
 }
 
-function runTells(a: LintArgs, io: Io): number {
+/** REQ-LINT-004 stdin with no text is a usage error, so a script never reads a pass for 0 words (086/D5). */
+const NO_INPUT = "no input. Name a file or pipe text.";
+
+function runTells(a: LintArgs, io: Io, usage: (m: string) => number): number {
   let disabled: Set<string>;
   try {
     disabled = checkRules("tells", a.disable ?? "");
@@ -190,7 +193,11 @@ function runTells(a: LintArgs, io: Io): number {
         return 2;
       }
     }
-  } else sources.push(["<stdin>", readStdin()]);
+  } else {
+    const text = readStdin();
+    if (!text.trim()) return usage(NO_INPUT);
+    sources.push(["<stdin>", text]);
+  }
   let hard = 0;
   const report: { file: string; findings: TellsFinding[] }[] = [];
   let out = "";
@@ -221,7 +228,11 @@ function runSte(a: LintArgs, io: Io, usage: (m: string) => number): number {
       findings.push(...r.findings);
       words += r.words;
     }
-  } else ({ findings, words } = lintSte(readStdin()));
+  } else {
+    const text = readStdin();
+    if (!text.trim()) return usage(NO_INPUT);
+    ({ findings, words } = lintSte(text));
+  }
   findings = findings.filter((f) => !disabled.has(f.rule));
   const hard = findings.filter((f) => f.level === "advisory-free").length;
   io.out(steReport(findings, words, a.json, hard, a.baseline));

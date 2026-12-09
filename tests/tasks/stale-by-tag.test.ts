@@ -103,7 +103,8 @@ describe("stale by tag", () => {
     await p.run("task", "reopen", "002/2.1", "again");
     const r = await p.run("task", "done", "002/2.1");
     expect(r.code).toBe(0);
-    expect(r.err).toContain("carried diff");
+    // REQ-TASK-019 the reopen kept a base, so no note prints and the record diff still carries (086/D4)
+    expect(r.err).not.toContain("no diff base");
     expect(ev("2.1").diff).toEqual(["src/new.ts"]);
     expect(Object.keys(ev("2.1").files)).toEqual(["src/new.ts"]);
     // a copy from before change 066 holds files and no diff field

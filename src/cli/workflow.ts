@@ -248,7 +248,9 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       const { addReopened } = await import("../handoff/handoff.ts");
       setBox(c.root, t, false);
       // REQ-TASK-005 no reopened-<n> copy. Git history keeps the old evidence, the local record keeps the reason (071/D1).
-      reopenEvidence(c.root, t, reason);
+      // REQ-TASK-019 the record keeps a diff base, so a repair with no task start keeps its diff. current.json stays (086/D3).
+      const { snapshotBase } = await import("../tasks/files.ts");
+      reopenEvidence(c.root, t, reason, snapshotBase(c.root));
       addReopened(c.root, entries, t.id, reason);
       if (c.json) print(c, { evidence: null, task: t.id });
       else c.io.out(`reopened ${t.id}.\n`);
@@ -301,7 +303,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
  */
 async function taskCommit(c: Ctx, t: { id: string; text: string; reqs: string[]; verify: { command: string | null }; entry: { file: string } }, rel: string, ev: { files: Record<string, string>; diff: string[] }): Promise<{ sha: string | null; line: string } | null> {
   if (c.cfg.loop.commit !== "task") return null;
-  const { commitPaths, taskCommitPaths, taskMessage, untrackedLeft } = await import("../git/commit.ts");
+  const { commitPaths, failText, taskCommitPaths, taskMessage, untrackedLeft } = await import("../git/commit.ts");
   const r = commitPaths(c.root, taskCommitPaths(c.root, ev, rel, t.entry.file), taskMessage(t.id, t.text, t.reqs, t.verify.command));
   // REQ-TASK-016 one warning for the untracked files that no commit holds. It adds nothing and keeps the exit code (077/D3).
   if ((r.kind === "committed" || r.kind === "nothing") && !c.json) {
@@ -314,7 +316,8 @@ async function taskCommit(c: Ctx, t: { id: string; text: string; reqs: string[];
   if (r.kind === "committed") return { sha: r.sha, line: `commit: ${r.sha.slice(0, 7)}\n` };
   if (r.kind === "nothing") return { sha: null, line: "commit: nothing to commit\n" };
   if (r.kind === "no-git") return { sha: null, line: "commit: skipped (no git repository)\n" };
-  c.io.err(`specctx: commit failed: ${r.error}. Run ${rc(c, `commit task ${t.id}`)} to retry.\n`);
+  // REQ-TASK-018 the cause, then the tail of the git output (086/D2)
+  c.io.err(failText(r, rc(c, `commit task ${t.id}`)));
   return { sha: null, line: "" };
 }
 
@@ -350,6 +353,8 @@ async function commitCommand(c: Ctx): Promise<number> {
       if (folder === undefined) throw new UsageExit(`no active change ${input}`);
       const keep = (p: string): boolean => p.startsWith(`openspec/changes/${folder}/`) || p.startsWith("decisions/") || p === ".ctx/handoff.md" || p === ".ctx/questions.json";
       paths = changed.filter(keep);
+      // REQ-LOOP-020 the plan form names what it leaves out, like the archive form (086/D6)
+      leftOut.push(...changed.filter((p) => !keep(p)));
       message = `plan: ${folder}\n`;
     } else {
       const strip = (f: string): string => f.replace(/^\d{4}-\d{2}-\d{2}-/, "");
@@ -371,7 +376,7 @@ async function commitCommand(c: Ctx): Promise<number> {
     for (const p of leftOut) c.io.out(`left out: ${p}\n`);
   }
   if (r.kind === "failed") {
-    c.io.err(`specctx: commit failed: ${r.error}\n`);
+    c.io.err(g.failText(r, null)); // REQ-TASK-018
     return 1;
   }
   return 0;
