@@ -54,6 +54,7 @@ function project(): Project {
   );
   // SCN-QRY-036-6
   q.write("openspec/changes/archive/2026-01-02-002-unknown/tasks.md", "## 1. U\n\n- [x] 1.1 Unknown id\n");
+  // REQ-ZZ-9999 has four digits. The index regex (src/index/scan.ts ID_RE) rejects it, so the header has no indexed ID and falls through to its title.
   q.write("openspec/changes/archive/2026-01-02-002-unknown/specs/alpha/spec.md", "## ADDED Requirements\n\n### Requirement: [REQ-ZZ-9999] Add thing\nThe system SHALL work.\n");
   // SCN-QRY-036-4 an active change whose delta header holds an ID that the index has
   q.write("openspec/changes/003-keep/tasks.md", "## 1. K\n\n- [ ] 1.1 Keep it\n");

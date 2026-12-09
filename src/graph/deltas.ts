@@ -59,7 +59,9 @@ function deltaHeaders(root: string, folder: string): Header[] {
 }
 
 /** The main requirement IDs by capability folder and folded title. The capability is the folder under openspec/specs. */
-function mainIndex(root: string, entries: Entry[]): Map<string, Map<string, string[]>> {
+export type MainIndex = Map<string, Map<string, string[]>>;
+
+export function mainIndex(root: string, entries: Entry[]): MainIndex {
   const byCap = new Map<string, Map<string, string[]>>();
   const files = new Map<string, string[]>();
   for (const e of entries) {
@@ -78,13 +80,12 @@ function mainIndex(root: string, entries: Entry[]): Map<string, Map<string, stri
 
 /**
  * REQ-QRY-036 the requirement IDs that the delta headers of the change of `task` give, sorted and with no repeat.
- * A header with an ID that the index holds gives that ID. Any other header gives the one main requirement of its capability with the same folded title.
+ * `main` is a lazy getter of the caller, so the main specs are read once for all tasks. A header with an ID that the index holds gives that ID. Any other header gives the one main requirement of its capability with the same folded title.
  */
-export function deltaReqs(root: string, entries: Entry[], task: Entry, reqIds: Set<string>, rules?: ChangeRules): string[] {
+export function deltaReqs(root: string, entries: Entry[], task: Entry, reqIds: Set<string>, main: () => MainIndex, rules?: ChangeRules): string[] {
   const folder = folderOf(task.file, rules);
   if (!folder) return [];
   const out = new Set<string>();
-  let main: Map<string, Map<string, string[]>> | undefined;
   for (const { cap, title } of deltaHeaders(root, folder)) {
     const given = ID_PREFIX.exec(title);
     if (given) {
@@ -94,8 +95,7 @@ export function deltaReqs(root: string, entries: Entry[], task: Entry, reqIds: S
         continue;
       }
     }
-    main ??= mainIndex(root, entries);
-    const hit = main.get(cap)?.get(fold(title));
+    const hit = main().get(cap)?.get(fold(title));
     if (hit && hit.length === 1) out.add(hit[0]!);
   }
   return [...out].sort();

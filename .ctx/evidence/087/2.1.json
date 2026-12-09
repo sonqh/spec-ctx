@@ -1,6 +1,5 @@
 {
-  "at": "2026-12-09T17:01:38.445Z",
-  "bundle_chars": 7537,
+  "at": "2026-12-09T17:22:20.247Z",
   "diff": [
     "src/graph/bundle.ts",
     "src/graph/deltas.ts",
@@ -11,25 +10,30 @@
   ],
   "files": {
     "scripts/recall-labels.mjs": "0601546742aa3e00b0e9e00bbab7f01007282ebabd4d08bed7da9f6b0e4ff909",
-    "src/graph/bundle.ts": "cb452a47b77fec6c84b974f573f99ac3dfdb5cadfcfa49e4141dc171659b6f40",
-    "src/graph/deltas.ts": "754f81ff976cab70c6fd518630f257b35df9e7a415029b1168ffa2d4f72e60a7",
+    "src/graph/bundle.ts": "baffb2d8347fd019eb306aa66c023efd2ad23efd85872fb0e5c4b451421bacb5",
+    "src/graph/deltas.ts": "1dbc74ec95640ce3c02b78a678a5842ef5e4ff9e79bdd48c541d46749a5af467",
     "src/graph/related.ts": "e7879b90b5d55abffcb453495e10b535e672153862bcd280fe75db3a58572971",
     "src/graph/trust.ts": "4adaea885b53b57e0ce26d34483276e819224aff44cd0311d9fc7552c1c24765",
     "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b",
-    "tests/query/delta-fallback.test.ts": "f4f3025b73929e79975d6b63e4f706123fe45a0be232d8179853a2d0ef9148f5",
+    "tests/query/delta-fallback.test.ts": "1d0bd48140c3604ad7ca332d6f9fe13cea968c909c7403f2484196c27350e7e2",
     "tests/query/trust.test.ts": "224fbec574a5bd44d043deeafd7c551d9647c5a8caa51619546c13883020406b"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-09T17:22:09.730Z",
+      "reason": "archive-stop review fixes changed a file in its evidence"
+    }
+  ],
   "reqs": [
     "REQ-QRY-036"
   ],
-  "started_at": "2026-12-09T16:59:54.299Z",
   "task": "087/2.1",
   "tool_version": "0.7.1",
   "verify": {
     "command": "bun run build && bun run typecheck && bun test tests/query && bash tests/parity/run.sh",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 149 pass\n 0 fail\n 846 expect() calls\nRan 149 tests across 21 files. [4.84s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 164 pass\n 0 fail\n 894 expect() calls\nRan 164 tests across 24 files. [3.05s]",
     "stdout_sha256": "f0fd2f56fea5316dcacd8f8f49393ae638f8c19678b6e5c4898501e58aa9279f"
   }
 }
