@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-09T17:11:07.411Z",
+  "at": "2026-12-09T17:22:33.428Z",
   "diff": [
     "CHANGELOG.md",
     "docs/metrics/recall-2026-12-09.json",
@@ -9,22 +9,26 @@
     "docs/verification/087.md"
   ],
   "files": {
-    "CHANGELOG.md": "23349145aa8549e56d3c808e6c5a51eaca12e6a282292f8886ee8b3d457504d2",
+    "CHANGELOG.md": "6d27b7771c310850f5e8cfcc0084c466c6bf0e716e43c9a9d164ef51bfc01d28",
     "docs/metrics/recall-2026-12-09.json": "e0012543b14cc1699af7906856bb17d82802f95a0f93f05b5e48764489c1037d",
     "docs/metrics/recall-2026-12-09.md": "4da16256ad700ccabc5e73bb6a5bac33179b783a611fbbd4115508e0c1d1f0e8",
     "docs/metrics/recall-external-2026-12-09.json": "3de33ffbfd01d350b35d3aa8cc647cc9289241efdd5893bd0c6e969a68c8224b",
     "docs/metrics/recall-external-2026-12-09.md": "9671248880ed29e4543ef2b6ceaaef7bdde47766be5d3c5da7e022dc56f30b26",
-    "docs/verification/087.md": "844ef5e102fd34acc17a208ec885f9d8d523c0c14407bd38132dcedef1a7834d",
+    "docs/verification/087.md": "7a519619f9d6741381c97440df1c3b48b71be67a78a6cf9f58dd0e388e0b27cc",
     "tests/fixtures/help-golden/help.out": "c73f80e651612d1c90c4a5e6959ddf14a8e4049b0bfe981f4033522e2e836349",
     "tests/fixtures/help-golden/pages.out": "6af0d87dfa4c3ea21471ad452024548306b18c35304d1b7f0e478d5c68a54cce",
     "tests/fixtures/parity-golden/query.out": "38170d1aa356dc7528136bf76b28a43f65904063c26591358a0af68b74df5df9",
-    "tests/stat/recall-087.test.ts": "76ae19eb278897df4650607ee1ec70e4cfef60d7dd6b4b0cb2349909233f43e3"
+    "tests/stat/recall-087.test.ts": "84e047377585a4f5548da8e67bae0152a0ed89ecce4e8b4df1f1c800d50f5b27"
   },
   "kind": "command",
   "reopens": [
     {
       "at": "2026-12-09T17:11:01.305Z",
       "reason": "CHANGELOG sentence over the 25 word cap, found by gate --strict"
+    },
+    {
+      "at": "2026-12-09T17:22:25.406Z",
+      "reason": "archive-stop review fixes changed a file in its evidence"
     }
   ],
   "reqs": [
@@ -36,7 +40,7 @@
   "verify": {
     "command": "bun run build && bun test tests/stat/recall-087.test.ts && grep -l '\"query_p95_ms\"' docs/metrics/recall-*.json docs/metrics/recall-external-*.json | grep -q . && grep -q \"ADR-014 item 6 comes before item 7\" docs/verification/087.md && grep -q \"recall_without_delta\" docs/verification/087.md && grep -q \"query_recall_at_10\" docs/verification/087.md && grep -q \"Change 087-context-first-touch.\" CHANGELOG.md && node dist/cli.js lint tells --baseline 0 docs/verification/087.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/087.md",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 5 pass\n 0 fail\n 33 expect() calls\nRan 5 tests across 1 file. [2.91s]",
-    "stdout_sha256": "b8f2236ee99eb4e54a4bf4116aae654b1f175e42763a3e2fd8a7152c4e4e8653"
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 6 pass\n 0 fail\n 40 expect() calls\nRan 6 tests across 1 file. [4.63s]",
+    "stdout_sha256": "372869a4bda76d39a0806b1b533d539cf54024adf9b93ad78f698b9c8e7892db"
   }
 }
