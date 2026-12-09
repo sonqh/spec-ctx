@@ -86,11 +86,11 @@ Want a ready-made example? [Try the toy project](https://github.com/sonqh/spec-c
 
 The context ratio divides the average task bundle size by the total indexed spec text, in characters. The numbers are self-reported from this repository. They are no independent benchmark or measure of tokens, cost, or accuracy.
 
-The newest file is `docs/metrics/2026-12-05.md`.
+The newest file is `docs/metrics/2026-12-09.md`.
 
 | change | Context ratio | Passing checks | Stale evidence reopens | Median task seconds | Open findings |
 | --- | --- | --- | --- | --- | --- |
-| total | 0.0107 (n=229) | 0.96 (404/420) | 120 (of 258 reopens) | 46 (n=229) | 0 (0 baselined + 0 new) |
+| total | 0.0106 (n=235) | 0.96 (414/430) | 123 (of 265 reopens) | 46 (n=235) | 0 (0 baselined + 0 new) |
 
 [OpenSpec dogfood report](https://github.com/sonqh/spec-ctx/blob/main/docs/dogfood/openspec-companion.md)
 
@@ -115,7 +115,7 @@ Install the `specctx-run` skill with `npx -y spec-ctx init --skills`. An agent u
 - Upgrading from 0.6.0: a `[gate] openspec` key now runs the OpenSpec validate after the native one. [From 0.6.0](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#from-060)
 - OpenSpec matches a scenario by its full title. To rename a scenario, remove it and add it again with a new ID. [Details](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#a-retitle-under-a-stable-id)
 - The local run journal lives in `.ctx/local/`. Set `SPECCTX_JOURNAL=0` to turn it off.
-- Archived: 001 to 025, 027 to 034, 036 to 077, 080, 081, 082, 083, 084, and 085.
+- Archived: 001 to 025, 027 to 034, 036 to 077, 080 to 086.
 - The ID scheme has a proposal in [OpenSpec#1967](https://github.com/Fission-AI/OpenSpec/issues/1967#issuecomment-6414314730).
 
 ## License

@@ -1694,5 +1694,16 @@
     "verdict": "approved",
     "answer": "Approved by the owner on 2026-12-09, after PM and architect PASS WITH CHANGES. All changes applied.",
     "resolved_at": "2026-12-09T14:55:51.691Z"
+  },
+  {
+    "n": 167,
+    "asked_at": "2026-12-09T15:25:29.109Z",
+    "task": "086-issue-fixes",
+    "text": "archive 086-issue-fixes?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Approved by the owner on 2026-12-09, after architect PASS and PM PASS WITH CHANGES. PM edits applied, 6.1 repaired.",
+    "resolved_at": "2026-12-09T15:33:27.194Z"
   }
 ]
