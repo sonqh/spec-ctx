@@ -1,6 +1,7 @@
-// REQ-QRY-005 REQ-QRY-011 REQ-QRY-015 turn the inputs of bundle or context into IDs, changes, and paths (047/D2).
+// REQ-QRY-005 REQ-QRY-011 REQ-QRY-015 REQ-QRY-035 turn the inputs of bundle or context into IDs, changes, and paths (047/D2).
 import { canon } from "../index/canonical.ts";
 import type { Entry } from "../index/types.ts";
+import { runCommand } from "../runcmd.ts";
 import { changeInput, resolveFileInput } from "./path.ts";
 
 export interface Resolved {
@@ -43,3 +44,22 @@ export function resolveInputs(root: string, cwd: string, entries: Entry[], input
   if (unknown.length) errors.unshift(`unknown id(s): ${unknown.join(", ")}`);
   return { wanted, paths, errors, taskId };
 }
+
+const SAFE_WORD = /^[A-Za-z0-9_./:=@%+,-]+$/;
+
+/** REQ-QRY-035 a word that a shell reads as typed prints as is. Any other word prints in single quotes (087/D1). */
+function shellWord(w: string): string {
+  return SAFE_WORD.test(w) ? w : `'${w.replaceAll("'", "'\\''")}'`;
+}
+
+/**
+ * REQ-QRY-035 the line that points a free text input to `query`, or null when the input has no word.
+ * The input splits on white space into words, and each word is shell-quoted.
+ */
+export function queryPointer(run: string, inputs: string[]): string | null {
+  const words = inputs.flatMap((i) => i.split(/\s+/).filter(Boolean));
+  return words.length ? `to search by words, run: ${runCommand(run, `query ${words.map(shellWord).join(" ")}`)}` : null;
+}
+
+/** REQ-QRY-035 true for an input that holds a space, or has neither a slash nor a dot. */
+export const looksLikeWords = (input: string): boolean => /\s/.test(input) || (!input.includes("/") && !input.includes("."));

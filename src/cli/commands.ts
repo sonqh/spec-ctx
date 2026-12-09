@@ -1,4 +1,4 @@
-// REQ-CLI-001 REQ-CLI-002 command actions.
+// REQ-CLI-001 REQ-CLI-002 REQ-QRY-034 REQ-QRY-035 command actions.
 import { resolve } from "node:path";
 import type { Io } from "../main.ts";
 import type { Parsed } from "./args.ts";
@@ -225,7 +225,13 @@ export async function run(p: Parsed, io: Io): Promise<number> {
   if (cmd === "bundle") need(1, "at least one ID, path, or change");
   if (cmd === "context") {
     need(1, "one task, ID, path, or change");
-    if (p.positional.length > 1) throw new UsageExit("context takes one task, ID, path, or change");
+    if (p.positional.length > 1) {
+      // REQ-QRY-035 several inputs and none ID-shaped are words, so the usage error carries the pointer
+      const { idShaped } = await import("../graph/path.ts");
+      const { queryPointer } = await import("../graph/input.ts");
+      const line = p.positional.some((i) => idShaped(i)) ? null : queryPointer(cfg.cli.run, p.positional);
+      throw new UsageExit("context takes one task, ID, path, or change" + (line ? `\n${line}` : ""));
+    }
   }
   if ((cmd === "status" || cmd === "check" || cmd === "next") && p.positional.length) throw new UsageExit(`${cmd} takes no arguments`);
   const { data, rebuilt } = loadIndex(root, cfg);
@@ -259,10 +265,13 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       return 0;
     }
     case "query": {
-      const { query, queryLine } = await import("../graph/query.ts");
-      const hits = query(entries, p.positional, {
-        kind: f.kind as string | undefined, change: f.change as string | undefined, all, limit: (f.limit as number | undefined) ?? 20,
+      const { queryLine } = await import("../graph/query.ts");
+      const { queryRanked } = await import("../graph/query.ts");
+      // REQ-QRY-034 the OR fallback says so on stderr. Stdout and the --json array keep their shape.
+      const { hits, fallback } = queryRanked(entries, p.positional, {
+        kind: f.kind as string | undefined, change: f.change as string | undefined, all, limit: (f.limit as number | undefined) ?? 20, exact: !!f.exact,
       });
+      if (fallback) io.err("note: no entry holds every term. These entries hold some of them.\n");
       if (json) print(hits);
       else io.out(hits.map((e) => queryLine(e) + "\n").join(""));
       return 0;
@@ -335,6 +344,13 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       const { wanted, paths, errors, taskId } = resolveInputs(root, io.cwd, entries, p.positional);
       if (errors.length) {
         io.err(errors.map((l) => l + "\n").join(""));
+        // REQ-QRY-035 a free text input gets the pointer to query. An unknown ID does not.
+        const { queryPointer, looksLikeWords } = await import("../graph/input.ts");
+        const input = p.positional[0] ?? "";
+        if (cmd === "context" && p.positional.length === 1 && errors.length === 1 && errors[0]!.startsWith("no such file: ") && looksLikeWords(input)) {
+          const line = queryPointer(cfg.cli.run, p.positional);
+          if (line) io.err(line + "\n");
+        }
         return 2;
       }
       // REQ-QRY-004 --block prints the requirement blocks verbatim and nothing else (034/D2)

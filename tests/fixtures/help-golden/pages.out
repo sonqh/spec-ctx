@@ -38,7 +38,7 @@ Example:
   `specctx next --json`
 
 == query
-specctx query: Find the entries that contain all terms. With --change and no term, list every entry of that change.
+specctx query: Rank the entries that contain all terms with BM25. When none do, rank the entries that contain some. With --change and no term, list every entry of that change.
 
 Usage:
   `specctx query [term...] [flags]`
@@ -48,6 +48,7 @@ Flags:
   `--change <name>`            Show only entries of this change. The key or the full folder name works.
   `--limit <n>`                Show n lines at most. The default is 20. Use 0 for no limit.
   `--all`                      Show all copies of an ID.
+  `--exact`                    Keep the old rule. Match every term, score 3 for the id, 2 for the title, and 1 for the text, and never fall back to some terms.
   `--root <path>`              Use this project root.
   `--json`                     Print one JSON document.
   `--help`                     Show this help.
@@ -75,7 +76,7 @@ Flags:
 
 Exit codes:
   `0` Success.
-  `2` A usage error, an unknown ID, or a bad path. It takes one input. Use `bundle` for several inputs or for `--block`.
+  `2` A usage error, an unknown ID, or a bad path. It takes one input. A text of words gets a line that names the `query` command to run. Use `bundle` for several inputs or for `--block`.
   `3` An internal error.
 
 Example:
