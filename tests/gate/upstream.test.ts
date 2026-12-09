@@ -79,7 +79,8 @@ describe("runUpstream", () => {
     p = new Project();
     const r = runUpstream(p.root, "/nonexistent/cmd", false);
     expect(r.kind).toBe("start-failure");
-    expect(r.kind === "start-failure" && r.message).toContain("not found");
+    // dash prints `not found`, the sh of macOS prints `No such file or directory`
+    expect(r.kind === "start-failure" && r.message).toMatch(/not found|No such file or directory/);
   });
 
   test("SCN-DIST-024-2 a failure with no report is a start failure with the first error line", () => {

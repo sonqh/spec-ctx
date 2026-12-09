@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-09T15:20:58.465Z",
+  "bundle_chars": 7808,
+  "diff": [
+    "scripts/record-planning-goldens.mjs",
+    "tests/gate/upstream-gate.test.ts",
+    "tests/gate/upstream.test.ts"
+  ],
+  "files": {
+    "scripts/record-planning-goldens.mjs": "a12b33a0d422361fdd2a89f70d02a5d125bc6d4d7cfab3ad13059c1bdd5dc3c9",
+    "tests/gate/upstream-gate.test.ts": "b420dc1c912b9db50273d766f5342a444461726ea3e298a54e0625a4f2d80119",
+    "tests/gate/upstream.test.ts": "17caa787308a543337d420b61ef12bc82092008fe1324cf73db018ad54cde435",
+    "tests/gov/compare-planning.test.ts": "11b4fd3b297057129029e48e37a6484bca5c764a29f16c82690b4cb846270c50"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-DIST-024",
+    "REQ-GOV-022"
+  ],
+  "started_at": "2026-12-09T15:20:33.620Z",
+  "task": "086/6.3",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun test tests/gate/upstream.test.ts tests/gate/upstream-gate.test.ts tests/gov/compare-planning.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 31 pass\n 0 fail\n 89 expect() calls\nRan 31 tests across 3 files. [6.53s]",
+    "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
+  }
+}

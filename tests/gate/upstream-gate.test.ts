@@ -143,7 +143,8 @@ describe("gate with the opt in upstream validate", () => {
     const r = await p.run("gate", "--strict");
     expect(r.code).toBe(1);
     expect(r.out).toContain("upstream: fail\n");
-    expect(r.out).toContain("not found");
+    // dash prints `not found`, the sh of macOS prints `No such file or directory`
+    expect(r.out).toMatch(/not found|No such file or directory/);
     expect(r.out).toContain("[gate] openspec");
   });
 

@@ -4,7 +4,7 @@
 // --compare --version <v>  run upstream at that version, diff against expected.json, write nothing. SPECCTX_UPSTREAM_CMD replaces npx here only.
 // --record run `new change` or `status --change chg --json` of the pinned release in a temp copy of each case and write expected.json. Only a human runs this.
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,7 +59,8 @@ function produce(name, c, env) {
     cpSync(join(root, name), tmp, { recursive: true });
     const args = c.kind === "new" ? ["new", "change", "--", c.name] : ["status", "--change", c.name, "--json"];
     const r = spawnSync(c.cmd, [...c.args, ...args], { cwd: tmp, encoding: "utf8", env: { ...env, ...c.env, SPECCTX_UPSTREAM_CASE: name } });
-    const clean = (s) => s.split(tmp).join("<root>");
+    // macOS links /var to /private/var, and upstream prints the real path of its working dir
+    const clean = (s) => s.split(realpathSync(tmp)).join("<root>").split(tmp).join("<root>");
     const errLine = (`${r.stderr}\n${r.stdout}`.split("\n").find((l) => /Error:/.test(l)) ?? "").replace(/^.*Error:\s*/, "");
     let jsonErr = "";
     try { jsonErr = JSON.parse(r.stdout.slice(r.stdout.indexOf("{"))).status?.[0]?.message ?? ""; } catch { /* no JSON */ }
