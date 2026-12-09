@@ -13,7 +13,7 @@
 
 ## 4. Lint input, #56
 
-- [ ] 4.1 In `src/lint/cli.ts`, `runTells` and `runSte` return the usage error of REQ-LINT-004 when no file is named and stdin holds only whitespace (design D5). Add `tests/lint/empty-input.test.ts`. It starts with `// Covers: REQ-LINT-004`. Cases: SCN-LINT-004-1, SCN-LINT-004-2, and SCN-LINT-004-3. [REQ-LINT-004] Verify: `bun run typecheck && bun test tests/lint/empty-input.test.ts tests/lint`
+- [x] 4.1 In `src/lint/cli.ts`, `runTells` and `runSte` return the usage error of REQ-LINT-004 when no file is named and stdin holds only whitespace (design D5). Add `tests/lint/empty-input.test.ts`. It starts with `// Covers: REQ-LINT-004`. Cases: SCN-LINT-004-1, SCN-LINT-004-2, and SCN-LINT-004-3. [REQ-LINT-004] Verify: `bun run typecheck && bun test tests/lint/empty-input.test.ts tests/lint`
 
 ## 5. Docs, #63 and #62
 
