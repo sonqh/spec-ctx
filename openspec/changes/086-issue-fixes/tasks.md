@@ -22,5 +22,5 @@
 
 ## 6. Close
 
-- [ ] 6.1 Add the entry for change 086 under `## Unreleased` in `CHANGELOG.md`. It names issues #54, #56, #57, #59, #62, #63, and #64 part a. Write `docs/verification/086.md` with the cause, the proof run, and the files changed of each issue. [REQ-GOV-009] Verify: `node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/086.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/086.md`
+- [x] 6.1 Add the entry for change 086 under `## Unreleased` in `CHANGELOG.md`. It names issues #54, #56, #57, #59, #62, #63, and #64 part a. Write `docs/verification/086.md` with the cause, the proof run, and the files changed of each issue. [REQ-GOV-009] Verify: `node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/086.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/086.md`
 - [ ] 6.2 Run the full CI steps on this machine. Fix any failure that the change caused. [REQ-GOV-004] Verify: `bun run ci:local`

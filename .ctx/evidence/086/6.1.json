@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-09T15:00:31.388Z",
+  "bundle_chars": 7922,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/verification/086.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "d1da61bf26f3391dbcaa0ce95ed3004dc0945e07a02f898c4bfe81f36fb0ea99",
+    "docs/verification/086.md": "c65f29c0409f59a64ccb5759ea2462997c294be4d335dc0f5720dba3d9cfce1b"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-009"
+  ],
+  "started_at": "2026-12-09T14:59:24.080Z",
+  "task": "086/6.1",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/086.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/086.md",
+    "exit": 0,
+    "stderr_tail": "",
+    "stdout_sha256": "11ff4a02a5ec711284bed530f6309b992773d1a7062192bc5d58689508bd61d6"
+  }
+}
