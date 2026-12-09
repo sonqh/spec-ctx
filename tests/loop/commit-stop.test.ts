@@ -52,7 +52,7 @@ describe("stop commits", () => {
     await p.run("handoff", "ask", "--change", "070", "--plan", "plan?");
     const r = await p.run("commit", "plan", "070");
     expect(r.code, r.err).toBe(0);
-    expect(r.out).toMatch(/^commit: [0-9a-f]{7}\n$/);
+    expect(r.out).toMatch(/^commit: [0-9a-f]{7}\nleft out: src\/b\.ts\n$/);
     expect(subject(p.root)).toBe("plan: 070-commit-per-task");
     const files = names(p.root);
     expect(files).toEqual(expect.arrayContaining([`${CHANGE}/proposal.md`, `${CHANGE}/tasks.md`, "decisions/ADR-099-x.md", ".ctx/handoff.md", ".ctx/questions.json"]));
@@ -121,5 +121,26 @@ describe("stop commits", () => {
     const files = names(p.root);
     expect(files.some((f) => f.startsWith(".claude/"))).toBe(false);
     expect(files).not.toContain("src/c.ts");
+  });
+
+  // Covers: REQ-LOOP-020
+  test("SCN-LOOP-020-7 commit plan names what it leaves out, both sides of a move", async () => {
+    p = repo("task");
+    rmSync(p.path(CHANGE), { recursive: true, force: true });
+    p.write("openspec/backlog/070/proposal.md", "## Why\n\nA test.\n");
+    p.write("openspec/backlog/070/tasks.md", "# Tasks\n\n- [ ] 1.1 Do. [REQ-AAA-001] Verify: `test -d src`\n");
+    p.write("docs/plan.md", "# Plan\n");
+    git(p.root, "add", "-A");
+    git(p.root, "commit", "-q", "-m", "backlog");
+    git(p.root, "config", "diff.renames", "true");
+    git(p.root, "mv", "openspec/backlog/070", CHANGE);
+    p.write("docs/plan.md", "# Plan\n\n070 is active.\n");
+    const r = await p.run("commit", "plan", "070");
+    expect(r.code, r.err).toBe(0);
+    expect(names(p.root)).toEqual(expect.arrayContaining([`${CHANGE}/proposal.md`, `${CHANGE}/tasks.md`]));
+    expect(r.out).toContain("left out: docs/plan.md\n");
+    expect(r.out).toContain("left out: openspec/backlog/070/proposal.md\n");
+    const j = await p.run("commit", "plan", "070", "--json");
+    expect(JSON.parse(j.out).left_out).toEqual(expect.arrayContaining(["docs/plan.md", "openspec/backlog/070/proposal.md"]));
   });
 });

@@ -36,7 +36,8 @@ export function inGitRepo(root: string): boolean {
 
 /** 070/D2 the tracked paths under the root that the work tree lost since HEAD. A rename gives its old side here. */
 export function deletedSinceHead(root: string): string[] {
-  const r = git(root, ["diff", "-z", "--name-only", "--relative", "--diff-filter=D", "HEAD", "--", "."]);
+  // 086/D8 no rename detection, so a move gives its old side here whatever diff.renames says
+  const r = git(root, ["diff", "-z", "--name-only", "--no-renames", "--relative", "--diff-filter=D", "HEAD", "--", "."]);
   return r.status === 0 ? zlist(r.out) : [];
 }
 
@@ -137,7 +138,8 @@ export function taskCommitPaths(root: string, ev: { files?: Record<string, strin
 
 /** 070/D7 the changed and untracked paths, not ignored, under the root. */
 export function changedPaths(root: string): string[] {
-  const d = git(root, ["diff", "-z", "--name-only", "--relative", "HEAD", "--", "."]);
+  // 086/D8 a move lists both sides
+  const d = git(root, ["diff", "-z", "--name-only", "--no-renames", "--relative", "HEAD", "--", "."]);
   const u = git(root, ["ls-files", "-z", "-o", "--exclude-standard", "--", "."]);
   return [...new Set([...zlist(d.out), ...zlist(u.out)])].sort(cmpStr);
 }

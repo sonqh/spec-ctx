@@ -351,6 +351,8 @@ async function commitCommand(c: Ctx): Promise<number> {
       if (folder === undefined) throw new UsageExit(`no active change ${input}`);
       const keep = (p: string): boolean => p.startsWith(`openspec/changes/${folder}/`) || p.startsWith("decisions/") || p === ".ctx/handoff.md" || p === ".ctx/questions.json";
       paths = changed.filter(keep);
+      // REQ-LOOP-020 the plan form names what it leaves out, like the archive form (086/D6)
+      leftOut.push(...changed.filter((p) => !keep(p)));
       message = `plan: ${folder}\n`;
     } else {
       const strip = (f: string): string => f.replace(/^\d{4}-\d{2}-\d{2}-/, "");
