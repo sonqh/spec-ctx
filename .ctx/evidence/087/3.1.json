@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-09T17:04:13.311Z",
+  "bundle_chars": 8257,
+  "diff": [
+    "README.md",
+    "docs/reference.md"
+  ],
+  "files": {
+    "README.md": "498a1f30f05245bdd421011e8ed2279069bfe3e87dfd89125bcddd93c46e2fef",
+    "docs/reference.md": "529c610d867674a400174a3f886ca92f743a08c831d86090df78329f6155ddd2",
+    "tests/gov/try-readme.test.ts": "9335e2bc04768626d99aeee57ff803e135b22a618a50e71a5b0e5cec32692e2a",
+    "tests/query/context-free-text.test.ts": "abae2e821fbfb23bf78611aea5c28e82860c506adc2a6355a28d8521c0e88132",
+    "tests/query/delta-fallback.test.ts": "f4f3025b73929e79975d6b63e4f706123fe45a0be232d8179853a2d0ef9148f5",
+    "tests/query/query-cli.test.ts": "ad08f09f5901aa905345eab4ebf148ce23526d6ff31d80d2e8c46bc404f7246a",
+    "tests/schema/readme.test.ts": "503b4c5c386a791a104f564324c7793b806d10b2fc25dab45f7573ffc21dd8f4"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-QRY-034",
+    "REQ-QRY-035",
+    "REQ-QRY-036"
+  ],
+  "started_at": "2026-12-09T17:03:58.635Z",
+  "task": "087/3.1",
+  "tool_version": "0.7.1",
+  "verify": {
+    "command": "bun run build && bun test tests/query/query-cli.test.ts tests/query/context-free-text.test.ts tests/query/delta-fallback.test.ts tests/gov/try-readme.test.ts tests/schema/readme.test.ts && grep -q -e \"--exact\" docs/reference.md && grep -q \"delta of\" docs/reference.md && grep -q \"to search by words\" docs/reference.md && grep -q \"specctx query <words>\" README.md && node dist/cli.js lint tells --baseline 0 docs/reference.md README.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md README.md",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 23 pass\n 0 fail\n 104 expect() calls\nRan 23 tests across 5 files. [966.00ms]",
+    "stdout_sha256": "feb1e30f4447f738b96811a721e702e6beaf125e5a8468c8b14f0fa9c5f5c460"
+  }
+}
