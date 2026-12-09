@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-09T14:59:16.205Z",
+  "bundle_chars": 7723,
+  "diff": [
+    "docs/reference.md",
+    "tests/gov/reference-flags.test.ts"
+  ],
+  "files": {
+    "docs/reference.md": "257bf50c8dfa795f25ba039d438a60603860adaad05bfb20011942f4e9059a60",
+    "src/cli/args.ts": "b5d3de50321b147723e8b92a96229e425cda06d73a890f35821b48324814cbd2",
+    "tests/gov/reference-flags.test.ts": "0abfc304e2ebb59511f0c4cbdd1fbbb2c72dd9b9298765e6dca5e2a93de45d8f"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-029"
+  ],
+  "started_at": "2026-12-09T14:59:08.039Z",
+  "task": "086/5.1",
+  "tool_version": "0.7.0",
+  "verify": {
+    "command": "bun test tests/gov/reference-flags.test.ts && node dist/cli.js lint tells --baseline 0 docs/reference.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md",
+    "exit": 0,
+    "stderr_tail": "\n 1 pass\n 0 fail\n 6 expect() calls\nRan 1 test across 1 file. [5.00ms]",
+    "stdout_sha256": "7149a93682620f0e57b2e5d2ab087f2b5913c915ec471a3eea33f3156aecc48c"
+  }
+}

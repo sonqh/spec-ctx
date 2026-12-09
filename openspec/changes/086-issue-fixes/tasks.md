@@ -17,7 +17,7 @@
 
 ## 5. Docs, #63 and #62
 
-- [ ] 5.1 Edit `docs/reference.md`: drop `--tools` and `--no-animation` from `### Fresh project`. Add `tests/gov/reference-flags.test.ts`. It starts with `// Covers: REQ-GOV-029`. It reads the section and checks each `--<flag>` against `COMMAND_FLAGS.init` and `GLOBAL_FLAGS` of `src/cli/args.ts`. [REQ-GOV-029] Verify: `bun test tests/gov/reference-flags.test.ts && node dist/cli.js lint tells --baseline 0 docs/reference.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md`
+- [x] 5.1 Edit `docs/reference.md`: drop `--tools` and `--no-animation` from `### Fresh project`. Add `tests/gov/reference-flags.test.ts`. It starts with `// Covers: REQ-GOV-029`. It reads the section and checks each `--<flag>` against `COMMAND_FLAGS.init` and `GLOBAL_FLAGS` of `src/cli/args.ts`. [REQ-GOV-029] Verify: `bun test tests/gov/reference-flags.test.ts && node dist/cli.js lint tells --baseline 0 docs/reference.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md`
 - [ ] 5.2 Edit `README.md`: add a short note at the end of `## Try it on your OpenSpec project`. It tells an agent that calls spec-ctx often to run `npm install -D spec-ctx` and call `npx spec-ctx` with no `-y`, with the measure of issue #62. The first example keeps `npx -y`. [REQ-GOV-014] Verify: `bun test tests/gov/own-repo.test.ts && node dist/cli.js lint tells --baseline 0 README.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation README.md`
 
 ## 6. Close
