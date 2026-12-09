@@ -1,12 +1,20 @@
 # Handoff
 change: 087-context-first-touch
 current: none
-base: 2026-12-09T17:13:33.428Z
-as_of: 2026-12-09T17:17:23.850Z
+base: 2026-12-09T17:17:23.850Z
+as_of: 2026-12-09T17:22:33.428Z
 done:
+- 087/1.1
+- 087/1.2
+- 087/2.1
 - 087/3.1
+- 087/4.1
 reopened:
-- 087/3.1 stale evidence: README.md. The archive guidance (stats --write and the Archived line) edits README.md (at 2026-12-09T17:17:19.766Z)
+- 087/1.1 archive-stop review fixes changed a file in its evidence (at 2026-12-09T17:21:40.912Z)
+- 087/1.2 archive-stop review fixes changed a file in its evidence (at 2026-12-09T17:22:01.855Z)
+- 087/2.1 archive-stop review fixes changed a file in its evidence (at 2026-12-09T17:22:09.732Z)
+- 087/3.1 archive-stop review fixes changed a file in its evidence (at 2026-12-09T17:22:20.879Z)
+- 087/4.1 archive-stop review fixes changed a file in its evidence (at 2026-12-09T17:22:25.408Z)
 open_questions:
 - Q169 archive 087-context-first-touch? (task 087-context-first-touch, 2026-12-09)
 resolved:

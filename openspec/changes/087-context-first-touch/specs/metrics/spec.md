@@ -26,3 +26,14 @@ Refs: REQ-STAT-006, REQ-QRY-001
 #### Scenario: SCN-STAT-017-2 Query recall at 10
 - **WHEN** the script writes the report for a repo whose tasks have requirement labels
 - **THEN** each repo holds `query_recall_at_10` between 0 and 1, from the same four words as `query_p95_ms`, and null when no task has a requirement label
+
+## MODIFIED Requirements
+
+### Requirement: REQ-STAT-015 External report
+`scripts/recall.mjs` SHALL print the median labels per task next to recall. For a label file with `target`, it SHALL print the gap to the target for the requirements and, without `named by` cards, for code and tests. It SHALL print `not met` when a figure is below the target. For `archived-text` it SHALL say the sample holds archived tasks only.
+
+Refs: ADR-014, REQ-STAT-006
+
+#### Scenario: SCN-STAT-015-1 Gap and archived note
+- **WHEN** a report runs on a label file with `target` 0.9 and `archived-text`, and the delta cards give requirement recall 1.0 while `recall_without_delta` is 0.2
+- **THEN** the markdown holds the median labels per task, the requirement gap -0.10 with no `not met`, `recall_without_delta` below the target, and the archived tasks only note
