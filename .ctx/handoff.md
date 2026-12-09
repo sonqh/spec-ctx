@@ -1,11 +1,14 @@
 # Handoff
 change: 087-context-first-touch
 current: none
-base: 2026-12-09T15:26:44.574Z
-as_of: none
+base: 2026-12-09T17:13:33.428Z
+as_of: 2026-12-09T17:17:23.850Z
 done:
+- 087/3.1
 reopened:
+- 087/3.1 stale evidence: README.md. The archive guidance (stats --write and the Archived line) edits README.md (at 2026-12-09T17:17:19.766Z)
 open_questions:
+- Q169 archive 087-context-first-touch? (task 087-context-first-touch, 2026-12-09)
 resolved:
 - Q159 plan ready for 083-task-commit-git-rm. Approve to start the tasks? (task 083-task-commit-git-rm, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM and architect approved with changes, applied. Owner asked for this fix on 2026-12-01.
 - Q160 archive 083-task-commit-git-rm? (task 083-task-commit-git-rm, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM approve, architect approve, no blocker.
@@ -18,5 +21,5 @@ resolved:
 - Q167 archive 086-issue-fixes? (task 086-issue-fixes, 2026-12-09) answer: Approved by the owner on 2026-12-09, after architect PASS and PM PASS WITH CHANGES. PM edits applied, 6.1 repaired.
 - Q168 plan ready for 087-context-first-touch. Approve to start the tasks? (task 087-context-first-touch, 2026-12-09) answer: Approved by the owner on 2026-12-09 (decisions 1-8 as in PR #68). Continue until the next release is ready.
 - and 158 more in .ctx/questions.json
-next: 087/1.1  Write `tests/stat/recall-087.test.ts` first, with `Covers: REQ-STAT-016, REQ-STAT-017`. Build the project like `tests/stat/recall.test.ts` does, with an uncited task whose change holds a delta with IDs. Cases: SCN-STAT-016-1 (recall counts a label that only a `delta in change of` card shows. `recall_without_delta` does not. A `ref from` match counts in both). One pure case for `isDeltaReason` on `delta of x`, `delta in y`, `ref from z`, and `named by t`. SCN-STAT-016-2 (the JSON fields for each kind, the two counts for `delta of` and `delta in`, and the share line of the text report). SCN-STAT-017-1 (`query_p95_ms` is a number in the JSON and in the table. The four words come from the task line). SCN-STAT-017-2 (`query_recall_at_10` from the same words, and null with no requirement label). Then edit `scripts/recall.mjs` as 087/D6 and D7 say. Add `isDeltaReason` to `scripts/recall-labels.mjs`. Tag the new code with `// REQ-STAT-016` and `// REQ-STAT-017`. This task owns `scripts/recall.mjs`, `scripts/recall-labels.mjs`, and the new test. It edits no other test.
-evidence: 0 task(s), 0 command, 0 manual
+next: no open task
+evidence: 6 task(s), 6 command, 0 manual
