@@ -152,7 +152,7 @@ describe("scripts/recall.mjs archived-text", () => {
     expect(bad.err).toContain("archived or open");
   }, TEST_MS);
 
-  test("SCN-STAT-015-1 the report gives median labels, the gap, not met, and the archived note", async () => {
+  test("SCN-STAT-015-1 the report gives median labels, the gap, and the archived note", async () => {
     const { root, head, candidates } = await project();
     const mod = await lib();
     const entries = JSON.parse(readFileSync(join(root, ".ctx/index.json"), "utf8")).entries;
@@ -172,14 +172,15 @@ describe("scripts/recall.mjs archived-text", () => {
     // the median is the middle count of labels per task
     expect(j.median_labels).toBe([...tasks.map((t) => t.reqs.length + t.code.length + t.tests.length)].sort((a, b) => a - b)[1]);
     expect(j.archived_only).toBe(true);
-    // archived deltas hold no ID, so context prints no requirement and the requirement recall stays below the target
-    expect(j.recall_by_kind.reqs).toBeLessThan(0.9);
-    expect(j.headline.reqs.met).toBe(false);
+    // archived deltas hold no ID. Since 087 the delta fallback prints their requirements, so the recall meets the target. Without the delta cards it stays below.
+    expect(j.recall_by_kind.reqs).toBeGreaterThanOrEqual(0.9);
+    expect(j.recall_without_delta_by_kind.reqs).toBeLessThan(0.9);
+    expect(j.headline.reqs.met).toBe(true);
     const gap = (0.9 - j.recall_by_kind.reqs).toFixed(2);
     expect(j.headline.reqs.gap).toBe(Math.round((0.9 - j.recall_by_kind.reqs) * 1e4) / 1e4);
     expect(md).toContain("Median labels per task");
     expect(md).toContain("archived tasks only");
-    expect(md).toContain(`Requirements ${j.recall_by_kind.reqs.toFixed(2)} (gap ${gap}, not met).`);
+    expect(md).toContain(`Requirements ${j.recall_by_kind.reqs.toFixed(2)} (gap ${gap}).`);
   }, TEST_MS);
 });
 

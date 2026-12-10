@@ -71,7 +71,7 @@ describe("provenance class", () => {
   test("REQ-QRY-023 every reason of the walk has a class", () => {
     const table: Record<string, string> = {
       "scenario of": "declared", "ref from": "declared", "ref to": "declared", "decision for": "declared", "task cites": "declared",
-      implements: "tagged", covers: "tagged", mentions: "declared", "delta in": "structural", "design named in": "structural",
+      implements: "tagged", covers: "tagged", mentions: "declared", "delta in": "structural", "delta of": "structural", "design named in": "structural",
       "task names": "structural", "capability of": "structural", "requirement in": "structural", "capability touched by": "structural",
       "main version of": "structural", "named by": "declared",
     };

@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-09T17:03:56.288Z",
+  "bundle_chars": 8135,
+  "diff": [
+    "src/cli/args.ts",
+    "src/cli/commands.ts",
+    "src/cli/help.ts",
+    "src/graph/input.ts",
+    "src/graph/query.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out",
+    "tests/fixtures/parity-golden/query.out",
+    "tests/query/context-free-text.test.ts",
+    "tests/query/query-cli.test.ts",
+    "tests/query/rank.test.ts"
+  ],
+  "files": {
+    "src/cli/args.ts": "5f942512ac908556f9159af68601f50ef8b227988128540b4f5167bf8c293043",
+    "src/cli/commands.ts": "9d4a27a47d48f3072ce7cf602e80db927727e534211a8be64dcc21f719f735ca",
+    "src/cli/help.ts": "b94188a938fa20672aab54c7bb5f626b7b08d935516704d139f5851f29e2e29f",
+    "src/graph/input.ts": "35753ed69c484a009edeccdaaedb7ecfd9fb006f26d03c15cdc8d10403644b72",
+    "src/graph/query.ts": "130b8b53208a79b61182e48e1e0f9bf56f2d4dce149239a1a35443b3b6583b6c",
+    "tests/fixtures/help-golden/help.out": "c73f80e651612d1c90c4a5e6959ddf14a8e4049b0bfe981f4033522e2e836349",
+    "tests/fixtures/help-golden/pages.out": "6af0d87dfa4c3ea21471ad452024548306b18c35304d1b7f0e478d5c68a54cce",
+    "tests/fixtures/parity-golden/query.out": "38170d1aa356dc7528136bf76b28a43f65904063c26591358a0af68b74df5df9",
+    "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b",
+    "tests/query/context-free-text.test.ts": "abae2e821fbfb23bf78611aea5c28e82860c506adc2a6355a28d8521c0e88132",
+    "tests/query/query-cli.test.ts": "ad08f09f5901aa905345eab4ebf148ce23526d6ff31d80d2e8c46bc404f7246a",
+    "tests/query/rank.test.ts": "f1c680f9b36eec7271f0e94d8bf6e705fb91d30d2b3c5f76d6d8d036d9a923f5"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-QRY-001",
+    "REQ-QRY-033",
+    "REQ-QRY-034",
+    "REQ-QRY-035"
+  ],
+  "started_at": "2026-12-09T17:01:41.102Z",
+  "task": "087/2.2",
+  "tool_version": "0.7.1",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/query tests/cli tests/schema && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\nindex rebuilt\n\n 277 pass\n 0 fail\n 1530 expect() calls\nRan 277 tests across 42 files. [9.19s]",
+    "stdout_sha256": "f0fd2f56fea5316dcacd8f8f49393ae638f8c19678b6e5c4898501e58aa9279f"
+  }
+}

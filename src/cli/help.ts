@@ -51,12 +51,13 @@ export const TABLE: CommandHelp[] = [
     exit: PLAIN, example: "specctx next --json",
   },
   {
-    name: "query", group: "Read", args: "[term...]", summary: "Find the entries that contain all terms. With --change and no term, list every entry of that change.",
+    name: "query", group: "Read", args: "[term...]", summary: "Rank the entries that contain all terms with BM25. When none do, rank the entries that contain some. With --change and no term, list every entry of that change.",
     flags: [
       ["--kind <kind>", "Show only entries of this kind. Any case works."],
       ["--change <name>", "Show only entries of this change. The key or the full folder name works."],
       ["--limit <n>", "Show n lines at most. The default is 20. Use 0 for no limit."],
       ["--all", "Show all copies of an ID."],
+      ["--exact", "Keep the old rule. Match every term, score 3 for the id, 2 for the title, and 1 for the text, and never fall back to some terms."],
     ],
     exit: PLAIN, example: "specctx query lockfile --kind req",
   },
@@ -66,7 +67,7 @@ export const TABLE: CommandHelp[] = [
       ["--budget <n>", "Keep the blocks to n characters. Each entry prints its card first. A card ends with its trust labels: the provenance and the evidence state. A card can end with | body omitted. Run bundle with its ID to get the body. A requested block always prints, also when it is longer. Then the over budget line gives the size. The truncated line names the entries that have no card. It is not in this limit. The default is 8000."],
       ["--depth <n>", "Follow links n steps. The default is 1."],
     ],
-    exit: [OK, ["2", "A usage error, an unknown ID, or a bad path. It takes one input. Use `bundle` for several inputs or for `--block`."], INTERNAL], example: "specctx context 045/2.1",
+    exit: [OK, ["2", "A usage error, an unknown ID, or a bad path. It takes one input. A text of words gets a line that names the `query` command to run. Use `bundle` for several inputs or for `--block`."], INTERNAL], example: "specctx context 045/2.1",
   },
   {
     name: "related", group: "Read", args: "<ID|path|change>", summary: "Show the entries that link to an ID, a file, or a change.",

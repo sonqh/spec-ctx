@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-09T17:22:01.177Z",
+  "diff": [
+    "scripts/recall-labels.mjs",
+    "scripts/recall.mjs",
+    "tests/stat/recall-087.test.ts"
+  ],
+  "files": {
+    "bench/recall/openspec-fixture.json": "4094ca4b78d75b7199f258211026b58e77207381bcbd20a194708836a750137a",
+    "bench/recall/spec-ctx.json": "d8d60270b508131c8ccf0259f57dfb2c2518e8b9822b44bf4cb7fc7fb06acf0b",
+    "scripts/recall-labels.mjs": "0601546742aa3e00b0e9e00bbab7f01007282ebabd4d08bed7da9f6b0e4ff909",
+    "scripts/recall.mjs": "09d5ebb3b0a37abb420613514c6ad2f423ad5586d44205a3864fc840b2f40ea3",
+    "tests/stat/recall-087.test.ts": "84e047377585a4f5548da8e67bae0152a0ed89ecce4e8b4df1f1c800d50f5b27",
+    "tests/stat/recall-labels.test.ts": "aa8b9a05af62f0d2d7330dd7747e1c4d717ac9adec274f58ff5f4ac92d645fab",
+    "tests/stat/recall.test.ts": "4cf098cd712f3cc09859b818a924adcf12d1d39a0e8b8e42547f6aa9ac03db3e"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-09T17:13:12.228Z",
+      "reason": "tests/stat/recall-labels.test.ts asserted recall below 0.9 for archived deltas with no ID. The 087 delta fallback changes that. Found by ci:local"
+    },
+    {
+      "at": "2026-12-09T17:21:40.911Z",
+      "reason": "archive-stop review fixes changed a file in its evidence"
+    }
+  ],
+  "reqs": [
+    "REQ-STAT-016",
+    "REQ-STAT-017"
+  ],
+  "task": "087/1.1",
+  "tool_version": "0.7.1",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/stat/recall-087.test.ts tests/stat/recall.test.ts tests/stat/recall-labels.test.ts && node scripts/recall.mjs --labels bench/recall/spec-ctx.json --labels bench/recall/openspec-fixture.json --check-schema",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 27 pass\n 0 fail\n 199 expect() calls\nRan 27 tests across 3 files. [13.90s]",
+    "stdout_sha256": "e0c791a197b079cc6d67d1001256a97f4c668812c0b1f84d16db91b6a94825c5"
+  }
+}

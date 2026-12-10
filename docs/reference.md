@@ -99,6 +99,7 @@ test  tests/login.test.ts:1  active  tests/login.test.ts:1  covers REQ-UA-004
 
 - A task gets the requirements it cites and the code and test lines that tag them. It also gets the decisions that name them, and the deltas and designs of its change. `task start` prints this same answer.
 - A file gets the requirements it tags and the code and test lines of those requirements, so its own tests appear.
+- Words are no input. `specctx context "how does login work"` exits 2. It prints `to search by words, run: specctx query how does login work` on stderr. A missing path such as `src/missing.ts` and an unknown ID get no such line.
 
 This is the output for task `045/2.1` of this repository, with the text of each block left out:
 
@@ -133,7 +134,7 @@ Then the archived decisions and the entries two steps away print whole or not at
 
 A card whose body did not fit ends with `| body omitted`. Run `bundle <ID>` to get that body. The cards of a repeat line of one file and the `named by` cards fill after the bodies of cited requirements. They can go to `truncated:`. The `truncated:` line names only the entries that lost their card, and is not in the budget. The input itself never drops. Its block prints also when it is longer than the budget, and then the output ends with `over budget: <used> of <budget> characters`.
 
-For a task, `bundle` also prints one card for each file that the task line names in backticks. The reason is `named by <task>`. These cards print after the `implements` and `covers` lines. A path that is no file, or that already has a line, prints no card. A task that cites no requirement that the index holds gets one line after its block: `note: <task> cites no requirement that the index holds. The blocks come from its change and the paths it names. Add a [REQ-...] citation.` The note is outside the budget.
+For a task, `bundle` also prints one card for each file that the task line names in backticks. The reason is `named by <task>`. These cards print after the `implements` and `covers` lines. A path that is no file, or that already has a line, prints no card. A task that cites no requirement that the index holds gets one line after its block: `note: <task> cites no requirement that the index holds. The blocks come from its change and the paths it names. Add a [REQ-...] citation.` The note is outside the budget. That task also gets the main requirements of the deltas of its change, with the reason `delta of <key>`. A delta header with no ID resolves by its capability and its folded title. A tie, a miss, and a REMOVED header give none.
 
 Do not take the output as a full answer when the `truncated:` line or a marker is there. With `--json`, the fields `omitted`, `body_omitted`, `chars`, `budget`, and `complete` give the same facts. `omitted` lists the entries with no card. `body_omitted` lists the entries with the marker. `complete` is true when both lists are empty.
 
@@ -192,7 +193,7 @@ A task reaches the same delta entries and the design decisions that its line nam
 | `build` | Write `.ctx/index.json`. Every other command rebuilds a stale index first. |
 | `status` | Active changes with task counts, the current task, and open questions. The current task comes from `.ctx/current.json`, which `task start` writes, as in `next`. |
 | `next` | The next action of the loop from the files on disk: `plan`, `cite`, `start`, `work`, `fix`, `repair`, `gate`, `archive`, `ask`, or `stop`. `--json` prints one object. When no task is open and a ticked task has a `verify-misses-req` finding, `next` returns `repair` with the state `oracle_missing` and a `task reopen` command, before the gate. At the `archive` action the command is `<run> archive <c> -y`, the native command. Flag: `--change`. The planning state comes from the files of the change, for the schema `spec-driven`. While a file is missing, `plan` prints the file to write. Another schema gives `stop` with the state `planning_unsupported`. |
-| `query <term...>` | Entries that hold every term. Flags: `--kind`, `--change`, `--limit`, `--all`. |
+| `query <term...>` | Entries that hold every term, ranked by BM25. When no entry holds every term, it ranks the entries that hold some and prints a `note:` on stderr. `--exact` keeps the old rule: every term, the score 3, 2, and 1, and no fallback. Flags: `--kind`, `--change`, `--limit`, `--all`, `--exact`. |
 | `context <task\|ID\|path\|change>` | The spec text, code lines, and test lines that relate to one input, in a budget. `task start` prints the same answer. Flags: `--budget`, `--depth`. |
 | `related <ID\|path\|change>` | Linked entries with the reason for each link. A file path or a change works too. Flags: `--depth`, `--all`. |
 | `impact <path>` | The requirements that a file touches, the tasks that cite them with their state, and the `Verify:` commands as a plan. Flags: `--archived`, `--all`. |

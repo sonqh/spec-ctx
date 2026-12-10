@@ -1,4 +1,4 @@
-// REQ-QRY-002 IDs reachable from a start ID, with the reason each one was included.
+// REQ-QRY-002 REQ-QRY-036 IDs reachable from a start ID, with the reason each one was included.
 import { canon, poolOf } from "../index/canonical.ts";
 import { DEFAULT_RULES, type ChangeRules } from "../index/changepath.ts";
 import type { Entry } from "../index/types.ts";
@@ -12,7 +12,7 @@ export const KIND_RANK: Record<string, number> = { adr: 0, decision: 1, req: 2, 
 
 export const REASONS = [
   "scenario of", "ref from", "ref to", "decision for", "task cites", "implements", "covers", "mentions",
-  "delta in", "design named in", "task names", "capability of", "requirement in", "capability touched by", "main version of", "named by",
+  "delta in", "delta of", "design named in", "task names", "capability of", "requirement in", "capability touched by", "main version of", "named by",
 ];
 
 /** REQ-QRY-012 the reason and the distance from the start. A seed of a path has depth 1. */

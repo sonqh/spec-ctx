@@ -59,6 +59,8 @@ npx -y spec-ctx context add-mfa/1.1
 
 Your agent can run the same command alongside your usual OpenSpec workflow. If the task has no requirement citation, `context` uses its change and any files named on the task line, and tells you the citation is missing.
 
+For a question, run `specctx query <words>`.
+
 Start with one task. Add a `REQ-UA-002` comment in the implementation and a `Covers: REQ-UA-002` comment in the test to include those locations in the bundle.
 
 If your agent calls spec-ctx many times in one task, install it in the project. `npx -y` resolves the package on each call, which took 0.4 to 0.9 seconds on one machine. A local call took about 0.05 seconds.
@@ -90,7 +92,7 @@ The newest file is `docs/metrics/2026-12-09.md`.
 
 | change | Context ratio | Passing checks | Stale evidence reopens | Median task seconds | Open findings |
 | --- | --- | --- | --- | --- | --- |
-| total | 0.0106 (n=235) | 0.96 (414/430) | 123 (of 265 reopens) | 46 (n=235) | 0 (0 baselined + 0 new) |
+| total | 0.0106 (n=239) | 0.96 (420/436) | 123 (of 267 reopens) | 46 (n=239) | 0 (0 baselined + 0 new) |
 
 [OpenSpec dogfood report](https://github.com/sonqh/spec-ctx/blob/main/docs/dogfood/openspec-companion.md)
 
@@ -115,7 +117,7 @@ Install the `specctx-run` skill with `npx -y spec-ctx init --skills`. An agent u
 - Upgrading from 0.6.0: a `[gate] openspec` key now runs the OpenSpec validate after the native one. [From 0.6.0](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#from-060)
 - OpenSpec matches a scenario by its full title. To rename a scenario, remove it and add it again with a new ID. [Details](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#a-retitle-under-a-stable-id)
 - The local run journal lives in `.ctx/local/`. Set `SPECCTX_JOURNAL=0` to turn it off.
-- Archived: 001 to 025, 027 to 034, 036 to 077, 080 to 086.
+- Archived: 001 to 025, 027 to 034, 036 to 077, 080 to 087.
 - The ID scheme has a proposal in [OpenSpec#1967](https://github.com/Fission-AI/OpenSpec/issues/1967#issuecomment-6414314730).
 
 ## License

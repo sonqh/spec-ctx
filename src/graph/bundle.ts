@@ -1,4 +1,4 @@
-// REQ-QRY-003 canonical text with one provenance line per block, in a fixed order, within a budget.
+// REQ-QRY-003 REQ-QRY-036 canonical text with one provenance line per block, in a fixed order, within a budget.
 import { statSync } from "node:fs";
 import { isAbsolute, join, normalize } from "node:path";
 import { canon, poolOf } from "../index/canonical.ts";
@@ -7,6 +7,7 @@ import type { Entry } from "../index/types.ts";
 import { Trust, provenanceClass, taggedReq } from "./trust.ts";
 import { cmpStr, cmpTuple, cpLen, pyStrip, splitLines } from "../util/pystr.ts";
 import type { ChangeRules } from "../index/changepath.ts";
+import { deltaReqs, mainIndex, type MainIndex } from "./deltas.ts";
 import { KIND_RANK, mainVersion, walkFound, type Hit } from "./related.ts";
 
 export class Lines {
@@ -186,6 +187,20 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
     const te = ids.get(t);
     if (te?.kind !== "task") continue;
     for (const c of te.refs) if (citedSet.has(c) && !wanted.includes(c) && !found.has(c)) found.set(c, { reason: `ref from ${t}`, depth: 1 });
+  }
+  // REQ-QRY-036 a task that cites no indexed requirement gets the main requirements of its change deltas. A card that the walk reached keeps its reason.
+  if (depth >= 1) {
+    const reqIds = new Set(entries.filter((e) => e.kind === "req").map((e) => e.id));
+    // one lazy read of the main specs for every task of this call
+    let mainCache: MainIndex | undefined;
+    const main = (): MainIndex => (mainCache ??= mainIndex(root, entries));
+    for (const t of wanted) {
+      const te = ids.get(t);
+      if (te?.kind !== "task" || te.refs.some((x) => reqIds.has(x))) continue;
+      for (const d of deltaReqs(root, entries, te, reqIds, main, opts.rules)) {
+        if (!wanted.includes(d) && !found.has(d)) found.set(d, { reason: `delta of ${t.split("/")[0]}`, depth: 1 });
+      }
+    }
   }
   for (const c of r.cited) {
     for (const e of entries) {

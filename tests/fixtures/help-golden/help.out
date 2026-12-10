@@ -5,7 +5,7 @@ Usage: specctx <command> [flags]
 Read:
   `status`                     Show the active changes, the current task, and the open questions.
   `next`                       Name the next action of the loop from the files on disk. Write nothing.
-  `query [term...]`            Find the entries that contain all terms. With --change and no term, list every entry of that change.
+  `query [term...]`            Rank the entries that contain all terms with BM25. When none do, rank the entries that contain some. With --change and no term, list every entry of that change.
   `context <task|ID|path|change>`
                                Print what an agent needs before it edits a task, an ID, a file, or a change.
   `related <ID|path|change>`   Show the entries that link to an ID, a file, or a change.
@@ -50,6 +50,7 @@ Command flags:
   `query --change <name>`      Show only entries of this change. The key or the full folder name works.
   `query --limit <n>`          Show n lines at most. The default is 20. Use 0 for no limit.
   `query --all`                Show all copies of an ID.
+  `query --exact`              Keep the old rule. Match every term, score 3 for the id, 2 for the title, and 1 for the text, and never fall back to some terms.
   `context --budget <n>`       Keep the blocks to n characters. Each entry prints its card first. A card ends with its trust labels: the provenance and the evidence state. A card can end with | body omitted. Run bundle with its ID to get the body. A requested block always prints, also when it is longer. Then the over budget line gives the size. The truncated line names the entries that have no card. It is not in this limit. The default is 8000.
   `context --depth <n>`        Follow links n steps. The default is 1.
   `related --depth <n>`        Follow links n steps. The default is 1.

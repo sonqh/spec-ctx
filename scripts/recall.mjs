@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// REQ-STAT-006 REQ-STAT-007 REQ-STAT-008 the recall benchmark of ADR-007 item 6 (change 054).
+// REQ-STAT-006 REQ-STAT-007 REQ-STAT-008 REQ-STAT-016 REQ-STAT-017 the recall benchmark of ADR-007 item 6 (change 054).
 // It runs `context <task>` of this repository's dist/cli.js once per labelled task and compares the printed entries with the labels.
 // Node APIs only (ADR-001). See openspec/changes/archive/*-054-recall-benchmark/design.md for D1 to D10.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus, platform, arch } from "node:os";
 import { basename, dirname, join, matchesGlob, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { hasLabels, labelsOf, makeContext } from "./recall-labels.mjs";
+import { hasLabels, isDeltaReason, labelsOf, makeContext } from "./recall-labels.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..");
@@ -237,6 +237,7 @@ const round = (x) => (x === null ? null : Math.round(x * 1e4) / 1e4);
 const ratio = (a, b) => (b === 0 ? null : round(a / b));
 
 function p95(values) {
+  if (values.length === 0) return null;
   const s = [...values].sort((a, b) => a - b);
   return round(s[Math.max(0, Math.ceil(0.95 * s.length) - 1)]);
 }
@@ -247,6 +248,20 @@ function median(values) {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
+/** REQ-STAT-017 the first four words of five or more letters of the task line in the index (087/D7). */
+function queryWords(title) {
+  return (title.match(/\p{L}{5,}/gu) ?? []).slice(0, 4);
+}
+
+/** REQ-STAT-017 one timed `query` run. The IDs are the first column of each output line. A failed run gives no IDs. */
+function queryRun(root, words) {
+  const t0 = process.hrtime.bigint();
+  const r = cli(root, ["query", ...words, "--kind", "req", "--limit", "10"]);
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+  const ids = r.status === 0 ? r.stdout.split("\n").filter(Boolean).map((l) => l.split(/\s+/)[0]) : [];
+  return { ids, ms };
+}
+
 function score(file, d, root, head, runs) {
   const timed = [];
   const perTask = [];
@@ -255,6 +270,14 @@ function score(file, d, root, head, runs) {
   // REQ-STAT-007 the matches whose header ends with the marker, and the matches that need no `named by` card
   const cardOnly = { total: 0, reqs: 0, code: 0, tests: 0 };
   const unnamed = { total: 0, reqs: 0, code: 0, tests: 0 };
+  // REQ-STAT-016 the matches that need no delta card, and the matches that only a delta card gives, by `delta of` and `delta in`
+  const noDelta = { total: 0, reqs: 0, code: 0, tests: 0 };
+  const deltaMatches = { delta_of: 0, delta_in: 0 };
+  // REQ-STAT-017 the timed query runs and the requirement labels that the first 10 lines show
+  const index = new Map(loadIndex(root).filter((e) => e.kind === "task").map((e) => [e.id, e.title]));
+  const queryTimed = [];
+  const queryWordsOf = {};
+  const queryHits = { shown: 0, labels: 0 };
   let citedBodyLost = 0;
   // REQ-STAT-008 body_recall: the labelled requirements that the task cites, and the ones among them whose full body printed
   const bodies = { cited: 0, printed: 0 };
@@ -291,6 +314,11 @@ function score(file, d, root, head, runs) {
             cardOnly.total++;
             cardOnly[k]++;
           }
+          if (found.some((x) => !isDeltaReason(x.reason))) {
+            noDelta.total++;
+            noDelta[k]++;
+          } else if (found.some((x) => x.reason.startsWith("delta of "))) deltaMatches.delta_of++;
+          else deltaMatches.delta_in++;
           if (found.some((x) => !x.named)) {
             unnamed.total++;
             unnamed[k]++;
@@ -302,6 +330,15 @@ function score(file, d, root, head, runs) {
     omittedIds += json.body_omitted.length;
     truncatedIds += json.omitted.length;
     for (let i = 0; i < runs; i++) timed.push(context(root, t.task, d.budget).ms);
+    const words = queryWords(index.get(t.task) ?? "");
+    queryWordsOf[t.task] = words;
+    if (words.length) {
+      const first = queryRun(root, words);
+      queryHits.labels += t.reqs.length;
+      queryHits.shown += t.reqs.filter((r) => first.ids.includes(r)).length;
+      queryTimed.push(first.ms);
+      for (let i = 1; i < runs; i++) queryTimed.push(queryRun(root, words).ms);
+    }
     perTask.push({ task: t.task, chars: json.chars, matched: hit, total: all, cited_body_lost: lost, cited_labelled: citedLabelled, body_printed: bodyPrinted, misses });
   }
   const chars = perTask.map((t) => t.chars);
@@ -323,6 +360,16 @@ function score(file, d, root, head, runs) {
     // the proxy of ADR-010 item 1: the mean count of body_omitted IDs for one context run, and of IDs cut to truncated
     body_omitted_mean: round(omittedIds / d.tasks.length),
     truncated_mean: round(truncatedIds / d.tasks.length),
+    // REQ-STAT-016 recall without the delta cards, and the matches that depend on a delta (087/D6)
+    matched_without_delta: noDelta,
+    recall_without_delta: ratio(noDelta.total, labels.total),
+    recall_without_delta_by_kind: Object.fromEntries(KINDS.map((k) => [k, ratio(noDelta[k], labels[k])])),
+    delta_matches: deltaMatches,
+    delta_share: ratio(matched.total - noDelta.total, matched.total),
+    // REQ-STAT-017 query_p95_ms and query_recall_at_10 from the same four words for each task (087/D7)
+    query_p95_ms: p95(queryTimed),
+    query_recall_at_10: ratio(queryHits.shown, queryHits.labels),
+    query_words: queryWordsOf,
     matched_without_named: unnamed,
     recall_without_named: ratio(unnamed.total, labels.total),
     recall_without_named_by_kind: Object.fromEntries(KINDS.map((k) => [k, ratio(unnamed[k], labels[k])])),
@@ -356,11 +403,11 @@ function markdown(r) {
     out.push(`## ${x.repo}`, "");
     out.push(`- Root commit: ${x.root_commit}. Labels: \`${x.labels_file}\`, sha256 ${x.labels_sha256}.`);
     out.push(`- Budget: ${x.budget} chars. Timed runs per task: ${x.runs}.`, "");
-    out.push("| recall | reqs | code | tests | card_only | complete tasks | labels | median chars | max chars | p95 ms |");
-    out.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+    out.push("| recall | reqs | code | tests | card_only | complete tasks | labels | median chars | max chars | p95 ms | query p95 ms |");
+    out.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
     const co = x.card_only;
     out.push(
-      `| ${show(x.recall)} (${x.matched.total}/${x.labels.total}) | ${show(x.recall_by_kind.reqs)} (${x.matched.reqs}/${x.labels.reqs}) | ${show(x.recall_by_kind.code)} (${x.matched.code}/${x.labels.code}) | ${show(x.recall_by_kind.tests)} (${x.matched.tests}/${x.labels.tests}) | ${co.total} (reqs ${co.reqs}, code ${co.code}, tests ${co.tests}) | ${x.complete} of ${x.tasks} | ${x.labels.total} | ${x.chars.median} | ${x.chars.max} | ${x.p95_ms} |`,
+      `| ${show(x.recall)} (${x.matched.total}/${x.labels.total}) | ${show(x.recall_by_kind.reqs)} (${x.matched.reqs}/${x.labels.reqs}) | ${show(x.recall_by_kind.code)} (${x.matched.code}/${x.labels.code}) | ${show(x.recall_by_kind.tests)} (${x.matched.tests}/${x.labels.tests}) | ${co.total} (reqs ${co.reqs}, code ${co.code}, tests ${co.tests}) | ${x.complete} of ${x.tasks} | ${x.labels.total} | ${x.chars.median} | ${x.chars.max} | ${x.p95_ms} | ${x.query_p95_ms} |`,
     );
     out.push("", `Median labels per task: ${x.median_labels}.`);
     if (x.archived_only) out.push("", "The sample holds archived tasks only. A low requirement recall reflects archived deltas without IDs. It does not describe active tasks.");
@@ -368,6 +415,8 @@ function markdown(r) {
       const row = (k, v) => `${k} ${show(v.value)} (gap ${v.gap === null ? "n/a" : v.gap.toFixed(2)}${v.met === false ? ", not met" : ""}).`;
       out.push("", `Target ${show(x.target)}. ${row("Requirements", x.headline.reqs)} ${row("Code without named cards", x.headline.code)} ${row("Tests without named cards", x.headline.tests)}`);
     }
+    out.push("", `Without the delta cards: recall ${show(x.recall_without_delta)} (${x.matched_without_delta.total}/${x.labels.total}), reqs ${show(x.recall_without_delta_by_kind.reqs)}, code ${show(x.recall_without_delta_by_kind.code)}, tests ${show(x.recall_without_delta_by_kind.tests)}. Matches that depend on a delta: ${x.matched.total - x.matched_without_delta.total} of ${x.matched.total} (share ${show(x.delta_share)}). By \`delta of\`: ${x.delta_matches.delta_of}. By \`delta in\`: ${x.delta_matches.delta_in}.`);
+    out.push("", `query_recall_at_10 ${show(x.query_recall_at_10)}. query_p95_ms ${x.query_p95_ms}.`);
     out.push("", `Without the \`named by\` cards: recall ${show(x.recall_without_named)} (${x.matched_without_named.total}/${x.labels.total}), code ${show(x.recall_without_named_by_kind.code)}, tests ${show(x.recall_without_named_by_kind.tests)}. Cited requirements that lost their body: ${x.cited_body_lost}. body_recall ${show(x.body_recall)} (${x.body_counts.printed}/${x.body_counts.cited}). Mean body_omitted IDs per run: ${x.body_omitted_mean}. Mean truncated IDs per run: ${x.truncated_mean}.`);
     out.push("", "| task | matched | chars | misses |", "| --- | --- | --- | --- |");
     for (const t of x.per_task) out.push(`| ${t.task} | ${t.matched} of ${t.total} | ${t.chars} | ${t.misses.length ? t.misses.map((m) => `\`${m}\``).join(", ") : "none"} |`);
