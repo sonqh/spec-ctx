@@ -2,7 +2,7 @@
 
 This file lists the notable changes in each release of `spec-ctx`. Versions follow semver.
 
-## Unreleased
+## 0.7.3
 
 Change 088-query-log. Layer 1 measurement (ADR-010 item 3.6). A `context`, `task start`, or `bundle` run adds the key `q` to its journal line. `q` holds the asked IDs, the IDs whose card lost its body, and counts, and only IDs of kind requirement, scenario, and ADR (REQ-JRN-009, REQ-JRN-011, REQ-JRN-012). A line with `q` stays under 4 KB, and a throw in the builder never changes a run (REQ-JRN-010, REQ-JRN-015). `specctx report` prints a `## Query log` section with the lost IDs and the `bundle` follow-ups of each `context` run, inside a 30 minute window (REQ-JRN-013, REQ-JRN-014, REQ-JRN-016). The recall report gives `labelled_body_lost`, its mean, and `bodies_by_reason` (REQ-STAT-018, REQ-STAT-019). The external figures are proxies, because no agent ran on those repos. `context` costs about 4 percent more for the journal write. `SPECCTX_JOURNAL=0` turns it off. No `context` output and no golden changed. The record is `docs/verification/088.md`.
 
