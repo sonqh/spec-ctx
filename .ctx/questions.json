@@ -1738,5 +1738,13 @@
     "verdict": "approved",
     "answer": "Owner approved the 088 plan on 2026-12-11.",
     "resolved_at": "2026-12-11T15:11:08.956Z"
+  },
+  {
+    "n": 171,
+    "asked_at": "2026-12-11T15:31:42.146Z",
+    "task": "088-query-log",
+    "text": "archive 088-query-log?",
+    "status": "open",
+    "stage": "archive"
   }
 ]

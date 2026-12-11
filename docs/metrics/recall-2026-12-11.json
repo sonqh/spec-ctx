@@ -1,0 +1,929 @@
+{
+  "date": "2026-12-11",
+  "node": "22.23.5",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "spec_ctx_commit": "925eb03abefa0964308b30191e506cd84659328b",
+  "repos": [
+    {
+      "repo": "spec-ctx",
+      "root_commit": "925eb03abefa0964308b30191e506cd84659328b",
+      "labels_file": "spec-ctx.json",
+      "labels_sha256": "d8d60270b508131c8ccf0259f57dfb2c2518e8b9822b44bf4cb7fc7fb06acf0b",
+      "budget": 8000,
+      "tasks": 20,
+      "labels": {
+        "total": 114,
+        "reqs": 54,
+        "code": 30,
+        "tests": 30
+      },
+      "matched": {
+        "total": 112,
+        "reqs": 54,
+        "code": 30,
+        "tests": 28
+      },
+      "recall": 0.9825,
+      "recall_by_kind": {
+        "reqs": 1,
+        "code": 1,
+        "tests": 0.9333
+      },
+      "card_only": {
+        "total": 9,
+        "reqs": 9,
+        "code": 0,
+        "tests": 0
+      },
+      "cited_body_lost": 9,
+      "body_recall": 0.8333,
+      "body_counts": {
+        "cited": 54,
+        "printed": 45
+      },
+      "labelled_body_lost": 9,
+      "labelled_body_lost_mean": 0.45,
+      "bodies_by_reason": {
+        "ref": {
+          "printed": 45,
+          "lost": 9
+        },
+        "delta": {
+          "printed": 18,
+          "lost": 26
+        },
+        "other": {
+          "printed": 337,
+          "lost": 0
+        }
+      },
+      "body_omitted_mean": 1.75,
+      "truncated_mean": 10.1,
+      "matched_without_delta": {
+        "total": 112,
+        "reqs": 54,
+        "code": 30,
+        "tests": 28
+      },
+      "recall_without_delta": 0.9825,
+      "recall_without_delta_by_kind": {
+        "reqs": 1,
+        "code": 1,
+        "tests": 0.9333
+      },
+      "delta_matches": {
+        "delta_of": 0,
+        "delta_in": 0
+      },
+      "delta_share": 0,
+      "query_p95_ms": 138.7368,
+      "query_recall_at_10": 0.2593,
+      "query_words": {
+        "045/1.1": [
+          "index",
+          "every",
+          "paths",
+          "entry"
+        ],
+        "045/2.1": [
+          "Write",
+          "graph",
+          "files",
+          "fileEdges"
+        ],
+        "045/3.2": [
+          "change",
+          "related",
+          "bundle",
+          "entries"
+        ],
+        "045/4.1": [
+          "short",
+          "subsection",
+          "under",
+          "query"
+        ],
+        "046/1.1": [
+          "Write",
+          "index",
+          "structure",
+          "change"
+        ],
+        "046/2.1": [
+          "Write",
+          "graph",
+          "links",
+          "derived"
+        ],
+        "046/3.1": [
+          "commands",
+          "resolve",
+          "related",
+          "bundle"
+        ],
+        "047/2.1": [
+          "Write",
+          "graph",
+          "input",
+          "resolveInputs"
+        ],
+        "047/3.1": [
+          "workflow",
+          "start",
+          "bundle",
+          "entry"
+        ],
+        "047/4.1": [
+          "query",
+          "section",
+          "README",
+          "specctx"
+        ],
+        "048/2.1": [
+          "handoff",
+          "questions",
+          "verdict",
+          "approved"
+        ],
+        "048/3.1": [
+          "apply",
+          "reads",
+          "newest",
+          "question"
+        ],
+        "048/4.1": [
+          "skills",
+          "specctx",
+          "SKILL",
+          "change"
+        ],
+        "050/2.1": [
+          "Change",
+          "budget",
+          "context",
+          "bundle"
+        ],
+        "050/3.1": [
+          "Finish",
+          "verification",
+          "sections",
+          "Before"
+        ],
+        "051/2.1": [
+          "Write",
+          "tests",
+          "readme",
+          "first"
+        ],
+        "051/2.2": [
+          "Shorten",
+          "README",
+          "Replace",
+          "README"
+        ],
+        "051/3.1": [
+          "Change",
+          "paragraph",
+          "Added",
+          "entry"
+        ],
+        "052/1.1": [
+          "Write",
+          "tests",
+          "check",
+          "deferred"
+        ],
+        "053/1.2": [
+          "Check",
+          "whole",
+          "vitest",
+          "vitest"
+        ]
+      },
+      "matched_without_named": {
+        "total": 97,
+        "reqs": 54,
+        "code": 21,
+        "tests": 22
+      },
+      "recall_without_named": 0.8509,
+      "recall_without_named_by_kind": {
+        "reqs": 1,
+        "code": 0.7,
+        "tests": 0.7333
+      },
+      "median_labels": 4,
+      "archived_only": false,
+      "target": null,
+      "headline": {
+        "reqs": {
+          "value": 1,
+          "gap": null,
+          "met": null
+        },
+        "code": {
+          "value": 0.7,
+          "gap": null,
+          "met": null
+        },
+        "tests": {
+          "value": 0.7333,
+          "gap": null,
+          "met": null
+        }
+      },
+      "complete": 18,
+      "chars": {
+        "median": 8050.5,
+        "max": 8465
+      },
+      "runs": 5,
+      "p95_ms": 180.0308,
+      "per_task": [
+        {
+          "task": "045/1.1",
+          "chars": 8050,
+          "matched": 7,
+          "total": 7,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 2,
+          "body_printed": 2,
+          "misses": []
+        },
+        {
+          "task": "045/2.1",
+          "chars": 7845,
+          "matched": 4,
+          "total": 4,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 1,
+          "body_printed": 1,
+          "misses": []
+        },
+        {
+          "task": "045/3.2",
+          "chars": 7984,
+          "matched": 4,
+          "total": 4,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 2,
+          "body_printed": 2,
+          "misses": []
+        },
+        {
+          "task": "045/4.1",
+          "chars": 7896,
+          "matched": 3,
+          "total": 3,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 3,
+          "body_printed": 3,
+          "misses": []
+        },
+        {
+          "task": "046/1.1",
+          "chars": 7905,
+          "matched": 8,
+          "total": 8,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 3,
+          "body_printed": 3,
+          "misses": []
+        },
+        {
+          "task": "046/2.1",
+          "chars": 8314,
+          "matched": 12,
+          "total": 13,
+          "cited_body_lost": 2,
+          "labelled_body_lost": 2,
+          "cited_labelled": 5,
+          "body_printed": 3,
+          "misses": [
+            "tests/query/related.test.ts"
+          ]
+        },
+        {
+          "task": "046/3.1",
+          "chars": 8051,
+          "matched": 7,
+          "total": 7,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 2,
+          "body_printed": 2,
+          "misses": []
+        },
+        {
+          "task": "047/2.1",
+          "chars": 8059,
+          "matched": 8,
+          "total": 8,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 3,
+          "body_printed": 3,
+          "misses": []
+        },
+        {
+          "task": "047/3.1",
+          "chars": 7919,
+          "matched": 6,
+          "total": 6,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 3,
+          "body_printed": 3,
+          "misses": []
+        },
+        {
+          "task": "047/4.1",
+          "chars": 8235,
+          "matched": 4,
+          "total": 4,
+          "cited_body_lost": 2,
+          "labelled_body_lost": 2,
+          "cited_labelled": 4,
+          "body_printed": 2,
+          "misses": []
+        },
+        {
+          "task": "048/2.1",
+          "chars": 8100,
+          "matched": 8,
+          "total": 8,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 2,
+          "body_printed": 2,
+          "misses": []
+        },
+        {
+          "task": "048/3.1",
+          "chars": 8147,
+          "matched": 14,
+          "total": 14,
+          "cited_body_lost": 3,
+          "labelled_body_lost": 3,
+          "cited_labelled": 5,
+          "body_printed": 2,
+          "misses": []
+        },
+        {
+          "task": "048/4.1",
+          "chars": 8465,
+          "matched": 4,
+          "total": 4,
+          "cited_body_lost": 1,
+          "labelled_body_lost": 1,
+          "cited_labelled": 4,
+          "body_printed": 3,
+          "misses": []
+        },
+        {
+          "task": "050/2.1",
+          "chars": 8090,
+          "matched": 3,
+          "total": 3,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 2,
+          "body_printed": 2,
+          "misses": []
+        },
+        {
+          "task": "050/3.1",
+          "chars": 7985,
+          "matched": 2,
+          "total": 2,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 2,
+          "body_printed": 2,
+          "misses": []
+        },
+        {
+          "task": "051/2.1",
+          "chars": 7968,
+          "matched": 3,
+          "total": 3,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 2,
+          "body_printed": 2,
+          "misses": []
+        },
+        {
+          "task": "051/2.2",
+          "chars": 7926,
+          "matched": 2,
+          "total": 2,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 2,
+          "body_printed": 2,
+          "misses": []
+        },
+        {
+          "task": "051/3.1",
+          "chars": 8058,
+          "matched": 2,
+          "total": 2,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 2,
+          "body_printed": 2,
+          "misses": []
+        },
+        {
+          "task": "052/1.1",
+          "chars": 8451,
+          "matched": 10,
+          "total": 11,
+          "cited_body_lost": 1,
+          "labelled_body_lost": 1,
+          "cited_labelled": 4,
+          "body_printed": 3,
+          "misses": [
+            "tests/check/strict.test.ts"
+          ]
+        },
+        {
+          "task": "053/1.2",
+          "chars": 7876,
+          "matched": 1,
+          "total": 1,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 1,
+          "body_printed": 1,
+          "misses": []
+        }
+      ]
+    },
+    {
+      "repo": "OpenSpec-spec-ctx",
+      "root_commit": "88991711f000a349714a6639523425dc4739b52a",
+      "labels_file": "openspec-fixture.json",
+      "labels_sha256": "4094ca4b78d75b7199f258211026b58e77207381bcbd20a194708836a750137a",
+      "budget": 8000,
+      "tasks": 20,
+      "labels": {
+        "total": 189,
+        "reqs": 188,
+        "code": 1,
+        "tests": 0
+      },
+      "matched": {
+        "total": 189,
+        "reqs": 188,
+        "code": 1,
+        "tests": 0
+      },
+      "recall": 1,
+      "recall_by_kind": {
+        "reqs": 1,
+        "code": 1,
+        "tests": null
+      },
+      "card_only": {
+        "total": 135,
+        "reqs": 135,
+        "code": 0,
+        "tests": 0
+      },
+      "cited_body_lost": 0,
+      "body_recall": null,
+      "body_counts": {
+        "cited": 0,
+        "printed": 0
+      },
+      "labelled_body_lost": 135,
+      "labelled_body_lost_mean": 6.75,
+      "bodies_by_reason": {
+        "ref": {
+          "printed": 0,
+          "lost": 0
+        },
+        "delta": {
+          "printed": 62,
+          "lost": 144
+        },
+        "other": {
+          "printed": 32,
+          "lost": 27
+        }
+      },
+      "body_omitted_mean": 8.55,
+      "truncated_mean": 0,
+      "matched_without_delta": {
+        "total": 19,
+        "reqs": 18,
+        "code": 1,
+        "tests": 0
+      },
+      "recall_without_delta": 0.1005,
+      "recall_without_delta_by_kind": {
+        "reqs": 0.0957,
+        "code": 1,
+        "tests": null
+      },
+      "delta_matches": {
+        "delta_of": 0,
+        "delta_in": 170
+      },
+      "delta_share": 0.8995,
+      "query_p95_ms": 132.8024,
+      "query_recall_at_10": 0.2553,
+      "query_words": {
+        "add-change-stacking-awareness/2.1": [
+          "Detect",
+          "dependency",
+          "cycles",
+          "validation"
+        ],
+        "add-global-install-scope/2.2": [
+          "shared",
+          "install",
+          "target",
+          "resolver"
+        ],
+        "add-global-install-scope/2.3": [
+          "Implement",
+          "deterministic",
+          "fallback",
+          "error"
+        ],
+        "add-global-install-scope/3.2": [
+          "Update",
+          "generateCommand",
+          "generateCommands",
+          "context"
+        ],
+        "add-global-install-scope/5.3": [
+          "Persist",
+          "successful",
+          "effective",
+          "scope"
+        ],
+        "add-global-install-scope/5.5": [
+          "Ensure",
+          "scope",
+          "changes",
+          "update"
+        ],
+        "add-global-install-scope/7.1": [
+          "Update",
+          "supported",
+          "tools",
+          "scope"
+        ],
+        "add-global-install-scope/7.2": [
+          "Update",
+          "examples",
+          "update",
+          "scope"
+        ],
+        "add-global-install-scope/8.1": [
+          "targeted",
+          "tests",
+          "config",
+          "adapters"
+        ],
+        "add-global-install-scope/8.5": [
+          "Verify",
+          "resolution",
+          "behavior",
+          "Windows"
+        ],
+        "add-tool-command-surface-capabilities/1.1": [
+          "Extend",
+          "metadata",
+          "config",
+          "optional"
+        ],
+        "add-tool-command-surface-capabilities/2.6": [
+          "adjust",
+          "tests",
+          "delivery",
+          "commands"
+        ],
+        "add-tool-command-surface-capabilities/3.2": [
+          "delivery",
+          "commands",
+          "generate",
+          "managed"
+        ],
+        "add-tool-command-surface-capabilities/3.5": [
+          "Ensure",
+          "configured",
+          "detection",
+          "still"
+        ],
+        "add-tool-command-surface-capabilities/4.3": [
+          "Align",
+          "update",
+          "wording",
+          "capability"
+        ],
+        "unify-template-generation-pipeline/1.2": [
+          "Define",
+          "shared",
+          "manifest",
+          "types"
+        ],
+        "unify-template-generation-pipeline/1.3": [
+          "Migrate",
+          "existing",
+          "workflow",
+          "registration"
+        ],
+        "unify-template-generation-pipeline/3.2": [
+          "Implement",
+          "transform",
+          "runner",
+          "deterministic"
+        ],
+        "unify-template-generation-pipeline/4.3": [
+          "Integrate",
+          "engine",
+          "update"
+        ],
+        "unify-template-generation-pipeline/5.3": [
+          "transform",
+          "applicability",
+          "order",
+          "tests"
+        ]
+      },
+      "matched_without_named": {
+        "total": 188,
+        "reqs": 188,
+        "code": 0,
+        "tests": 0
+      },
+      "recall_without_named": 0.9947,
+      "recall_without_named_by_kind": {
+        "reqs": 1,
+        "code": 0,
+        "tests": null
+      },
+      "median_labels": 7,
+      "archived_only": false,
+      "target": null,
+      "headline": {
+        "reqs": {
+          "value": 1,
+          "gap": null,
+          "met": null
+        },
+        "code": {
+          "value": 0,
+          "gap": null,
+          "met": null
+        },
+        "tests": {
+          "value": null,
+          "gap": null,
+          "met": null
+        }
+      },
+      "complete": 20,
+      "chars": {
+        "median": 7760.5,
+        "max": 8171
+      },
+      "runs": 5,
+      "p95_ms": 159.93,
+      "per_task": [
+        {
+          "task": "add-change-stacking-awareness/2.1",
+          "chars": 7626,
+          "matched": 7,
+          "total": 7,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 1,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-global-install-scope/2.2",
+          "chars": 7801,
+          "matched": 14,
+          "total": 14,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 13,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-global-install-scope/2.3",
+          "chars": 7855,
+          "matched": 14,
+          "total": 14,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 13,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-global-install-scope/3.2",
+          "chars": 8145,
+          "matched": 14,
+          "total": 14,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 12,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-global-install-scope/5.3",
+          "chars": 7811,
+          "matched": 14,
+          "total": 14,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 13,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-global-install-scope/5.5",
+          "chars": 7799,
+          "matched": 14,
+          "total": 14,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 13,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-global-install-scope/7.1",
+          "chars": 7906,
+          "matched": 14,
+          "total": 14,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 13,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-global-install-scope/7.2",
+          "chars": 7854,
+          "matched": 14,
+          "total": 14,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 13,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-global-install-scope/8.1",
+          "chars": 8126,
+          "matched": 14,
+          "total": 14,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 12,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-global-install-scope/8.5",
+          "chars": 7808,
+          "matched": 14,
+          "total": 14,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 13,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-tool-command-surface-capabilities/1.1",
+          "chars": 7699,
+          "matched": 7,
+          "total": 7,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 4,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-tool-command-surface-capabilities/2.6",
+          "chars": 7722,
+          "matched": 6,
+          "total": 6,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 4,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-tool-command-surface-capabilities/3.2",
+          "chars": 8171,
+          "matched": 6,
+          "total": 6,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 3,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-tool-command-surface-capabilities/3.5",
+          "chars": 7611,
+          "matched": 6,
+          "total": 6,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 4,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "add-tool-command-surface-capabilities/4.3",
+          "chars": 7573,
+          "matched": 6,
+          "total": 6,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 4,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "unify-template-generation-pipeline/1.2",
+          "chars": 5502,
+          "matched": 5,
+          "total": 5,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "unify-template-generation-pipeline/1.3",
+          "chars": 5540,
+          "matched": 5,
+          "total": 5,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "unify-template-generation-pipeline/3.2",
+          "chars": 5462,
+          "matched": 5,
+          "total": 5,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "unify-template-generation-pipeline/4.3",
+          "chars": 5443,
+          "matched": 5,
+          "total": 5,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        },
+        {
+          "task": "unify-template-generation-pipeline/5.3",
+          "chars": 5447,
+          "matched": 5,
+          "total": 5,
+          "cited_body_lost": 0,
+          "labelled_body_lost": 0,
+          "cited_labelled": 0,
+          "body_printed": 0,
+          "misses": []
+        }
+      ]
+    }
+  ]
+}
