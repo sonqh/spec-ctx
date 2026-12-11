@@ -1,17 +1,17 @@
 ## ADDED Requirements
 
 ### Requirement: REQ-STAT-020 Shortened bodies
-The recall report SHALL give `labelled_body_short` for each repo and each task. It SHALL give `labelled_body_short_mean`, the mean for one task. `labelled_body_short` counts the labelled requirements whose every header ends with `| body shortened` or `| body omitted`, with at least one `| body shortened`. Such a requirement is not in `labelled_body_lost`.
+The recall report SHALL give `labelled_body_short` for each repo, summed over its tasks. It SHALL give `labelled_body_short_mean`, the mean for one task. `labelled_body_short` counts the labelled requirements whose every header ends with `| body shortened` or `| body omitted`, with at least one `| body shortened`. Such a requirement is not in `labelled_body_lost`.
 
 Refs: REQ-STAT-018, REQ-QRY-037
 
 #### Scenario: SCN-STAT-020-1 Count
 - **WHEN** a task labels 4 requirements. `context` prints one with a body, one with a card that ends with `| body shortened`, and one with a card that ends with `| body omitted`
 - **AND** it prints no header for the fourth
-- **THEN** `labelled_body_short` is 1 and `labelled_body_lost` is 1 for that task
+- **THEN** `labelled_body_short` is 1 and `labelled_body_lost` is 1 for the repo
 
 #### Scenario: SCN-STAT-020-2 Mean
-- **WHEN** two tasks have `labelled_body_short` of 1 and 4
+- **WHEN** two tasks have 1 and 4 labelled requirements with a short body
 - **THEN** `labelled_body_short_mean` is 2.5
 
 ## MODIFIED Requirements
