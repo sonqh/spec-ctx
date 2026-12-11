@@ -19,6 +19,28 @@ interface Line {
   ms: number;
   signals: string[];
   err?: { name: string; code: string | null; frames: string[] };
+  q?: QueryLine;
+}
+
+/** REQ-JRN-016 the checked query record of one line */
+interface QueryLine {
+  ask: string[];
+  omit: string[];
+  nOmit: number | null;
+  cut: boolean;
+}
+
+/** REQ-JRN-016 the grammar of a req, scn, or adr ID. Nothing else reaches the report. */
+const SPEC_ID = /^(?:REQ-[A-Z]{2,6}-\d{3}|SCN-[A-Z]{2,6}-\d{3}-\d+|ADR-\d{3})$/;
+const idList = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && SPEC_ID.test(x)))] : []);
+
+/** REQ-JRN-016 keep a q that is an object. Lists keep valid IDs only. */
+function readQuery(v: unknown): QueryLine | undefined {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return undefined;
+  const q = v as Record<string, unknown>;
+  const n = q.n !== null && typeof q.n === "object" ? (q.n as Record<string, unknown>) : {};
+  const nOmit = typeof n.omit === "number" && Number.isFinite(n.omit) && n.omit >= 0 ? n.omit : null;
+  return { ask: idList(q.ask), omit: idList(q.omit), nOmit, cut: q.cut === true };
 }
 
 export const NO_JOURNAL = `no journal found under ${JOURNAL_DIR}\n`;
@@ -42,6 +64,8 @@ function readLines(path: string): Line[] {
           frames: Array.isArray(e.frames) ? e.frames.filter((f): f is string => typeof f === "string" && /^[\w./-]+:\d+$/.test(f)) : [],
         };
       }
+      const q = readQuery(v.q);
+      if (q) line.q = q;
       out.push(line);
     } catch {
       // a line that is not JSON is skipped
@@ -105,6 +129,7 @@ export function buildReport(root: string, now: Date, sys: SystemInfo): { found: 
   for (const c of [...byCmd.keys()].sort()) md.push(`| ${c.replace(/[^\w ?-]/g, "?")} | ${byCmd.get(c)!.length} | ${p95(byCmd.get(c)!)} |`);
   md.push("", "## Signals", "");
   for (const s of SIGNALS) md.push(`- ${s}: ${lines.filter((l) => l.signals.includes(s)).length}`);
+  md.push("", ...queryLog(lines));
   md.push("", "## Last internal error", "");
   const last = [...lines].reverse().find((l) => l.err !== undefined);
   if (!last?.err) md.push("- none");
@@ -114,4 +139,47 @@ export function buildReport(root: string, now: Date, sys: SystemInfo): { found: 
   }
   md.push("", "Review this text, then file it. Run: `gh issue create -R sonqh/spec-ctx --body-file <file>`", "");
   return { found: true, text: md.join("\n") };
+}
+
+const MINUTE = 60000;
+const WINDOW_MIN = 30;
+const SOURCES = ["context", "task start"];
+
+/** REQ-JRN-013 REQ-JRN-014 the section `## Query log`. File order and `at` only, so the report stays a pure function of the files. */
+export function queryLog(lines: Line[]): string[] {
+  const out: string[] = ["## Query log", ""];
+  const lost = new Map<string, number>();
+  const runs = new Map<string, { n: number; omit: number; follow: number }>(SOURCES.map((c) => [c, { n: 0, omit: 0, follow: 0 }]));
+  let source: { line: Line; counted: Set<string> } | null = null;
+  for (const l of lines) {
+    if (SOURCES.includes(l.cmd) && l.q && l.q.nOmit !== null) {
+      const r = runs.get(l.cmd)!;
+      r.n++;
+      r.omit += l.q.nOmit;
+      for (const id of l.q.omit) lost.set(id, (lost.get(id) ?? 0) + 1);
+      source = { line: l, counted: new Set() };
+    } else if (l.cmd === "bundle" && l.q && source) {
+      const gap = (Date.parse(l.at) - Date.parse(source.line.at)) / MINUTE;
+      if (gap < 0 || gap > WINDOW_MIN) continue;
+      for (const id of l.q.ask) {
+        if (!source.line.q!.omit.includes(id) || source.counted.has(id)) continue;
+        source.counted.add(id);
+        runs.get(source.line.cmd)!.follow++;
+      }
+    }
+  }
+  const top = [...lost.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).slice(0, 10);
+  out.push("Most often without a body:", "");
+  if (!top.length) out.push(runs.get("context")!.n + runs.get("task start")!.n === 0 ? "- n/a" : "- none");
+  for (const [id, n] of top) out.push(`- ${id}: ${n}`);
+  out.push("");
+  for (const c of SOURCES) {
+    const r = runs.get(c)!;
+    const mean = r.n ? (r.omit / r.n).toFixed(1) : "n/a";
+    const per = r.n ? (r.follow / r.n).toFixed(1) : "n/a";
+    out.push(`- ${c}: runs ${r.n ? r.n : "n/a"}, mean omitted ${mean}, follow-ups ${r.n ? r.follow : "n/a"}, follow-ups per run ${per}`);
+  }
+  const cut = lines.filter((l) => l.q?.cut).length;
+  out.push(`- Runs with a cut list: ${lines.some((l) => l.q) ? cut : "n/a"}`);
+  return out;
 }
