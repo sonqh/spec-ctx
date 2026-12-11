@@ -1,4 +1,4 @@
-// Covers: REQ-JRN-001, REQ-JRN-002, REQ-JRN-006, REQ-QRY-019
+// Covers: REQ-JRN-001, REQ-JRN-002, REQ-JRN-006, REQ-JRN-011, REQ-QRY-019
 import { afterEach, describe, expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -35,11 +35,15 @@ describe("journal through the CLI", () => {
     expect(readFileSync(join(d, ".ctx/local/.gitignore"), "utf8")).toBe("*\n");
   });
 
-  test("SCN-JRN-001-1 no flag value, path, or ID reaches the line", () => {
+  test("SCN-JRN-001-1 no flag value or path reaches the line, and an ID only inside q", () => {
     const d = repo();
     cli(d, ["context", "REQ-AAA-001", "--budget", "4321"]);
     const text = readFileSync(join(d, ".ctx/local/runs.jsonl"), "utf8");
-    for (const s of ["REQ-AAA", "4321", d, "src/a.ts"]) expect(text).not.toContain(s);
+    for (const s of ["4321", d, "src/a.ts"]) expect(text).not.toContain(s);
+    // REQ-JRN-011 088 lets IDs of kind req, scn, and adr into the key q, and nowhere else
+    const { q, ...rest } = JSON.parse(text.trim());
+    expect(JSON.stringify(rest)).not.toContain("REQ-AAA");
+    expect(q.ask).toEqual(["REQ-AAA-001"]);
     expect(text.length).toBeLessThan(4096);
   });
 

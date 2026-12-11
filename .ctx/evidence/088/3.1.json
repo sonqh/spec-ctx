@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-11T15:19:38.679Z",
+  "bundle_chars": 7983,
+  "diff": [
+    "src/journal/report.ts",
+    "tests/journal/query-report.test.ts"
+  ],
+  "files": {
+    "src/journal/report.ts": "598560cdef395510f39651e7e1a6e69e6f2ccbf8dfd3bf4d7fec37fa5badfa4a",
+    "tests/journal/query-report.test.ts": "c48c35e4157a630778d0731510fa4d77a924c3579f60556da82da25f1af28c93",
+    "tests/journal/report.test.ts": "48fbd4514d93545e3d85fbf4582e0b1cabd935e3654024e841febc3398060320"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-JRN-009",
+    "REQ-JRN-013",
+    "REQ-JRN-014",
+    "REQ-JRN-016"
+  ],
+  "started_at": "2026-12-11T15:18:33.620Z",
+  "task": "088/3.1",
+  "tool_version": "0.7.2",
+  "verify": {
+    "command": "bun run build && bun test tests/journal && npx vitest run tests/journal && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 78 pass\n 0 fail\n 270 expect() calls\nRan 78 tests across 9 files. [5.88s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "2d209758d98c6005d6ce045d7fc541cf0b408aacec243bd7fe3f55f6e913c02f"
+  }
+}

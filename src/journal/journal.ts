@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { COMMANDS } from "../cli/args.ts";
 import { dumps } from "../util/json.ts";
 import { SIGNALS, type JournalSink } from "./note.ts";
+import { fitQuery } from "./query.ts";
 
 export const JOURNAL_DIR = ".ctx/local";
 export const JOURNAL_FILE = "runs.jsonl";
@@ -25,6 +26,11 @@ export function journalLine(sink: JournalSink, run: { exit: number; ms: number; 
     v: 1,
     version: run.version,
   };
+  // REQ-JRN-009 a run with a non-zero exit adds no q. REQ-JRN-010 the drop order runs before the err steps.
+  if (sink.query && run.exit === 0) {
+    const fits = (q: unknown): boolean => JSON.stringify(JSON.parse(dumps({ ...rec, q }))).length < MAX_LINE;
+    rec.q = fitQuery(sink.query, fits);
+  }
   if (sink.err && run.exit === 3) rec.err = { code: sink.err.code, frames: sink.err.frames, name: sink.err.name };
   let line = JSON.stringify(JSON.parse(dumps(rec)));
   if (line.length > MAX_LINE && sink.err) {

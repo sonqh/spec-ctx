@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-11T15:15:18.562Z",
+  "bundle_chars": 7945,
+  "diff": [
+    "docs/metrics/before-088/recall-2026-12-10.json",
+    "docs/metrics/before-088/recall-2026-12-10.md",
+    "docs/metrics/before-088/recall-external-2026-12-10.json",
+    "docs/metrics/before-088/recall-external-2026-12-10.md"
+  ],
+  "files": {
+    "docs/metrics/before-088/recall-2026-12-10.json": "fc5e11f99d3cebcef569e7837a280373d4888effb8bee61fc25d2a6a125753aa",
+    "docs/metrics/before-088/recall-2026-12-10.md": "0256efa3e90cdf92b95135086dbceb59d61655602ab4d367c78a5bd84c905eb5",
+    "docs/metrics/before-088/recall-external-2026-12-10.json": "07900454f8dd512d3397ef33efb45850a653b9c494e0a7cee0bf1beadb128bdd",
+    "docs/metrics/before-088/recall-external-2026-12-10.md": "5e8191e0215ff37075af79f918678f3856b228fcc8d1c5502994d6d2c0b92dc9"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-STAT-018"
+  ],
+  "started_at": "2026-12-11T15:11:41.093Z",
+  "task": "088/1.1",
+  "tool_version": "0.7.2",
+  "verify": {
+    "command": "bun run build && ls docs/metrics/before-088/recall-2026-12-10.json docs/metrics/before-088/recall-2026-12-10.md docs/metrics/before-088/recall-external-2026-12-10.json docs/metrics/before-088/recall-external-2026-12-10.md && grep -q '\"body_omitted_mean\"' docs/metrics/before-088/recall-external-2026-12-10.json",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs",
+    "stdout_sha256": "d1b3cb5400bee98a110ea0346cb57184181b722f35f9c68c747e2b9398634b84"
+  }
+}

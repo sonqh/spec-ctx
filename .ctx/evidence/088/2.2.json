@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-11T15:35:04.693Z",
+  "diff": [
+    "tests/journal/query-cli.test.ts"
+  ],
+  "files": {
+    "src/cli/commands.ts": "63b11c4693df117d8c6ee61b7c2275a6841178eddc81a4d8e171aebe6c34d1df",
+    "src/cli/workflow.ts": "1ab8defd21ee05131b3fad8256790935eb1d4b69dd6d23f27ffbf90bd139f519",
+    "src/journal/query.ts": "3e6df8cdb603e039379cdcf1881fa8e99185e2078e2bd969d8a7e53ad6f10e24",
+    "tests/journal/query-cli.test.ts": "2d835cfd6393802567531660f7822d816c838d5cc7f627b07a7a23963c3b1f38"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-11T15:34:38.579Z",
+      "reason": "add SCN-JRN-011-3 CLI case to query-cli.test.ts"
+    }
+  ],
+  "reqs": [
+    "REQ-JRN-001",
+    "REQ-JRN-009",
+    "REQ-JRN-012",
+    "REQ-JRN-015"
+  ],
+  "task": "088/2.2",
+  "tool_version": "0.7.2",
+  "verify": {
+    "command": "bun run build && bun test tests/journal tests/cli && npx vitest run tests/journal tests/cli && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 184 pass\n 0 fail\n 854 expect() calls\nRan 184 tests across 25 files. [10.70s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "437a9485798275cf401b3da2421e350113194562475195a1e78a71e810d05706"
+  }
+}

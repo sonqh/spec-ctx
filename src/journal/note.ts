@@ -1,6 +1,7 @@
 // REQ-JRN-001 REQ-JRN-002 the sink that main() fills. It has no fs import, so a --version run loads no write code (057/D1).
 import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Query } from "./query.ts";
 
 /** REQ-JRN-002 the closed set of signals. The line version `v` versions it. */
 export const SIGNALS = ["init-ok", "context-has-code-or-test", "empty-context", "truncated-context", "usage-error", "internal-error"] as const;
@@ -18,6 +19,8 @@ export interface JournalSink {
   run?: string;
   signals: Set<string>;
   err?: JournalErr;
+  /** REQ-JRN-009 the query record of a context, task start, or bundle run */
+  query?: Query;
 }
 
 export interface NotePatch {
@@ -26,6 +29,7 @@ export interface NotePatch {
   run?: string;
   signal?: Signal;
   err?: JournalErr;
+  query?: Query;
 }
 
 /** REQ-JRN-001 fill the sink. It does nothing when the caller passed no sink. */
@@ -37,6 +41,7 @@ export function note(io: { journal?: JournalSink }, patch: NotePatch): void {
   if (patch.run !== undefined) s.run = patch.run;
   if (patch.signal !== undefined && (SIGNALS as readonly string[]).includes(patch.signal)) s.signals.add(patch.signal);
   if (patch.err !== undefined) s.err = patch.err;
+  if (patch.query !== undefined) s.query = patch.query;
 }
 
 /** The package root: two folders above src/journal or dist/journal. */

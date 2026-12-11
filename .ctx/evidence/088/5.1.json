@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-11T15:35:36.708Z",
+  "diff": [
+    "docs/learning-design.md",
+    "docs/reference.md"
+  ],
+  "files": {
+    "docs/learning-design.md": "b6a212cede5b0d5340916c830d88788c30ba5a33d7d042c6f89f21d0331d9ab9",
+    "docs/reference.md": "ad4b3532e90fe0e3854b5abc43da93103e6254aed2cb5577e737552045702ee8"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-11T15:35:32.721Z",
+      "reason": "archive-stop review edits"
+    }
+  ],
+  "reqs": [
+    "REQ-JRN-009",
+    "REQ-JRN-011",
+    "REQ-JRN-013"
+  ],
+  "task": "088/5.1",
+  "tool_version": "0.7.2",
+  "verify": {
+    "command": "bun run build && node dist/cli.js lint tells --baseline 0 docs/reference.md docs/learning-design.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md docs/learning-design.md && grep -q \"Query log\" docs/reference.md && grep -q \"30 minutes\" docs/reference.md && grep -q \"REQ-JRN-011\" docs/learning-design.md",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs",
+    "stdout_sha256": "7230ff3e1b08c406cfcea47cf50e53bc8faf8a47ae8218bfa96a0d55f0520e26"
+  }
+}

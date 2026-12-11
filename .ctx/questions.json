@@ -1727,5 +1727,27 @@
     "verdict": "approved",
     "answer": "Approved by the lead under the owner's 2026-12-09 instruction to continue until the next release is ready: architect and PM PASS WITH CHANGES, all fixes applied, check --strict 0, ci:local ok.",
     "resolved_at": "2026-12-09T17:26:47.229Z"
+  },
+  {
+    "n": 170,
+    "asked_at": "2026-12-10T14:30:11.966Z",
+    "task": "088-query-log",
+    "text": "plan ready for 088-query-log. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Owner approved the 088 plan on 2026-12-11.",
+    "resolved_at": "2026-12-11T15:11:08.956Z"
+  },
+  {
+    "n": 171,
+    "asked_at": "2026-12-11T15:31:42.146Z",
+    "task": "088-query-log",
+    "text": "archive 088-query-log?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Owner asked to continue until ready to release; both archive reviews passed and their edits are applied.",
+    "resolved_at": "2026-12-11T15:39:48.333Z"
   }
 ]

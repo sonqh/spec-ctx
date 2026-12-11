@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-11T15:21:55.880Z",
+  "bundle_chars": 7738,
+  "diff": [
+    "scripts/recall.mjs",
+    "tests/stat/recall-088.test.ts"
+  ],
+  "files": {
+    "bench/recall/spec-ctx.json": "d8d60270b508131c8ccf0259f57dfb2c2518e8b9822b44bf4cb7fc7fb06acf0b",
+    "scripts/recall.mjs": "2284cb9e11bd2993f2e0c231352a71922a7865486d0dc11f63c4582cf283d8ee",
+    "tests/stat/recall-087.test.ts": "84e047377585a4f5548da8e67bae0152a0ed89ecce4e8b4df1f1c800d50f5b27",
+    "tests/stat/recall-088.test.ts": "5a00ad19fb57775f22a09b5597b54f805546252b67a9769b64a25942e2587bdb"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-STAT-018",
+    "REQ-STAT-019"
+  ],
+  "started_at": "2026-12-11T15:19:39.564Z",
+  "task": "088/4.1",
+  "tool_version": "0.7.2",
+  "verify": {
+    "command": "bun run build && bun test tests/stat && npx vitest run tests/stat && node scripts/recall.mjs --labels bench/recall/spec-ctx.json --root . --check && git diff --quiet -- bench/recall",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 62 pass\n 0 fail\n 444 expect() calls\nRan 62 tests across 8 files. [25.34s]",
+    "stdout_sha256": "4363874a4dd72b07649e5508fba850cfcb6a3741da8204766a3d65d0291f21d7"
+  }
+}

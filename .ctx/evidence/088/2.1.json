@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-11T15:17:22.140Z",
+  "bundle_chars": 7869,
+  "diff": [
+    "src/cli/commands.ts",
+    "src/cli/workflow.ts",
+    "src/journal/journal.ts",
+    "src/journal/note.ts",
+    "src/journal/query.ts",
+    "tests/journal/query.test.ts",
+    "tests/journal/signals.test.ts"
+  ],
+  "files": {
+    "src/cli/commands.ts": "63b11c4693df117d8c6ee61b7c2275a6841178eddc81a4d8e171aebe6c34d1df",
+    "src/cli/workflow.ts": "1ab8defd21ee05131b3fad8256790935eb1d4b69dd6d23f27ffbf90bd139f519",
+    "src/journal/journal.ts": "4a5b90faf2c57058fdebad6655547d9fdcc96f81309261b8e85ce73d884ea1d3",
+    "src/journal/note.ts": "b7bf6677d4e62af9490e066ec185daacfa0cc22d20d4c0400905ebf7ecb255c8",
+    "src/journal/query.ts": "3e6df8cdb603e039379cdcf1881fa8e99185e2078e2bd969d8a7e53ad6f10e24",
+    "tests/journal/query.test.ts": "c0d0af3f6a4cc558d1be18308fd4bd8323aad5b97b4d4a3885565926f1ac8963",
+    "tests/journal/signals.test.ts": "8378bd3286e255f36fa179b9a9acfe0336c0d08330811981251c7cb66bbda94d"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-JRN-009",
+    "REQ-JRN-010",
+    "REQ-JRN-011",
+    "REQ-JRN-012",
+    "REQ-JRN-015"
+  ],
+  "started_at": "2026-12-11T15:15:28.948Z",
+  "task": "088/2.1",
+  "tool_version": "0.7.2",
+  "verify": {
+    "command": "bun run build && bun test tests/journal && npx vitest run tests/journal && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 57 pass\n 0 fail\n 202 expect() calls\nRan 57 tests across 7 files. [5.07s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "a5c87bad86042d5a59e1074ed474b9bf2c2eb4eb60bc96c3b42f52bc4b5842ff"
+  }
+}
