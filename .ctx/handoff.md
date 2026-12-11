@@ -1,17 +1,16 @@
 # Handoff
 change: 088-query-log
 current: none
-base: none
-as_of: 2026-12-11T15:27:47.673Z
+base: 2026-12-11T15:27:47.673Z
+as_of: 2026-12-11T15:35:47.327Z
 done:
-- 088/1.1
-- 088/2.1
 - 088/2.2
-- 088/3.1
-- 088/4.1
 - 088/5.1
 - 088/6.1
 reopened:
+- 088/2.2 add SCN-JRN-011-3 CLI case to query-cli.test.ts (at 2026-12-11T15:34:38.581Z)
+- 088/5.1 archive-stop review edits (at 2026-12-11T15:35:32.723Z)
+- 088/6.1 archive-stop review edits (at 2026-12-11T15:35:37.495Z)
 open_questions:
 - Q171 archive 088-query-log? (task 088-query-log, 2026-12-11)
 resolved:
