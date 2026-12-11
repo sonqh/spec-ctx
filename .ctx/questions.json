@@ -1749,5 +1749,13 @@
     "verdict": "approved",
     "answer": "Owner asked to continue until ready to release; both archive reviews passed and their edits are applied.",
     "resolved_at": "2026-12-11T15:39:48.333Z"
+  },
+  {
+    "n": 172,
+    "asked_at": "2026-12-11T16:23:22.918Z",
+    "task": "089-delta-body-budget",
+    "text": "plan ready for 089-delta-body-budget. Approve to start the tasks?",
+    "status": "open",
+    "stage": "plan"
   }
 ]
