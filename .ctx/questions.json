@@ -1733,7 +1733,10 @@
     "asked_at": "2026-12-10T14:30:11.966Z",
     "task": "088-query-log",
     "text": "plan ready for 088-query-log. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Owner approved the 088 plan on 2026-12-11.",
+    "resolved_at": "2026-12-11T15:11:08.956Z"
   }
 ]
