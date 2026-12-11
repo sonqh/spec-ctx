@@ -1,7 +1,7 @@
 // Covers: REQ-JRN-001, REQ-JRN-009, REQ-JRN-012, REQ-JRN-015
 import { afterEach, describe, expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BASE_FIXTURE, cleanEnv, OPENSPEC_STUB, REPO } from "../helpers.ts";
@@ -50,6 +50,16 @@ describe("query record through the CLI", () => {
     expect(l.q.ask).toEqual([]);
     expect(typeof l.q.n.body).toBe("number");
     expect(JSON.stringify(l)).not.toContain("001/");
+  });
+
+  test("SCN-JRN-011-3 a task of the change add-mfa leaves no change name in the line", () => {
+    const d = repo();
+    renameSync(join(d, "openspec/changes/001-x"), join(d, "openspec/changes/add-mfa"));
+    expect(cli(d, ["task", "start", "add-mfa/1.2"]).status).toBe(0);
+    const l = last(d);
+    expect(l.cmd).toBe("task start");
+    expect(l.q).toBeDefined();
+    expect(JSON.stringify(l)).not.toContain("add-mfa");
   });
 
   test("SCN-JRN-009-3 an exit 2 run has no q", () => {
