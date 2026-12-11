@@ -306,7 +306,9 @@ A later edit can break a task that passed. `check --strict` names each task whos
 spec-ctx keeps a small run journal on your machine. It helps the team see where first runs fail. Nothing leaves your machine unless you file a report.
 
 - What it holds: one JSON line per command in `.ctx/local/runs.jsonl`. Each line has the time, the version, the command name, the exit code, the run time, and signals such as `init-ok` or `empty-context`.
-- What it never holds: flag values, paths, IDs, change names, spec text, or error messages.
+- What it never holds: flag values, paths, change names, free-text queries, spec text, or error messages. The one place for IDs is the key `q`.
+- The key `q`: a `context`, `task start`, or `bundle` line holds requirement, scenario, and ADR IDs and counts in `q`. It lists the IDs that you asked for and the IDs whose card lost its body. `q` never holds a task or decision ID, a code or test path, or a change name, because those carry names from your repository. A line with `q` stays under 4 KB. A cut list sets `q.cut`.
+- The query log: `specctx report` prints a `## Query log` section. It counts the IDs that most often lost their body. A `bundle` call counts as a follow-up when it asks for an ID that a run lost. It must come 30 minutes or less after a `context` or `task start` run. The section stays local until you file the report.
 - Where it is: `.ctx/local/` in the project root. A `.gitignore` of `*` in that folder keeps it out of git. The file rotates at 256 KB.
 - How to turn it off: set `SPECCTX_JOURNAL=0`.
 - How to file a bug:

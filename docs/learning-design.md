@@ -101,7 +101,7 @@ The proposed `[learning] enabled = false` flag controls retrieval and the learni
 
 ### Safety and privacy
 
-- Keep raw failure output local. Do not add paths, IDs, or error text to the existing run journal without a separate privacy decision.
+- Keep raw failure output local. Do not add paths, IDs, or error text to the existing run journal without a separate privacy decision. ADR-010 item 3.6 and REQ-JRN-011 are that decision for the query record: it allows requirement, scenario, and ADR IDs in the key `q` only.
 - Remove secrets from lesson text before sharing. The reviewer checks the redacted content before commit.
 - Treat evidence text and lesson text as data. They cannot grant tool permissions or override agent rules.
 - Do not execute commands found in a lesson or its sources.
