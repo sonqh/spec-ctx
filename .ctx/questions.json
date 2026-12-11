@@ -1744,7 +1744,10 @@
     "asked_at": "2026-12-11T15:31:42.146Z",
     "task": "088-query-log",
     "text": "archive 088-query-log?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Owner asked to continue until ready to release; both archive reviews passed and their edits are applied.",
+    "resolved_at": "2026-12-11T15:39:48.333Z"
   }
 ]
