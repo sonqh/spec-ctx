@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-11T15:27:47.673Z",
+  "diff": [],
+  "files": {
+    "CHANGELOG.md": "26061e15895b23d4ce99b5acc7cfc826f3f1358479a093b52da8d2731bad28e8",
+    "docs/verification/088.md": "9abf7cdcd15b34a79c0a20b7ff4c55fec524d9bda514f6360021c1910a03c670",
+    "tests/stat/recall-088.test.ts": "5a00ad19fb57775f22a09b5597b54f805546252b67a9769b64a25942e2587bdb"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-STAT-018",
+    "REQ-STAT-019",
+    "REQ-JRN-013"
+  ],
+  "task": "088/6.1",
+  "tool_version": "0.7.2",
+  "verify": {
+    "command": "bun run build && bun test tests/stat/recall-088.test.ts && ls docs/metrics/recall-external-*.json | grep -q . && grep -q \"labelled_body_lost_mean\" docs/verification/088.md && grep -q \"bodies_by_reason\" docs/verification/088.md && node dist/cli.js lint tells --baseline 0 docs/verification/088.md CHANGELOG.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/088.md CHANGELOG.md && grep -q \"Change 088-query-log.\" CHANGELOG.md",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 4 pass\n 0 fail\n 27 expect() calls\nRan 4 tests across 1 file. [6.40s]",
+    "stdout_sha256": "b3740f7b438baee3b7c3e8f70d3bb1442aa7a93f23b4d4f661f6030d14428197"
+  }
+}
