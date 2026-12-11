@@ -283,6 +283,10 @@ function score(file, d, root, head, runs) {
   const bodies = { cited: 0, printed: 0 };
   let omittedIds = 0;
   let truncatedIds = 0;
+  // REQ-STAT-018 the labelled requirements whose every header ends with the marker, one `bundle <ID>` call each
+  let labelledBodyLost = 0;
+  // REQ-STAT-019 printed and lost bodies by the reason class of the header, summed over the tasks
+  const byReason = { ref: { printed: 0, lost: 0 }, delta: { printed: 0, lost: 0 }, other: { printed: 0, lost: 0 } };
   context(root, d.tasks[0].task, d.budget); // warm-up
   for (const t of d.tasks) {
     const { json } = context(root, t.task, d.budget);
@@ -290,7 +294,9 @@ function score(file, d, root, head, runs) {
     // a cited requirement of this task whose card lost its body
     const lost = h.filter((x) => x.marked && x.reason === `ref from ${t.task}`).length;
     citedBodyLost += lost;
+    for (const x of h) byReason[x.reason.startsWith("ref from ") ? "ref" : isDeltaReason(x.reason) ? "delta" : "other"][x.marked ? "lost" : "printed"]++;
     const misses = [];
+    let taskBodyLost = 0;
     let citedLabelled = 0;
     let bodyPrinted = 0;
     let hit = 0;
@@ -302,6 +308,7 @@ function score(file, d, root, head, runs) {
         labels[k]++;
         const found = h.filter((x) => (k === "reqs" ? x.id === label : x.path === label));
         const cites = k === "reqs" ? found.filter((x) => x.reason === `ref from ${t.task}`) : [];
+        if (k === "reqs" && found.length && found.every((x) => x.marked)) taskBodyLost++;
         if (cites.length) {
           citedLabelled++;
           if (cites.some((x) => !x.marked)) bodyPrinted++;
@@ -325,6 +332,7 @@ function score(file, d, root, head, runs) {
           }
         } else misses.push(label);
       }
+    labelledBodyLost += taskBodyLost;
     bodies.cited += citedLabelled;
     bodies.printed += bodyPrinted;
     omittedIds += json.body_omitted.length;
@@ -339,7 +347,7 @@ function score(file, d, root, head, runs) {
       queryTimed.push(first.ms);
       for (let i = 1; i < runs; i++) queryTimed.push(queryRun(root, words).ms);
     }
-    perTask.push({ task: t.task, chars: json.chars, matched: hit, total: all, cited_body_lost: lost, cited_labelled: citedLabelled, body_printed: bodyPrinted, misses });
+    perTask.push({ task: t.task, chars: json.chars, matched: hit, total: all, cited_body_lost: lost, labelled_body_lost: taskBodyLost, cited_labelled: citedLabelled, body_printed: bodyPrinted, misses });
   }
   const chars = perTask.map((t) => t.chars);
   return {
@@ -357,6 +365,9 @@ function score(file, d, root, head, runs) {
     cited_body_lost: citedBodyLost,
     body_recall: ratio(bodies.printed, bodies.cited),
     body_counts: bodies,
+    labelled_body_lost: labelledBodyLost,
+    labelled_body_lost_mean: round(labelledBodyLost / d.tasks.length),
+    bodies_by_reason: byReason,
     // the proxy of ADR-010 item 1: the mean count of body_omitted IDs for one context run, and of IDs cut to truncated
     body_omitted_mean: round(omittedIds / d.tasks.length),
     truncated_mean: round(truncatedIds / d.tasks.length),
@@ -418,6 +429,9 @@ function markdown(r) {
     out.push("", `Without the delta cards: recall ${show(x.recall_without_delta)} (${x.matched_without_delta.total}/${x.labels.total}), reqs ${show(x.recall_without_delta_by_kind.reqs)}, code ${show(x.recall_without_delta_by_kind.code)}, tests ${show(x.recall_without_delta_by_kind.tests)}. Matches that depend on a delta: ${x.matched.total - x.matched_without_delta.total} of ${x.matched.total} (share ${show(x.delta_share)}). By \`delta of\`: ${x.delta_matches.delta_of}. By \`delta in\`: ${x.delta_matches.delta_in}.`);
     out.push("", `query_recall_at_10 ${show(x.query_recall_at_10)}. query_p95_ms ${x.query_p95_ms}.`);
     out.push("", `Without the \`named by\` cards: recall ${show(x.recall_without_named)} (${x.matched_without_named.total}/${x.labels.total}), code ${show(x.recall_without_named_by_kind.code)}, tests ${show(x.recall_without_named_by_kind.tests)}. Cited requirements that lost their body: ${x.cited_body_lost}. body_recall ${show(x.body_recall)} (${x.body_counts.printed}/${x.body_counts.cited}). Mean body_omitted IDs per run: ${x.body_omitted_mean}. Mean truncated IDs per run: ${x.truncated_mean}.`);
+    // REQ-STAT-018 REQ-STAT-019 labelled requirements that lost their body, and the bodies by reason class
+    const r = x.bodies_by_reason;
+    out.push("", `labelled_body_lost ${x.labelled_body_lost}. labelled_body_lost_mean ${x.labelled_body_lost_mean}. bodies_by_reason: ref ${r.ref.printed} printed and ${r.ref.lost} lost, delta ${r.delta.printed} printed and ${r.delta.lost} lost, other ${r.other.printed} printed and ${r.other.lost} lost.`);
     out.push("", "| task | matched | chars | misses |", "| --- | --- | --- | --- |");
     for (const t of x.per_task) out.push(`| ${t.task} | ${t.matched} of ${t.total} | ${t.chars} | ${t.misses.length ? t.misses.map((m) => `\`${m}\``).join(", ") : "none"} |`);
     out.push("");
