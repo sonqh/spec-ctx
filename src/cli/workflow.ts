@@ -100,6 +100,11 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       for (const r of t.reqs.filter((x) => !ids.has(x))) c.io.err(`warning: task ${t.id} cites ${r}, which the index does not hold\n`);
       // 047/D5 the entry that findTask found goes in, so an active task wins over an archived one with its number
       const b = bundle(c.root, entries, [t.id], c.cfg.bundle.budget, c.cfg.bundle.depth, { task: t.entry, rules: changeRules(c.cfg.scan.changes) });
+      // REQ-JRN-009 REQ-JRN-015 task start prints context <task>, so it records the same q
+      if (c.io.journal) {
+        const { buildQuery, safeNote } = await import("../journal/query.ts");
+        safeNote(c.io, () => buildQuery(ids, [t.id], b));
+      }
       const { isoNow } = await import("../util/time.ts");
       const { CURRENT_PATH } = await import("../handoff/handoff.ts");
       mkdirSync(join(c.root, ".ctx"), { recursive: true });

@@ -361,6 +361,11 @@ export async function run(p: Parsed, io: Io): Promise<number> {
           return 2;
         }
         const { reqBlocks } = await import("../graph/bundle.ts");
+        // REQ-JRN-012 the --block run records the ask too
+        if (io.journal) {
+          const { buildAsk, safeNote } = await import("../journal/query.ts");
+          safeNote(io, () => buildAsk(ids, p.positional));
+        }
         const text = reqBlocks(root, p.positional.map((i) => ids.get(i)!));
         // REQ-QRY-019 block mode has no budget, so budget is null and the text is complete (050/D6)
         // REQ-QRY-026 block mode has no budget, so used equals chars and no block is listed
@@ -378,6 +383,11 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       if (cmd === "context" && io.journal) {
         const { contextSignals } = await import("../journal/signals.ts");
         for (const signal of contextSignals(entries, b)) note(io, { signal });
+      }
+      // REQ-JRN-009 REQ-JRN-012 REQ-JRN-015 the query record, built from the ids map above
+      if (io.journal) {
+        const { buildAsk, buildQuery, safeNote } = await import("../journal/query.ts");
+        safeNote(io, () => (cmd === "context" ? buildQuery(ids, p.positional, b) : buildAsk(ids, p.positional)));
       }
       if (json) print(b);
       else if (b.text === "" && wanted.every((w) => paths.has(w))) io.out(wanted.map((w) => `no links: ${w}\n`).join(""));
