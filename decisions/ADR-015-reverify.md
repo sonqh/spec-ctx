@@ -18,7 +18,7 @@ A digest change proves that a file changed. It does not prove a regression. A re
 4. `task reverify <c>` runs at the end of a change, after every open task. It selects the done tasks with a stale path and runs each distinct Verify command and cwd once. It writes the new snapshot only when every group passed and no recorded input changed during the runs. It never reopens a task and never commits. The archive commit takes the evidence.
 5. A failed run is one attempt, whatever the number of tasks. At `[loop] max_attempts`, a human decides.
 6. A gate or an archive approval with a time equal to or before the newest verification is stale.
-7. Exception to ADR-014. "What stops" lists new gate features. This ADR adds one command, `task reverify`, and the two rules of item 3. It adds no flag, no config field, no tracked file, and no grammar.
+7. Exception to ADR-014. "What stops" lists new gate features. This ADR adds one command, `task reverify`, the two rules of item 3, and a `next` route that repairs them. It also changes when the gate is due: a tie with the newest verification now makes it due, as item 6 says. It adds no flag, no config field, no tracked file, and no grammar.
 
 ## The guarantee
 
@@ -45,4 +45,4 @@ CI `gate --rerun` covers the tasks closed in a git range. It is not a full rerun
 - Without git, earlier snapshots of a task are not kept. Git history keeps them otherwise.
 - `stale_catches` falls to zero for new changes. The metrics spec marks it deprecated.
 
-Refs: ADR-004, ADR-012, ADR-014, REQ-CHK-003, REQ-CHK-022, REQ-TASK-020, REQ-TASK-021, REQ-LOOP-008, REQ-LOOP-025, REQ-LOOP-026
+Refs: ADR-004, ADR-012, ADR-014, REQ-CHK-003, REQ-CHK-022, REQ-TASK-020, REQ-TASK-021, REQ-LOOP-008, REQ-LOOP-025, REQ-LOOP-026, REQ-LOOP-027

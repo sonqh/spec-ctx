@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: REQ-CHK-003 Evidence rules
-`check --strict` SHALL report three evidence rules. `done-without-evidence`: a `[x]` task in an active change with no evidence file. `stale-evidence`: an evidence file whose `files` digests differ from the tree. It is advisory. `evidence-without-done`: an evidence file whose task is `[ ]`. Archived changes SHALL be exempt from `stale-evidence`. Evidence with `kind: manual` in an active change SHALL print a warning `manual-evidence <task>` that is no finding.
+`check --strict` SHALL report three evidence rules. `done-without-evidence`: a `[x]` task in an active change with no evidence file. `stale-evidence`: an evidence file whose `files` digests differ from the tree. It is a warning. `evidence-without-done`: an evidence file whose task is `[ ]`. Archived changes SHALL be exempt from `stale-evidence`. Evidence with `kind: manual` in an active change SHALL print a warning `manual-evidence <task>` that is no finding.
 
 Refs: ADR-004, ADR-015, REQ-TASK-004
 
@@ -15,7 +15,7 @@ Refs: ADR-004, ADR-015, REQ-TASK-004
 
 #### Scenario: SCN-CHK-003-3 Code changed after done
 - **WHEN** `src/a.ts` changes after evidence recorded its digest
-- **THEN** `check --strict` reports the advisory `stale-evidence 002/2.1 src/a.ts` and exits 0 for a tree that is otherwise clean
+- **THEN** `check --strict` prints `warning: stale-evidence 002/2.1 src/a.ts` and exits 0 for a tree that is otherwise clean
 
 #### Scenario: SCN-CHK-003-4 Manual evidence warns
 - **WHEN** task 003/4.1 has evidence with `kind: manual` and the change is active
@@ -23,7 +23,7 @@ Refs: ADR-004, ADR-015, REQ-TASK-004
 
 #### Scenario: SCN-CHK-003-5 Recorded deletion
 - **WHEN** evidence of 002/2.1 maps `src/old.ts` to `null` and the file is absent, then the file is created again
-- **THEN** `check --strict` reports no `stale-evidence` for the absent file, and reports `stale-evidence 002/2.1 src/old.ts` after it exists again
+- **THEN** `check --strict` prints no `stale-evidence` warning for the absent file, and prints `warning: stale-evidence 002/2.1 src/old.ts` after it exists again
 
 ## ADDED Requirements
 

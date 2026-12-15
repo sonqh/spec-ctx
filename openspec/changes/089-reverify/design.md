@@ -11,7 +11,7 @@ Issue 74 holds the consumer report and four review rounds. The owner approved th
 
 ## Decisions
 
-- D1 `stale-evidence` keeps its name and becomes advisory in `src/check/hints.ts`. Issue 74 proposed the new name `changed-since-verify`. A rename breaks baselines, the parity goldens, and consumer scripts that filter the rule by name. The level carries the meaning. Refs: ADR-015, REQ-CHK-003.
+- D1 `stale-evidence` keeps its name and becomes a warning. The exit code of `check` comes from the `findings` list, and `level` in `src/check/hints.ts` is never read for it (`src/cli/commands.ts:14`). So the rule moves out of `evidenceFindings` into a new `staleWarnings`, like `manualWarnings`, and prints `warning: stale-evidence <t> <path>`. Its hint names `task reverify <c>`. Issue 74 proposed the new name `changed-since-verify`, and the state `evidence_changed`. Both keep their old names, `stale-evidence` and `evidence_stale`. A rename breaks baselines, the parity goldens, and consumer scripts that filter by name. Refs: ADR-015, REQ-CHK-003.
 - D2 `staleFiles` stays the one selector for `check`, `next`, layer 1, and `task reverify`. Its only change is the `null` rule: a `null` digest matches a path that is absent with ENOENT, and a path that exists again is stale. `trust.ts` needs no change, because `lineVerified` already rejects a falsy digest. A new path in `Files:` does not select a task alone. The owner accepted this. Refs: ADR-015, REQ-CHK-003.
 - D3 A new module `src/check/integrity.ts` holds `evidenceInvalid(ev, task)` and `verifyDrift(task, ev)`. `verifyDrift` calls `compare()` of the rerun, so `check` and the rerun read drift the same way. `check --strict` and `task reverify` both run the two rules over every `[x]` task of an active change, before any selection. A file that is not JSON is `evidence-invalid` and no longer `stale-evidence`. Refs: ADR-015, REQ-CHK-022, REQ-VER-006.
 - D4 A new observer `observe(abs)` returns a sha256, `missing` on ENOENT, or `unreadable`. `task reverify` uses it for P. `fileSha256` stays as it is for its other callers. Refs: ADR-015, REQ-TASK-021.
@@ -24,11 +24,12 @@ Issue 74 holds the consumer report and four review rounds. The owner approved th
   6. Group with `groupRuns`.
   7. Run each group with `runCommand` and `verify.timeout_s`, in the ID order of its first task.
   8. Read S1. A difference fails as `verify-mutated`.
-  9. On full success, write each evidence file to a temp file and rename it.
+  9. On full success, write each evidence file to `<task>.json.tmp-<pid>` and rename it. The temp name does not end in `.json`, because `listEvidence` reads every `*.json` and a crash would leave a fake task.
 
   No step writes before step 9. Refs: ADR-015, REQ-TASK-020, REQ-TASK-021.
 - D6 Each file write is atomic, but the whole batch is not. A stop between two renames leaves some tasks fresh. The next run selects only the rest, so the command is idempotent. Refs: REQ-TASK-021.
-- D7 A failed batch writes one `reverify.fail-<n>.json`, and `FAIL_RE` already matches that name. The window opens after the newest verification time of the change and after the newest resolved `stage: reverify` question with `task: <c>`. The cap question reuses the text form of REQ-LOOP-002. Step 2 of `next` already blocks a change with an open question. Refs: REQ-LOOP-025, REQ-LOOP-002.
+- D7 A failed batch writes one `.ctx/evidence/<key>/reverify.fail-<n>.json`, where `<key>` is the change key that names the evidence folder. `FAIL_RE` already matches that name. Step 7c fills `attempt` from these files. The window opens after the newest verification time of the change and after the newest resolved `stage: reverify` question with `task: <c>`. The cap question reuses the text form of REQ-LOOP-002. Step 2 of `next` already blocks a change with an open question. Refs: REQ-LOOP-025, REQ-LOOP-002.
+- D13 A hard integrity finding needs its own route. Otherwise `staleOf` reads a damaged file as stale, step 7c prints `repair`, `task reverify` exits 1 on the finding, and the loop repeats with no cap. A drift with fresh files would loop on `gate_due` instead. A new step before 7c returns `repair` with state `evidence_invalid` and `task reopen <t> "<rule>" && task done <t>`. The new `task done` writes valid evidence with the current Verify. 7c skips such a task. An integrity exit of `task reverify` writes no fail file and counts no attempt, because it runs nothing. `input-unreadable` and `verify-mutated` count. Refs: REQ-LOOP-027, REQ-CHK-022.
 - D8 Step 6b goes. The new step 7c sits after 7b and before the gate, so the run comes after every rule that can still edit files. It returns the existing action `repair`, because 031/D4 defines `repair` as a ticked task whose evidence needs a Verify run again. The action enum of REQ-LOOP-001 does not change. Refs: REQ-LOOP-008, REQ-LOOP-001.
 - D9 `newestEvidenceAt` reads `verified_at ?? at`. The gate test becomes `gate.at <= newest`, so a tie makes the gate due. The approval test is already strict. Refs: REQ-LOOP-026, REQ-LOOP-007.
 - D10 `stale_catches` keeps its formula. Its doc marks it deprecated. No new metric and no new source. The `--json` summary of `task reverify` serves the benchmark. Refs: REQ-STAT-003.
@@ -41,5 +42,7 @@ Issue 74 holds the consumer report and four review rounds. The owner approved th
 - A failed group makes the next try run the passing groups again. No result cache exists.
 - An input that no evidence records escapes the run. This was already true. CI `gate --rerun` covers the git range.
 - P covers the evidence keys of every task, so a large change hashes more files once per run. The cost is reading files, not running commands.
-- The parity goldens may hold `stale-evidence` as hard. Task 4.2 checks this and records any golden it changes in the verification record.
+- `tests/fixtures/parity-golden/check-strict.out` holds `stale-evidence` as a finding and its old hint. Task 1.1 records the warning form and the new hint, and the verification record lists the golden.
+- A Verify that rebuilds a tracked file that the evidence records, such as `src/assets.generated.ts`, fails as `verify-mutated` once. Commit the rebuilt file, then run again.
+- The sandbox of this repository runs as root, so a mode 000 file stays readable. The unreadable test uses a path that is now a folder, which gives EISDIR.
 - The consumer case was not measured on the consumer repository. Task 5.1 measures a fixture of the same shape.
