@@ -23,7 +23,9 @@ export const RULES: Record<string, { level: "hard" | "advisory"; hint: string }>
   "scenario-untested": { level: "hard", hint: "Name the scenario ID in a test with a // Covers: <SCN> tag." },
   "done-without-evidence": { level: "hard", hint: "Run {run} task done. It runs the Verify command and writes the evidence." },
   // REQ-CHK-006 the hint names the why argument of task reopen (031/D8)
-  "stale-evidence": { level: "hard", hint: "Run {run} task reopen <task> <why>, then {run} task done <task>." },
+  "stale-evidence": { level: "advisory", hint: "Run {run} task reverify <change> after the last open task. It runs each Verify group once." },
+  "evidence-invalid": { level: "hard", hint: "Run {run} task reopen <task> evidence-invalid, then {run} task done <task>." },
+  "verify-drift": { level: "hard", hint: "Ask a human. Restore the old Verify, or run {run} task reopen <task> verify-drift, then {run} task done <task>." },
   "evidence-without-done": { level: "hard", hint: "Run {run} task done, or remove the evidence file." },
   // REQ-CHK-005 advisory in plain check. check --strict reports it as a hard finding (028/D5).
   "weak-verify": { level: "advisory", hint: "Name a test file or a command whose exit code proves the task." },

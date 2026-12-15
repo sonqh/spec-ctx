@@ -30,10 +30,10 @@ describe("a hint per finding", () => {
     for (const f of j.findings) expect(f).not.toHaveProperty("hint");
   });
 
-  test("SCN-CHK-006-2 the stale-evidence hint names the why argument", () => {
-    expect(hintOf("stale-evidence")).toBe("Run specctx task reopen <task> <why>, then specctx task done <task>.");
+  test("SCN-CHK-006-2 the stale-evidence hint names task reverify", () => {
+    expect(hintOf("stale-evidence")).toBe("Run specctx task reverify <change> after the last open task. It runs each Verify group once.");
     const out = checkText({ findings: [{ file: ".ctx/evidence/002/2.1.json", line: 1, rule: "stale-evidence", id: "002/2.1 src/a.ts" }], warnings: [], baselined: 0 });
-    expect(out).toContain("stale-evidence  1  Run specctx task reopen <task> <why>, then specctx task done <task>.\n");
+    expect(out).toContain("stale-evidence  1  Run specctx task reverify <change> after the last open task. It runs each Verify group once.\n");
   });
 
   test("SCN-CHK-006-3 a rule without a finding hint prints the table hint, and two distinct hints print both", () => {

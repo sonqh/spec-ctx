@@ -23,9 +23,11 @@ async function runCheck(root: string, cfg: import("../config.ts").Config, data: 
     const { oracleWarnings } = await import("../check/oracle.ts");
     warnings = [...weakVerifyWarnings(data.entries), ...oracleWarnings(data.entries)];
   } else {
-    const { manualWarnings } = await import("../check/evidence.ts");
+    const { manualWarnings, staleWarnings } = await import("../check/evidence.ts");
     const { listEvidence } = await import("../tasks/evidence.ts");
-    warnings = manualWarnings(root, data.entries, listEvidence(root));
+    const evidence = listEvidence(root);
+    // REQ-CHK-003 stale-evidence is a warning, so it never sets the exit code (089/D1)
+    warnings = [...manualWarnings(root, data.entries, evidence), ...staleWarnings(root, data.entries, evidence)];
   }
   // REQ-CHK-011 a placeholder Purpose is a warning in both modes
   const { placeholderPurposeWarnings } = await import("../check/purpose.ts");

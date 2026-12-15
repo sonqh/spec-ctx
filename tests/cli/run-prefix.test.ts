@@ -83,8 +83,8 @@ describe("the run prefix on next and status", () => {
 
 describe("the run prefix on hints and errors", () => {
   test("SCN-CLI-010-2 hintOf and blockedLine fill the prefix, and the default stays specctx", () => {
-    expect(hintOf("stale-evidence", RUN)).toBe(`Run ${RUN} task reopen <task> <why>, then ${RUN} task done <task>.`);
-    expect(hintOf("stale-evidence")).toBe("Run specctx task reopen <task> <why>, then specctx task done <task>.");
+    expect(hintOf("stale-evidence", RUN)).toBe(`Run ${RUN} task reverify <change> after the last open task. It runs each Verify group once.`);
+    expect(hintOf("stale-evidence")).toBe("Run specctx task reverify <change> after the last open task. It runs each Verify group once.");
     expect(hintOf("nonsense", RUN)).not.toContain("{run}");
     expect(blockedLine(3, RUN)).toBe(`blocked: question 3 written. Run ${RUN} handoff resolve 3 "<answer>" to continue.`);
     expect(blockedLine(3)).toContain("Run specctx handoff resolve 3");
