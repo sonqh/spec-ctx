@@ -9,9 +9,9 @@
   ],
   "files": {
     "src/cli/workflow.ts": "289311d167897cd93a393761bc92383e69e324b6b8aa40ba4254e93e2a4fe6a7",
-    "src/handoff/questions.ts": "134fe9c04401d268c1841c3e7ef13e9d4f3074c194ce6b1aa6554430e22c2abb",
+    "src/handoff/questions.ts": "d419b951156b0a70a285f8b4a54f9ee516b6eecc07d698862a9e54216106f99b",
     "src/loop/fails.ts": "eb56a0238e4f76f166571e84f7d44729bc75f5521cd37ea91d98e0ef88a01dfa",
-    "src/tasks/evidence.ts": "d2200b6a446de7233035457d74b36e1af947df0562ae21af91304e056014c932",
+    "src/tasks/evidence.ts": "973b23966570157fae07f227e18835312202a2464713e53f31ab158239a30de7",
     "tests/loop/fail-ignore.test.ts": "f48208792d42218e61262e5c731f5a4a8b22deef1bdab12e2f5adf8985dc837c",
     "tests/loop/fails.test.ts": "740addec9532a013faff2cddbecb9ac69e7ec1ca79544a8f736621ba69684898",
     "tests/loop/reverify-attempts.test.ts": "99886c77a1e8af3dc8445962585ac8385b87a91d8c69337a0c55e18a72fc0589"
@@ -28,10 +28,11 @@
   ],
   "task": "089/2.2",
   "tool_version": "0.7.3",
+  "verified_at": "2026-12-15T17:44:21.437Z",
   "verify": {
     "command": "bun run build && bun test tests/loop/reverify-attempts.test.ts tests/loop/fails.test.ts tests/loop/fail-ignore.test.ts && npx vitest run tests/loop/reverify-attempts.test.ts && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 15 pass\n 0 fail\n 122 expect() calls\nRan 15 tests across 3 files. [645.00ms]\n$ tsc -p tsconfig.json",
-    "stdout_sha256": "0d2e7755287134e175101892fc0b3830ddf2ee16ce6f9c6ae8e89f5368c3caf5"
+    "stderr_tail": "(pass) reverify attempts > a pass opens a new window [38.31ms]\n(pass) reverify attempts > an input that stays unreadable reaches the cap [13.32ms]\n\ntests/loop/fails.test.ts:\n(pass) fail files > SCN-LOOP-002-1 the first failure writes a fail file with attempt 1 and no evidence [10.33ms]\n(pass) fail files > SCN-LOOP-002-2 the cap writes one question and the blocked line, and a fourth run adds none [15.81ms]\n(pass) fail files > SCN-LOOP-002-5 the cap question quotes the failing line [10.31ms]\n(pass) fail files > SCN-LOOP-002-3 fail files before task start do not count, a resolve resets, and without current.json no earlier fail file counts [10.89ms]\n(pass) fail files > SCN-LOOP-002-4 a fail file is not evidence for check, stats, or handoff, and a pass keeps it [26.23ms]\n\ntests/loop/fail-ignore.test.ts:\n(pass) fail files stay out of git > SCN-LOOP-017-1 the first failure creates the ignore file and git ignores the fail file [8.06ms]\n(pass) fail files stay out of git > SCN-LOOP-017-2 other lines stay, the line is added once, and a second failure leaves the file byte-identical [11.30ms]\n(pass) fail files stay out of git > a write error changes nothing [7.62ms]\n\n 15 pass\n 0 fail\n 123 expect() calls\nRan 15 tests across 3 files. [476.00ms]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "e2eb81713060c8792c040192f33748539ffda9319bffab6f3e025035dfeeedb0"
   }
 }

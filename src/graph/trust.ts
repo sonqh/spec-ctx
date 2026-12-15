@@ -2,9 +2,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Entry } from "../index/types.ts";
-import { staleOf } from "../check/evidence.ts";
+import { staleAgainst } from "../check/evidence.ts";
+import { evidenceInvalid } from "../check/integrity.ts";
 import { evidenceRel } from "../tasks/tasks.ts";
-import { fileSha256 } from "../util/hash.ts";
+import { compared, observe } from "../util/hash.ts";
 
 /** REQ-QRY-023 the closed set of provenance classes */
 export type Provenance = "declared" | "tagged" | "structural" | "verified";
@@ -23,7 +24,7 @@ export function provenanceClass(reason: string): Exclude<Provenance, "verified">
 export type TaskState = "fresh" | `stale since ${string}` | "no evidence";
 
 interface Evidence {
-  files: Record<string, string>;
+  files: Record<string, string | null>;
 }
 
 /**
@@ -72,8 +73,8 @@ export class Trust {
     let ev: Evidence | null = null;
     if (existsSync(p)) {
       try {
-        const j = JSON.parse(readFileSync(p, "utf8")) as { files?: Record<string, string> };
-        ev = { files: j.files ?? {} };
+        const j = JSON.parse(readFileSync(p, "utf8")) as Evidence;
+        if (this.tasks.get(task)?.file.includes("/archive/") || !evidenceInvalid(j, task)) ev = { files: j.files ?? {} };
       } catch {
         ev = null;
       }
@@ -83,7 +84,7 @@ export class Trust {
   }
 
   private hash(path: string): string | null {
-    if (!this.hashes.has(path)) this.hashes.set(path, fileSha256(join(this.root, path)));
+    if (!this.hashes.has(path)) this.hashes.set(path, compared(observe(join(this.root, path))));
     return this.hashes.get(path)!;
   }
 
@@ -96,7 +97,8 @@ export class Trust {
       // a damaged file is stale as a whole, as check reports it, so the decision rests on the file and not on the parse
       if (t.file.includes("/archive/")) s = "fresh";
       else {
-        const stale = staleOf(this.root, id);
+        const ev = this.readEvidence(id);
+        const stale = ev ? staleAgainst(ev.files, (p) => this.hash(p))[0] : evidenceRel(t);
         s = stale ? `stale since ${stale}` : "fresh";
       }
     }

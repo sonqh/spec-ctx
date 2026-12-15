@@ -97,6 +97,8 @@ describe("verify-drift (REQ-CHK-026)", () => {
     const r = await p.run("check", "--strict");
     expect(r.code).toBe(1);
     expect(r.out).toContain("verify-drift  002/2.1 tasks.md has node -e 0, evidence is manual");
+    p.write(TASKS, p.read(TASKS).replace("Verify: `node -e 0`\n- [ ] 2.2", "Verify: `cwd=src node -e 0`\n- [ ] 2.2"));
+    expect((await p.run("check", "--strict")).out).toContain("tasks.md has node -e 0 (cwd src), evidence is manual");
   });
 
   test("SCN-CHK-026-5 evidence of 0.7.3 with no cwd, verified_at, or reopens stays valid", async () => {

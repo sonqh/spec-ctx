@@ -17,7 +17,7 @@
     "src/cli/workflow.ts": "289311d167897cd93a393761bc92383e69e324b6b8aa40ba4254e93e2a4fe6a7",
     "src/gate/rerun.ts": "b95f0d193c794c0d239bab78022ec4cc1d6631ab7ff24062a701330d6264c161",
     "src/tasks/files.ts": "d63c86f76c62e543993cfb4ee8bd90b078792d41d3fb0b83eff5d01040f4520d",
-    "src/tasks/reverify.ts": "d669cf67a5862d1c2aaa6b90808a779dc45937c2750017445316314f2a0e9f1a",
+    "src/tasks/reverify.ts": "9232310723f54e4bf2c625d963a36390c00ee4f4ce8a44a1d3549e8810f6c526",
     "src/util/hash.ts": "d15bfe182fe70682f9544f9a2c7ab4ada27ef57d3119a26b5fb89010920bf162",
     "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
     "tests/fixtures/help-golden/help.out": "21402fe98a72cd5628eb72e8c51511b643244c98c5a4957300dd08de24b91411",
@@ -33,11 +33,11 @@
   "started_at": "2026-12-15T17:02:46.885Z",
   "task": "089/2.1",
   "tool_version": "0.7.3",
-  "verified_at": "2026-12-15T17:27:19.145Z",
+  "verified_at": "2026-12-15T17:44:21.437Z",
   "verify": {
     "command": "bun run build && bun test tests/cli/help.test.ts tests/tasks/reverify.test.ts tests/cli && npx vitest run tests/tasks/reverify.test.ts && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 122 pass\n 0 fail\n 692 expect() calls\nRan 122 tests across 17 files. [4.19s]\n$ tsc -p tsconfig.json",
-    "stdout_sha256": "c6f74747c011581c486b5ac81ddbd50389d616d0ab4bee7244c0a5815bffac35"
+    "stderr_tail": "tests/cli/cli.test.ts:\n(pass) commands and flags > SCN-CLI-001-1 --version prints the version and a newline [0.82ms]\n(pass) commands and flags > SCN-CLI-001-2 root discovery from a deep folder [7.90ms]\n(pass) commands and flags > a folder with no project root exits 2 [0.17ms]\n(pass) commands and flags > status shows the active change and the uncovered count [7.04ms]\n(pass) commands and flags > SCN-CLI-001-3 nothing active prints the last archived change and the open questions [6.42ms]\n(pass) commands and flags > status reads only the index [2.53ms]\n(pass) commands and flags > --help prints the help on stdout [0.65ms]\n(pass) commands and flags > SCN-CLI-001-4 help groups the commands under Read, Write, and Setup [0.74ms]\n(pass) commands and flags > a group command without a subcommand exits 2 and names the subcommands [0.51ms]\n(pass) exit codes and output style > SCN-CLI-002-1 an unknown command exits 2 and prints the command list [0.73ms]\n(pass) exit codes and output style > SCN-CLI-002-2 check --json prints JSON only [6.24ms]\n(pass) exit codes and output style > usage errors exit 2 and an internal error exits 3 [6.34ms]\n(pass) exit codes and output style > human output has no color codes and no emoji [5.97ms]\n\n 122 pass\n 0 fail\n 692 expect() calls\nRan 122 tests across 17 files. [2.81s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "f4fb00093e45e90fef36c911bf12997137dbe54e036fe42c078792335495caef"
   }
 }

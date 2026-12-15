@@ -106,7 +106,7 @@ export async function reverify(root: string, cfg: Config, entries: Entry[], fold
   const s0 = readAll();
   res.paths = [...s0].filter(([, o]) => o.state === "unreadable").map(([p]) => p);
   if (res.paths.length) return finish("input-unreadable");
-  const read = (p: string): string | null => recorded(s0.get(p) ?? observe(join(root, p)));
+  const read = (p: string): string | null => recorded(s0.get(p)!);
   // REQ-TASK-020 step 5: select against S0. Manual records have no command to run.
   const items: Item[] = [];
   for (const a of all) {
@@ -205,7 +205,7 @@ export function driftQuestions(root: string, r: ReverifyResult): number[] {
       i.finding.rule === "verify-drift"
         ? `The Verify of ${i.task} changed: ${i.finding.detail.slice(i.task.length + 1)}. Approve to accept the new Verify, or reject and restore the task line.`
         : `The evidence of ${i.task} is not valid, and the task has no Verify command. Approve to reopen the task.`;
-    out.push(addQuestion(root, i.task, text, "drift").n);
+    out.push(addQuestion(root, i.task, text, "drift", i.finding.driftKey).n);
   }
   return out;
 }

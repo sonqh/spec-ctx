@@ -226,6 +226,21 @@ describe("drift needs a human", () => {
     expect(await next()).toMatchObject({ action: "repair", state: "verify_drift", command: 'specctx task reopen 001/1.1 "verify-drift" && specctx task done 001/1.1' });
   });
 
+  test("a drift approval does not authorize a different command or cwd", async () => {
+    await closeAll();
+    setVerify("1.1", "test -d openspec");
+    await p.run("task", "reverify", "001-x");
+    const n = String(questions().at(-1)!.n);
+    await sleep();
+    expect((await p.run("handoff", "resolve", n, "--approve", "yes")).code).toBe(0);
+    for (const cmd of ["test -d tests", "cwd=src test -d openspec"]) {
+      setVerify("1.1", cmd);
+      expect(await next()).toMatchObject({ state: "verify_drift", command: "specctx task reverify 001-x" });
+    }
+    await p.run("task", "reverify", "001-x");
+    expect(questions().at(-1)).toMatchObject({ stage: "drift", status: "open" });
+  });
+
   test("SCN-LOOP-028-3 a rejected drift holds ask until the line matches", async () => {
     await closeAll();
     setVerify("1.1", "test -d openspec");

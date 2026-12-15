@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Entry } from "../index/types.ts";
+import { sha256 } from "../util/hash.ts";
 import { compare } from "../gate/rerun.ts";
 import { parseVerify } from "../verify/parse.ts";
 
@@ -27,7 +28,7 @@ export function evidenceInvalid(ev: unknown, task: string): boolean {
   for (const v of Object.values(ev.files)) if (v !== null && !(typeof v === "string" && SHA.test(v))) return true;
   if (ev.kind === "manual") return false;
   const v = ev.verify;
-  if (!isObj(v) || typeof v.command !== "string" || v.command === "" || v.exit !== 0) return true;
+  if (!isObj(v) || typeof v.command !== "string" || v.command.trim() === "" || v.exit !== 0) return true;
   if (typeof ev.at !== "string" || !ISO.test(ev.at)) return true;
   if (ev.verified_at !== undefined && (typeof ev.verified_at !== "string" || !ISO.test(ev.verified_at))) return true;
   return false;
@@ -52,7 +53,7 @@ export function lineVerify(root: string, e: Pick<Entry, "file" | "line">): { com
 export function verifyDrift(line: { command: string | null; cwd?: string }, ev: Record<string, unknown>): string | null {
   const v = isObj(ev.verify) ? ev.verify : {};
   const command = typeof v.command === "string" ? v.command : null;
-  if (ev.kind === "manual") return line.command === null ? null : `tasks.md has ${line.command}, evidence is manual`;
+  if (ev.kind === "manual") return line.command === null ? null : `tasks.md has ${line.command}${line.cwd ? ` (cwd ${line.cwd})` : ""}, evidence is manual`;
   const cwd = typeof ev.cwd === "string" ? ev.cwd : undefined;
   const r = compare(line, { kind: "command", command, exit: 0, ...(cwd !== undefined ? { cwd } : {}) }, false, () => false);
   return r.act === "fail" && r.kind === "verify-drift" ? (r.detail ?? "") : null;
@@ -61,12 +62,19 @@ export function verifyDrift(line: { command: string | null; cwd?: string }, ev: 
 export interface Integrity {
   rule: "evidence-invalid" | "verify-drift";
   detail: string;
+  driftKey?: string;
 }
 
 /** REQ-CHK-026 the integrity finding of one done task with an evidence file, or null. */
 export function integrityOf(root: string, e: Pick<Entry, "id" | "file" | "line">, rel: string): Integrity | null {
   const ev = readEvidenceJson(root, rel);
   if (evidenceInvalid(ev, e.id)) return { rule: "evidence-invalid", detail: e.id };
-  const d = verifyDrift(lineVerify(root, e), ev as Record<string, unknown>);
-  return d === null ? null : { rule: "verify-drift", detail: `${e.id} ${d}` };
+  const line = lineVerify(root, e);
+  const record = ev as Record<string, unknown>;
+  const d = verifyDrift(line, record);
+  if (d === null) return null;
+  // REQ-LOOP-028 bind the verdict to both sides of the reviewed command and cwd change.
+  const old = record.verify as { command?: string } | undefined;
+  const driftKey = sha256(JSON.stringify([record.kind, old?.command, record.cwd ?? ".", line.command, line.cwd ?? "."]));
+  return { rule: "verify-drift", detail: `${e.id} ${d}`, driftKey };
 }

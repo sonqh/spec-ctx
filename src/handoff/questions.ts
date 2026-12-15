@@ -16,7 +16,8 @@ export interface Question {
   resolved_at?: string;
   /** REQ-LOOP-007 the stage when handoff ask --change ran: plan with --plan, design without it, archive with every task done (041/D2). */
   stage?: QuestionStage;
-  /** REQ-HND-004 the verdict of a human on a plan or archive question. Other stages store none (048/D3). */
+  driftKey?: string;
+  /** REQ-HND-004 the verdict of a human on a plan, archive, or drift question. Other stages store none (048/D3). */
   verdict?: Verdict;
 }
 
@@ -56,13 +57,14 @@ export function oneLine(text: string): string {
 }
 
 /** REQ-HND-002 append an open question with the next n. Returns the new question. */
-export function addQuestion(root: string, task: string, text: string, stage?: QuestionStage): Question {
+export function addQuestion(root: string, task: string, text: string, stage?: QuestionStage, driftKey?: string): Question {
   const q = oneLine(text);
   if (!q) throw new UsageExit("handoff ask needs a question");
   const qs = readQuestions(root);
   const n = qs.reduce((m, x) => Math.max(m, x.n), 0) + 1;
   const item: Question = { n, asked_at: isoNow(), task, text: q, status: "open" };
   if (stage !== undefined) item.stage = stage;
+  if (driftKey !== undefined) item.driftKey = driftKey;
   qs.push(item);
   writeQuestions(root, qs);
   return item;

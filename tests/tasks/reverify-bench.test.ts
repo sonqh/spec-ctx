@@ -28,7 +28,7 @@ const COUNT = (): string => join(side, "runs.log");
 const runs = (): number => (existsSync(COUNT()) ? readFileSync(COUNT(), "utf8").split("\n").filter(Boolean).length : 0);
 
 function git(...args: string[]): string {
-  const r = spawnSync("git", args, { cwd: p.root, env: { ...cleanEnv(), GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" }, encoding: "utf8" });
+  const r = spawnSync("git", args, { cwd: p.root, env: cleanEnv(), encoding: "utf8" });
   if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
   return r.stdout;
 }
@@ -42,12 +42,16 @@ async function consumer(): Promise<void> {
   const lines = Array.from({ length: 13 }, (_, i) => `- [ ] 1.${i + 1} Step ${i + 1}. [REQ-AAA-001] Verify: \`sh scripts/check.sh\`\n`);
   p.write(`${DIR}/tasks.md`, `# Tasks\n\n## 1. Work\n\n${lines.join("")}`);
   git("init", "-q");
+  // task done commits in a separate Git process. Give the fixture its own identity.
+  git("config", "user.name", "T");
+  git("config", "user.email", "t@example.com");
   git("add", "-A");
   git("commit", "-q", "-m", "base");
   for (let i = 1; i <= 13; i++) {
     const r = await p.run("task", "done", `002/1.${i}`);
     expect(r.code, r.out + r.err).toBe(0);
   }
+  expect(Number(git("rev-list", "--count", "HEAD"))).toBe(14); // base plus 13 task commits
   rmSync(COUNT(), { force: true });
   p.write("scripts/check.sh", `# edited\necho run >> ${COUNT()}\n`);
 }

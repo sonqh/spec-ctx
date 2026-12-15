@@ -9,13 +9,13 @@
   ],
   "files": {
     "openspec/changes/089-reverify/specs/handoff/spec.md": "f63278da68c82f74f48683c5f9a7a5f7404c9a50028c9c066cc3fd8cf2b34f4a",
-    "openspec/changes/089-reverify/specs/loop/spec.md": "52ba079d2fca1a546e6806803642b0df686591b92479592fe831fadd45ff6a92",
+    "openspec/changes/089-reverify/specs/loop/spec.md": "a5f7b5392c5a89c5ab51bd16b1f73f6fc4bc71da52b5d921c501a7d4cac9c764",
     "src/check/evidence.ts": "a57c1d036b77af6030818cd9b4cabe48511409281ea944c2dc0c1c3c40a6ce3c",
     "src/cli/help.ts": "41b5a7f296ef522e2c670107dd10cb20c90a4f02560e0dc95557d43c8fe3bff1",
     "src/cli/workflow.ts": "289311d167897cd93a393761bc92383e69e324b6b8aa40ba4254e93e2a4fe6a7",
-    "src/handoff/questions.ts": "134fe9c04401d268c1841c3e7ef13e9d4f3074c194ce6b1aa6554430e22c2abb",
-    "src/loop/next.ts": "64aa2a79fab761bade4caa7d16063ffe422d00b6525605ef917e39a8d18e4789",
-    "src/tasks/reverify.ts": "d669cf67a5862d1c2aaa6b90808a779dc45937c2750017445316314f2a0e9f1a",
+    "src/handoff/questions.ts": "d419b951156b0a70a285f8b4a54f9ee516b6eecc07d698862a9e54216106f99b",
+    "src/loop/next.ts": "0e7c7a10261ddf5408ea9b31f508826a5f169d0b11d35bf8012e420e49d762b3",
+    "src/tasks/reverify.ts": "9232310723f54e4bf2c625d963a36390c00ee4f4ce8a44a1d3549e8810f6c526",
     "src/util/hash.ts": "d15bfe182fe70682f9544f9a2c7ab4ada27ef57d3119a26b5fb89010920bf162",
     "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
     "tests/cli/run-prefix.test.ts": "b4e32ea7b1ee276938f94de6ac1d3726f1cfef74cf0750a3d3fedb8d6cba735c",
@@ -23,7 +23,7 @@
     "tests/fixtures/help-golden/pages.out": "25ff4ca4a0b77e914da35899f4bcd09982c4d06ac57cf518bf057febe638ffd9",
     "tests/gov/governance.test.ts": "b240dc9ae556c1a38c7c2ce3ecd32be189b7d437c5b92678aaa192ed2b1cc0fb",
     "tests/handoff/handoff.test.ts": "049291e8bb16544e3fbd2721a7db00f0d69d3401c643f9869cda0d4ed7266192",
-    "tests/loop/stale.test.ts": "6d382c0c41f3d28e7d4a824da8d65c2783b780e669b5727057466df14aecbc15"
+    "tests/loop/stale.test.ts": "6aa3ccb5bf734619d510f104aaa827e6e73018bd3207907580fa8c5677d49fd1"
   },
   "kind": "command",
   "reopens": [
@@ -45,11 +45,11 @@
   ],
   "task": "089/3.1",
   "tool_version": "0.7.3",
-  "verified_at": "2026-12-15T17:27:40.112Z",
+  "verified_at": "2026-12-15T17:46:05.004Z",
   "verify": {
     "command": "bun run build && bun test tests/loop tests/handoff tests/cli/help.test.ts && npx vitest run tests/loop && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 139 pass\n 0 fail\n 1069 expect() calls\nRan 139 tests across 22 files. [4.72s]\n$ tsc -p tsconfig.json",
-    "stdout_sha256": "ace22848450c6337ee01a9d6eae823f6621933d0302f79f369ec1e66aaf1ac08"
+    "stderr_tail": "(pass) verdict on plan and archive questions > SCN-HND-004-3 other stages resolve as before and store no verdict [4.23ms]\n\ntests/cli/help.test.ts:\n(pass) help > SCN-CLI-001-5 adopt and baseline appear under Setup, and task backfill is gone [0.42ms]\n(pass) help > SCN-CLI-001-8 next appears under Read with its flag, has its own page, and is in the command list [0.43ms]\n(pass) help > a bare baseline needs a subcommand [0.52ms]\n(pass) per command help > the help golden matches [0.39ms]\n(pass) per command help > every command has one record, and every record names a command [0.12ms]\n(pass) per command help > SCN-CLI-006-1 task start --help prints that page only [0.31ms]\n(pass) per command help > SCN-CLI-006-2 lint pages and command pages share the sections in order [0.98ms]\n(pass) per command help > SCN-CLI-006-3 the unknown command list names help and lint [0.24ms]\n(pass) per command help > SCN-CLI-011-1 help gate names the skipped lint rule [0.23ms]\n(pass) per command help > REQ-DIST-022 help gate says what the key [gate] openspec adds [0.13ms]\n(pass) per command help > every page passes lint ste with baseline 0 [13.82ms]\n\n 140 pass\n 0 fail\n 1079 expect() calls\nRan 140 tests across 22 files. [2.15s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "a9db9baba46d6dcda8291e92fefef02d8235a0e68dabcd14f5a17f3f78219f20"
   }
 }

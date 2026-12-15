@@ -58,7 +58,7 @@ Refs: REQ-CHK-026, REQ-LOOP-008, REQ-LOOP-028, ADR-015
 - **THEN** it exits 1, and no `reverify.fail-<n>.json` exists
 
 ### Requirement: REQ-LOOP-028 Drift needs a human
-For `verify-drift`, or `evidence-invalid` with no Verify command, `next` SHALL return `repair`, state `verify_drift`, and `specctx task reverify <c>`. `task reverify` SHALL keep the evidence, add a question with `stage: drift` and `task: <t>` naming the old and new Verify, unless one is open, print `blocked:`, and exit 1. An approval after the evidence time of the task gives the repair of REQ-LOOP-027. A rejection gives `ask` until the line matches.
+For `verify-drift`, or `evidence-invalid` with no Verify command, `next` SHALL return `repair`, state `verify_drift`, and `specctx task reverify <c>`. `task reverify` SHALL keep the evidence, add a question with `stage: drift` and `task: <t>` naming the old and new Verify, unless open, print `blocked:`, and exit 1. Approval after evidence allows REQ-LOOP-027 only for the reviewed commands and cwd. A rejection gives `ask` until the line matches.
 
 Refs: REQ-LOOP-027, REQ-HND-002, ADR-015
 

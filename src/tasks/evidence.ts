@@ -14,10 +14,11 @@ export interface Evidence {
   reqs: string[];
   kind: "command" | "manual";
   verify: { command: string | null; exit: number | null; stdout_sha256: string | null; stderr_tail: string };
-  files: Record<string, string>;
+  files: Record<string, string | null>;
   /** REQ-TASK-004 the paths that REQ-TASK-009 added, sorted */
   diff: string[];
   at: string;
+  verified_at?: string;
   tool_version: string;
   note?: string;
   bundle_chars?: number;

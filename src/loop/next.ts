@@ -232,13 +232,10 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
 
   // REQ-LOOP-027 REQ-LOOP-028 the integrity step: a done task whose evidence is not valid, or whose Verify changed (089/D13)
   const newest = newestVerifiedAt(root, key);
-  const broken = new Set<string>();
   for (const t of tasks) {
     if (t.status !== "done" || !hasEvidence(root, t)) continue;
     const bad = integrityOf(root, t, evidenceRel(t));
     if (!bad) continue;
-    broken.add(t.id);
-    if (broken.size > 1) continue;
     const runs = parseVerify(t.title).command !== null;
     if (bad.rule === "evidence-invalid" && runs) {
       return done({ action: "repair", command: `${rc(`task reopen ${t.id} "evidence-invalid"`)} && ${rc(`task done ${t.id}`)}`, reason: `evidence-invalid ${bad.detail}`, state: "evidence_invalid", task: t.id });
@@ -247,7 +244,7 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
     // so the repair of one task does not void the verdict on another.
     const since = taskEvidenceAt(root, t);
     const verdict = newestOf(qs.filter((q) => q.stage === "drift" && q.task === t.id && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, since) > 0));
-    if (verdict?.verdict === "approved") {
+    if (verdict?.verdict === "approved" && verdict.driftKey === bad.driftKey) {
       const reopen = rc(`task reopen ${t.id} "${bad.rule}"`);
       return done({ action: "repair", command: runs ? `${reopen} && ${rc(`task done ${t.id}`)}` : reopen, reason: `${bad.rule} approved in question ${verdict.n}`, state: "verify_drift", task: t.id });
     }
@@ -260,7 +257,7 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   // REQ-LOOP-008 step 7c: the done command tasks whose evidence went stale run again in one reverify (089/D8)
   const stale: { id: string; path: string }[] = [];
   for (const t of tasks) {
-    if (t.status !== "done" || broken.has(t.id) || readKind(root, t) !== "command") continue;
+    if (t.status !== "done" || readKind(root, t) !== "command") continue;
     const path = staleOf(root, t.id);
     if (path !== null) stale.push({ id: t.id, path });
   }

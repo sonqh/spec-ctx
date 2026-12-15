@@ -154,6 +154,18 @@ describe("evidence state", () => {
     }
   });
 
+  test("a failed Verify cannot establish trust even when the file hashes match", async () => {
+    p = project();
+    await done(p, "009/1.1");
+    const rel = ".ctx/evidence/009/1.1.json";
+    const ev = JSON.parse(p.read(rel));
+    ev.verify.exit = 1;
+    p.write(rel, JSON.stringify(ev));
+    const b = await context(p, "009/1.1");
+    expect(cols(card(b.text, "009/1.1")!)[5]).toBe("stale since " + rel);
+    expect(cols(card(b.text, "src/a.ts:1")!)[4]).not.toBe("verified");
+  });
+
   test("SCN-QRY-024-4 an archived task is fresh with evidence and no evidence without", async () => {
     p = project();
     await done(p, "009/1.1");
