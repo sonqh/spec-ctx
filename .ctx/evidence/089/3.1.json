@@ -9,7 +9,7 @@
   ],
   "files": {
     "openspec/changes/089-reverify/specs/handoff/spec.md": "f63278da68c82f74f48683c5f9a7a5f7404c9a50028c9c066cc3fd8cf2b34f4a",
-    "openspec/changes/089-reverify/specs/loop/spec.md": "1593f4dad18dce01dd30e4d0166d2ee31787c23ed8f6af693d0b958d85c59f09",
+    "openspec/changes/089-reverify/specs/loop/spec.md": "52ba079d2fca1a546e6806803642b0df686591b92479592fe831fadd45ff6a92",
     "src/check/evidence.ts": "a57c1d036b77af6030818cd9b4cabe48511409281ea944c2dc0c1c3c40a6ce3c",
     "src/cli/help.ts": "41b5a7f296ef522e2c670107dd10cb20c90a4f02560e0dc95557d43c8fe3bff1",
     "src/cli/workflow.ts": "289311d167897cd93a393761bc92383e69e324b6b8aa40ba4254e93e2a4fe6a7",
@@ -45,10 +45,11 @@
   ],
   "task": "089/3.1",
   "tool_version": "0.7.3",
+  "verified_at": "2026-12-15T17:27:40.112Z",
   "verify": {
     "command": "bun run build && bun test tests/loop tests/handoff tests/cli/help.test.ts && npx vitest run tests/loop && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 138 pass\n 0 fail\n 1057 expect() calls\nRan 138 tests across 22 files. [4.30s]\n$ tsc -p tsconfig.json",
-    "stdout_sha256": "4b5d44cb6368c0d9caff149388d0a44c2faca2a0759e38e4047f34649f6c52a8"
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 139 pass\n 0 fail\n 1069 expect() calls\nRan 139 tests across 22 files. [4.72s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "ace22848450c6337ee01a9d6eae823f6621933d0302f79f369ec1e66aaf1ac08"
   }
 }
