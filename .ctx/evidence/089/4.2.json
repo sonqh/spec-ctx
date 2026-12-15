@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-15T17:17:00.130Z",
+  "bundle_chars": 8232,
+  "diff": [
+    "docs/verification/089.md"
+  ],
+  "files": {
+    "docs/verification/089.md": "1c74af39d27fd9b2e8aedb6f3db4bd00f19f734a27d688f104ea6485a4106531",
+    "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CHK-003",
+    "REQ-CHK-026"
+  ],
+  "started_at": "2026-12-15T17:16:43.879Z",
+  "task": "089/4.2",
+  "tool_version": "0.7.3",
+  "verify": {
+    "command": "bun run build && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs",
+    "stdout_sha256": "a9f859ef8bdf708376b5466a05e154d60575cff259824ad9d6aeef31928375dd"
+  }
+}
