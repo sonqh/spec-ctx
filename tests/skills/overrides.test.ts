@@ -12,9 +12,11 @@ describe("specctx-run overrides", () => {
     for (const s of ["overrides", "openspec-propose", "openspec show", "specctx bundle", "/opsx:apply"]) expect(text, s).toContain(s);
   });
 
-  test("SCN-SKL-005-2 the gate bullet routes stale evidence to repair", () => {
-    const bullet = text.split("\n").find((l) => l.startsWith("- `gate`"))!;
-    for (const s of ["stale-evidence", "step 1", "repair"]) expect(bullet, s).toContain(s);
+  test("SCN-SKL-005-2 the repair bullet names task reverify and the three failure cases", () => {
+    const bullet = text.split("\n").find((l) => l.startsWith("- `repair`"))!;
+    for (const s of ["task reverify", "regression", "obsolete", "environment", "Never weaken a Verify"]) expect(bullet, s).toContain(s);
+    const gate = text.split("\n").find((l) => l.startsWith("- `gate`"))!;
+    expect(gate).not.toContain("stale-evidence");
   });
 
   test("SCN-IDS-006-2 the plan item says a repeat call returns the same ID and names --count", () => {

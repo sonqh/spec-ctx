@@ -13,7 +13,7 @@
 
 ## 4. Skill, stats, and parity
 
-- [ ] 4.1 Edit the `repair` and `gate` bullets of `skills/specctx-run/SKILL.md` as 089/D11 says. Run `bun run build && node dist/cli.js init --skills --force` to refresh the copies. Update `tests/skills` for SCN-SKL-005-2. In the doc of `stale_catches` in `src/stats/stats.ts` and in `docs/reference.md`, say that ADR-015 deprecates it. [REQ-SKL-005, REQ-STAT-003] Verify: `bun run build && bun test tests/skills tests/stats && npx vitest run tests/skills && node dist/cli.js lint tells --baseline 0 skills/specctx-run/SKILL.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation skills/specctx-run/SKILL.md`
+- [x] 4.1 Edit the `repair` and `gate` bullets of `skills/specctx-run/SKILL.md` as 089/D11 says. Run `bun run build && node dist/cli.js init --skills --force` to refresh the copies. Update `tests/skills` for SCN-SKL-005-2. In the doc of `stale_catches` in `src/stats/stats.ts` and in `docs/reference.md`, say that ADR-015 deprecates it. [REQ-SKL-005, REQ-STAT-003] Verify: `bun run build && bun test tests/skills tests/stats && npx vitest run tests/skills && node dist/cli.js lint tells --baseline 0 skills/specctx-run/SKILL.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation skills/specctx-run/SKILL.md`
 - [ ] 4.2 Run `bash tests/parity/run.sh` after the loop changes. A golden may differ only by the `stale-evidence` warning, its hint, the two new rules, or the new `next` route. Record such a golden with `run.sh --record` and list each golden in `docs/verification/089.md`. Change no golden for any other reason. [REQ-CHK-003, REQ-CHK-026] Verify: `bun run build && bash tests/parity/run.sh`
 
 ## 5. Measure and record

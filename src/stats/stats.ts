@@ -36,6 +36,7 @@ export interface Row {
   change: string;
   context_ratio: Metric;
   evidence_ratio: Metric;
+  /** REQ-STAT-003 deprecated by ADR-015. `task reverify` reopens no task, so only old reopens count. */
   stale_catches: Metric;
   cycle_time_median_s: Metric;
   debt: Metric;
