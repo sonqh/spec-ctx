@@ -4,6 +4,7 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import type { Config } from "../config.ts";
 import type { Entry } from "../index/types.ts";
 import { integrityOf, type Integrity } from "../check/integrity.ts";
+import { addQuestion, readQuestions } from "../handoff/questions.ts";
 import { staleAgainst } from "../check/evidence.ts";
 import { groupRuns } from "../gate/rerun.ts";
 import { resolveChange } from "../index/scan.ts";
@@ -31,7 +32,8 @@ export interface ReverifyResult {
   change: string;
   /** "ok", "nothing", or the reason the run stopped */
   outcome: "ok" | "nothing" | "integrity" | "input-unreadable" | "group-failed" | "verify-mutated";
-  integrity: { task: string; finding: Integrity }[];
+  /** `runs`: the task line has a Verify command */
+  integrity: { task: string; finding: Integrity; runs: boolean }[];
   selected: string[];
   groups: GroupResult[];
   /** the paths that read differently after the runs, or the unreadable paths */
@@ -81,7 +83,7 @@ export async function reverify(root: string, cfg: Config, entries: Entry[], fold
   // REQ-TASK-020 step 2: the integrity rules run over every done task before any selection (089/D3)
   for (const t of tasks) {
     const bad = integrityOf(root, t.entry, evidenceRel(t));
-    if (bad) res.integrity.push({ task: t.id, finding: bad });
+    if (bad) res.integrity.push({ task: t.id, finding: bad, runs: t.verify.command !== null });
   }
   if (res.integrity.length) return finish("integrity");
   // REQ-TASK-021 step 3: P, the paths of every done task. Each task keeps its own target paths.
@@ -183,4 +185,27 @@ export function summary(r: ReverifyResult): Record<string, unknown> {
     tasks: r.selected,
     written: r.written,
   };
+}
+
+/**
+ * REQ-LOOP-028 a drift, or invalid evidence with no Verify command, needs a human. One open `stage: drift` question per
+ * task. The evidence stays. Returns the numbers of the questions that block, new or open.
+ */
+export function driftQuestions(root: string, r: ReverifyResult): number[] {
+  const qs = readQuestions(root);
+  const out: number[] = [];
+  for (const i of r.integrity) {
+    if (i.finding.rule === "evidence-invalid" && i.runs) continue;
+    const open = qs.find((q) => q.status === "open" && q.task === i.task && q.stage === "drift");
+    if (open) {
+      out.push(open.n);
+      continue;
+    }
+    const text =
+      i.finding.rule === "verify-drift"
+        ? `The Verify of ${i.task} changed: ${i.finding.detail.slice(i.task.length + 1)}. Approve to accept the new Verify, or reject and restore the task line.`
+        : `The evidence of ${i.task} is not valid, and the task has no Verify command. Approve to reopen the task.`;
+    out.push(addQuestion(root, i.task, text, "drift").n);
+  }
+  return out;
 }

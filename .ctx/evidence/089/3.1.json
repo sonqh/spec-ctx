@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T17:15:27.183Z",
+  "bundle_chars": 8389,
+  "diff": [],
+  "files": {
+    "src/loop/next.ts": "a4d9f70c4970ac23152a7388abed52faab2c11833fbf04a44994eb0981611325",
+    "src/tasks/reverify.ts": "d669cf67a5862d1c2aaa6b90808a779dc45937c2750017445316314f2a0e9f1a",
+    "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
+    "tests/loop/stale.test.ts": "0bd37a5be786bb97b443ee0f7e4e214237baea3dcb3a725bf57c6543ad30adc3"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-008",
+    "REQ-LOOP-026",
+    "REQ-LOOP-027",
+    "REQ-LOOP-028",
+    "REQ-HND-004"
+  ],
+  "started_at": "2026-12-15T17:15:12.188Z",
+  "task": "089/3.1",
+  "tool_version": "0.7.3",
+  "verify": {
+    "command": "bun run build && bun test tests/loop tests/handoff tests/cli/help.test.ts && npx vitest run tests/loop && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 136 pass\n 0 fail\n 1038 expect() calls\nRan 136 tests across 22 files. [4.33s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "e1b0e747534e0ba073d6a7b63a61be6a57d4f6ee6008f9acf794f3bac982ab88"
+  }
+}
