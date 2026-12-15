@@ -248,9 +248,43 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       const folder = reverifyChange(entries, arg(c, 0, "a change"));
       noMore(c, 1);
       const r = await reverify(c.root, c.cfg, entries, folder);
-      if (c.json) print(c, summary(r));
+      if (r.outcome === "ok" || r.outcome === "nothing") {
+        if (c.json) print(c, summary(r));
+        else c.io.out(reverifyText(r));
+        return 0;
+      }
+      // REQ-LOOP-025 a failed batch is one attempt of the change. An integrity stop writes no fail file (089/D7).
+      let question: number | null = null;
+      let fail: string | null = null;
+      let attempt: number | null = null;
+      if (r.outcome !== "integrity") {
+        const { writeReverifyFail, reverifyCapQuestion, blockedLine } = await import("../loop/fails.ts");
+        const { addQuestion, readQuestions } = await import("../handoff/questions.ts");
+        const { changeKey } = await import("../index/scan.ts");
+        (await import("../handoff/handoff.ts")).ensureMigrated(c.root);
+        const bad = r.groups.filter((g) => g.timed_out || g.exit !== 0);
+        const last = bad.at(-1)?.tail ?? r.paths.map((p) => `${r.outcome} ${p}`).join("\n");
+        const written = writeReverifyFail(c.root, changeKey(folder), folder, {
+          groups: bad.map((g) => ({ command: g.command, cwd: g.cwd, exit: g.exit, tasks: g.tasks, timed_out: g.timed_out })),
+          reason: r.paths.length ? `${r.outcome} ${r.paths.join(" ")}` : r.outcome,
+          stderr_tail: last,
+          tasks: r.selected,
+        });
+        fail = written.rel;
+        attempt = written.file.attempt;
+        question = readQuestions(c.root).find((q) => q.status === "open" && q.task === folder)?.n ?? null;
+        if (question === null && attempt >= c.cfg.loop.max_attempts) {
+          question = addQuestion(c.root, folder, reverifyCapQuestion(folder, attempt, last), "reverify").n;
+        }
+        if (!c.json) {
+          c.io.out(reverifyText(r));
+          if (question !== null) c.io.out(blockedLine(question, c.cfg.cli.run) + "\n");
+          return 1;
+        }
+      }
+      if (c.json) print(c, { ...summary(r), attempt, fail, question });
       else c.io.out(reverifyText(r));
-      return r.outcome === "ok" || r.outcome === "nothing" ? 0 : 1;
+      return 1;
     }
     case "task reopen": {
       const { findTask, setBox } = await import("../tasks/tasks.ts");

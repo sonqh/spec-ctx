@@ -24,7 +24,7 @@ export interface Question {
 export type Verdict = "approved" | "rejected";
 
 /** REQ-LOOP-014 cap marks the question that task done writes at the attempt cap (044/D3). */
-export type QuestionStage = "plan" | "archive" | "design" | "cap";
+export type QuestionStage = "plan" | "archive" | "design" | "cap" | "reverify" | "drift";
 
 /** The questions sorted by n. An absent file is an empty list. A damaged file is a usage error, not a crash. */
 export function readQuestions(root: string): Question[] {
