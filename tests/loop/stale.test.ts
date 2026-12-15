@@ -263,4 +263,32 @@ describe("drift needs a human", () => {
     expect(r.code).toBe(1);
     expect(questions().filter((x) => x.stage === "drift")).toHaveLength(1);
   });
+  test("two approved drifts both keep their verdict while the first is repaired", async () => {
+    await closeAll();
+    const weaker = "test -f tests/a.cases.ts && test -d openspec";
+    setVerify("1.1", weaker);
+    setVerify("1.2", weaker);
+    expect((await p.run("task", "reverify", "001-x")).code).toBe(1);
+    const asked = questions().filter((x) => x.stage === "drift");
+    expect(asked.map((x) => x.task)).toEqual(["001/1.1", "001/1.2"]);
+    for (const q of asked) expect((await p.run("handoff", "resolve", String(q.n), "--approve", "yes")).code).toBe(0);
+    expect(await next()).toMatchObject({ task: "001/1.1", command: 'specctx task reopen 001/1.1 "verify-drift" && specctx task done 001/1.1' });
+    await sleep();
+    expect((await p.run("task", "reopen", "001/1.1", "verify-drift")).code).toBe(0);
+    await close("001/1.1");
+    expect(await next()).toMatchObject({ task: "001/1.2", command: 'specctx task reopen 001/1.2 "verify-drift" && specctx task done 001/1.2' });
+    expect(questions().filter((x) => x.stage === "drift")).toHaveLength(2);
+  });
+});
+
+describe("a recorded absence", () => {
+  test("only a missing path matches null, a folder in its place is stale", async () => {
+    await closeAll();
+    const ev = JSON.parse(p.read(".ctx/evidence/001/1.1.json"));
+    ev.files["src/gone.ts"] = null;
+    p.write(".ctx/evidence/001/1.1.json", JSON.stringify(ev));
+    expect((await p.run("check", "--strict")).out).not.toContain("stale-evidence 001/1.1");
+    p.write("src/gone.ts/inner.ts", "x\n");
+    expect((await p.run("check", "--strict")).out).toContain("warning: stale-evidence 001/1.1 src/gone.ts");
+  });
 });

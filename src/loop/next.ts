@@ -97,6 +97,17 @@ function readKind(root: string, t: { id: string }): unknown {
   }
 }
 
+/** REQ-LOOP-028 the time of the evidence of one task: `verified_at`, or `at`. Empty when it cannot be read. */
+function taskEvidenceAt(root: string, t: { id: string }): string {
+  try {
+    const ev = JSON.parse(readFileSync(join(root, evidenceRel(t)), "utf8")) as { at?: unknown; verified_at?: unknown };
+    const v = typeof ev.verified_at === "string" ? ev.verified_at : ev.at;
+    return typeof v === "string" ? v : "";
+  } catch {
+    return "";
+  }
+}
+
 function readCurrent(root: string): { task?: string } | null {
   try {
     return JSON.parse(readFileSync(join(root, ".ctx/current.json"), "utf8")) as { task?: string };
@@ -232,8 +243,10 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
     if (bad.rule === "evidence-invalid" && runs) {
       return done({ action: "repair", command: `${rc(`task reopen ${t.id} "evidence-invalid"`)} && ${rc(`task done ${t.id}`)}`, reason: `evidence-invalid ${bad.detail}`, state: "evidence_invalid", task: t.id });
     }
-    // REQ-LOOP-028 a drift goes to a human. The newest drift question resolved after the newest evidence decides.
-    const verdict = newestOf(qs.filter((q) => q.stage === "drift" && q.task === t.id && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, newest) > 0));
+    // REQ-LOOP-028 a drift goes to a human. The newest drift question resolved after the evidence of this task decides,
+    // so the repair of one task does not void the verdict on another.
+    const since = taskEvidenceAt(root, t);
+    const verdict = newestOf(qs.filter((q) => q.stage === "drift" && q.task === t.id && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, since) > 0));
     if (verdict?.verdict === "approved") {
       const reopen = rc(`task reopen ${t.id} "${bad.rule}"`);
       return done({ action: "repair", command: runs ? `${reopen} && ${rc(`task done ${t.id}`)}` : reopen, reason: `${bad.rule} approved in question ${verdict.n}`, state: "verify_drift", task: t.id });

@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Entry, Problem } from "../index/types.ts";
-import { fileSha256 } from "../util/hash.ts";
+import { compared, observe } from "../util/hash.ts";
 import { evidenceRel } from "../tasks/tasks.ts";
 import { integrityOf } from "./integrity.ts";
 
@@ -20,7 +20,8 @@ export function staleFiles(root: string, rel: string): string[] {
   } catch {
     return [rel];
   }
-  return staleAgainst(files, (p) => fileSha256(join(root, p)));
+  // 089/D2 only ENOENT matches a recorded null. A path that is now a folder or unreadable is stale.
+  return staleAgainst(files, (p) => compared(observe(join(root, p))));
 }
 
 /**

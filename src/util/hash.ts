@@ -28,3 +28,6 @@ export function observe(path: string): Observation {
 
 /** REQ-TASK-021 the digest that evidence records for an observation. `null` is a confirmed absence. */
 export const recorded = (o: Observation): string | null => (o.state === "present" ? o.sha : null);
+
+/** 089/D2 a read for the stale compare: an unreadable path gives a value that matches no digest and no `null`. */
+export const compared = (o: Observation): string | null => (o.state === "unreadable" ? `unreadable:${o.code}` : recorded(o));
