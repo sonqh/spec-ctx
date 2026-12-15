@@ -1,7 +1,7 @@
 // Covers: REQ-LOOP-025
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cleanEnv, planFiles, Project } from "../helpers.ts";
@@ -129,5 +129,21 @@ describe("reverify attempts", () => {
     await new Promise((res) => setTimeout(res, 5));
     expect((await failOnce("a5\n")).code).toBe(1);
     expect(failFile(3).attempt).toBe(1);
+  });
+  test("an input that stays unreadable reaches the cap", async () => {
+    await setup([failsOn("x")]);
+    for (let i = 1; i <= 3; i++) {
+      p.write("src/a.ts", `a${i + 1}\n`);
+      rmSync(p.path("src/a.ts"));
+      mkdirSync(p.path("src/a.ts"));
+      const r = await p.run("task", "reverify", "002-ids");
+      expect(r.code).toBe(1);
+      expect(r.out).toContain("input-unreadable src/a.ts");
+      expect(failFile(i)).toMatchObject({ attempt: i, reason: "input-unreadable src/a.ts" });
+      rmSync(p.path("src/a.ts"), { recursive: true });
+    }
+    const open = (JSON.parse(p.read(".ctx/questions.json")) as any[]).filter((x) => x.status === "open");
+    expect(open).toMatchObject([{ task: "002-ids", stage: "reverify" }]);
+    expect(JSON.parse((await p.run("next", "--json", "--change", "002-ids")).out)).toMatchObject({ action: "ask", human: true });
   });
 });

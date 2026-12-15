@@ -1,6 +1,5 @@
 {
-  "at": "2026-12-15T17:09:17.801Z",
-  "bundle_chars": 7681,
+  "at": "2026-12-15T17:26:50.272Z",
   "diff": [
     "src/cli/workflow.ts",
     "src/handoff/questions.ts",
@@ -15,20 +14,24 @@
     "src/tasks/evidence.ts": "d2200b6a446de7233035457d74b36e1af947df0562ae21af91304e056014c932",
     "tests/loop/fail-ignore.test.ts": "f48208792d42218e61262e5c731f5a4a8b22deef1bdab12e2f5adf8985dc837c",
     "tests/loop/fails.test.ts": "740addec9532a013faff2cddbecb9ac69e7ec1ca79544a8f736621ba69684898",
-    "tests/loop/reverify-attempts.test.ts": "09317cc8f2080b166b90fe562cf229af0a62850821983162c6177051be692428"
+    "tests/loop/reverify-attempts.test.ts": "99886c77a1e8af3dc8445962585ac8385b87a91d8c69337a0c55e18a72fc0589"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-15T17:26:38.882Z",
+      "reason": "review: test that input-unreadable counts as an attempt"
+    }
+  ],
   "reqs": [
     "REQ-LOOP-025"
   ],
-  "started_at": "2026-12-15T17:07:25.963Z",
   "task": "089/2.2",
   "tool_version": "0.7.3",
-  "verified_at": "2026-12-15T17:19:34.749Z",
   "verify": {
     "command": "bun run build && bun test tests/loop/reverify-attempts.test.ts tests/loop/fails.test.ts tests/loop/fail-ignore.test.ts && npx vitest run tests/loop/reverify-attempts.test.ts && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 14 pass\n 0 fail\n 110 expect() calls\nRan 14 tests across 3 files. [732.00ms]\n$ tsc -p tsconfig.json",
-    "stdout_sha256": "77a2b481027ec1ab6396aa3b6635481c6648a36cacc9e956b8ba6e0939b3b67a"
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 15 pass\n 0 fail\n 122 expect() calls\nRan 15 tests across 3 files. [645.00ms]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "0d2e7755287134e175101892fc0b3830ddf2ee16ce6f9c6ae8e89f5368c3caf5"
   }
 }
