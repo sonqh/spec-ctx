@@ -16,7 +16,7 @@
   ],
   "files": {
     "openspec/changes/089-reverify/specs/check/spec.md": "49b0c5c6f0661c1e4e08ec5d44f01cbb92e0af28e02008d0bea0482846c2a574",
-    "src/check/evidence.ts": "404b2f9c3ccaf863f6776e38010178e75514f52e49586c3396b89172f1d0401b",
+    "src/check/evidence.ts": "a57c1d036b77af6030818cd9b4cabe48511409281ea944c2dc0c1c3c40a6ce3c",
     "src/check/hints.ts": "4c40feef6f30e2e40ed8aab1358111fa06d7f244ccb52ee2d70283acb0c9b227",
     "src/check/integrity.ts": "d9b4374272b544d39cf8af5ebc28d06efe6818ae4eb5c7c7021a9b1f4f7d1122",
     "src/cli/commands.ts": "cb0ed1ae8a2265a801930b6cee14a8e22feddfe09a06276bdb48dfeda688dd36",
@@ -40,11 +40,11 @@
   "started_at": "2026-12-15T16:58:25.573Z",
   "task": "089/1.1",
   "tool_version": "0.7.3",
-  "verified_at": "2026-12-15T17:19:34.749Z",
+  "verified_at": "2026-12-15T17:27:19.145Z",
   "verify": {
     "command": "bun run build && bun test tests/check tests/tasks/stale-by-tag.test.ts tests/cli/run-prefix.test.ts tests/query/trust.test.ts && npx vitest run tests/check && bun run typecheck && bash tests/parity/run.sh",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 138 pass\n 0 fail\n 574 expect() calls\nRan 138 tests across 18 files. [3.53s]\n$ tsc -p tsconfig.json",
-    "stdout_sha256": "d14fcd21f8fc8cdb054652606a18c81bbf6a6b0d3eadb6266ed98622e629a4bc"
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 138 pass\n 0 fail\n 574 expect() calls\nRan 138 tests across 18 files. [3.63s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "cf4c919bdcc1651598cd395953a10620a9c5596a87e3be241835eab60876c2eb"
   }
 }
