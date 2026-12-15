@@ -1,11 +1,12 @@
 # Handoff
-change: none
+change: 089-reverify
 current: none
 base: 2026-12-11T15:35:47.327Z
 as_of: none
 done:
 reopened:
 open_questions:
+- Q172 plan ready for 089-reverify. Approve to start the tasks? (task 089-reverify, 2026-12-15)
 resolved:
 - Q162 archive 084-upstream-compat-contract? (task 084-upstream-compat-contract, 2026-12-01) answer: Approved by the lead under the owner's delegation: PM approve, architect approve with changes, changes applied.
 - Q163 plan ready for 085-external-recall-bench. Approve to start the tasks? (task 085-external-recall-bench, 2026-12-05) answer: Approved by the lead under delegated plan-stop authority, after PM and architect PASS WITH CHANGES; changes applied in the revised plan.
@@ -18,5 +19,5 @@ resolved:
 - Q170 plan ready for 088-query-log. Approve to start the tasks? (task 088-query-log, 2026-12-10) answer: Owner approved the 088 plan on 2026-12-11.
 - Q171 archive 088-query-log? (task 088-query-log, 2026-12-11) answer: Owner asked to continue until ready to release; both archive reviews passed and their edits are applied.
 - and 161 more in .ctx/questions.json
-next: no open task
+next: 089/1.1  Write `tests/check/integrity.test.ts` first, with `Covers: REQ-CHK-003, REQ-CHK-022`. Cases: SCN-CHK-003-3 (advisory, exit 0), SCN-CHK-003-5 (`null` digest), SCN-CHK-022-1 to SCN-CHK-022-5. Add `src/check/integrity.ts` with `evidenceInvalid` and `verifyDrift`. `verifyDrift` calls `compare()` of `src/gate/rerun.ts`. Run both rules over every `[x]` task of an active change in `src/check/evidence.ts`. A file that is not JSON gives `evidence-invalid`. Give `staleFiles` the `null` rule. Set `stale-evidence` to advisory and add the two hard hints in `src/check/hints.ts`. Update the existing tests that expect a hard `stale-evidence`.
 evidence: 0 task(s), 0 command, 0 manual
