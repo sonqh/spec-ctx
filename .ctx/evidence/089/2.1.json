@@ -1,0 +1,42 @@
+{
+  "at": "2026-12-15T17:07:17.931Z",
+  "bundle_chars": 8271,
+  "diff": [
+    "src/cli/args.ts",
+    "src/cli/help.ts",
+    "src/cli/workflow.ts",
+    "src/tasks/reverify.ts",
+    "src/util/hash.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out",
+    "tests/tasks/reverify.test.ts"
+  ],
+  "files": {
+    "src/cli/args.ts": "94f338c04fcae961a827bfa08c2ff2c9cc605142c012cf55e02523222fdad777",
+    "src/cli/help.ts": "a850130fd88696bd68116adab1dce6308fbe41f4399d1da4ec055f0c33314297",
+    "src/cli/workflow.ts": "2ddebe9a307b0e335d9ecd0352ee0f2ce1bb3badaaeb7f0738e7befd435dffc1",
+    "src/gate/rerun.ts": "b95f0d193c794c0d239bab78022ec4cc1d6631ab7ff24062a701330d6264c161",
+    "src/tasks/files.ts": "d63c86f76c62e543993cfb4ee8bd90b078792d41d3fb0b83eff5d01040f4520d",
+    "src/tasks/reverify.ts": "2b33113ad04f6036bb4d1cbdceb34c0f292b2203a66263713b14cb79374a5d27",
+    "src/util/hash.ts": "e5b70d06afb85943f6afa25dab117f4da90254625eba61a2980eaaf7d75d0bab",
+    "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
+    "tests/fixtures/help-golden/help.out": "ff120fe9534357c239e9bb00c5793101dc154b5b356649168ccc3e0cafaf5557",
+    "tests/fixtures/help-golden/pages.out": "3ca62f7205093b76d6dbe0a1373de6e73d1e4583423f9a09fd72be1157c1912d",
+    "tests/tasks/reverify.test.ts": "1c0e1e6cad9e96dd643ca5249cd5b2267a510008a99a4d79a98fdf00e2ff518f"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-004",
+    "REQ-TASK-020",
+    "REQ-TASK-021"
+  ],
+  "started_at": "2026-12-15T17:02:46.885Z",
+  "task": "089/2.1",
+  "tool_version": "0.7.3",
+  "verify": {
+    "command": "bun run build && bun test tests/cli/help.test.ts tests/tasks/reverify.test.ts tests/cli && npx vitest run tests/tasks/reverify.test.ts && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 122 pass\n 0 fail\n 688 expect() calls\nRan 122 tests across 17 files. [4.11s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "e3984cfd1c4f990ce38694578c2b30dc92454e18cd977340810b18752c404b1f"
+  }
+}

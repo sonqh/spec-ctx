@@ -13,3 +13,18 @@ export function fileSha256(path: string): string | null {
     return null;
   }
 }
+
+/** REQ-TASK-021 one read of a file: its digest, `missing` on ENOENT, or `unreadable` on any other error (089/D4). */
+export type Observation = { state: "present"; sha: string } | { state: "missing" } | { state: "unreadable"; code: string };
+
+export function observe(path: string): Observation {
+  try {
+    return { state: "present", sha: sha256(readFileSync(path)) };
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code ?? "EIO";
+    return code === "ENOENT" ? { state: "missing" } : { state: "unreadable", code };
+  }
+}
+
+/** REQ-TASK-021 the digest that evidence records for an observation. `null` is a confirmed absence. */
+export const recorded = (o: Observation): string | null => (o.state === "present" ? o.sha : null);

@@ -432,6 +432,26 @@ Exit codes:
 Example:
   `specctx task reopen 008/1.1 the spec changed`
 
+== task reverify
+specctx task reverify: Run the `Verify:` command of each done task whose files changed. Run each command once. Write the evidence only when all runs pass.
+
+Usage:
+  `specctx task reverify <change> [flags]`
+
+Flags:
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `1` A run failed, a Verify changed a recorded file, or the evidence of a task is not valid. No evidence changes.
+  `2` A usage error.
+  `3` An internal error.
+
+Example:
+  `specctx task reverify 008`
+
 == commit task
 specctx commit task: Commit the files of a done task again from its evidence. Use it after a failed commit. It does nothing when [loop] commit is "off".
 

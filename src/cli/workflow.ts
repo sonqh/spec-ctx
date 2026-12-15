@@ -242,6 +242,16 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       else c.io.out(paint("ok", `done ${t.id}. Evidence: ${rel}\n`, c.io.tty) + (commit?.line ?? "")); // REQ-CLI-008
       return 0;
     }
+    case "task reverify": {
+      // REQ-TASK-020 REQ-TASK-021 never reopens a task, ticks a box, or commits (089/D5)
+      const { reverify, reverifyChange, summary } = await import("../tasks/reverify.ts");
+      const folder = reverifyChange(entries, arg(c, 0, "a change"));
+      noMore(c, 1);
+      const r = await reverify(c.root, c.cfg, entries, folder);
+      if (c.json) print(c, summary(r));
+      else c.io.out(reverifyText(r));
+      return r.outcome === "ok" || r.outcome === "nothing" ? 0 : 1;
+    }
     case "task reopen": {
       const { findTask, setBox } = await import("../tasks/tasks.ts");
       const t = findTask(c.root, entries, arg(c, 0, "a task ID"));
@@ -413,4 +423,25 @@ function clearCurrent(root: string, task: string): void {
 export function footer(n: number, m: number): string {
   const p = m > 0 ? Math.round((n / m) * 1000) / 10 : 0;
   return `-- bundle ${n} chars, ${p}% of ${m} chars of spec text\n`;
+}
+
+/** REQ-TASK-020 the text form of a reverify run. Strict mode: one fact per line. */
+function reverifyText(r: import("../tasks/reverify.ts").ReverifyResult): string {
+  const out: string[] = [];
+  for (const i of r.integrity) out.push(`${i.finding.rule} ${i.finding.detail}`);
+  if (r.outcome === "integrity") out.push("reverify: the evidence of a task is not valid. No Verify runs.");
+  if (r.outcome === "input-unreadable") out.push(...r.paths.map((p) => `input-unreadable ${p}`), "reverify: a recorded file cannot be read. No Verify runs.");
+  if (r.outcome === "nothing") out.push(r.selected.length ? "" : "reverify: nothing to run");
+  for (const g of r.groups) {
+    const ok = !g.timed_out && g.exit === 0;
+    out.push(`${ok ? "pass" : "fail"} ${g.command}${g.cwd !== "." ? ` (cwd ${g.cwd})` : ""}: ${g.tasks.join(", ")}`);
+    if (!ok) {
+      if (g.tail) out.push(g.tail);
+      out.push(g.timed_out ? "verify timed out" : `exit ${g.exit ?? "none"}`);
+    }
+  }
+  if (r.outcome === "verify-mutated") out.push(...r.paths.map((p) => `verify-mutated ${p}`), "reverify: a Verify changed a recorded file. No evidence changes.");
+  if (r.outcome === "group-failed") out.push("reverify: a Verify failed. No evidence changes.");
+  if (r.outcome === "ok") out.push(`reverify: ${r.groups.length} run(s), evidence written for ${r.written.length} task(s)`);
+  return out.filter((l) => l !== "").map((l) => l + "\n").join("");
 }
