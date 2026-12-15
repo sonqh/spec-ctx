@@ -1755,7 +1755,10 @@
     "asked_at": "2026-12-15T15:59:43.946Z",
     "task": "089-reverify",
     "text": "plan ready for 089-reverify. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Owner approved in chat on mobile, 2026-12-15. Applied by Claude on the owner's request.",
+    "resolved_at": "2026-12-15T16:39:46.844Z"
   }
 ]
