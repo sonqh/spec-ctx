@@ -9,8 +9,8 @@
     "tests/loop/reverify-attempts.test.ts"
   ],
   "files": {
-    "src/cli/workflow.ts": "74f0cbcd8b98ca6af86387dd2ad5844fef2c15b758d0408b504875b17bcf5f6b",
-    "src/handoff/questions.ts": "f5eff49c68d1e181d76f2ab8caddc248a8c1de40ad2d983f345452e85aa05c5b",
+    "src/cli/workflow.ts": "289311d167897cd93a393761bc92383e69e324b6b8aa40ba4254e93e2a4fe6a7",
+    "src/handoff/questions.ts": "134fe9c04401d268c1841c3e7ef13e9d4f3074c194ce6b1aa6554430e22c2abb",
     "src/loop/fails.ts": "eb56a0238e4f76f166571e84f7d44729bc75f5521cd37ea91d98e0ef88a01dfa",
     "src/tasks/evidence.ts": "d2200b6a446de7233035457d74b36e1af947df0562ae21af91304e056014c932",
     "tests/loop/fail-ignore.test.ts": "f48208792d42218e61262e5c731f5a4a8b22deef1bdab12e2f5adf8985dc837c",
@@ -24,10 +24,11 @@
   "started_at": "2026-12-15T17:07:25.963Z",
   "task": "089/2.2",
   "tool_version": "0.7.3",
+  "verified_at": "2026-12-15T17:19:34.749Z",
   "verify": {
     "command": "bun run build && bun test tests/loop/reverify-attempts.test.ts tests/loop/fails.test.ts tests/loop/fail-ignore.test.ts && npx vitest run tests/loop/reverify-attempts.test.ts && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 14 pass\n 0 fail\n 110 expect() calls\nRan 14 tests across 3 files. [686.00ms]\n$ tsc -p tsconfig.json",
-    "stdout_sha256": "6351260fbbaf5a0ef3a143ab7a74fa55b8c83fb7bf10d10d5a7b614c0f759304"
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 14 pass\n 0 fail\n 110 expect() calls\nRan 14 tests across 3 files. [732.00ms]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "77a2b481027ec1ab6396aa3b6635481c6648a36cacc9e956b8ba6e0939b3b67a"
   }
 }

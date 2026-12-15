@@ -24,7 +24,7 @@
     "tests/check/evidence.test.ts": "e50b3803edbc626d7381be2944c5e39907de73acb010eff32b6d643a08effc19",
     "tests/check/hint.test.ts": "94a56cdb20d86303ecdfb239a8ab36723e40f38acf998c4f55b139c16b332684",
     "tests/check/integrity.test.ts": "274ca621fe9259b01a3270f8ad0559ca242115d7517596846e548857979843d1",
-    "tests/cli/run-prefix.test.ts": "eefc2ad154e2ba90ee18c9e65f6c11f271d48fde6953a7e29594e1d54a07b882",
+    "tests/cli/run-prefix.test.ts": "b4e32ea7b1ee276938f94de6ac1d3726f1cfef74cf0750a3d3fedb8d6cba735c",
     "tests/fixtures/parity-golden/check-strict.out": "8d39f8e4531dc40e6fe73c0f06e746391dd25225ee92ff0e1def6777e1132d95",
     "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b",
     "tests/query/trust.test.ts": "be04084b1d349eb65d08d157d31c9f472e992c20a69967f35c3c58bc09b7ef45",
@@ -40,10 +40,11 @@
   "started_at": "2026-12-15T16:58:25.573Z",
   "task": "089/1.1",
   "tool_version": "0.7.3",
+  "verified_at": "2026-12-15T17:19:34.749Z",
   "verify": {
     "command": "bun run build && bun test tests/check tests/tasks/stale-by-tag.test.ts tests/cli/run-prefix.test.ts tests/query/trust.test.ts && npx vitest run tests/check && bun run typecheck && bash tests/parity/run.sh",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 138 pass\n 0 fail\n 570 expect() calls\nRan 138 tests across 18 files. [3.67s]\n$ tsc -p tsconfig.json",
-    "stdout_sha256": "38efe2e92217c7c7ac79185e808a8d93bbd94f3ee285130801c48b1929a2328e"
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 138 pass\n 0 fail\n 574 expect() calls\nRan 138 tests across 18 files. [3.53s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "d14fcd21f8fc8cdb054652606a18c81bbf6a6b0d3eadb6266ed98622e629a4bc"
   }
 }
