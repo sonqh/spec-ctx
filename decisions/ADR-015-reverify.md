@@ -14,7 +14,7 @@ A digest change proves that a file changed. It does not prove a regression. A re
 
 1. Evidence records what passed. `at` stays the completion time and `diff` stays what the task changed. `files` and `verify` hold the newest passing run, and `verified_at` holds its time.
 2. `stale-evidence` is advisory. Its name stays, so baselines and consumer scripts keep working.
-3. Two hard rules guard the record. `evidence-invalid` catches evidence that does not prove a pass. `verify-drift` catches a Verify command or cwd that changed since the pass.
+3. Two hard rules guard the record. `evidence-invalid` catches evidence that does not prove a pass. `verify-drift` catches a Verify command or cwd that changed since the pass. A drift goes to a human, because a new Verify may be weaker than the one it replaces. The engine never accepts it alone.
 4. `task reverify <c>` runs at the end of a change, after every open task. It selects the done tasks with a stale path and runs each distinct Verify command and cwd once. It writes the new snapshot only when every group passed and no recorded input changed during the runs. It never reopens a task and never commits. The archive commit takes the evidence.
 5. A failed run is one attempt, whatever the number of tasks. At `[loop] max_attempts`, a human decides.
 6. A gate or an archive approval with a time equal to or before the newest verification is stale.
@@ -45,4 +45,4 @@ CI `gate --rerun` covers the tasks closed in a git range. It is not a full rerun
 - Without git, earlier snapshots of a task are not kept. Git history keeps them otherwise.
 - `stale_catches` falls to zero for new changes. The metrics spec marks it deprecated.
 
-Refs: ADR-004, ADR-012, ADR-014, REQ-CHK-003, REQ-CHK-022, REQ-TASK-020, REQ-TASK-021, REQ-LOOP-008, REQ-LOOP-025, REQ-LOOP-026, REQ-LOOP-027
+Refs: ADR-004, ADR-012, ADR-014, REQ-CHK-003, REQ-CHK-026, REQ-TASK-020, REQ-TASK-021, REQ-LOOP-008, REQ-LOOP-025, REQ-LOOP-026, REQ-LOOP-027, REQ-LOOP-028

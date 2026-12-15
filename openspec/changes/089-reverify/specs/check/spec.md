@@ -27,27 +27,35 @@ Refs: ADR-004, ADR-015, REQ-TASK-004
 
 ## ADDED Requirements
 
-### Requirement: REQ-CHK-022 Evidence integrity
-`check --strict` SHALL report two hard rules for `[x]` tasks of active changes. `evidence-invalid`: evidence not a JSON object with the task ID and a `files` object whose values are a sha256 or `null`. With `kind: command` it also needs a non empty `verify.command`, `verify.exit` 0, an ISO `at`, and an ISO `verified_at` if set. `verify-drift`: a `kind: command` task whose Verify command or cwd differs from its evidence, as REQ-VER-006 compares them.
+### Requirement: REQ-CHK-026 Evidence integrity
+`check --strict` SHALL report two hard rules for active `[x]` tasks. `evidence-invalid`: evidence not a JSON object with the task ID, `kind` `command` or `manual`, and a `files` object of sha256 or `null` values. With `kind: command` it also needs a `verify.command`, `verify.exit` 0, an ISO `at`, and an ISO `verified_at` if set. `verify-drift`: a `kind: command` task whose Verify command or cwd differs from its evidence, as REQ-VER-006 compares them.
 
 Refs: ADR-015, REQ-TASK-004, REQ-VER-006
 
-#### Scenario: SCN-CHK-022-1 Failed exit
+#### Scenario: SCN-CHK-026-1 Failed exit
 - **WHEN** the evidence of 002/2.1 has `kind: command` and `verify.exit: 1`
 - **THEN** `check --strict` reports `evidence-invalid 002/2.1` and exits 1
 
-#### Scenario: SCN-CHK-022-2 Empty or damaged file
+#### Scenario: SCN-CHK-026-2 Empty or damaged file
 - **WHEN** the evidence of 002/2.1 is `{}`, or is not JSON
 - **THEN** `check --strict` reports `evidence-invalid 002/2.1` and no `stale-evidence` for it
 
-#### Scenario: SCN-CHK-022-3 Bad files map
+#### Scenario: SCN-CHK-026-3 Bad files map
 - **WHEN** the evidence of 002/2.1 has `files` as a list, or a value that is not 64 hex characters and not `null`
 - **THEN** `check --strict` reports `evidence-invalid 002/2.1`
 
-#### Scenario: SCN-CHK-022-4 Drift with no file change
+#### Scenario: SCN-CHK-026-4 Drift with no file change
 - **WHEN** the files of 002/2.1 match its evidence, and its task line changes the Verify command, or sets another cwd
 - **THEN** `check --strict` reports `verify-drift 002/2.1` and exits 1
 
-#### Scenario: SCN-CHK-022-5 Old evidence stays valid
+#### Scenario: SCN-CHK-026-6 Kind
+- **WHEN** the evidence of 002/2.1 has no `kind`, or `kind: other`
+- **THEN** `check --strict` reports `evidence-invalid 002/2.1`
+
+#### Scenario: SCN-CHK-026-7 Manual record for a Verify command
+- **WHEN** 002/2.1 has a Verify command in its task line and `kind: manual` evidence with `verify.command` `null`
+- **THEN** `check --strict` reports `verify-drift 002/2.1`, because the two commands differ
+
+#### Scenario: SCN-CHK-026-5 Old evidence stays valid
 - **WHEN** evidence written by 0.7.3 has no `cwd`, no `verified_at`, and no `reopens`
 - **THEN** `check --strict` reports no `evidence-invalid` and no `verify-drift` for it

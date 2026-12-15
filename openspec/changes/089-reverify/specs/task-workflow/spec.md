@@ -1,9 +1,28 @@
+## MODIFIED Requirements
+
+### Requirement: REQ-TASK-004 Evidence shape
+Each evidence file SHALL be JSON with sorted keys: `task`, `reqs`, `kind`, `verify`, `files`, `diff`, `at`, `tool_version`, and optional `verified_at`. `at` and `diff` SHALL record the completion. `verify` SHALL hold the newest pass. `files` SHALL map each file the task line or Verify names, and each REQ-TASK-009 file, to its sha256 then, or `null` if absent. `verified_at` falls back to `at`. A tag alone SHALL not add a file. Equal inputs differ only in times.
+
+Refs: ADR-004, ADR-015
+
+#### Scenario: SCN-TASK-004-1 Files digested
+- **WHEN** the task line names `src/a.ts` in backticks and the file exists
+- **THEN** evidence `files` has `src/a.ts` with its sha256
+
+#### Scenario: SCN-TASK-004-2 Tag alone
+- **WHEN** a task cites REQ-TASK-001, `src/a.ts` carries its tag, and neither the task line nor Verify names the file
+- **THEN** evidence `files` does not hold `src/a.ts`, and a later edit of `src/a.ts` leaves the task fresh
+
+#### Scenario: SCN-TASK-004-3 Verify block and times
+- **WHEN** `task done 002/2.1` passes, and later `task reverify 002-ids` passes for it
+- **THEN** `verify` holds `command`, `exit`, `stdout_sha256`, and `stderr_tail` of 20 lines at most, `diff` is sorted, `at` and `diff` keep the values of the close, and `verified_at` is the time of the reverify
+
 ## ADDED Requirements
 
 ### Requirement: REQ-TASK-020 Reverify command
 `specctx task reverify <c>` SHALL select each `[x]` task of the active change with `kind: command` whose evidence has a stale path. It SHALL group them by Verify cwd and command, and run each group once, in task ID order. On an `evidence-invalid` or `verify-drift` finding of the change it SHALL exit 1 before any run. It never reopens a task, ticks a box, or commits. `--json` prints one summary.
 
-Refs: ADR-015, REQ-CHK-003, REQ-CHK-022, REQ-VER-007
+Refs: ADR-015, REQ-CHK-003, REQ-CHK-026, REQ-VER-007
 
 #### Scenario: SCN-TASK-020-1 One group
 - **WHEN** tasks 1.1, 1.2, and 1.3 of `002-ids` have the Verify `bun test` and record `src/a.ts`, and `src/a.ts` changes
@@ -26,7 +45,7 @@ Refs: ADR-015, REQ-CHK-003, REQ-CHK-022, REQ-VER-007
 - **THEN** it prints one object with the keys `duration_ms`, `executions`, `failed`, `groups`, `passed`, and `selected`, with `selected` 3 and `executions` 1
 
 ### Requirement: REQ-TASK-021 Reverify snapshot
-Before the first run, `task reverify` SHALL read a path set P: the evidence keys, named files, and Verify files of every `[x]` task of the change. If every group passes and P reads the same after the runs, it SHALL write `verify`, `verified_at`, and `files` of each selected task. `files` takes the first read of the task's paths in P. A changed P fails as `verify-mutated`. ENOENT reads as `null`. Other read errors fail. `at` and `diff` stay.
+Before any run, `task reverify` SHALL read the path set P as S0 and select against S0. P holds the evidence keys, named files, and Verify files of every `[x]` task of the change. If all groups pass and P reads the same after the runs, it SHALL write `verify`, `verified_at`, and `files` of each selected task, with `files` from S0. A changed P fails as `verify-mutated`. ENOENT reads as `null`. Other read errors fail. `at` and `diff` stay.
 
 Refs: ADR-015, REQ-TASK-004, REQ-TASK-020
 
@@ -57,6 +76,10 @@ Refs: ADR-015, REQ-TASK-004, REQ-TASK-020
 #### Scenario: SCN-TASK-021-7 History stays
 - **WHEN** the run of SCN-TASK-020-1 passes
 - **THEN** each new evidence file keeps its `at`, `diff`, and `reopens`, and holds a `verified_at` after its `at`
+
+#### Scenario: SCN-TASK-021-9 Second run changes nothing
+- **WHEN** the run of SCN-TASK-020-1 passed and nothing changed since
+- **THEN** a second run selects 0 tasks, runs nothing, writes no evidence, and leaves git as it was
 
 #### Scenario: SCN-TASK-021-8 Resume after a partial write
 - **WHEN** a run stopped after it wrote the evidence of 1.1 and before 1.2
