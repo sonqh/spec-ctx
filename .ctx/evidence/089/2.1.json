@@ -14,7 +14,7 @@
   "files": {
     "src/cli/args.ts": "94f338c04fcae961a827bfa08c2ff2c9cc605142c012cf55e02523222fdad777",
     "src/cli/help.ts": "a850130fd88696bd68116adab1dce6308fbe41f4399d1da4ec055f0c33314297",
-    "src/cli/workflow.ts": "2ddebe9a307b0e335d9ecd0352ee0f2ce1bb3badaaeb7f0738e7befd435dffc1",
+    "src/cli/workflow.ts": "74f0cbcd8b98ca6af86387dd2ad5844fef2c15b758d0408b504875b17bcf5f6b",
     "src/gate/rerun.ts": "b95f0d193c794c0d239bab78022ec4cc1d6631ab7ff24062a701330d6264c161",
     "src/tasks/files.ts": "d63c86f76c62e543993cfb4ee8bd90b078792d41d3fb0b83eff5d01040f4520d",
     "src/tasks/reverify.ts": "2b33113ad04f6036bb4d1cbdceb34c0f292b2203a66263713b14cb79374a5d27",
@@ -33,10 +33,11 @@
   "started_at": "2026-12-15T17:02:46.885Z",
   "task": "089/2.1",
   "tool_version": "0.7.3",
+  "verified_at": "2026-12-15T17:09:39.317Z",
   "verify": {
     "command": "bun run build && bun test tests/cli/help.test.ts tests/tasks/reverify.test.ts tests/cli && npx vitest run tests/tasks/reverify.test.ts && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 122 pass\n 0 fail\n 688 expect() calls\nRan 122 tests across 17 files. [4.11s]\n$ tsc -p tsconfig.json",
-    "stdout_sha256": "e3984cfd1c4f990ce38694578c2b30dc92454e18cd977340810b18752c404b1f"
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 122 pass\n 0 fail\n 688 expect() calls\nRan 122 tests across 17 files. [4.43s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "1d2bec8d7ec722e9b758b177420c45f12f2db9e5141a6cb6b978f1a1b7e54279"
   }
 }
