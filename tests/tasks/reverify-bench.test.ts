@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cleanEnv, planFiles, Project } from "../helpers.ts";
+import { cleanEnv, COVERS, planFiles, Project } from "../helpers.ts";
 
 // The consumer shape of issue 74: 13 done tasks share one Verify script, and one edit of the script makes all of
 // them stale. The old route reopened and closed each task. `task reverify` runs the script once.
@@ -21,6 +21,9 @@ afterEach(() => {
 });
 
 const DIR = "openspec/changes/002-ids";
+/** IDs built at run time, so the index of this repo does not read test data as links. */
+const NOTE = ["REQ", "NOTE", "001"].join("-");
+const NOTE_SCN = ["SCN", "NOTE", "001", "1"].join("-");
 const COUNT = (): string => join(side, "runs.log");
 const runs = (): number => (existsSync(COUNT()) ? readFileSync(COUNT(), "utf8").split("\n").filter(Boolean).length : 0);
 
@@ -88,12 +91,12 @@ describe("the managed loop", () => {
     rmSync(p.path("openspec/changes/001-x"), { recursive: true, force: true });
     rmSync(p.path(".ctx/evidence/001"), { recursive: true, force: true });
     planFiles(p, "002-ids");
-    p.write(`${DIR}/specs/notes/spec.md`, "## Purpose\n\nKeep notes.\n\n## ADDED Requirements\n\n### Requirement: REQ-NOTE-001 Note\nThe tool SHALL keep a note.\n\n#### Scenario: SCN-NOTE-001-1 Keep\n- **WHEN** a note is written\n- **THEN** it stays\n");
-    p.write("tests/note.cases.ts", "// Covers: REQ-NOTE-001\n// SCN-NOTE-001-1\n");
+    p.write(`${DIR}/specs/notes/spec.md`, `## Purpose\n\nKeep notes.\n\n## ADDED Requirements\n\n### Requirement: ${NOTE} Note\nThe tool SHALL keep a note.\n\n#### Scenario: ${NOTE_SCN} Keep\n- **WHEN** a note is written\n- **THEN** it stays\n`);
+    p.write("tests/note.cases.ts", `// ${COVERS}${NOTE}\n// ${NOTE_SCN}\n`);
     p.write("src/a.ts", "export const a = 1;\n");
     const V = "Verify: `test -f tests/note.cases.ts && sh scripts/check.sh`";
     p.write("scripts/check.sh", `echo run >> ${COUNT()}\n`);
-    p.write(`${DIR}/tasks.md`, `# Tasks\n\n## 1. Work\n\n- [ ] 1.1 One \`src/a.ts\`. [REQ-NOTE-001] ${V}\n- [ ] 1.2 Two \`src/a.ts\`. [REQ-NOTE-001] ${V}\n- [ ] 1.3 Three \`src/b.ts\`. [REQ-NOTE-001] ${V}\n`);
+    p.write(`${DIR}/tasks.md`, `# Tasks\n\n## 1. Work\n\n- [ ] 1.1 One \`src/a.ts\`. [${NOTE}] ${V}\n- [ ] 1.2 Two \`src/a.ts\`. [${NOTE}] ${V}\n- [ ] 1.3 Three \`src/b.ts\`. [${NOTE}] ${V}\n`);
     const seen: string[] = [];
     let edited = false;
     for (let i = 0; i < 30; i++) {

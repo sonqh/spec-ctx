@@ -11,7 +11,7 @@
     "CHANGELOG.md": "276721be04d3c597b450a7655a46f24af05c45da5daa741d31f117e01dde6b19",
     "docs/reference.md": "2ad05312b074b9a53e36e69abb84776f56b9ff2e30f523fa41240591d7970ba1",
     "docs/verification/089.md": "68a1a2bac6b8a3a28231dc317a0854f654020e73d0733ba590611aed99715446",
-    "tests/tasks/reverify-bench.test.ts": "40bd7709813155e3d40197429c7c361321958ffff50c420e29a3f33683fe32bb"
+    "tests/tasks/reverify-bench.test.ts": "fea590ffeed6259c94bed20ed69e5b215a56816b053f13f0ff9bd225e08028b4"
   },
   "kind": "command",
   "reqs": [
@@ -21,10 +21,11 @@
   "started_at": "2026-12-15T17:17:03.048Z",
   "task": "089/5.1",
   "tool_version": "0.7.3",
+  "verified_at": "2026-12-15T17:20:07.727Z",
   "verify": {
     "command": "bun run build && bun test tests/tasks/reverify-bench.test.ts && grep -q \"Change 089-reverify.\" CHANGELOG.md && node dist/cli.js lint tells --baseline 0 docs/verification/089.md CHANGELOG.md docs/reference.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/089.md CHANGELOG.md docs/reference.md",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 3 pass\n 0 fail\n 304 expect() calls\nRan 3 tests across 1 file. [5.97s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 3 pass\n 0 fail\n 304 expect() calls\nRan 3 tests across 1 file. [5.80s]",
     "stdout_sha256": "600d63969d6ae989f25b8cf52465e7b818a9a70d6ca13819ea3f17caab813c92"
   }
 }
