@@ -1,14 +1,28 @@
 {
-  "at": "2026-12-15T17:15:27.183Z",
-  "bundle_chars": 8389,
+  "at": "2026-12-15T17:15:51.151Z",
   "diff": [],
   "files": {
+    "openspec/changes/089-reverify/specs/handoff/spec.md": "f63278da68c82f74f48683c5f9a7a5f7404c9a50028c9c066cc3fd8cf2b34f4a",
+    "src/cli/help.ts": "41b5a7f296ef522e2c670107dd10cb20c90a4f02560e0dc95557d43c8fe3bff1",
+    "src/cli/workflow.ts": "289311d167897cd93a393761bc92383e69e324b6b8aa40ba4254e93e2a4fe6a7",
+    "src/handoff/questions.ts": "134fe9c04401d268c1841c3e7ef13e9d4f3074c194ce6b1aa6554430e22c2abb",
     "src/loop/next.ts": "a4d9f70c4970ac23152a7388abed52faab2c11833fbf04a44994eb0981611325",
     "src/tasks/reverify.ts": "d669cf67a5862d1c2aaa6b90808a779dc45937c2750017445316314f2a0e9f1a",
     "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
+    "tests/cli/run-prefix.test.ts": "b4e32ea7b1ee276938f94de6ac1d3726f1cfef74cf0750a3d3fedb8d6cba735c",
+    "tests/fixtures/help-golden/help.out": "21402fe98a72cd5628eb72e8c51511b643244c98c5a4957300dd08de24b91411",
+    "tests/fixtures/help-golden/pages.out": "25ff4ca4a0b77e914da35899f4bcd09982c4d06ac57cf518bf057febe638ffd9",
+    "tests/gov/governance.test.ts": "b240dc9ae556c1a38c7c2ce3ecd32be189b7d437c5b92678aaa192ed2b1cc0fb",
+    "tests/handoff/handoff.test.ts": "049291e8bb16544e3fbd2721a7db00f0d69d3401c643f9869cda0d4ed7266192",
     "tests/loop/stale.test.ts": "0bd37a5be786bb97b443ee0f7e4e214237baea3dcb3a725bf57c6543ad30adc3"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-15T17:15:35.934Z",
+      "reason": "name the files that the first close left out"
+    }
+  ],
   "reqs": [
     "REQ-LOOP-008",
     "REQ-LOOP-026",
@@ -16,13 +30,12 @@
     "REQ-LOOP-028",
     "REQ-HND-004"
   ],
-  "started_at": "2026-12-15T17:15:12.188Z",
   "task": "089/3.1",
   "tool_version": "0.7.3",
   "verify": {
     "command": "bun run build && bun test tests/loop tests/handoff tests/cli/help.test.ts && npx vitest run tests/loop && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 136 pass\n 0 fail\n 1038 expect() calls\nRan 136 tests across 22 files. [4.33s]\n$ tsc -p tsconfig.json",
-    "stdout_sha256": "e1b0e747534e0ba073d6a7b63a61be6a57d4f6ee6008f9acf794f3bac982ab88"
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 136 pass\n 0 fail\n 1038 expect() calls\nRan 136 tests across 22 files. [4.22s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "15c5c30e69a572e6e7c9ac091690668a8cafca7521575d64d89fc57a8533c06d"
   }
 }

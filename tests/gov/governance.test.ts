@@ -44,11 +44,11 @@ describe("spec governance", () => {
     p = copyRepo();
     await p.build();
     const r = await p.run("check", "--strict");
-    // warning lines for manual evidence are no findings (REQ-CHK-003)
+    // warning lines for manual and stale evidence are no findings (REQ-CHK-003, ADR-015)
     // REQ-CHK-004 a manual-evidence warning is advisory. No hard finding may stay.
     // 055/D1 a deferred: notice of an active change (REQ-CHK-010) is advisory too.
     const rest = r.out.split("\n").filter((l) => !l.startsWith("deferred: "));
-    expect(rest.filter((l) => l.includes("  ") && !l.startsWith("manual-evidence  ")), r.out).toEqual([]);
+    expect(rest.filter((l) => l.includes("  ") && !l.startsWith("manual-evidence  ") && !l.startsWith("stale-evidence  ")), r.out).toEqual([]);
     expect(rest.join("\n")).toMatch(/^0 findings\n$|\(0 hard, \d+ advisory\)/);
     expect(r.code).toBe(0);
   });
@@ -72,7 +72,7 @@ describe("spec governance", () => {
     expect(lines.some((l) => l.startsWith("deferred: zz-open  ")), r.out).toBe(true);
     // 055/D1 a deferred: notice (REQ-CHK-010) is advisory, not a finding
     const rest = lines.filter((l) => !l.startsWith("deferred: "));
-    expect(rest.filter((l) => l.includes("  ") && !l.startsWith("manual-evidence  ")), r.out).toEqual([]);
+    expect(rest.filter((l) => l.includes("  ") && !l.startsWith("manual-evidence  ") && !l.startsWith("stale-evidence  ")), r.out).toEqual([]);
     expect(rest.join("\n")).toMatch(/^0 findings\n$|\(0 hard, \d+ advisory\)/);
     expect(r.code, r.out).toBe(0);
   });

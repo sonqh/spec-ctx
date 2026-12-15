@@ -202,8 +202,8 @@ export const TABLE: CommandHelp[] = [
   {
     name: "handoff resolve", group: "Write", args: "<n> <answer>", summary: "Move open question n to the resolved list.",
     flags: [
-      ["--approve", "Approve a plan or archive question. A plan or archive question needs this or --reject."],
-      ["--reject", "Reject a plan or archive question. The stop stays."],
+      ["--approve", "Approve a plan, archive, or drift question. These questions need this or --reject."],
+      ["--reject", "Reject a plan, archive, or drift question. The stop stays."],
     ],
     exit: PLAIN, example: "specctx handoff resolve 1 --approve \"yes, for one release\"",
   },

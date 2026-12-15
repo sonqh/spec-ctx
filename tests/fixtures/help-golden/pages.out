@@ -600,8 +600,8 @@ Usage:
   `specctx handoff resolve <n> <answer> [flags]`
 
 Flags:
-  `--approve`                  Approve a plan or archive question. A plan or archive question needs this or --reject.
-  `--reject`                   Reject a plan or archive question. The stop stays.
+  `--approve`                  Approve a plan, archive, or drift question. These questions need this or --reject.
+  `--reject`                   Reject a plan, archive, or drift question. The stop stays.
   `--root <path>`              Use this project root.
   `--json`                     Print one JSON document.
   `--help`                     Show this help.

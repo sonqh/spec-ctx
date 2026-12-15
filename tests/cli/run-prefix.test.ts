@@ -72,12 +72,18 @@ describe("the run prefix on next and status", () => {
 
   test("SCN-CLI-010-1 each part of a joined repair command carries the prefix", async () => {
     await approvePlan();
-    p.write("openspec/changes/001-x/tasks.md", "# Tasks\n\n## 1. Alpha\n\n- [ ] 1.1 A `src/a.ts`. [REQ-AAA-001] Verify: `test -d openspec`\n");
+    p.write("openspec/changes/001-x/tasks.md", "# Tasks\n\n## 1. Alpha\n\n- [ ] 1.1 A `src/a.ts`. [REQ-AAA-001] Verify: `test -f tests/a.cases.ts`\n");
     expect((await p.run("task", "done", "001/1.1")).code).toBe(0);
-    p.append("src/a.ts", "export const later = 2;\n");
+    // REQ-LOOP-027 damaged evidence gets the joined reopen and done (089/D13). Stale evidence gets one reverify.
+    p.write(".ctx/evidence/001/1.1.json", "{}\n");
     const r = await next();
     expect(r.action).toBe("repair");
-    expect(r.command).toBe(`${RUN} task reopen 001/1.1 "stale evidence: src/a.ts" && ${RUN} task done 001/1.1`);
+    expect(r.command).toBe(`${RUN} task reopen 001/1.1 "evidence-invalid" && ${RUN} task done 001/1.1`);
+    p.write(".ctx/evidence/001/1.1.json", "");
+    expect((await p.run("task", "reopen", "001/1.1", "test")).code).toBe(0);
+    expect((await p.run("task", "done", "001/1.1")).code).toBe(0);
+    p.append("src/a.ts", "export const later = 2;\n");
+    expect((await next()).command).toBe(`${RUN} task reverify 001-x`);
   });
 });
 

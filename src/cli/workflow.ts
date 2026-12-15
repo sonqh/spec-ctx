@@ -254,10 +254,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         return 0;
       }
       // REQ-LOOP-025 a failed batch is one attempt of the change. An integrity stop writes no fail file (089/D7).
-      let question: number | null = null;
-      let fail: string | null = null;
-      let attempt: number | null = null;
       if (r.outcome !== "integrity") {
+        let question: number | null = null;
         const { writeReverifyFail, reverifyCapQuestion, blockedLine } = await import("../loop/fails.ts");
         const { addQuestion, readQuestions } = await import("../handoff/questions.ts");
         const { changeKey } = await import("../index/scan.ts");
@@ -270,20 +268,29 @@ export async function runWorkflow(c: Ctx): Promise<number> {
           stderr_tail: last,
           tasks: r.selected,
         });
-        fail = written.rel;
-        attempt = written.file.attempt;
+        const fail = written.rel;
+        const attempt = written.file.attempt;
         question = readQuestions(c.root).find((q) => q.status === "open" && q.task === folder)?.n ?? null;
         if (question === null && attempt >= c.cfg.loop.max_attempts) {
           question = addQuestion(c.root, folder, reverifyCapQuestion(folder, attempt, last), "reverify").n;
         }
-        if (!c.json) {
+        if (c.json) print(c, { ...summary(r), attempt, fail, question });
+        else {
           c.io.out(reverifyText(r));
           if (question !== null) c.io.out(blockedLine(question, c.cfg.cli.run) + "\n");
-          return 1;
         }
+        return 1;
       }
-      if (c.json) print(c, { ...summary(r), attempt, fail, question });
-      else c.io.out(reverifyText(r));
+      // REQ-LOOP-028 a drift keeps the evidence and asks a human, once per task (089/D13)
+      const { driftQuestions } = await import("../tasks/reverify.ts");
+      (await import("../handoff/handoff.ts")).ensureMigrated(c.root);
+      const drift = driftQuestions(c.root, r);
+      if (c.json) print(c, { ...summary(r), attempt: null, fail: null, question: drift[0] ?? null, questions: drift });
+      else {
+        c.io.out(reverifyText(r));
+        const { blockedLine } = await import("../loop/fails.ts");
+        for (const n of drift) c.io.out(blockedLine(n, c.cfg.cli.run) + "\n");
+      }
       return 1;
     }
     case "task reopen": {

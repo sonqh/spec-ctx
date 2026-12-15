@@ -78,10 +78,10 @@ export function resolveQuestion(root: string, n: number, answer: string, verdict
   }
   const a = oneLine(answer);
   if (!a) throw new UsageExit("handoff resolve needs an answer");
-  // REQ-HND-004 a plan or archive question needs one verdict. Other stages take none (048/D3).
-  const needs = item.stage === "plan" || item.stage === "archive";
-  if (needs && (verdict === undefined || verdict === "both")) throw new UsageExit("handoff resolve needs --approve or --reject for a plan or archive question");
-  if (!needs && verdict !== undefined) throw new UsageExit("--approve and --reject apply to plan and archive questions");
+  // REQ-HND-004 a plan, archive, or drift question needs one verdict. Other stages take none (048/D3, 089/D13).
+  const needs = item.stage === "plan" || item.stage === "archive" || item.stage === "drift";
+  if (needs && (verdict === undefined || verdict === "both")) throw new UsageExit("handoff resolve needs --approve or --reject for a plan, archive, or drift question");
+  if (!needs && verdict !== undefined) throw new UsageExit("--approve and --reject apply to plan, archive, and drift questions");
   if (needs) item.verdict = verdict as Verdict;
   item.status = "resolved";
   item.answer = a;
