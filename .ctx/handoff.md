@@ -16,6 +16,7 @@ reopened:
 - 089/3.1 review: a drift verdict compares with the time of its task (at 2026-12-15T17:25:32.209Z)
 - 089/2.2 review: test that input-unreadable counts as an attempt (at 2026-12-15T17:26:38.883Z)
 open_questions:
+- Q173 archive 089-reverify? (task 089-reverify, 2026-12-15)
 resolved:
 - Q163 plan ready for 085-external-recall-bench. Approve to start the tasks? (task 085-external-recall-bench, 2026-12-05) answer: Approved by the lead under delegated plan-stop authority, after PM and architect PASS WITH CHANGES; changes applied in the revised plan.
 - Q164 review the label rule and the labels in bench/recall/external-*.json before the baseline run (task 085-external-recall-bench, 2026-12-05) answer: Approved by the lead: rule and 5 samples per repo follow D3, no hand edits, check ok on all three. Owner reviews in the PR.

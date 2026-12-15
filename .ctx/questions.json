@@ -1760,5 +1760,13 @@
     "verdict": "approved",
     "answer": "Owner approved in chat on mobile, 2026-12-15. Applied by Claude on the owner's request.",
     "resolved_at": "2026-12-15T16:39:46.844Z"
+  },
+  {
+    "n": 173,
+    "asked_at": "2026-12-15T17:34:03.197Z",
+    "task": "089-reverify",
+    "text": "archive 089-reverify?",
+    "status": "open",
+    "stage": "archive"
   }
 ]
