@@ -46,7 +46,7 @@ function compare(env: Record<string, string> = {}) {
 
 const shaOf = (stdout: string): string => /sha256 ([0-9a-f]{64})/.exec(stdout)?.[1] ?? "";
 const known = (sha: string, name = CASE): void =>
-  writeFileSync(join(fixtures, "known-diffs.json"), JSON.stringify({ entries: [{ case: name, version: "9.9.9", sha256: sha, reason: "test" }] }));
+  writeFileSync(join(fixtures, "known-diffs.json"), JSON.stringify({ entries: [{ case: name, version: "1.0.0", sha256: sha, reason: "test" }] }));
 
 describe("validate known differences", () => {
   test("SCN-GOV-031-1 an exact entry gives no line", () => {
@@ -93,6 +93,13 @@ describe("validate known differences", () => {
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain(`validate/${CASE}:`);
     expect(lines[0]).not.toContain("sha256");
+  });
+
+  test("a bad entry file gives one line and exit 1", () => {
+    writeFileSync(join(fixtures, "known-diffs.json"), "{ not json");
+    const r = compare();
+    expect(r.status).toBe(1);
+    expect(r.stdout.trim().split("\n")).toEqual([expect.stringContaining("validate/known-diffs.json:")]);
   });
 
   test("SCN-GOV-031-5 no entry file and equal output exit 0, and a stored openspec field is ignored", () => {

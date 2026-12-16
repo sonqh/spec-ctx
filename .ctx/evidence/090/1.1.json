@@ -6,9 +6,10 @@
     "tests/gov/compare-validate-known.test.ts"
   ],
   "files": {
-    "scripts/record-validate-goldens.mjs": "dfb2deb42c435bc526ce00ea1068daef0ab4349c03abc32544f3d1aad459d9de",
+    "scripts/record-validate-goldens.mjs": "53e83365a8a653bc9caac5d1cc7b2c9ed269469314467fea0bf292777b1c41d8",
+    "tests/fixtures/validate/known-diffs.json": "5820b3c26379e6f409978b2bf863f13e676db4bfa77ddf91f6c085c2b5a23e50",
     "tests/gov/compare-replay.test.ts": "d0628fb250f92d990ddf20033a2c2ff7bbb53c2b2f92bf250bce5169665a6e26",
-    "tests/gov/compare-validate-known.test.ts": "37e575901ff7f8356aa15929301a1500627162236953356c3b2465190b21b02e",
+    "tests/gov/compare-validate-known.test.ts": "5745fe75b3f508777d3de23f7d8381b111ec2abcdd7ab332b575ea99f8f7d178",
     "tests/gov/compare-validate.test.ts": "cf3de40ed94a1e9ce0dbb65499dc34ab53d71f69e43b637a20b66219360236d2"
   },
   "kind": "command",
@@ -18,10 +19,11 @@
   "started_at": "2026-12-16T14:36:22.289Z",
   "task": "090/1.1",
   "tool_version": "0.7.4",
+  "verified_at": "2026-12-16T15:01:37.680Z",
   "verify": {
     "command": "bun test tests/gov/compare-validate.test.ts tests/gov/compare-validate-known.test.ts tests/gov/compare-replay.test.ts",
     "exit": 0,
-    "stderr_tail": "\n 12 pass\n 0 fail\n 59 expect() calls\nRan 12 tests across 3 files. [6.66s]",
+    "stderr_tail": "\n 13 pass\n 0 fail\n 61 expect() calls\nRan 13 tests across 3 files. [7.06s]",
     "stdout_sha256": "bbe6a94c29cc8d3ff5a1792a5abae1f1122aed0642111b52036ab7e0b2b2ca47"
   }
 }

@@ -79,7 +79,10 @@ function record() {
 // REQ-GOV-031 the known differences of the validate set. A missing file is empty. `version` in an entry is for the reader only: the code never checks it.
 function knownDiffs() {
   const p = join(root, "known-diffs.json");
-  return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")).entries ?? [] : [];
+  if (!existsSync(p)) return [];
+  const entries = JSON.parse(readFileSync(p, "utf8")).entries;
+  if (!Array.isArray(entries)) throw new Error("entries is not a list");
+  return entries;
 }
 
 /** The (type, id, valid) set of a result, as one sorted string. */
@@ -89,7 +92,12 @@ const verdicts = (out) => JSON.stringify((out.items ?? []).map((i) => `${i.type}
 // REQ-GOV-031 a difference gives no line only when its exit and verdicts equal the golden and an entry holds its case and sha256.
 function compare(version) {
   const c = upstreamCmd(version);
-  const known = knownDiffs();
+  let known;
+  try {
+    known = knownDiffs();
+  } catch (e) {
+    return report([`validate/known-diffs.json: ${e.message}`]);
+  }
   const lines = [];
   for (const name of cases()) {
     const got = runCase(name, c);
