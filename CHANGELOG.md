@@ -2,7 +2,7 @@
 
 This file lists the notable changes in each release of `spec-ctx`. Versions follow semver.
 
-## Unreleased
+## 0.7.4
 
 Change 089-reverify. A layer 2 bug fix (ADR-007, ADR-015). A consumer on 0.7.3 spent 42 runs, about 70 minutes, and 42 evidence commits on stale evidence chains. Stale evidence is now a warning of `check --strict`, not a finding (REQ-CHK-003, REQ-CHK-006). The new command `task reverify <c>` selects the done tasks with `kind: command` whose files changed, and runs each Verify group once (REQ-TASK-020). It reads every input before the runs and again after them. It writes evidence only when every group passed and no input changed (REQ-TASK-021). It never reopens a task, ticks a box, or commits. Evidence gains the optional `verified_at` (REQ-TASK-004). Two hard rules keep the record true: `evidence-invalid` and `verify-drift` (REQ-CHK-026). `next` asks for one reverify after the last open task, in place of one reopen and done per task (REQ-LOOP-008). A failed batch is one attempt (REQ-LOOP-025). The gate and the archive approval compare with `verified_at` (REQ-LOOP-026). Damaged evidence gets its own repair (REQ-LOOP-027). A changed Verify goes to a human with a `stage: drift` question that takes `--approve` or `--reject` (REQ-LOOP-028, REQ-HND-004). The skill names the three kinds of failure and forbids a weaker Verify (REQ-SKL-005). ADR-015 deprecates `stale_catches` (REQ-STAT-003). The change removes REQ-LOOP-010. On the consumer shape of 13 tasks with one shared Verify, the old route ran the Verify 13 times with 13 commits. `task reverify` runs it once with no commit.
 
