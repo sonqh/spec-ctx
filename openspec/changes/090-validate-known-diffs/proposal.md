@@ -6,11 +6,11 @@ ADR-014 decision 3 sets the response. spec-ctx claims parity with the pinned 2.2
 
 ## What Changes
 
-- The validate recorder reads `tests/fixtures/validate/known-diffs.json`, as the replay recorder reads its own. An entry names a case, the upstream version, the sha256 of that output, and a reason.
-- A case gives no line only when the output of upstream has the sha256 of an entry. Any other change in that case still fails.
-- A difference line prints the sha256 of the output, so a human can record it.
+- The validate recorder reads `tests/fixtures/validate/known-diffs.json`, as the replay recorder reads its own. An entry names a case, the sha256 of the output, the upstream version for the reader, and a reason.
+- A case gives no line only when its exit and verdicts equal the golden, and an entry has the sha256 of its output. Any other change in that case still fails.
+- A well-formed difference line prints the sha256 of the output, so a human can record it.
 - One entry for `change-unknown-key` on 2.4.1.
-- `docs/upstream.md` names the difference. The native validate still warns on `preset`, as 2.2.0 does.
+- `docs/upstream.md` names the difference and a linked `preset` case where the native validate fails and upstream passes.
 
 ## Layer and benefit
 

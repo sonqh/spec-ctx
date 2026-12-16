@@ -11,14 +11,14 @@ Change 078 lives, archived, on branch `feat/0.8-record-model` on 2026-11-30, bef
 - `duplicate-id` covers every declared kind and names the first site. A new rule `duplicate-task-id` reports a task number that a tasks file defines twice. An advisory line `kind-without-entry` shows a declared kind that finds nothing.
 - The guard. A declared kind never defines an ID under `openspec/`. The config refuses a `files` glob that starts with `openspec/`, and the scan skips that folder for declared kinds. OpenSpec owns the grammar there (ADR-014 C5, C6).
 - With no kind declared, the index and retrieval behave as today. `duplicate-task-id` still applies.
-- Fixes for gaps in the 078 code. A kind edit makes the index stale. The scan tests a pattern alone. Built-in ID shapes stay built in. `## REMOVED` applies to declared entries.
+- Fixes for gaps in the 078 code. A kind edit or a moved symlink target makes the index stale. The scan tests a pattern alone. Built-in ID shapes stay built in. `## REMOVED` applies to declared entries.
 
 ## Layer and benefit
 
 Layer 1. Retrieval works on a project with its own ID grammar. The guard keeps C5 and C6 true.
 
 Measures, the done criteria of 0.8 that the owner approved on 2026-12-16:
-- On the fixture repo of 078, `context` reaches recall 1.0 on the labelled task.
+- On the fixture repo of 078, `context` reaches recall 1.0 on its three labelled inputs.
 - This repository keeps 0 findings, and the parity goldens stay as they are.
 - The index build time of this repository rises by 10 percent at most.
 - The upstream compare scripts pass for OpenSpec 2.2.0 and the npm latest version.

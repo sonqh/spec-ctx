@@ -1,22 +1,26 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
-### Requirement: REQ-GOV-022 Recorder compare mode
-Each `scripts/record-*-goldens.mjs` SHALL accept `--compare --version <v>`. It SHALL diff upstream at that version against the goldens. It SHALL write nothing and exit 1 with a line per difference. A case in `known-diffs.json` SHALL give no line. A validate entry SHALL match by case, exit, and output sha256, and each validate line prints it. `SPECCTX_UPSTREAM_CMD` SHALL replace `npx` only in compare mode. `--record` SHALL refuse it.
+### Requirement: REQ-GOV-031 Validate known differences
+The validate recorder SHALL read `tests/fixtures/validate/known-diffs.json` in compare mode. A missing file is empty. A difference SHALL give no line only when two things hold. Its exit and its set of `(type, id, valid)` equal the golden. An entry has its case and output sha256. Any other difference line SHALL print that sha256. A run error, no stdout, or bad JSON SHALL give a line with no sha256, and no entry SHALL match it.
 
-Refs: ADR-014, REQ-CHK-014, REQ-CLI-016, REQ-CLI-017
+Refs: REQ-GOV-022, ADR-014
 
-#### Scenario: SCN-GOV-022-1 Equal results write nothing
-- **WHEN** a recorder runs `--compare --version 9.9.9` in a temp copy, and `SPECCTX_UPSTREAM_CMD` names a fake command that returns the stored result with another `openspec` field
-- **THEN** it exits 0, the stored files keep their bytes, and the fake command logs the version 9.9.9
+#### Scenario: SCN-GOV-031-1 An exact entry
+- **WHEN** a temp copy of the recorder holds an entry with the case and the sha256 of the fake output. The fake keeps the exit and the verdicts of the golden
+- **THEN** compare prints no line for that case and exits 0
 
-#### Scenario: SCN-GOV-022-2 A difference exits 1
-- **WHEN** a recorder runs `--compare --version 9.9.9` and the fake command returns a result that differs in one case
-- **THEN** it exits 1, prints one line that names the case, and writes no file.
+#### Scenario: SCN-GOV-031-2 A changed verdict
+- **WHEN** the fake output of a case flips one `valid` flag, and an entry holds the sha256 of that output
+- **THEN** compare prints one line for the case and exits 1
 
-#### Scenario: SCN-GOV-022-3 Record keeps the pin
-- **WHEN** the test runs each recorder with `--record` and `SPECCTX_UPSTREAM_CMD` set, and reads the four scripts
-- **THEN** each run refuses and exits 2 before it starts a command. Each script holds the pinned `@fission-ai/openspec@2.2.0` for `--record`, and `--compare` takes its version only from `--version`
+#### Scenario: SCN-GOV-031-3 A changed message or another case
+- **WHEN** the fake output changes one message of the entry case, or changes another case
+- **THEN** compare prints one line with the sha256 of the new output and exits 1
 
-#### Scenario: SCN-GOV-022-4 A known difference in the validate set
-- **WHEN** a temp copy of the recorder holds a validate `known-diffs.json` entry for the fake output. The entry has the case, the exit, and the sha256 of the UTF-8 of `JSON.stringify` of that output. A second run changes the output
-- **THEN** the first run prints no line for the case, and the second prints one line with the new sha256 and exits 1
+#### Scenario: SCN-GOV-031-4 Run errors
+- **WHEN** the fake prints no JSON, prints bad JSON, or prints nothing
+- **THEN** compare prints one line with no sha256 for the case and exits 1
+
+#### Scenario: SCN-GOV-031-5 No entry file
+- **WHEN** the temp copy holds no `known-diffs.json` and the fake output equals each golden
+- **THEN** compare exits 0, and a changed stored `openspec` field gives no line
