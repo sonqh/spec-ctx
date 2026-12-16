@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-15T17:16:38.647Z",
+  "bundle_chars": 8157,
+  "diff": [
+    ".agents/skills/specctx-run/SKILL.md",
+    "docs/reference.md",
+    "skills/specctx-run/SKILL.md",
+    "src/assets.generated.ts",
+    "src/stats/stats.ts",
+    "tests/skills/overrides.test.ts"
+  ],
+  "files": {
+    ".agents/skills/specctx-run/SKILL.md": "683f0bbd6299b6f4b05d21ff47141240042a39a95db40c701041800050adee71",
+    "docs/reference.md": "2ad05312b074b9a53e36e69abb84776f56b9ff2e30f523fa41240591d7970ba1",
+    "skills/specctx-run/SKILL.md": "683f0bbd6299b6f4b05d21ff47141240042a39a95db40c701041800050adee71",
+    "src/assets.generated.ts": "a7de6975ea5ce54ef5f95c292283cde3d87e91881c163ab34cf2a0792783a9a6",
+    "src/stats/stats.ts": "2b775841214360cacec426260b4f979ceb0a50bbc18d6d1cc747852fe928fd38",
+    "tests/skills/overrides.test.ts": "0e47107fb75475724aad779a1424eb8fd263da5b1dfe995aca9f4456697d1c99"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-SKL-005",
+    "REQ-STAT-003"
+  ],
+  "started_at": "2026-12-15T17:15:57.762Z",
+  "task": "089/4.1",
+  "tool_version": "0.7.3",
+  "verified_at": "2026-12-15T17:19:34.749Z",
+  "verify": {
+    "command": "bun run build && bun test tests/skills tests/stats && npx vitest run tests/skills && node dist/cli.js lint tells --baseline 0 skills/specctx-run/SKILL.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation skills/specctx-run/SKILL.md",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 47 pass\n 0 fail\n 291 expect() calls\nRan 47 tests across 6 files. [1213.00ms]",
+    "stdout_sha256": "a609b45ef22d85e54a7bf92da6dc75360a32dedd4975f22178a656ebe8cc7609"
+  }
+}

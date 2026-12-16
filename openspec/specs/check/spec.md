@@ -62,9 +62,9 @@ Refs: ADR-002
 - **THEN** `check --strict` prints `baselined: 3` and exits 0 for a tree that is otherwise clean
 
 ### Requirement: REQ-CHK-003 Evidence rules
-`check --strict` SHALL report three evidence rules. `done-without-evidence`: a `[x]` task in an active change with no evidence file. `stale-evidence`: an evidence file whose `files` digests differ from the tree. `evidence-without-done`: an evidence file whose task is `[ ]`. Archived changes SHALL be exempt from `stale-evidence`. Evidence with `kind: manual` for a task in an active change SHALL print a warning `manual-evidence <task>` that does not count as a finding.
+`check --strict` SHALL report three evidence rules. `done-without-evidence`: a `[x]` task in an active change with no evidence file. `stale-evidence`: an evidence file whose `files` digests differ from the tree. It is a warning. `evidence-without-done`: an evidence file whose task is `[ ]`. Archived changes SHALL be exempt from `stale-evidence`. Evidence with `kind: manual` in an active change SHALL print a warning `manual-evidence <task>` that is no finding.
 
-Refs: ADR-004, REQ-TASK-004
+Refs: ADR-004, ADR-015, REQ-TASK-004
 
 #### Scenario: SCN-CHK-003-1 Evidence present
 - **WHEN** `.ctx/evidence/001/1.1.json` exists and task 001/1.1 is `[x]` with matching digests
@@ -76,11 +76,15 @@ Refs: ADR-004, REQ-TASK-004
 
 #### Scenario: SCN-CHK-003-3 Code changed after done
 - **WHEN** `src/a.ts` changes after evidence recorded its digest
-- **THEN** `check --strict` reports `stale-evidence 002/2.1 src/a.ts`
+- **THEN** `check --strict` prints `warning: stale-evidence 002/2.1 src/a.ts` and exits 0 for a tree that is otherwise clean
 
 #### Scenario: SCN-CHK-003-4 Manual evidence warns
 - **WHEN** task 003/4.1 has evidence with `kind: manual` and the change is active
 - **THEN** `check --strict` prints `warning: manual-evidence 003/4.1` and still exits 0 for a tree that is otherwise clean
+
+#### Scenario: SCN-CHK-003-5 Recorded deletion
+- **WHEN** evidence of 002/2.1 maps `src/old.ts` to `null` and the file is absent, then the file is created again
+- **THEN** `check --strict` prints no `stale-evidence` warning for the absent file, and prints `warning: stale-evidence 002/2.1 src/old.ts` after it exists again
 
 ### Requirement: REQ-CHK-004 Duplicate change key and summary
 `check` SHALL report `duplicate-change-key` as a hard finding when two change folders, active or archived, resolve to one key. Human output SHALL end with one summary line `<n> findings in <m> files (<h> hard, <a> advisory)` and one line per rule present: `<rule>  <count>  <hint>`. Only `deferred:` lines (REQ-CHK-010) and the `baselined:` line SHALL follow. Hints SHALL live in one table beside the rule definitions. `--json` SHALL not change, except for REQ-CHK-010.
@@ -129,9 +133,9 @@ Refs: REQ-CHK-001, REQ-CHK-002, REQ-VER-001, REQ-ADOPT-005
 - **THEN** `.ctx/baseline.json` holds `weak-verify` for the first task, and `check --strict` reports `weak-verify` only for the second task and prints `baselined: 1`
 
 ### Requirement: REQ-CHK-006 Hint per finding
-A finding MAY carry its own hint. The rule line of the summary SHALL print the distinct hints of its findings, or the hint of the table when no finding carries one. `retitle-needs-renamed` SHALL print the RENAMED block with the main header as `FROM` and the delta header as `TO`, each copied as the file writes it. The `stale-evidence` hint SHALL name `task reopen <task> <why>`. `--json` output SHALL not change.
+A finding MAY carry its own hint. The rule line of the summary SHALL print the distinct hints of its findings, or the hint of the table when no finding carries one. `retitle-needs-renamed` SHALL print the RENAMED block with the main header as `FROM` and the delta header as `TO`, each copied as the file writes it. The `stale-evidence` hint SHALL name `task reverify <change>`. `--json` output SHALL not change.
 
-Refs: REQ-CHK-001, REQ-CHK-003, REQ-CHK-004, REQ-ADOPT-010
+Refs: REQ-CHK-001, REQ-CHK-003, REQ-CHK-004, REQ-ADOPT-010, ADR-015
 
 #### Scenario: SCN-CHK-006-1 Retitle hint in the form of the headers
 - **WHEN** main holds `### Requirement: REQ-UA-001 Session timeout` and the MODIFIED block of a delta holds `### Requirement: [REQ-UA-001] Idle timeout` with no RENAMED block
@@ -139,7 +143,7 @@ Refs: REQ-CHK-001, REQ-CHK-003, REQ-CHK-004, REQ-ADOPT-010
 
 #### Scenario: SCN-CHK-006-2 Stale evidence hint
 - **WHEN** `check --strict` finds `stale-evidence`
-- **THEN** the rule line reads `Run specctx task reopen <task> <why>, then specctx task done <task>.`
+- **THEN** the rule line reads `Run specctx task reverify <change> after the last open task. It runs each Verify group once.`
 
 #### Scenario: SCN-CHK-006-3 Other rules and JSON stay
 - **WHEN** `check --strict` finds `uncovered`, and `check --json` finds `retitle-needs-renamed`
@@ -408,3 +412,36 @@ Refs: REQ-CHK-017, REQ-CLI-013
 #### Scenario: SCN-CHK-019-2 Archive warns
 - **WHEN** `archive` runs on a change with a 10 character `## Why`
 - **THEN** it prints the issue as a warning on stderr, archives the change, and exits 0
+
+### Requirement: REQ-CHK-026 Evidence integrity
+`check --strict` SHALL report two hard rules for active `[x]` tasks. `evidence-invalid`: evidence not a JSON object with the task ID, `kind` `command` or `manual`, and a `files` object of sha256 or `null` values. With `kind: command` it also needs a `verify.command`, `verify.exit` 0, an ISO `at`, and an ISO `verified_at` if set. `verify-drift`: a `kind: command` task whose Verify command or cwd differs from its evidence, as REQ-VER-006 compares them.
+
+Refs: ADR-015, REQ-TASK-004, REQ-VER-006
+
+#### Scenario: SCN-CHK-026-1 Failed exit
+- **WHEN** the evidence of 002/2.1 has `kind: command` and `verify.exit: 1`
+- **THEN** `check --strict` reports `evidence-invalid 002/2.1` and exits 1
+
+#### Scenario: SCN-CHK-026-2 Empty or damaged file
+- **WHEN** the evidence of 002/2.1 is `{}`, or is not JSON
+- **THEN** `check --strict` reports `evidence-invalid 002/2.1` and no `stale-evidence` for it
+
+#### Scenario: SCN-CHK-026-3 Bad files map
+- **WHEN** the evidence of 002/2.1 has `files` as a list, or a value that is not 64 hex characters and not `null`
+- **THEN** `check --strict` reports `evidence-invalid 002/2.1`
+
+#### Scenario: SCN-CHK-026-4 Drift with no file change
+- **WHEN** the files of 002/2.1 match its evidence, and its task line changes the Verify command, or sets another cwd
+- **THEN** `check --strict` reports `verify-drift 002/2.1` and exits 1
+
+#### Scenario: SCN-CHK-026-6 Kind
+- **WHEN** the evidence of 002/2.1 has no `kind`, or `kind: other`
+- **THEN** `check --strict` reports `evidence-invalid 002/2.1`
+
+#### Scenario: SCN-CHK-026-7 Manual record for a Verify command
+- **WHEN** 002/2.1 has a Verify command in its task line and `kind: manual` evidence with `verify.command` `null`
+- **THEN** `check --strict` reports `verify-drift 002/2.1`, because the two commands differ
+
+#### Scenario: SCN-CHK-026-5 Old evidence stays valid
+- **WHEN** evidence written by 0.7.3 has no `cwd`, no `verified_at`, and no `reopens`
+- **THEN** `check --strict` reports no `evidence-invalid` and no `verify-drift` for it

@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { readQuestions, type Question } from "../handoff/questions.ts";
-import { isFailFile } from "../tasks/evidence.ts";
+import { isFailFile, newestVerifiedAt } from "../tasks/evidence.ts";
 import { evidenceRel } from "../tasks/tasks.ts";
 import { runCommand } from "../runcmd.ts";
 import { dumps } from "../util/json.ts";
@@ -162,4 +162,71 @@ export function failLine(tail: string): string {
   const hit = lines.filter((l) => /^\s*(?:fail:|FAIL|\(fail\))/.test(l)).at(-1);
   if (hit !== undefined) return hit.trim();
   return lines.filter((l) => l.trim()).at(-1)?.trim() ?? "no output";
+}
+
+/** REQ-LOOP-025 one failed `task reverify` batch (089/D7). */
+export interface ReverifyFail {
+  at: string;
+  attempt: number;
+  groups: { command: string; cwd: string; exit: number | null; tasks: string[]; timed_out: boolean }[];
+  kind: "reverify";
+  reason: string;
+  stderr_tail: string;
+  tasks: string[];
+}
+
+const REVERIFY_FAIL = /^reverify\.fail-(\d+)\.json$/;
+
+/** REQ-LOOP-025 every reverify fail file of a change key, parsed, in `at` order. A damaged file is skipped. */
+export function readReverifyFails(root: string, key: string): { rel: string; file: ReverifyFail }[] {
+  const dir = join(root, ".ctx/evidence", key);
+  if (!existsSync(dir)) return [];
+  const out: { rel: string; file: ReverifyFail }[] = [];
+  for (const n of readdirSync(dir)) {
+    if (!REVERIFY_FAIL.test(n)) continue;
+    try {
+      const file = JSON.parse(readFileSync(join(dir, n), "utf8")) as ReverifyFail;
+      if (file.kind === "reverify" && typeof file.at === "string") out.push({ rel: `.ctx/evidence/${key}/${n}`, file });
+    } catch {
+      // a damaged fail file counts for nothing
+    }
+  }
+  return out.sort((a, b) => cmpStr(a.file.at, b.file.at) || cmpStr(a.rel, b.rel));
+}
+
+/**
+ * REQ-LOOP-025 the start of the reverify window of a change: the newest verification time of its evidence, or the
+ * newest resolved `stage: reverify` question of the change when that is later (089/D7).
+ */
+export function reverifyWindowStart(root: string, key: string, folder: string, questions?: Question[]): string {
+  let start = newestVerifiedAt(root, key);
+  for (const q of questions ?? safeQuestions(root)) {
+    if (q.task === folder && q.stage === "reverify" && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, start) > 0) start = q.resolved_at;
+  }
+  return start;
+}
+
+/** REQ-LOOP-025 the reverify fail files of a change inside its window. */
+export function reverifyFailsInWindow(root: string, key: string, folder: string, questions?: Question[]): { rel: string; file: ReverifyFail }[] {
+  const start = reverifyWindowStart(root, key, folder, questions);
+  return readReverifyFails(root, key).filter((f) => cmpStr(f.file.at, start) > 0);
+}
+
+/** REQ-LOOP-025 write the next reverify fail file of a change. The attempt counts the window, the file number counts every file. */
+export function writeReverifyFail(root: string, key: string, folder: string, data: Omit<ReverifyFail, "at" | "attempt" | "kind">): { rel: string; file: ReverifyFail } {
+  const attempt = reverifyFailsInWindow(root, key, folder).length + 1;
+  const dir = join(root, ".ctx/evidence", key);
+  let n = 1;
+  while (existsSync(join(dir, `reverify.fail-${n}.json`))) n++;
+  const rel = `.ctx/evidence/${key}/reverify.fail-${n}.json`;
+  const file: ReverifyFail = { at: isoNow(), attempt, kind: "reverify", ...data };
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(root, rel), dumps(file) + "\n");
+  ensureFailIgnore(root);
+  return { rel, file };
+}
+
+/** REQ-LOOP-025 the question text at the reverify cap. Strict mode. */
+export function reverifyCapQuestion(folder: string, attempts: number, tail: string): string {
+  return `task reverify ${folder} failed ${attempts} times. Last: ${failLine(tail)}. What should change?`;
 }

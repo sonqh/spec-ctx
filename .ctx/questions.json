@@ -1749,5 +1749,27 @@
     "verdict": "approved",
     "answer": "Owner asked to continue until ready to release; both archive reviews passed and their edits are applied.",
     "resolved_at": "2026-12-11T15:39:48.333Z"
+  },
+  {
+    "n": 172,
+    "asked_at": "2026-12-15T15:59:43.946Z",
+    "task": "089-reverify",
+    "text": "plan ready for 089-reverify. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Owner approved in chat on mobile, 2026-12-15. Applied by Claude on the owner's request.",
+    "resolved_at": "2026-12-15T16:39:46.844Z"
+  },
+  {
+    "n": 173,
+    "asked_at": "2026-12-15T17:34:03.197Z",
+    "task": "089-reverify",
+    "text": "archive 089-reverify?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Owner approved the archive in chat on 2026-12-16, after the review fixes of aabe077 and the drift_key rename.",
+    "resolved_at": "2026-12-16T01:29:41.420Z"
   }
 ]

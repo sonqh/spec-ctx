@@ -11,10 +11,11 @@ import type { Config } from "../config.ts";
 import { readQuestions, type Question } from "../handoff/questions.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
 import type { Entry, Index } from "../index/types.ts";
-import { listEvidence } from "../tasks/evidence.ts";
-import { hasEvidence, nextTask, tasksOf } from "../tasks/tasks.ts";
+import { newestVerifiedAt } from "../tasks/evidence.ts";
+import { integrityOf } from "../check/integrity.ts";
+import { evidenceRel, hasEvidence, nextTask, tasksOf } from "../tasks/tasks.ts";
 import { cmpStr, cmpTuple } from "../util/pystr.ts";
-import { capQuestion, failLine, failsInWindow, openQuestionFor } from "./fails.ts";
+import { capQuestion, failLine, failsInWindow, openQuestionFor, reverifyFailsInWindow } from "./fails.ts";
 import { runCommand } from "../runcmd.ts";
 import { parseVerify } from "../verify/parse.ts";
 import { planningState, stepText } from "../planning/state.ts";
@@ -87,19 +88,24 @@ function lastGate(root: string): { at: string; ok: boolean } | null {
   return null;
 }
 
-/** The `at` of the newest live evidence file of a change key, or "" with none. */
-function newestEvidenceAt(root: string, key: string): string {
-  let newest = "";
-  for (const rel of listEvidence(root)) {
-    if (rel.split("/")[2] !== key) continue;
-    try {
-      const ev = JSON.parse(readFileSync(join(root, rel), "utf8")) as { at?: unknown };
-      if (typeof ev.at === "string" && cmpStr(ev.at, newest) > 0) newest = ev.at;
-    } catch {
-      // a damaged evidence file is a check finding
-    }
+/** REQ-LOOP-008 the `kind` of the evidence of a task. Manual evidence has no command to run again (089/D8). */
+function readKind(root: string, t: { id: string }): unknown {
+  try {
+    return (JSON.parse(readFileSync(join(root, evidenceRel(t)), "utf8")) as { kind?: unknown }).kind;
+  } catch {
+    return undefined;
   }
-  return newest;
+}
+
+/** REQ-LOOP-028 the time of the evidence of one task: `verified_at`, or `at`. Empty when it cannot be read. */
+function taskEvidenceAt(root: string, t: { id: string }): string {
+  try {
+    const ev = JSON.parse(readFileSync(join(root, evidenceRel(t)), "utf8")) as { at?: unknown; verified_at?: unknown };
+    const v = typeof ev.verified_at === "string" ? ev.verified_at : ev.at;
+    return typeof v === "string" ? v : "";
+  } catch {
+    return "";
+  }
 }
 
 function readCurrent(root: string): { task?: string } | null {
@@ -139,8 +145,8 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   if (blocking) {
     const task = blocking.task.includes("/") ? blocking.task : null;
     const attempt = task ? failsInWindow(root, task, qs).length : 0;
-    // REQ-LOOP-015 a plan or archive question shows the verdict form (048/D6)
-    const form = blocking.stage === "plan" || blocking.stage === "archive" ? "<--approve|--reject> " : "";
+    // REQ-LOOP-015 REQ-LOOP-028 a plan, archive, or drift question shows the verdict form (048/D6)
+    const form = blocking.stage === "plan" || blocking.stage === "archive" || blocking.stage === "drift" ? "<--approve|--reject> " : "";
     return done({ action: "ask", attempt, command: rc(`handoff resolve ${blocking.n} ${form}"<answer>"`), human: true, reason: blocking.text, state: "question_open", task });
   }
 
@@ -181,16 +187,6 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   const ticked = tasks.find((t) => t.status === "done" && parseVerify(t.title).command !== null && !hasEvidence(root, t));
   if (ticked) return done({ action: "repair", command: rc(`task done ${ticked.id}`), state: "done_without_evidence", task: ticked.id });
 
-  // REQ-LOOP-008 the done tasks whose evidence went stale, earliest first (031/D4, 031/D5)
-  const stale: { id: string; path: string }[] = [];
-  for (const t of tasks) {
-    if (t.status !== "done") continue;
-    const path = staleOf(root, t.id);
-    if (path !== null) stale.push({ id: t.id, path });
-  }
-  // REQ-LOOP-010 a current task keeps its action. The reason names the stale tasks that wait (034/D4).
-  const waiting = stale.length ? `stale waiting: ${stale.map((x) => x.id).join(", ")}` : null;
-  const withWaiting = (r: string | null): string | null => (waiting === null ? r : r === null ? waiting : `${r}. ${waiting}`);
   // step 6: the current task of this change
   const cur = readCurrent(root);
   const current = cur?.task && cur.task.split("/")[0] === key ? tasks.find((t) => t.id === cur.task && t.status === "open") : undefined;
@@ -198,26 +194,13 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
     const fails = failsInWindow(root, current.id, qs);
     const last = fails.at(-1);
     // REQ-LOOP-006 the reason names the last fail line of the tail (029/D3)
-    const reason = withWaiting(last ? `Verify failed (exit ${last.file.verify.exit ?? "timeout"}): ${failLine(last.file.stderr_tail)}` : null);
+    const reason = last ? `Verify failed (exit ${last.file.verify.exit ?? "timeout"}): ${failLine(last.file.stderr_tail)}` : null;
     if (fails.length >= cfg.loop.max_attempts && !openQuestionFor(root, current.id, qs)) {
       const q = capQuestion(current.id, fails.length, last?.file.stderr_tail ?? "");
       return done({ action: "ask", attempt: fails.length, command: rc(`handoff ask "${q}"`), human: true, reason, state: "attempts_exhausted", task: current.id });
     }
     if (fails.length) return done({ action: "fix", attempt: fails.length, command: rc(`task done ${current.id}`), reason, state: "task_failed", task: current.id });
     return done({ action: "work", command: rc(`task done ${current.id}`), reason, state: "task_started", task: current.id });
-  }
-
-  // REQ-LOOP-008 step 6b: the stale tasks repair after the current task (031/D4, 031/D5)
-  if (stale.length) {
-    // REQ-LOOP-008 one turn repairs every stale task (033/D1)
-    return done({
-      action: "repair",
-      command: stale.map((s) => `${rc(`task reopen ${s.id} "stale evidence: ${s.path}"`)} && ${rc(`task done ${s.id}`)}`).join(" && "),
-      reason: stale.map((s) => `stale-evidence ${s.id} ${s.path}`).join(", "),
-      state: "evidence_stale",
-      task: stale[0]!.id,
-      tasks: stale.map((s) => s.id),
-    });
   }
 
   // step 7: the next open task
@@ -247,9 +230,53 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
     });
   }
 
+  // REQ-LOOP-027 REQ-LOOP-028 the integrity step: a done task whose evidence is not valid, or whose Verify changed (089/D13)
+  const newest = newestVerifiedAt(root, key);
+  for (const t of tasks) {
+    if (t.status !== "done" || !hasEvidence(root, t)) continue;
+    const bad = integrityOf(root, t, evidenceRel(t));
+    if (!bad) continue;
+    const runs = parseVerify(t.title).command !== null;
+    if (bad.rule === "evidence-invalid" && runs) {
+      return done({ action: "repair", command: `${rc(`task reopen ${t.id} "evidence-invalid"`)} && ${rc(`task done ${t.id}`)}`, reason: `evidence-invalid ${bad.detail}`, state: "evidence_invalid", task: t.id });
+    }
+    // REQ-LOOP-028 a drift goes to a human. The newest drift question resolved after the evidence of this task decides,
+    // so the repair of one task does not void the verdict on another.
+    const since = taskEvidenceAt(root, t);
+    const verdict = newestOf(qs.filter((q) => q.stage === "drift" && q.task === t.id && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, since) > 0));
+    if (verdict?.verdict === "approved" && verdict.drift_key === bad.drift_key) {
+      const reopen = rc(`task reopen ${t.id} "${bad.rule}"`);
+      return done({ action: "repair", command: runs ? `${reopen} && ${rc(`task done ${t.id}`)}` : reopen, reason: `${bad.rule} approved in question ${verdict.n}`, state: "verify_drift", task: t.id });
+    }
+    if (verdict?.verdict === "rejected") {
+      return done({ action: "ask", command: null, human: true, reason: `drift rejected in question ${verdict.n}: ${verdict.answer ?? ""}. Restore the Verify of ${t.id} in tasks.md.`, state: "verify_drift", task: t.id });
+    }
+    return done({ action: "repair", command: rc(`task reverify ${folder}`), reason: `${bad.rule} ${bad.detail}`, state: "verify_drift", task: t.id });
+  }
+
+  // REQ-LOOP-008 step 7c: the done command tasks whose evidence went stale run again in one reverify (089/D8)
+  const stale: { id: string; path: string }[] = [];
+  for (const t of tasks) {
+    if (t.status !== "done" || readKind(root, t) !== "command") continue;
+    const path = staleOf(root, t.id);
+    if (path !== null) stale.push({ id: t.id, path });
+  }
+  if (stale.length) {
+    return done({
+      action: "repair",
+      attempt: reverifyFailsInWindow(root, key, folder, qs).length,
+      command: rc(`task reverify ${folder}`),
+      reason: stale.map((s) => `stale-evidence ${s.id} ${s.path}`).join(", "),
+      state: "evidence_stale",
+      task: stale[0]!.id,
+      tasks: stale.map((s) => s.id),
+    });
+  }
+
   // step 8: the gate must pass after the newest evidence
   const gate = lastGate(root);
-  if (!gate || !gate.ok || cmpStr(gate.at, newestEvidenceAt(root, key)) < 0) {
+  // REQ-LOOP-026 an equal time counts as before, so the gate runs again
+  if (!gate || !gate.ok || cmpStr(gate.at, newest) <= 0) {
     return done({ action: "gate", command: rc("gate --strict"), state: "gate_due" });
   }
 
@@ -258,7 +285,6 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   const archive = rc(`archive ${folder} -y`);
   if (cfg.loop.archive !== "ask") return done({ action: "archive", command: archive, human: false, state: "gate_passed" });
   // REQ-LOOP-007 a resolved archive question after the newest evidence is the approval. The stage field decides, not the text (031/D2).
-  const newest = newestEvidenceAt(root, key);
   // REQ-LOOP-015 REQ-LOOP-016 the newest archive question after the newest evidence decides. Only an approval counts (048/D5).
   const decided = newestOf(qs.filter((q) => q.status === "resolved" && q.task === folder && q.stage === "archive" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, newest) > 0));
   if (decided?.verdict === "approved") return done({ action: "archive", command: archive, human: false, reason: `archive approved in question ${decided.n}`, state: "gate_passed" });

@@ -242,6 +242,57 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       else c.io.out(paint("ok", `done ${t.id}. Evidence: ${rel}\n`, c.io.tty) + (commit?.line ?? "")); // REQ-CLI-008
       return 0;
     }
+    case "task reverify": {
+      // REQ-TASK-020 REQ-TASK-021 never reopens a task, ticks a box, or commits (089/D5)
+      const { reverify, reverifyChange, summary } = await import("../tasks/reverify.ts");
+      const folder = reverifyChange(entries, arg(c, 0, "a change"));
+      noMore(c, 1);
+      const r = await reverify(c.root, c.cfg, entries, folder);
+      if (r.outcome === "ok" || r.outcome === "nothing") {
+        if (c.json) print(c, summary(r));
+        else c.io.out(reverifyText(r));
+        return 0;
+      }
+      // REQ-LOOP-025 a failed batch is one attempt of the change. An integrity stop writes no fail file (089/D7).
+      if (r.outcome !== "integrity") {
+        let question: number | null = null;
+        const { writeReverifyFail, reverifyCapQuestion, blockedLine } = await import("../loop/fails.ts");
+        const { addQuestion, readQuestions } = await import("../handoff/questions.ts");
+        const { changeKey } = await import("../index/scan.ts");
+        (await import("../handoff/handoff.ts")).ensureMigrated(c.root);
+        const bad = r.groups.filter((g) => g.timed_out || g.exit !== 0);
+        const last = bad.at(-1)?.tail ?? r.paths.map((p) => `${r.outcome} ${p}`).join("\n");
+        const written = writeReverifyFail(c.root, changeKey(folder), folder, {
+          groups: bad.map((g) => ({ command: g.command, cwd: g.cwd, exit: g.exit, tasks: g.tasks, timed_out: g.timed_out })),
+          reason: r.paths.length ? `${r.outcome} ${r.paths.join(" ")}` : r.outcome,
+          stderr_tail: last,
+          tasks: r.selected,
+        });
+        const fail = written.rel;
+        const attempt = written.file.attempt;
+        question = readQuestions(c.root).find((q) => q.status === "open" && q.task === folder)?.n ?? null;
+        if (question === null && attempt >= c.cfg.loop.max_attempts) {
+          question = addQuestion(c.root, folder, reverifyCapQuestion(folder, attempt, last), "reverify").n;
+        }
+        if (c.json) print(c, { ...summary(r), attempt, fail, question });
+        else {
+          c.io.out(reverifyText(r));
+          if (question !== null) c.io.out(blockedLine(question, c.cfg.cli.run) + "\n");
+        }
+        return 1;
+      }
+      // REQ-LOOP-028 a drift keeps the evidence and asks a human, once per task (089/D13)
+      const { driftQuestions } = await import("../tasks/reverify.ts");
+      (await import("../handoff/handoff.ts")).ensureMigrated(c.root);
+      const drift = driftQuestions(c.root, r);
+      if (c.json) print(c, { ...summary(r), attempt: null, fail: null, question: drift[0] ?? null, questions: drift });
+      else {
+        c.io.out(reverifyText(r));
+        const { blockedLine } = await import("../loop/fails.ts");
+        for (const n of drift) c.io.out(blockedLine(n, c.cfg.cli.run) + "\n");
+      }
+      return 1;
+    }
     case "task reopen": {
       const { findTask, setBox } = await import("../tasks/tasks.ts");
       const t = findTask(c.root, entries, arg(c, 0, "a task ID"));
@@ -413,4 +464,25 @@ function clearCurrent(root: string, task: string): void {
 export function footer(n: number, m: number): string {
   const p = m > 0 ? Math.round((n / m) * 1000) / 10 : 0;
   return `-- bundle ${n} chars, ${p}% of ${m} chars of spec text\n`;
+}
+
+/** REQ-TASK-020 the text form of a reverify run. Strict mode: one fact per line. */
+function reverifyText(r: import("../tasks/reverify.ts").ReverifyResult): string {
+  const out: string[] = [];
+  for (const i of r.integrity) out.push(`${i.finding.rule} ${i.finding.detail}`);
+  if (r.outcome === "integrity") out.push("reverify: the evidence of a task is not valid. No Verify runs.");
+  if (r.outcome === "input-unreadable") out.push(...r.paths.map((p) => `input-unreadable ${p}`), "reverify: a recorded file cannot be read. No Verify runs.");
+  if (r.outcome === "nothing") out.push(r.selected.length ? "" : "reverify: nothing to run");
+  for (const g of r.groups) {
+    const ok = !g.timed_out && g.exit === 0;
+    out.push(`${ok ? "pass" : "fail"} ${g.command}${g.cwd !== "." ? ` (cwd ${g.cwd})` : ""}: ${g.tasks.join(", ")}`);
+    if (!ok) {
+      if (g.tail) out.push(g.tail);
+      out.push(g.timed_out ? "verify timed out" : `exit ${g.exit ?? "none"}`);
+    }
+  }
+  if (r.outcome === "verify-mutated") out.push(...r.paths.map((p) => `verify-mutated ${p}`), "reverify: a Verify changed a recorded file. No evidence changes.");
+  if (r.outcome === "group-failed") out.push("reverify: a Verify failed. No evidence changes.");
+  if (r.outcome === "ok") out.push(`reverify: ${r.groups.length} run(s), evidence written for ${r.written.length} task(s)`);
+  return out.filter((l) => l !== "").map((l) => l + "\n").join("");
 }

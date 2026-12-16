@@ -35,13 +35,14 @@ describe("evidence rules", () => {
     expect(r.out).toContain(`${TASKS}:3  done-without-evidence  002/2.1`);
   });
 
-  test("SCN-CHK-003-3 a tagged file that changed after done is stale-evidence", async () => {
+  test("SCN-CHK-003-3 a tagged file that changed after done is a stale-evidence warning", async () => {
     p = setup();
     await p.run("task", "done", "002/2.1");
     p.append("src/a.ts", "export const b = 2;\n");
     const r = await p.run("check", "--strict");
-    expect(r.code).toBe(1);
-    expect(r.out).toContain(".ctx/evidence/002/2.1.json:1  stale-evidence  002/2.1 src/a.ts");
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("warning: stale-evidence 002/2.1 src/a.ts");
+    expect(r.out).not.toContain("  stale-evidence  002/2.1");
   });
 
   test("evidence for an open task is evidence-without-done", async () => {

@@ -16,7 +16,9 @@ export interface Question {
   resolved_at?: string;
   /** REQ-LOOP-007 the stage when handoff ask --change ran: plan with --plan, design without it, archive with every task done (041/D2). */
   stage?: QuestionStage;
-  /** REQ-HND-004 the verdict of a human on a plan or archive question. Other stages store none (048/D3). */
+  /** REQ-LOOP-028 the digest of the old and new command and cwd that a drift question shows. An approval covers only that change. */
+  drift_key?: string;
+  /** REQ-HND-004 the verdict of a human on a plan, archive, or drift question. Other stages store none (048/D3). */
   verdict?: Verdict;
 }
 
@@ -24,7 +26,7 @@ export interface Question {
 export type Verdict = "approved" | "rejected";
 
 /** REQ-LOOP-014 cap marks the question that task done writes at the attempt cap (044/D3). */
-export type QuestionStage = "plan" | "archive" | "design" | "cap";
+export type QuestionStage = "plan" | "archive" | "design" | "cap" | "reverify" | "drift";
 
 /** The questions sorted by n. An absent file is an empty list. A damaged file is a usage error, not a crash. */
 export function readQuestions(root: string): Question[] {
@@ -56,13 +58,14 @@ export function oneLine(text: string): string {
 }
 
 /** REQ-HND-002 append an open question with the next n. Returns the new question. */
-export function addQuestion(root: string, task: string, text: string, stage?: QuestionStage): Question {
+export function addQuestion(root: string, task: string, text: string, stage?: QuestionStage, drift_key?: string): Question {
   const q = oneLine(text);
   if (!q) throw new UsageExit("handoff ask needs a question");
   const qs = readQuestions(root);
   const n = qs.reduce((m, x) => Math.max(m, x.n), 0) + 1;
   const item: Question = { n, asked_at: isoNow(), task, text: q, status: "open" };
   if (stage !== undefined) item.stage = stage;
+  if (drift_key !== undefined) item.drift_key = drift_key;
   qs.push(item);
   writeQuestions(root, qs);
   return item;
@@ -78,10 +81,10 @@ export function resolveQuestion(root: string, n: number, answer: string, verdict
   }
   const a = oneLine(answer);
   if (!a) throw new UsageExit("handoff resolve needs an answer");
-  // REQ-HND-004 a plan or archive question needs one verdict. Other stages take none (048/D3).
-  const needs = item.stage === "plan" || item.stage === "archive";
-  if (needs && (verdict === undefined || verdict === "both")) throw new UsageExit("handoff resolve needs --approve or --reject for a plan or archive question");
-  if (!needs && verdict !== undefined) throw new UsageExit("--approve and --reject apply to plan and archive questions");
+  // REQ-HND-004 a plan, archive, or drift question needs one verdict. Other stages take none (048/D3, 089/D13).
+  const needs = item.stage === "plan" || item.stage === "archive" || item.stage === "drift";
+  if (needs && (verdict === undefined || verdict === "both")) throw new UsageExit("handoff resolve needs --approve or --reject for a plan, archive, or drift question");
+  if (!needs && verdict !== undefined) throw new UsageExit("--approve and --reject apply to plan, archive, and drift questions");
   if (needs) item.verdict = verdict as Verdict;
   item.status = "resolved";
   item.answer = a;

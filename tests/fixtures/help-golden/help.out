@@ -27,6 +27,7 @@ Write:
   `task start <task>`          Print the bundle of a task and set it as the current task.
   `task done <task>`           Run the `Verify:` command. On success, write the evidence and set the checkbox.
   `task reopen <task> <why>`   Clear the checkbox and keep the reason. Git history keeps the old evidence.
+  `task reverify <change>`     Run the `Verify:` command of each done task whose files changed. Run each command once. Write the evidence only when all runs pass.
   `commit task <task>`         Commit the files of a done task again from its evidence. Use it after a failed commit. It does nothing when [loop] commit is "off".
   `commit plan <change>`       Commit the change folder, the new or changed files under decisions/, and the session files. Run it after the human approves the plan.
   `commit archive <change>`    Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.
@@ -76,8 +77,8 @@ Command flags:
   `handoff ask --change <name>`
                                Give the question to this change, not to the current task. The key or the full folder name works.
   `handoff ask --plan`         Mark the question as the plan approval. Only this mark ends the plan stop. It needs --change.
-  `handoff resolve --approve`  Approve a plan or archive question. A plan or archive question needs this or --reject.
-  `handoff resolve --reject`   Reject a plan or archive question. The stop stays.
+  `handoff resolve --approve`  Approve a plan, archive, or drift question. These questions need this or --reject.
+  `handoff resolve --reject`   Reject a plan, archive, or drift question. The stop stays.
   `init --schema`              Also install the ID templates and add the spec-ctx rules to openspec/config.yaml.
   `init --skills`              Also install the specctx-run skill and its aliases in .claude/skills and .agents/skills.
   `init --all`                 Do all three.

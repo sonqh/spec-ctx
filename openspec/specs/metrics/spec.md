@@ -30,9 +30,9 @@ Refs: REQ-TASK-002, REQ-TASK-004
 - **THEN** the evidence file has `bundle_chars: 4800`
 
 ### Requirement: REQ-STAT-003 Evidence and stale catches
-`evidence_ratio` SHALL be command evidence divided by all evidence for the change. `stale_catches` SHALL be the count of reopens whose `reason` contains `stale`. A reopen is an entry of `reopens` in a live evidence file, or a `.reopened-*.json` file. A task whose reopen waits in a local record counts all its reopens after the next close. Both SHALL list the task IDs behind them in `--json`.
+`evidence_ratio` SHALL be command evidence divided by all evidence for the change. `stale_catches` SHALL be the count of reopens whose `reason` contains `stale`. It is deprecated: `task reverify` reopens no task. A reopen is an entry of `reopens` in a live evidence file, or a `.reopened-*.json` file. A task whose reopen waits in a local record counts all its reopens after the next close. Both SHALL list the task IDs behind them in `--json`.
 
-Refs: REQ-TASK-005, REQ-CHK-003
+Refs: REQ-TASK-005, REQ-CHK-003, ADR-015
 
 #### Scenario: SCN-STAT-003-1 Ratio
 - **WHEN** a change has 9 command and 1 manual evidence files

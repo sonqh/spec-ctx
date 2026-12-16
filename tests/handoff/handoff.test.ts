@@ -272,29 +272,34 @@ describe("verdict on plan and archive questions", () => {
 
   test("SCN-HND-004-2 a plain resolve or both flags exit 2 and the question stays open", async () => {
     p = setup();
-    p.write(".ctx/questions.json", JSON.stringify([Q(1, "plan"), Q(2, "archive")]) + "\n");
-    for (const args of [["1", "yes"], ["2", "yes"], ["1", "--approve", "--reject", "yes"], ["2", "--approve", "--reject", "yes"]]) {
+    p.write(".ctx/questions.json", JSON.stringify([Q(1, "plan"), Q(2, "archive"), Q(3, "drift")]) + "\n");
+    for (const args of [["1", "yes"], ["2", "yes"], ["3", "yes"], ["1", "--approve", "--reject", "yes"], ["2", "--approve", "--reject", "yes"], ["3", "--approve", "--reject", "yes"]]) {
       const r = await p.run("handoff", "resolve", ...args);
       expect(r.code).toBe(2);
       expect(r.err.split("\n").filter((l) => l.startsWith("specctx:"))).toHaveLength(1);
       expect(r.err).toContain("--approve");
       expect(r.err).toContain("--reject");
     }
-    expect(questions().map((q) => q.status)).toEqual(["open", "open"]);
+    expect(questions().map((q) => q.status)).toEqual(["open", "open", "open"]);
     expect(questions().some((q) => "verdict" in q)).toBe(false);
+    // REQ-LOOP-028 a drift question takes a verdict like a plan question
+    expect((await p.run("handoff", "resolve", "3", "--approve", "yes")).code).toBe(0);
+    expect(questions()[2]).toMatchObject({ status: "resolved", verdict: "approved" });
   });
 
   test("SCN-HND-004-3 other stages resolve as before and store no verdict", async () => {
     p = setup();
-    p.write(".ctx/questions.json", JSON.stringify([Q(1, "design"), Q(2), Q(3, "cap")]) + "\n");
+    p.write(".ctx/questions.json", JSON.stringify([Q(1, "design"), Q(2), Q(3, "cap"), Q(4, "reverify")]) + "\n");
     expect((await p.run("handoff", "resolve", "1", "redis")).code).toBe(0);
     expect((await p.run("handoff", "resolve", "2", "redis")).code).toBe(0);
     // a flag on these questions exits 2 and the question stays open
     const r = await p.run("handoff", "resolve", "3", "--approve", "redis");
     expect(r.code).toBe(2);
-    expect(r.err).toContain("plan and archive");
+    expect(r.err).toContain("plan, archive, and drift");
+    expect((await p.run("handoff", "resolve", "4", "ok")).code).toBe(0);
     const qs = questions();
     expect(qs.slice(0, 2).every((q) => q.status === "resolved" && !("verdict" in q))).toBe(true);
     expect(qs[2].status).toBe("open");
+    expect(qs[3].status === "resolved" && !("verdict" in qs[3])).toBe(true);
   });
 });

@@ -14,10 +14,11 @@ export interface Evidence {
   reqs: string[];
   kind: "command" | "manual";
   verify: { command: string | null; exit: number | null; stdout_sha256: string | null; stderr_tail: string };
-  files: Record<string, string>;
+  files: Record<string, string | null>;
   /** REQ-TASK-004 the paths that REQ-TASK-009 added, sorted */
   diff: string[];
   at: string;
+  verified_at?: string;
   tool_version: string;
   note?: string;
   bundle_chars?: number;
@@ -160,4 +161,23 @@ export function listEvidence(root: string): string[] {
     }
   }
   return out;
+}
+
+/**
+ * REQ-LOOP-026 the newest verification time of the evidence of a change key: `verified_at`, or `at` when absent.
+ * An empty string when the key has no evidence. A damaged file counts for nothing, as check reports it.
+ */
+export function newestVerifiedAt(root: string, key: string): string {
+  let newest = "";
+  for (const rel of listEvidence(root)) {
+    if (rel.split("/")[2] !== key) continue;
+    try {
+      const ev = JSON.parse(readFileSync(join(root, rel), "utf8")) as { at?: unknown; verified_at?: unknown };
+      const t = typeof ev.verified_at === "string" ? ev.verified_at : ev.at;
+      if (typeof t === "string" && t > newest) newest = t;
+    } catch {
+      // a damaged evidence file is a check finding
+    }
+  }
+  return newest;
 }

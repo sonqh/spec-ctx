@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-15T17:26:50.272Z",
+  "diff": [
+    "src/cli/workflow.ts",
+    "src/handoff/questions.ts",
+    "src/loop/fails.ts",
+    "src/tasks/evidence.ts",
+    "tests/loop/reverify-attempts.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "289311d167897cd93a393761bc92383e69e324b6b8aa40ba4254e93e2a4fe6a7",
+    "src/handoff/questions.ts": "d42052e291ba23125160191f7bb98fa3fbe15caf4adb059bdbb58b2059bb4cd9",
+    "src/loop/fails.ts": "eb56a0238e4f76f166571e84f7d44729bc75f5521cd37ea91d98e0ef88a01dfa",
+    "src/tasks/evidence.ts": "973b23966570157fae07f227e18835312202a2464713e53f31ab158239a30de7",
+    "tests/loop/fail-ignore.test.ts": "f48208792d42218e61262e5c731f5a4a8b22deef1bdab12e2f5adf8985dc837c",
+    "tests/loop/fails.test.ts": "740addec9532a013faff2cddbecb9ac69e7ec1ca79544a8f736621ba69684898",
+    "tests/loop/reverify-attempts.test.ts": "99886c77a1e8af3dc8445962585ac8385b87a91d8c69337a0c55e18a72fc0589"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-15T17:26:38.882Z",
+      "reason": "review: test that input-unreadable counts as an attempt"
+    }
+  ],
+  "reqs": [
+    "REQ-LOOP-025"
+  ],
+  "task": "089/2.2",
+  "tool_version": "0.7.3",
+  "verified_at": "2026-12-16T01:29:34.896Z",
+  "verify": {
+    "command": "bun run build && bun test tests/loop/reverify-attempts.test.ts tests/loop/fails.test.ts tests/loop/fail-ignore.test.ts && npx vitest run tests/loop/reverify-attempts.test.ts && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 15 pass\n 0 fail\n 122 expect() calls\nRan 15 tests across 3 files. [578.00ms]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "3536fd436d0b46092ffa859f8ac6d39343d3e0bc591ebef52c35fe1c00f17cfa"
+  }
+}

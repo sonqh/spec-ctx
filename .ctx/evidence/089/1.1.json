@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-15T17:02:39.539Z",
+  "bundle_chars": 8231,
+  "diff": [
+    "openspec/changes/089-reverify/specs/check/spec.md",
+    "src/check/evidence.ts",
+    "src/check/hints.ts",
+    "src/check/integrity.ts",
+    "src/cli/commands.ts",
+    "tests/check/evidence.test.ts",
+    "tests/check/hint.test.ts",
+    "tests/check/integrity.test.ts",
+    "tests/cli/run-prefix.test.ts",
+    "tests/fixtures/parity-golden/check-strict.out",
+    "tests/query/trust.test.ts"
+  ],
+  "files": {
+    "openspec/changes/089-reverify/specs/check/spec.md": "49b0c5c6f0661c1e4e08ec5d44f01cbb92e0af28e02008d0bea0482846c2a574",
+    "src/check/evidence.ts": "a57c1d036b77af6030818cd9b4cabe48511409281ea944c2dc0c1c3c40a6ce3c",
+    "src/check/hints.ts": "4c40feef6f30e2e40ed8aab1358111fa06d7f244ccb52ee2d70283acb0c9b227",
+    "src/check/integrity.ts": "b53e679260900a2907c14eab76d8ffc481009934b0f7ff8d7bb724366974ee7f",
+    "src/cli/commands.ts": "cb0ed1ae8a2265a801930b6cee14a8e22feddfe09a06276bdb48dfeda688dd36",
+    "src/gate/rerun.ts": "b95f0d193c794c0d239bab78022ec4cc1d6631ab7ff24062a701330d6264c161",
+    "tests/check/evidence.test.ts": "e50b3803edbc626d7381be2944c5e39907de73acb010eff32b6d643a08effc19",
+    "tests/check/hint.test.ts": "94a56cdb20d86303ecdfb239a8ab36723e40f38acf998c4f55b139c16b332684",
+    "tests/check/integrity.test.ts": "286789eb5848b236da98e998ec2fb7a055c7b47ca497c260287703a924b27d86",
+    "tests/cli/run-prefix.test.ts": "b4e32ea7b1ee276938f94de6ac1d3726f1cfef74cf0750a3d3fedb8d6cba735c",
+    "tests/fixtures/parity-golden/check-strict.out": "8d39f8e4531dc40e6fe73c0f06e746391dd25225ee92ff0e1def6777e1132d95",
+    "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b",
+    "tests/query/trust.test.ts": "0888b129f11f6a3b9c463d8d8b6891ba7fd7050dccec5498e5c10bb375c955ea",
+    "tests/tasks/stale-by-tag.test.ts": "e3a6757909348ae9983200114843b052a2401755d85f757c84a1ca9fcd04aa5d"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CHK-003",
+    "REQ-CHK-006",
+    "REQ-CHK-026",
+    "REQ-QRY-024"
+  ],
+  "started_at": "2026-12-15T16:58:25.573Z",
+  "task": "089/1.1",
+  "tool_version": "0.7.3",
+  "verified_at": "2026-12-16T01:29:34.896Z",
+  "verify": {
+    "command": "bun run build && bun test tests/check tests/tasks/stale-by-tag.test.ts tests/cli/run-prefix.test.ts tests/query/trust.test.ts && npx vitest run tests/check && bun run typecheck && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 139 pass\n 0 fail\n 580 expect() calls\nRan 139 tests across 18 files. [2.76s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "d42cdc517ed9758bd309097e70403b4e4ed5b43a468294a3e67d1a6f1f9ca313"
+  }
+}

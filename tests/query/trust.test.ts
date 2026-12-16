@@ -131,7 +131,7 @@ describe("evidence state", () => {
     const b = await context(p, "009/1.1");
     expect(cols(card(b.text, "009/1.1")!)[5]).toBe("stale since tests/a.test.ts");
     const c = await p.run("check", "--strict");
-    expect(c.out).toContain("stale-evidence  009/1.1 tests/a.test.ts");
+    expect(c.out).toContain("warning: stale-evidence 009/1.1 tests/a.test.ts");
   });
 
   test("REQ-QRY-024 a damaged evidence file is stale as a whole, as check reports it", async () => {
@@ -140,6 +140,30 @@ describe("evidence state", () => {
     p.write(".ctx/evidence/009/1.1.json", "{ not json");
     const b = await context(p, "009/1.1");
     expect(cols(card(b.text, "009/1.1")!)[5]).toBe("stale since .ctx/evidence/009/1.1.json");
+  });
+
+  test("REQ-QRY-024 evidence {} is never fresh, so it cannot verify a requirement (089/D2)", async () => {
+    p = project();
+    await done(p, "009/1.1");
+    p.write(".ctx/evidence/009/1.1.json", "{}\n");
+    const b = await context(p, "009/1.1");
+    expect(cols(card(b.text, "009/1.1")!)[5]).toBe("stale since .ctx/evidence/009/1.1.json");
+    for (const id of ["src/a.ts:1", "tests/a.test.ts:1"]) {
+      const c = card(b.text, id);
+      if (c) expect(cols(c)[4]).not.toBe("verified");
+    }
+  });
+
+  test("a failed Verify cannot establish trust even when the file hashes match", async () => {
+    p = project();
+    await done(p, "009/1.1");
+    const rel = ".ctx/evidence/009/1.1.json";
+    const ev = JSON.parse(p.read(rel));
+    ev.verify.exit = 1;
+    p.write(rel, JSON.stringify(ev));
+    const b = await context(p, "009/1.1");
+    expect(cols(card(b.text, "009/1.1")!)[5]).toBe("stale since " + rel);
+    expect(cols(card(b.text, "src/a.ts:1")!)[4]).not.toBe("verified");
   });
 
   test("SCN-QRY-024-4 an archived task is fresh with evidence and no evidence without", async () => {

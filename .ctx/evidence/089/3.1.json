@@ -1,0 +1,66 @@
+{
+  "at": "2026-12-16T01:28:53.578Z",
+  "diff": [
+    "docs/verification/089.md",
+    "openspec/changes/089-reverify/specs/handoff/spec.md",
+    "openspec/changes/089-reverify/specs/loop/spec.md",
+    "src/check/evidence.ts",
+    "src/check/integrity.ts",
+    "src/handoff/questions.ts",
+    "src/loop/next.ts",
+    "src/tasks/reverify.ts",
+    "src/util/hash.ts",
+    "tests/loop/stale.test.ts"
+  ],
+  "files": {
+    "docs/verification/089.md": "b0a939335fae7c9e74123453e7a7c08fe46a492989b9ef121a75d4fcd0a743c6",
+    "openspec/changes/089-reverify/specs/handoff/spec.md": "d6bf34dfe07367547aa97596ed6ce55c7d886fa0c7f5426b0714ea9e14279e75",
+    "openspec/changes/089-reverify/specs/loop/spec.md": "4af5717e117375d761da57819de0462f0de2b02b71fe7cd11290878f32145d2d",
+    "src/check/evidence.ts": "a57c1d036b77af6030818cd9b4cabe48511409281ea944c2dc0c1c3c40a6ce3c",
+    "src/check/integrity.ts": "b53e679260900a2907c14eab76d8ffc481009934b0f7ff8d7bb724366974ee7f",
+    "src/cli/help.ts": "41b5a7f296ef522e2c670107dd10cb20c90a4f02560e0dc95557d43c8fe3bff1",
+    "src/cli/workflow.ts": "289311d167897cd93a393761bc92383e69e324b6b8aa40ba4254e93e2a4fe6a7",
+    "src/handoff/questions.ts": "d42052e291ba23125160191f7bb98fa3fbe15caf4adb059bdbb58b2059bb4cd9",
+    "src/loop/next.ts": "8cb00848fec0e0ec89d02eba75a77225ce0808709672bc7744d1dc61f78f1dc8",
+    "src/tasks/reverify.ts": "ace205c8df781278c185db13fc05c3c2288db87d04628bd9b03d7aaba6f1868c",
+    "src/util/hash.ts": "d15bfe182fe70682f9544f9a2c7ab4ada27ef57d3119a26b5fb89010920bf162",
+    "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
+    "tests/cli/run-prefix.test.ts": "b4e32ea7b1ee276938f94de6ac1d3726f1cfef74cf0750a3d3fedb8d6cba735c",
+    "tests/fixtures/help-golden/help.out": "21402fe98a72cd5628eb72e8c51511b643244c98c5a4957300dd08de24b91411",
+    "tests/fixtures/help-golden/pages.out": "25ff4ca4a0b77e914da35899f4bcd09982c4d06ac57cf518bf057febe638ffd9",
+    "tests/gov/governance.test.ts": "b240dc9ae556c1a38c7c2ce3ecd32be189b7d437c5b92678aaa192ed2b1cc0fb",
+    "tests/handoff/handoff.test.ts": "049291e8bb16544e3fbd2721a7db00f0d69d3401c643f9869cda0d4ed7266192",
+    "tests/loop/stale.test.ts": "e2796850bfda29330c69004851aa73ec8d42303b54487eee71159fe085ee7688"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-15T17:15:35.934Z",
+      "reason": "name the files that the first close left out"
+    },
+    {
+      "at": "2026-12-15T17:25:32.207Z",
+      "reason": "review: a drift verdict compares with the time of its task"
+    },
+    {
+      "at": "2026-12-16T01:27:52.633Z",
+      "reason": "review: name the drift key drift_key and spell out REQ-LOOP-028"
+    }
+  ],
+  "reqs": [
+    "REQ-LOOP-008",
+    "REQ-LOOP-026",
+    "REQ-LOOP-027",
+    "REQ-LOOP-028",
+    "REQ-HND-004",
+    "REQ-HND-002"
+  ],
+  "task": "089/3.1",
+  "tool_version": "0.7.3",
+  "verify": {
+    "command": "bun run build && bun test tests/loop tests/handoff tests/cli/help.test.ts && npx vitest run tests/loop && bun run typecheck",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 140 pass\n 0 fail\n 1079 expect() calls\nRan 140 tests across 22 files. [3.87s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "68dc5e4a3e04d6d205c18f38f807b43b4aa933786b1faba40abf2df4181b13c6"
+  }
+}

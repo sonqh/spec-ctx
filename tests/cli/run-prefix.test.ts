@@ -72,19 +72,25 @@ describe("the run prefix on next and status", () => {
 
   test("SCN-CLI-010-1 each part of a joined repair command carries the prefix", async () => {
     await approvePlan();
-    p.write("openspec/changes/001-x/tasks.md", "# Tasks\n\n## 1. Alpha\n\n- [ ] 1.1 A `src/a.ts`. [REQ-AAA-001] Verify: `test -d openspec`\n");
+    p.write("openspec/changes/001-x/tasks.md", "# Tasks\n\n## 1. Alpha\n\n- [ ] 1.1 A `src/a.ts`. [REQ-AAA-001] Verify: `test -f tests/a.cases.ts`\n");
     expect((await p.run("task", "done", "001/1.1")).code).toBe(0);
-    p.append("src/a.ts", "export const later = 2;\n");
+    // REQ-LOOP-027 damaged evidence gets the joined reopen and done (089/D13). Stale evidence gets one reverify.
+    p.write(".ctx/evidence/001/1.1.json", "{}\n");
     const r = await next();
     expect(r.action).toBe("repair");
-    expect(r.command).toBe(`${RUN} task reopen 001/1.1 "stale evidence: src/a.ts" && ${RUN} task done 001/1.1`);
+    expect(r.command).toBe(`${RUN} task reopen 001/1.1 "evidence-invalid" && ${RUN} task done 001/1.1`);
+    p.write(".ctx/evidence/001/1.1.json", "");
+    expect((await p.run("task", "reopen", "001/1.1", "test")).code).toBe(0);
+    expect((await p.run("task", "done", "001/1.1")).code).toBe(0);
+    p.append("src/a.ts", "export const later = 2;\n");
+    expect((await next()).command).toBe(`${RUN} task reverify 001-x`);
   });
 });
 
 describe("the run prefix on hints and errors", () => {
   test("SCN-CLI-010-2 hintOf and blockedLine fill the prefix, and the default stays specctx", () => {
-    expect(hintOf("stale-evidence", RUN)).toBe(`Run ${RUN} task reopen <task> <why>, then ${RUN} task done <task>.`);
-    expect(hintOf("stale-evidence")).toBe("Run specctx task reopen <task> <why>, then specctx task done <task>.");
+    expect(hintOf("stale-evidence", RUN)).toBe(`Run ${RUN} task reverify <change> after the last open task. It runs each Verify group once.`);
+    expect(hintOf("stale-evidence")).toBe("Run specctx task reverify <change> after the last open task. It runs each Verify group once.");
     expect(hintOf("nonsense", RUN)).not.toContain("{run}");
     expect(blockedLine(3, RUN)).toBe(`blocked: question 3 written. Run ${RUN} handoff resolve 3 "<answer>" to continue.`);
     expect(blockedLine(3)).toContain("Run specctx handoff resolve 3");

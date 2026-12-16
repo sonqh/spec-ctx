@@ -27,6 +27,7 @@ export const COMMAND_FLAGS: Record<string, FlagSpec> = {
   "task verify": {},
   "task done": { manual: "string" },
   "task reopen": {},
+  "task reverify": {},
   "handoff write": {},
   "handoff ask": { change: "string", plan: "bool" },
   "handoff resolve": { approve: "bool", reject: "bool" },

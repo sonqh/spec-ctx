@@ -160,6 +160,11 @@ export const TABLE: CommandHelp[] = [
     name: "task reopen", group: "Write", args: "<task> <why>", summary: "Clear the checkbox and keep the reason. Git history keeps the old evidence.",
     flags: [], exit: PLAIN, example: "specctx task reopen 008/1.1 the spec changed",
   },
+  // REQ-TASK-020 one run per Verify group for the done tasks whose files changed (089/D5)
+  {
+    name: "task reverify", group: "Write", args: "<change>", summary: "Run the `Verify:` command of each done task whose files changed. Run each command once. Write the evidence only when all runs pass.",
+    flags: [], exit: [OK, ["1", "A run failed, a Verify changed a recorded file, or the evidence of a task is not valid. No evidence changes."], USAGE, INTERNAL], example: "specctx task reverify 008",
+  },
   // REQ-LOOP-020 the three commit forms. With [loop] commit = "off" each prints `commit: off` (070/D7).
   {
     name: "commit task", group: "Write", args: "<task>", summary: "Commit the files of a done task again from its evidence. Use it after a failed commit. It does nothing when [loop] commit is \"off\".",
@@ -197,8 +202,8 @@ export const TABLE: CommandHelp[] = [
   {
     name: "handoff resolve", group: "Write", args: "<n> <answer>", summary: "Move open question n to the resolved list.",
     flags: [
-      ["--approve", "Approve a plan or archive question. A plan or archive question needs this or --reject."],
-      ["--reject", "Reject a plan or archive question. The stop stays."],
+      ["--approve", "Approve a plan, archive, or drift question. These questions need this or --reject."],
+      ["--reject", "Reject a plan, archive, or drift question. The stop stays."],
     ],
     exit: PLAIN, example: "specctx handoff resolve 1 --approve \"yes, for one release\"",
   },
