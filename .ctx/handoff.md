@@ -7,6 +7,7 @@ done:
 reopened:
 - 089/3.1 review: name the drift key drift_key and spell out REQ-LOOP-028 (at 2026-12-16T01:27:52.634Z)
 open_questions:
+- Q174 plan ready for 090-id-kinds. Approve to start the tasks? (task 090-id-kinds, 2026-12-16)
 resolved:
 - Q164 review the label rule and the labels in bench/recall/external-*.json before the baseline run (task 085-external-recall-bench, 2026-12-05) answer: Approved by the lead: rule and 5 samples per repo follow D3, no hand edits, check ok on all three. Owner reviews in the PR.
 - Q165 archive 085-external-recall-bench? (task 085-external-recall-bench, 2026-12-05) answer: Approved by the lead under delegated archive-stop authority: architect PASS, PM PASS WITH CHANGES, all fixes applied; check --strict 0, ci:local ok.

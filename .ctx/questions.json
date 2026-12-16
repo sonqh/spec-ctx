@@ -1771,5 +1771,13 @@
     "verdict": "approved",
     "answer": "Owner approved the archive in chat on 2026-12-16, after the review fixes of aabe077 and the drift_key rename.",
     "resolved_at": "2026-12-16T01:29:41.420Z"
+  },
+  {
+    "n": 174,
+    "asked_at": "2026-12-16T08:35:01.726Z",
+    "task": "090-id-kinds",
+    "text": "plan ready for 090-id-kinds. Approve to start the tasks?",
+    "status": "open",
+    "stage": "plan"
   }
 ]

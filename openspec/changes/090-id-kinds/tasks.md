@@ -1,0 +1,17 @@
+## 1. Config and scan
+
+- [ ] 1.1 Port the config and the scan of 078 with `git apply -3` of the 078 diff for `src/config.ts`, `src/index/types.ts`, `src/index/scan.ts`, `src/index/canonical.ts`, `src/index/build.ts`, and the tests `tests/index/kinds-config.test.ts` and `tests/index/kinds-scan.test.ts` with the fixture repo `tests/fixtures/families-repo/`. Adapt them to `main`. [REQ-IDX-016, REQ-IDX-017] Verify: `bun run build && bun run typecheck && bun test tests/index tests/config.test.ts`
+- [ ] 1.2 Add the guard of 090/D3. In `src/config.ts`, refuse a `files` glob that starts with `openspec/` after it drops a leading `./` and turns backslashes into slashes. In `src/index/scan.ts`, skip files under `openspec/` for declared kinds. Rewrite the two scan tests of 1.1 that set a `files` glob under `openspec/`. They assert the ConfigError now, and the archive case moves to a broad glob. Write `tests/index/kinds-guard.test.ts` with `Covers: REQ-IDX-021`. [REQ-IDX-021] Verify: `bun run build && bun run typecheck && bun test tests/index tests/config.test.ts`
+
+## 2. Definition sites
+
+- [ ] 2.1 Port the site rules of 078: `src/check/sites.ts`, `src/check/check.ts`, `src/check/hints.ts`, `src/baseline/baseline.ts`, `src/cli/commands.ts`, and the tests `tests/check/sites.test.ts`, `tests/check/dup-task.test.ts`, and `tests/check/kind-warning.test.ts`. Add a case where the guard skips the only site of a kind, so `kind-without-entry` fires. The parity goldens must hold. [REQ-CHK-022, REQ-CHK-023, REQ-CHK-024] Verify: `bun run build && bun run typecheck && bun test tests/check && bash tests/parity/run.sh && node dist/cli.js check --strict`
+
+## 3. Retrieval
+
+- [ ] 3.1 Port `tests/query/kinds.test.ts` of 078. It runs `query`, `related`, `bundle`, `context`, and `check` on `tests/fixtures/families-repo/`, and `context` reaches recall 1.0 on its labelled task. [REQ-IDX-018] Verify: `bun run build && bun test tests/query/kinds.test.ts`
+
+## 4. Contract and close
+
+- [ ] 4.1 Run the contract of 090/D5. Run the five compare scripts for 2.2.0, then for the npm latest version. Record each result in `docs/verification/090.md` under `## Contract`. [REQ-IDX-021] Verify: `bun run build && v=$(npm view @fission-ai/openspec version) && for x in 2.2.0 "$v"; do node scripts/record-validate-goldens.mjs --compare --version "$x" && node scripts/record-archive-goldens.mjs --compare --version "$x" && node scripts/record-planning-goldens.mjs --compare --version "$x" && node scripts/record-replay-goldens.mjs --compare --version "$x" && node scripts/upstream-check.mjs --version "$x" || exit 1; done && grep -q "## Contract" docs/verification/090.md`
+- [ ] 4.2 Close the change. Document `[[ids.kind]]`, the guard, and the cost of a slow `pattern` in `docs/reference.md`. Add `## Unreleased` with `Change 090-id-kinds.` to `CHANGELOG.md`. Add the rows of 090/D4 to `decisions/retired-ids.md`. Add `scripts/build-time.mjs` and the build times to `docs/verification/090.md`. All three docs pass both lint commands. [REQ-IDX-016, REQ-IDX-017] Verify: `bun run build && grep -q "Change 090-id-kinds." CHANGELOG.md && grep -q "REQ-IDS-007" decisions/retired-ids.md && grep -q "REQ-QRY-032" decisions/retired-ids.md && node scripts/build-time.mjs --base d7889ce --runs 10 --max 1.10 && node dist/cli.js lint tells --baseline 0 docs/reference.md CHANGELOG.md docs/verification/090.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md CHANGELOG.md docs/verification/090.md`
