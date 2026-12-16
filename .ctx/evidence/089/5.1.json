@@ -10,7 +10,7 @@
   "files": {
     "CHANGELOG.md": "276721be04d3c597b450a7655a46f24af05c45da5daa741d31f117e01dde6b19",
     "docs/reference.md": "2ad05312b074b9a53e36e69abb84776f56b9ff2e30f523fa41240591d7970ba1",
-    "docs/verification/089.md": "92e29333c51e8171d960af9c0607db38c0c43dcbf502e0325d4b0f4bc45e7189",
+    "docs/verification/089.md": "b0a939335fae7c9e74123453e7a7c08fe46a492989b9ef121a75d4fcd0a743c6",
     "tests/tasks/reverify-bench.test.ts": "4da302fac59b5082622ab911b5997243ed7576fdf4fe978cdda67f10a7d17350"
   },
   "kind": "command",
@@ -21,11 +21,11 @@
   "started_at": "2026-12-15T17:17:03.048Z",
   "task": "089/5.1",
   "tool_version": "0.7.3",
-  "verified_at": "2026-12-15T17:44:21.437Z",
+  "verified_at": "2026-12-16T01:29:34.896Z",
   "verify": {
     "command": "bun run build && bun test tests/tasks/reverify-bench.test.ts && grep -q \"Change 089-reverify.\" CHANGELOG.md && node dist/cli.js lint tells --baseline 0 docs/verification/089.md CHANGELOG.md docs/reference.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/089.md CHANGELOG.md docs/reference.md",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\ntests/tasks/reverify-bench.test.ts:\n(pass) reverify against the old route > the old route runs the script 13 times and writes 13 commits [994.42ms]\n(pass) reverify against the old route > task reverify runs the script once and writes no commit [455.14ms]\n(pass) the managed loop > next drives start, done, reverify, and the gate to the archive stop [66.76ms]\n\n 3 pass\n 0 fail\n 306 expect() calls\nRan 3 tests across 1 file. [1.53s]",
-    "stdout_sha256": "fe0d84174ec79d917ef9603045b09bf9135c1acbc80926bcfe1a53c9273182a8"
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 3 pass\n 0 fail\n 306 expect() calls\nRan 3 tests across 1 file. [5.15s]",
+    "stdout_sha256": "f13465c130d50874b707e49f8f8dd896f7f1eededa0a0dd8db98e43dea4d409e"
   }
 }

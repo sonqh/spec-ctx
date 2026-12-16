@@ -18,7 +18,7 @@
     "openspec/changes/089-reverify/specs/check/spec.md": "49b0c5c6f0661c1e4e08ec5d44f01cbb92e0af28e02008d0bea0482846c2a574",
     "src/check/evidence.ts": "a57c1d036b77af6030818cd9b4cabe48511409281ea944c2dc0c1c3c40a6ce3c",
     "src/check/hints.ts": "4c40feef6f30e2e40ed8aab1358111fa06d7f244ccb52ee2d70283acb0c9b227",
-    "src/check/integrity.ts": "ae1a00f0b7fa529b9433de637f96cec683f70e419827afcf721cd010ac549e32",
+    "src/check/integrity.ts": "b53e679260900a2907c14eab76d8ffc481009934b0f7ff8d7bb724366974ee7f",
     "src/cli/commands.ts": "cb0ed1ae8a2265a801930b6cee14a8e22feddfe09a06276bdb48dfeda688dd36",
     "src/gate/rerun.ts": "b95f0d193c794c0d239bab78022ec4cc1d6631ab7ff24062a701330d6264c161",
     "tests/check/evidence.test.ts": "e50b3803edbc626d7381be2944c5e39907de73acb010eff32b6d643a08effc19",
@@ -40,11 +40,11 @@
   "started_at": "2026-12-15T16:58:25.573Z",
   "task": "089/1.1",
   "tool_version": "0.7.3",
-  "verified_at": "2026-12-15T17:46:05.004Z",
+  "verified_at": "2026-12-16T01:29:34.896Z",
   "verify": {
     "command": "bun run build && bun test tests/check tests/tasks/stale-by-tag.test.ts tests/cli/run-prefix.test.ts tests/query/trust.test.ts && npx vitest run tests/check && bun run typecheck && bash tests/parity/run.sh",
     "exit": 0,
-    "stderr_tail": "(pass) check base rules > SCN-GOV-002-1 a retired ID that reappears [1.64ms]\n(pass) check base rules > SCN-CHK-001-4 a replacement ID named in a retire reason stays live [1.60ms]\n(pass) check base rules > SCN-CHK-001-5 an archived REMOVED block without scenarios is no finding [5.64ms]\n(pass) check base rules > SCN-CHK-001-6 an archived header without an ID is no finding [1.94ms]\n(pass) check base rules > reused-id fires for a non-archived copy and not for an archived one [2.56ms]\n(pass) check base rules > code-tag-no-canonical for a tag whose REQ lives only in an archive [10.77ms]\n(pass) check base rules > an archived copy of a main spec is not a duplicate [3.49ms]\n(pass) check base rules > --json prints one document [1.30ms]\n(pass) retitle-needs-renamed > SCN-CHK-001-7 a retitled MODIFIED header without a RENAMED pair is a finding with both titles and the hint [13.10ms]\n(pass) retitle-needs-renamed > SCN-CHK-001-7 the RENAMED pair clears the finding, and upstream accepts it [9.03ms]\n(pass) retitle-needs-renamed > a REMOVED header with another title needs the pair too, and an archived one does not [7.44ms]\n\ntests/check/archived-tasks.test.ts:\n(pass) archived tasks > SCN-CHK-001-8 an archived task with no REQ and no Verify gives no finding, an active one does [8.64ms]\n\n 139 pass\n 0 fail\n 580 expect() calls\nRan 139 tests across 18 files. [1.91s]\n$ tsc -p tsconfig.json",
-    "stdout_sha256": "05538be4841e7856ad5bb73885f3acfb86cf9445f4356972d034dbb08f79c986"
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 139 pass\n 0 fail\n 580 expect() calls\nRan 139 tests across 18 files. [2.76s]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "d42cdc517ed9758bd309097e70403b4e4ed5b43a468294a3e67d1a6f1f9ca313"
   }
 }

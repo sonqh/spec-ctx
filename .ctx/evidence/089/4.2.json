@@ -5,7 +5,7 @@
     "docs/verification/089.md"
   ],
   "files": {
-    "docs/verification/089.md": "92e29333c51e8171d960af9c0607db38c0c43dcbf502e0325d4b0f4bc45e7189",
+    "docs/verification/089.md": "b0a939335fae7c9e74123453e7a7c08fe46a492989b9ef121a75d4fcd0a743c6",
     "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b"
   },
   "kind": "command",
@@ -16,7 +16,7 @@
   "started_at": "2026-12-15T17:16:43.879Z",
   "task": "089/4.2",
   "tool_version": "0.7.3",
-  "verified_at": "2026-12-15T17:44:21.437Z",
+  "verified_at": "2026-12-16T01:29:34.896Z",
   "verify": {
     "command": "bun run build && bash tests/parity/run.sh",
     "exit": 0,

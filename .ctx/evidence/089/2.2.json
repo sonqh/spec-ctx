@@ -9,7 +9,7 @@
   ],
   "files": {
     "src/cli/workflow.ts": "289311d167897cd93a393761bc92383e69e324b6b8aa40ba4254e93e2a4fe6a7",
-    "src/handoff/questions.ts": "d419b951156b0a70a285f8b4a54f9ee516b6eecc07d698862a9e54216106f99b",
+    "src/handoff/questions.ts": "d42052e291ba23125160191f7bb98fa3fbe15caf4adb059bdbb58b2059bb4cd9",
     "src/loop/fails.ts": "eb56a0238e4f76f166571e84f7d44729bc75f5521cd37ea91d98e0ef88a01dfa",
     "src/tasks/evidence.ts": "973b23966570157fae07f227e18835312202a2464713e53f31ab158239a30de7",
     "tests/loop/fail-ignore.test.ts": "f48208792d42218e61262e5c731f5a4a8b22deef1bdab12e2f5adf8985dc837c",
@@ -28,11 +28,11 @@
   ],
   "task": "089/2.2",
   "tool_version": "0.7.3",
-  "verified_at": "2026-12-15T17:44:21.437Z",
+  "verified_at": "2026-12-16T01:29:34.896Z",
   "verify": {
     "command": "bun run build && bun test tests/loop/reverify-attempts.test.ts tests/loop/fails.test.ts tests/loop/fail-ignore.test.ts && npx vitest run tests/loop/reverify-attempts.test.ts && bun run typecheck",
     "exit": 0,
-    "stderr_tail": "(pass) reverify attempts > a pass opens a new window [38.31ms]\n(pass) reverify attempts > an input that stays unreadable reaches the cap [13.32ms]\n\ntests/loop/fails.test.ts:\n(pass) fail files > SCN-LOOP-002-1 the first failure writes a fail file with attempt 1 and no evidence [10.33ms]\n(pass) fail files > SCN-LOOP-002-2 the cap writes one question and the blocked line, and a fourth run adds none [15.81ms]\n(pass) fail files > SCN-LOOP-002-5 the cap question quotes the failing line [10.31ms]\n(pass) fail files > SCN-LOOP-002-3 fail files before task start do not count, a resolve resets, and without current.json no earlier fail file counts [10.89ms]\n(pass) fail files > SCN-LOOP-002-4 a fail file is not evidence for check, stats, or handoff, and a pass keeps it [26.23ms]\n\ntests/loop/fail-ignore.test.ts:\n(pass) fail files stay out of git > SCN-LOOP-017-1 the first failure creates the ignore file and git ignores the fail file [8.06ms]\n(pass) fail files stay out of git > SCN-LOOP-017-2 other lines stay, the line is added once, and a second failure leaves the file byte-identical [11.30ms]\n(pass) fail files stay out of git > a write error changes nothing [7.62ms]\n\n 15 pass\n 0 fail\n 123 expect() calls\nRan 15 tests across 3 files. [476.00ms]\n$ tsc -p tsconfig.json",
-    "stdout_sha256": "e2eb81713060c8792c040192f33748539ffda9319bffab6f3e025035dfeeedb0"
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 15 pass\n 0 fail\n 122 expect() calls\nRan 15 tests across 3 files. [578.00ms]\n$ tsc -p tsconfig.json",
+    "stdout_sha256": "3536fd436d0b46092ffa859f8ac6d39343d3e0bc591ebef52c35fe1c00f17cfa"
   }
 }
