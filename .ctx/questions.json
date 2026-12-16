@@ -1766,7 +1766,10 @@
     "asked_at": "2026-12-15T17:34:03.197Z",
     "task": "089-reverify",
     "text": "archive 089-reverify?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Owner approved the archive in chat on 2026-12-16, after the review fixes of aabe077 and the drift_key rename.",
+    "resolved_at": "2026-12-16T01:29:41.420Z"
   }
 ]
