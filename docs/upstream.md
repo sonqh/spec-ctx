@@ -36,6 +36,20 @@ To make `gate` ask OpenSpec too, set `[gate] openspec` in `spec-ctx.toml` or set
 
 The weekly run needs the network. The tests in the table never do. They use a fake command, or the saved output of 2.2.0.
 
+## Known differences
+
+A known difference is an upstream output that differs from the pinned 2.2.0 and that spec-ctx accepts. Each one has an entry with a reason.
+
+- The validate set keeps its entries in [`tests/fixtures/validate/known-diffs.json`](../tests/fixtures/validate/known-diffs.json). An entry matches only when the exit and every verdict equal the 2.2.0 golden, and the sha256 of the output equals the entry. A difference line prints that sha256.
+- The replay set keeps its entries in [`tests/fixtures/archive-replay/known-diffs.json`](../tests/fixtures/archive-replay/known-diffs.json).
+
+OpenSpec 2.4.1 adds the optional `.openspec.yaml` key `preset`. A change can name a linked preset in place of a `schema`. The native validate of spec-ctx follows 2.2.0 and does not know the key. Take a change with a linked `preset`, no `schema`, `skip_specs: true`, and no delta:
+
+- `openspec validate --strict` of 2.4.1 passes.
+- The native validate reports the unknown key `preset` and a missing delta. With a custom schema it also warns on task numbers. `check --strict` fails.
+
+When `check --strict` and upstream disagree on such a change, run `openspec validate --strict` to see the upstream verdict. Support for `preset` in the native validate is a separate change.
+
 ## Report drift
 
 The workflow `upstream.yml` opens one issue with the label `upstream-drift` in the spec-ctx repository when the check fails. It comments on that issue while it stays open. To report a drift you found yourself:

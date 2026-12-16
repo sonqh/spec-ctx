@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "case": "change-unknown-key",
+      "version": "2.4.1",
+      "sha256": "8de6d55b7b054fdddcefe347b9aff9adf3fcdaba8520889e0fce730b650affff",
+      "reason": "OpenSpec 2.4.1 adds the optional .openspec.yaml key preset. Its unknown key warning lists preset after retire_capabilities. The exit and every verdict match 2.2.0. ADR-014 decision 3: the change accepts more, so it waits. Issue #73."
+    }
+  ]
+}

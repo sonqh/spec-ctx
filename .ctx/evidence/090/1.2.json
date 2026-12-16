@@ -1,0 +1,34 @@
+{
+  "at": "2026-12-16T14:47:32.780Z",
+  "bundle_chars": 5218,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/upstream.md",
+    "docs/verification/090.md",
+    "tests/fixtures/validate/known-diffs.json"
+  ],
+  "files": {
+    "CHANGELOG.md": "9c7edc0d16337370e6eb5004e14ea7bfc6af0d1d0b7303a8fd7f35e164da6f25",
+    "docs/upstream.md": "b51a115407de2f0ec61267902d6c7dbfa0c30cb7913de974d3460ba8bf9c72db",
+    "docs/verification/090.md": "1d3ea4f3ee22c9cf8368cd617ecef8b39ab359b25fa66c2ddb3ffab098a3b430",
+    "scripts/record-archive-goldens.mjs": "1f7039949959d0a4a184ea0c3741625cb5682aa0fee7fb3ca597ce46d8a960aa",
+    "scripts/record-planning-goldens.mjs": "a12b33a0d422361fdd2a89f70d02a5d125bc6d4d7cfab3ad13059c1bdd5dc3c9",
+    "scripts/record-replay-goldens.mjs": "44ba26ca8561afec6d73ca36811847d2543f3ca26b5717e8e6aa3206e6c0667c",
+    "scripts/record-validate-goldens.mjs": "dfb2deb42c435bc526ce00ea1068daef0ab4349c03abc32544f3d1aad459d9de",
+    "scripts/upstream-check.mjs": "944b44f2af70a5a296bb152b7c186f3736dcd9f43a3d567b2b9a9f4e30ce9e06",
+    "tests/fixtures/validate/known-diffs.json": "5820b3c26379e6f409978b2bf863f13e676db4bfa77ddf91f6c085c2b5a23e50"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-031"
+  ],
+  "started_at": "2026-12-16T14:37:20.286Z",
+  "task": "090/1.2",
+  "tool_version": "0.7.4",
+  "verify": {
+    "command": "bun run build && for x in 2.2.0 2.4.1; do node scripts/record-validate-goldens.mjs --compare --version \"$x\" && node scripts/record-archive-goldens.mjs --compare --version \"$x\" && node scripts/record-planning-goldens.mjs --compare --version \"$x\" && node scripts/record-replay-goldens.mjs --compare --version \"$x\" && node scripts/upstream-check.mjs --version \"$x\" || exit 1; done && grep -q \"## Contract\" docs/verification/090.md && grep -q \"Change 090-validate-known-diffs.\" CHANGELOG.md && node dist/cli.js lint tells --baseline 0 docs/upstream.md CHANGELOG.md docs/verification/090.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/upstream.md CHANGELOG.md docs/verification/090.md",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs",
+    "stdout_sha256": "0b973353795cd466a4dc784f434fa8602b2c421aa29335f72a762277c2b49d1d"
+  }
+}
