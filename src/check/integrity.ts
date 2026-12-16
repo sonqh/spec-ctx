@@ -62,7 +62,7 @@ export function verifyDrift(line: { command: string | null; cwd?: string }, ev: 
 export interface Integrity {
   rule: "evidence-invalid" | "verify-drift";
   detail: string;
-  driftKey?: string;
+  drift_key?: string;
 }
 
 /** REQ-CHK-026 the integrity finding of one done task with an evidence file, or null. */
@@ -75,6 +75,6 @@ export function integrityOf(root: string, e: Pick<Entry, "id" | "file" | "line">
   if (d === null) return null;
   // REQ-LOOP-028 bind the verdict to both sides of the reviewed command and cwd change.
   const old = record.verify as { command?: string } | undefined;
-  const driftKey = sha256(JSON.stringify([record.kind, old?.command, record.cwd ?? ".", line.command, line.cwd ?? "."]));
-  return { rule: "verify-drift", detail: `${e.id} ${d}`, driftKey };
+  const drift_key = sha256(JSON.stringify([record.kind, old?.command, record.cwd ?? ".", line.command, line.cwd ?? "."]));
+  return { rule: "verify-drift", detail: `${e.id} ${d}`, drift_key };
 }

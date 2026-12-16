@@ -244,7 +244,7 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
     // so the repair of one task does not void the verdict on another.
     const since = taskEvidenceAt(root, t);
     const verdict = newestOf(qs.filter((q) => q.stage === "drift" && q.task === t.id && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, since) > 0));
-    if (verdict?.verdict === "approved" && verdict.driftKey === bad.driftKey) {
+    if (verdict?.verdict === "approved" && verdict.drift_key === bad.drift_key) {
       const reopen = rc(`task reopen ${t.id} "${bad.rule}"`);
       return done({ action: "repair", command: runs ? `${reopen} && ${rc(`task done ${t.id}`)}` : reopen, reason: `${bad.rule} approved in question ${verdict.n}`, state: "verify_drift", task: t.id });
     }

@@ -205,7 +205,7 @@ export function driftQuestions(root: string, r: ReverifyResult): number[] {
       i.finding.rule === "verify-drift"
         ? `The Verify of ${i.task} changed: ${i.finding.detail.slice(i.task.length + 1)}. Approve to accept the new Verify, or reject and restore the task line.`
         : `The evidence of ${i.task} is not valid, and the task has no Verify command. Approve to reopen the task.`;
-    out.push(addQuestion(root, i.task, text, "drift", i.finding.driftKey).n);
+    out.push(addQuestion(root, i.task, text, "drift", i.finding.drift_key).n);
   }
   return out;
 }

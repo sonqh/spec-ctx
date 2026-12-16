@@ -226,10 +226,11 @@ describe("drift needs a human", () => {
     expect(await next()).toMatchObject({ action: "repair", state: "verify_drift", command: 'specctx task reopen 001/1.1 "verify-drift" && specctx task done 001/1.1' });
   });
 
-  test("a drift approval does not authorize a different command or cwd", async () => {
+  test("SCN-LOOP-028-6 a drift approval does not authorize a different command or cwd", async () => {
     await closeAll();
     setVerify("1.1", "test -d openspec");
     await p.run("task", "reverify", "001-x");
+    expect(questions().at(-1)!.drift_key).toMatch(/^[0-9a-f]{64}$/);
     const n = String(questions().at(-1)!.n);
     await sleep();
     expect((await p.run("handoff", "resolve", n, "--approve", "yes")).code).toBe(0);
