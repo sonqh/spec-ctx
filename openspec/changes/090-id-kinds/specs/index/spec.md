@@ -1,7 +1,34 @@
+## MODIFIED Requirements
+
+### Requirement: REQ-IDX-004 Stale detection and speed
+Every command except `build` SHALL compare the `scanned` record with a fresh stat walk of the scan paths. It SHALL also compare the index mtime by REQ-IDX-014 and a key of the declared kinds. On a mismatch, a stale index, or no index it SHALL rebuild, print `index rebuilt` on stderr, then answer. The walk SHALL not read file contents. `build` SHALL finish under 1 s on a fixture of 2,000 files on Node 22.
+
+Refs: ADR-003, REQ-IDX-014, REQ-IDX-016
+
+#### Scenario: SCN-IDX-004-1 Edited spec
+- **WHEN** a spec file changes after `build` and `specctx query x` runs
+- **THEN** stderr contains `index rebuilt` and the answer reflects the edit
+
+#### Scenario: SCN-IDX-004-2 Fresh index is silent
+- **WHEN** nothing changed since `build`
+- **THEN** `specctx query x` prints nothing on stderr
+
+#### Scenario: SCN-IDX-004-3 Speed
+- **WHEN** `specctx build` runs on the 2,000 file perf fixture with Node 22
+- **THEN** wall time is under 1 s
+
+#### Scenario: SCN-IDX-004-4 Two writes in one clock tick
+- **WHEN** a test writes a file, runs `build`, and writes the file again with no pause, 30 times on fresh projects
+- **THEN** every `specctx task start` after the second write reads the second text
+
+#### Scenario: SCN-IDX-004-5 Kind config edits
+- **WHEN** after `build` only `spec-ctx.toml` changes, to add, edit, or remove a declared kind, the last one included
+- **THEN** the next `bundle` prints `index rebuilt`, and its answer matches the new config
+
 ## ADDED Requirements
 
 ### Requirement: REQ-IDX-016 ID kind config
-`spec-ctx.toml` SHALL accept `[[ids.kind]]` tables. Each has `name` (lower case, not a built-in kind in any case), `pattern` (a JavaScript regular expression for the whole ID), and `site` (`heading` or `title`). `heading` takes `level` (1 to 6, default 3) and `label`. Optional `files` globs limit the defining files. A bad key, name, pattern, or site SHALL give one ConfigError line that names the key and exit 2.
+`spec-ctx.toml` SHALL accept `[[ids.kind]]` tables. Each has `name` (lower case, not a built-in kind in any case), `pattern` (a JavaScript regular expression, tested alone against the whole ID), and `site` (`heading` or `title`). `heading` takes `level` (1 to 6, default 3) and `label`. Optional `files` globs limit the defining files. A bad key, name, pattern, or site, or a named group, SHALL give one ConfigError line that names the key and exit 2.
 
 Refs: REQ-DIST-009, ADR-002, ADR-011
 
@@ -17,8 +44,12 @@ Refs: REQ-DIST-009, ADR-002, ADR-011
 - **WHEN** the config declares no kind
 - **THEN** the config holds an empty kind list and the index is the same as before
 
+#### Scenario: SCN-IDX-016-4 Anchors and groups
+- **WHEN** a kind has pattern `^AMD-\d{3}$`, and another kind has pattern `FR-(?<n>\d{3})`
+- **THEN** the first defines `AMD-001` from its heading, and the second gives one ConfigError line on stderr and exit 2
+
 ### Requirement: REQ-IDX-017 Declared kind definitions in the scan
-The scan SHALL index one entry for each defining site of a declared kind, with that kind. A `heading` site is a header of the set level that starts with the ID, bare or in square brackets, after the optional label. A `title` site is a level 1 header in the first 3 lines. Status, change, text, and `Refs:` follow the rules of a REQ. With no kind declared, the index SHALL be as before.
+The scan SHALL index one entry for each defining site of a declared kind, with that kind. A `heading` site is a header of the set level that starts with the ID, bare or in square brackets, after the optional label. A `title` site is a level 1 header in the first 3 lines. Section, status, change, text, and `Refs:` follow the rules of a REQ. A built-in ID shape SHALL NOT be declared. With no kind declared, the index SHALL be as before.
 
 Refs: REQ-IDX-001, REQ-IDX-002, REQ-IDX-003, ADR-011
 
@@ -34,8 +65,16 @@ Refs: REQ-IDX-001, REQ-IDX-002, REQ-IDX-003, ADR-011
 - **WHEN** the kind `fr` has `files` of `docs/spec/**` and a file outside it holds `### FR-099 Note`
 - **THEN** the index holds no entry `FR-099`
 
+#### Scenario: SCN-IDX-017-4 A built-in shape
+- **WHEN** a declared pattern matches `001/1.2`, and a doc holds `### 001/1.2 Note` beside the real task, in either file order
+- **THEN** `001/1.2` resolves to the task, and the index holds no declared entry for it
+
+#### Scenario: SCN-IDX-017-5 A removed section
+- **WHEN** a changes glob file holds `### FR-012 Export` under `## REMOVED Requirements`
+- **THEN** the entry has status `removed`, and `check` reports no `duplicate-id` for it
+
 ### Requirement: REQ-IDX-018 Declared kind links
-A `Refs:` line SHALL accept the ID of a declared kind, in a block of that kind and in any other block. Entries of a declared kind SHALL be canonical by the order of REQ-IDX-003. `query`, `related`, `bundle`, and `context` SHALL resolve them with no code for the kind. `query --kind` SHALL take a declared kind.
+A `Refs:` line SHALL accept the ID of a declared kind, in a block of that kind and in any other block. Entries of a declared kind SHALL be canonical by the order of REQ-IDX-003. `query`, `related`, `bundle`, and `context` SHALL resolve them with no code for the kind. `query --kind` SHALL take a declared kind. An unknown ID of a declared kind is an ID for REQ-QRY-035.
 
 Refs: REQ-IDX-003, REQ-QRY-001, ADR-007
 
@@ -51,8 +90,12 @@ Refs: REQ-IDX-003, REQ-QRY-001, ADR-007
 - **WHEN** the user runs `context FR-012`
 - **THEN** the bundle holds the card of `FR-012` and the cards of the entries that link to it
 
+#### Scenario: SCN-IDX-018-4 An unknown declared ID
+- **WHEN** the user runs `context FR-099` and no entry `FR-099` exists
+- **THEN** it exits 2, and stderr has `no such file: FR-099` and no `to search by words` line
+
 ### Requirement: REQ-IDX-021 No declared kind under openspec
-A declared kind SHALL NOT define an ID under `openspec/`, because OpenSpec owns the grammar there. The config SHALL refuse a `files` glob that starts with `openspec/` with one ConfigError line and exit 2. The scan SHALL skip every file under `openspec/` for a declared kind. A `Refs:` line there MAY still name a declared ID.
+A declared kind SHALL NOT define an ID under `openspec/`, because OpenSpec owns the grammar there. The config SHALL refuse a `files` glob that starts with `openspec/` with one ConfigError line and exit 2. The scan SHALL skip a file for a declared kind when its path or its symlink target is under `openspec/`. It SHALL first resolve `./`, `..`, and backslashes, and ignore case on Windows. A `Refs:` line there MAY still name a declared ID.
 
 Refs: REQ-IDX-016, REQ-IDX-017, ADR-014
 
@@ -66,4 +109,8 @@ Refs: REQ-IDX-016, REQ-IDX-017, ADR-014
 
 #### Scenario: SCN-IDX-021-3 A reference from a spec
 - **WHEN** a requirement under `openspec/specs/` has `Refs: FR-012`, and `docs/spec/fr.md` defines `FR-012`
-- **THEN** `related FR-012` lists the requirement, and `check --strict` reports no `bad-ref`
+- **THEN** `related FR-012` lists the requirement, and `check --strict` exits 0 with no `bad-ref` or `dangling-ref`
+
+#### Scenario: SCN-IDX-021-4 A path alias
+- **WHEN** `docs/link.md` is a symlink to a spec under `openspec/specs/`, or a scan base is a symlink to that folder
+- **THEN** the index holds no declared entry from that spec, and its requirements index as before

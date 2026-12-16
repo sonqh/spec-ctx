@@ -26,7 +26,7 @@ Refs: REQ-CHK-001, REQ-IDX-017, ADR-002, ADR-011
 - **THEN** `check` reports no `duplicate-id` for it
 
 ### Requirement: REQ-CHK-023 Duplicate task number
-`check` SHALL report `duplicate-task-id` for a task number that a tasks file of an active change defines twice, because `task start`, `context`, and the evidence file key on `<change>/<n>`. An archived tasks file SHALL NOT count. The rule SHALL be a baseline debt kind, so an existing repository can record the debt and fail only on a rise.
+`check` SHALL report `duplicate-task-id` for a task number that a tasks file of an active change defines twice, because `task start`, `context`, and the evidence file key on `<change>/<n>`. An archived tasks file SHALL NOT count. The rule SHALL be a baseline debt kind. A rise is a task number that the baseline does not hold.
 
 Refs: REQ-CHK-001, REQ-ADOPT-005, ADR-011
 

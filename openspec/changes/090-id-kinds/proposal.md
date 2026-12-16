@@ -1,16 +1,17 @@
 ## Why
 
-ADR-011 sets version 0.8, and ADR-014 keeps one of its items: ID kinds, change 078. A project with its own ID grammar gets no retrieval today. The scanner knows REQ, SCN, and ADR only. A project with FR, bug, or feedback IDs gets nothing from `query`, `related`, `bundle`, or `context`.
+ADR-011 sets version 0.8, and ADR-014 keeps one of its items: ID kinds, change 078. The scanner knows REQ, SCN, and ADR only. A project with FR, bug, or feedback IDs gets nothing from `query`, `related`, `bundle`, or `context`.
 
-Change 078 was built and archived on branch `feat/0.8-record-model` on 2026-11-30, before ADR-014. It never reached `main`. ADR-014 lets it land after the contract test and with a guard that refuses a declared heading site under `openspec/specs/`. The owner approved the start on 2026-12-16.
+Change 078 lives, archived, on branch `feat/0.8-record-model` on 2026-11-30, before ADR-014. It never reached `main`. ADR-014 lets it land after the contract test and with a guard that refuses a declared heading site under `openspec/specs/`.
 
 ## What Changes
 
-- `spec-ctx.toml` gets `[[ids.kind]]` tables, as 078 built them. Each declares a name, a pattern, and a site: a header of a level, or the title of a file.
-- The scan reads each declared kind into index entries. `Refs:` lines link to and from them. `query`, `related`, `bundle`, and `context` resolve them.
+- `spec-ctx.toml` gets `[[ids.kind]]` tables, as 078 built them: a name, a pattern, and a site.
+- The scan indexes each declared kind. `Refs:` lines link to and from it, and the retrieval commands resolve it.
 - `duplicate-id` covers every declared kind and names the first site. A new rule `duplicate-task-id` reports a task number that a tasks file defines twice. An advisory line `kind-without-entry` shows a declared kind that finds nothing.
 - The guard. A declared kind never defines an ID under `openspec/`. The config refuses a `files` glob that starts with `openspec/`, and the scan skips that folder for declared kinds. OpenSpec owns the grammar there (ADR-014 C5, C6).
-- With no kind declared, every command behaves as today.
+- With no kind declared, the index and retrieval behave as today. `duplicate-task-id` still applies.
+- Fixes for gaps in the 078 code. A kind edit makes the index stale. The scan tests a pattern alone. Built-in ID shapes stay built in. `## REMOVED` applies to declared entries.
 
 ## Layer and benefit
 
