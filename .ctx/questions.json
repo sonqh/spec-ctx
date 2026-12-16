@@ -1788,7 +1788,10 @@
     "asked_at": "2026-12-16T09:19:37.118Z",
     "task": "090-validate-known-diffs",
     "text": "plan ready for 090-validate-known-diffs. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "owner approved the 090 plan by message on 2026-12-16",
+    "resolved_at": "2026-12-16T14:36:19.463Z"
   }
 ]
