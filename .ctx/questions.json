@@ -1777,7 +1777,10 @@
     "asked_at": "2026-12-16T08:35:01.726Z",
     "task": "090-id-kinds",
     "text": "plan ready for 090-id-kinds. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "rejected",
+    "answer": "withdrawn: the owner split issue 73 into change 090 first, so this plan moves to 091-id-kinds",
+    "resolved_at": "2026-12-16T09:16:28.108Z"
   }
 ]
