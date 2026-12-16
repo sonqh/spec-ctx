@@ -19,7 +19,7 @@ Neither layer directly. It keeps the links true, as ADR-007 allows. The weekly c
 Measures:
 - The five compare scripts pass for 2.2.0 and 2.4.1.
 - A changed output in a known case still fails, in a test.
-- Issue #73 closes.
+- The weekly workflow passes on this branch, and the merge closes issue #73.
 
 ## Out of scope
 

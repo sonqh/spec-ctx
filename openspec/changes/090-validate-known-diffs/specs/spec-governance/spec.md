@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: REQ-GOV-022 Recorder compare mode
-Each `scripts/record-*-goldens.mjs` SHALL accept `--compare --version <v>`. It SHALL diff upstream at that version against the goldens, minus the `openspec` field. It SHALL write nothing. A difference SHALL give a line and exit 1. A case in `known-diffs.json` gives no line. The validate set also matches and prints the output sha256. `SPECCTX_UPSTREAM_CMD` SHALL replace `npx` only in compare mode. `--record` SHALL refuse it and keep the pin.
+Each `scripts/record-*-goldens.mjs` SHALL accept `--compare --version <v>`. It SHALL diff upstream at that version against the goldens. It SHALL write nothing and exit 1 with a line per difference. A case in `known-diffs.json` SHALL give no line. A validate entry SHALL match by case, exit, and output sha256, and each validate line prints it. `SPECCTX_UPSTREAM_CMD` SHALL replace `npx` only in compare mode. `--record` SHALL refuse it.
 
 Refs: ADR-014, REQ-CHK-014, REQ-CLI-016, REQ-CLI-017
 
@@ -18,5 +18,5 @@ Refs: ADR-014, REQ-CHK-014, REQ-CLI-016, REQ-CLI-017
 - **THEN** each run refuses and exits 2 before it starts a command. Each script holds the pinned `@fission-ai/openspec@2.2.0` for `--record`, and `--compare` takes its version only from `--version`
 
 #### Scenario: SCN-GOV-022-4 A known difference in the validate set
-- **WHEN** the validate `known-diffs.json` holds a case with the sha256 of the fake output, and a second run changes that output
+- **WHEN** a temp copy of the recorder holds a validate `known-diffs.json` entry for the fake output. The entry has the case, the exit, and the sha256 of the UTF-8 of `JSON.stringify` of that output. A second run changes the output
 - **THEN** the first run prints no line for the case, and the second prints one line with the new sha256 and exits 1

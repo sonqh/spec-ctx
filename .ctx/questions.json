@@ -1782,5 +1782,13 @@
     "verdict": "rejected",
     "answer": "withdrawn: the owner split issue 73 into change 090 first, so this plan moves to 091-id-kinds",
     "resolved_at": "2026-12-16T09:16:28.108Z"
+  },
+  {
+    "n": 175,
+    "asked_at": "2026-12-16T09:19:37.118Z",
+    "task": "090-validate-known-diffs",
+    "text": "plan ready for 090-validate-known-diffs. Approve to start the tasks?",
+    "status": "open",
+    "stage": "plan"
   }
 ]
