@@ -10,6 +10,7 @@ done:
 reopened:
 - 089/3.1 review: name the drift key drift_key and spell out REQ-LOOP-028 (at 2026-12-16T01:27:52.634Z)
 open_questions:
+- Q176 archive 090-validate-known-diffs? (task 090-validate-known-diffs, 2026-12-16)
 resolved:
 - Q166 plan ready for 086-issue-fixes. Approve to start the tasks? (task 086-issue-fixes, 2026-12-09) answer: Approved by the owner on 2026-12-09, after PM and architect PASS WITH CHANGES. All changes applied.
 - Q167 archive 086-issue-fixes? (task 086-issue-fixes, 2026-12-09) answer: Approved by the owner on 2026-12-09, after architect PASS and PM PASS WITH CHANGES. PM edits applied, 6.1 repaired.

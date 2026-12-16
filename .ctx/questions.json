@@ -1793,5 +1793,13 @@
     "verdict": "approved",
     "answer": "owner approved the 090 plan by message on 2026-12-16",
     "resolved_at": "2026-12-16T14:36:19.463Z"
+  },
+  {
+    "n": 176,
+    "asked_at": "2026-12-16T15:09:03.196Z",
+    "task": "090-validate-known-diffs",
+    "text": "archive 090-validate-known-diffs?",
+    "status": "open",
+    "stage": "archive"
   }
 ]
