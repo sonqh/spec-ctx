@@ -1799,7 +1799,10 @@
     "asked_at": "2026-12-16T15:09:03.196Z",
     "task": "090-validate-known-diffs",
     "text": "archive 090-validate-known-diffs?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "owner approved the archive by message on 2026-12-17, after the fixes of review 3",
+    "resolved_at": "2026-12-17T01:41:13.945Z"
   }
 ]
