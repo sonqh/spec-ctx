@@ -1810,7 +1810,10 @@
     "asked_at": "2026-12-17T01:41:22.982Z",
     "task": "091-id-kinds",
     "text": "plan ready for 091-id-kinds. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "owner approved the 091 plan by message on 2026-12-17, with the three proposals: keep duplicate-task-id, the guard over all of openspec, retire the 079 IDs",
+    "resolved_at": "2026-12-17T02:24:23.799Z"
   }
 ]
