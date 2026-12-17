@@ -285,9 +285,13 @@ label = "Amendment:"                    # optional, heading only: text before th
 files = ["docs/spec/fr.md"]             # optional globs that limit the defining files
 ```
 
+A declared kind reads only the files that the `[scan]` globs already cover. `files` narrows that set and never widens it. The default globs cover `openspec/` and `decisions/*.md` only, so add the folder of your IDs, for example `specs = ["docs/**/*.md", "openspec/specs/**/*.md"]`.
+
 A `heading` site is a header of the set level that starts with the ID, bare or in brackets, after the label. A `title` site is a level 1 header in the first 3 lines of a file. A `Refs:` line in any block can name the ID. `query`, `related`, `bundle`, and `context` resolve it, and `query --kind fr` lists the kind. A bad key, name, pattern, or site, or a named group in `pattern`, gives one config error and exit 2. A declared kind never takes a built-in ID. The scan reserves the shapes of REQ, SCN, ADR, tasks, and decisions.
 
 No declared kind defines an ID under `openspec/`, because OpenSpec owns the grammar there (ADR-014). A `files` glob under `openspec/` is a config error. The scan skips a file under `openspec/` for every declared kind, and it also skips a symlink or a scan base whose target is under `openspec/`. A spec there can still name a declared ID in its `Refs:` line.
+
+To confirm the setup, run `specctx bundle FR-001` with one of your IDs. It prints the card of the defining header. `check` prints the advisory line `kind-without-entry fr` when a kind has no entry at all. Check `site`, `level`, `files`, and the `[scan]` globs then. `check` also reports `duplicate-task-id` when a tasks file of an active change defines one task number twice. This hard rule applies to every repository, with or without a kind. `baseline write` records an old duplicate as debt.
 
 The index stores the declared kinds and the symlink targets. A change to either rebuilds the index. With no kind declared, the index is the same as before.
 
