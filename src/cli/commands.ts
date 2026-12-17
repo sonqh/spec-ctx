@@ -232,9 +232,10 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     need(1, "one task, ID, path, or change");
     if (p.positional.length > 1) {
       // REQ-QRY-035 several inputs and none ID-shaped are words, so the usage error carries the pointer
-      const { idShaped } = await import("../graph/path.ts");
+      const { idShaped, declaredShapes } = await import("../graph/path.ts");
       const { queryPointer } = await import("../graph/input.ts");
-      const line = p.positional.some((i) => idShaped(i)) ? null : queryPointer(cfg.cli.run, p.positional);
+      const shapes = declaredShapes(cfg.ids.kinds);
+      const line = p.positional.some((i) => idShaped(i, shapes)) ? null : queryPointer(cfg.cli.run, p.positional);
       throw new UsageExit("context takes one task, ID, path, or change" + (line ? `\n${line}` : ""));
     }
   }
@@ -291,11 +292,11 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       let isPath = false;
       if (!ids.has(id) && !(all && entries.some((e) => e.id === id))) {
         // REQ-QRY-011 a change key or folder name is a change. REQ-QRY-005 any other input is a path in the repository.
-        const { resolveFileInput, changeInput } = await import("../graph/path.ts");
+        const { resolveFileInput, changeInput, declaredShapes } = await import("../graph/path.ts");
         const ch = changeInput(entries, id);
         if (ch) id = ch;
         else {
-          const r = resolveFileInput(root, io.cwd, id);
+          const r = resolveFileInput(root, io.cwd, id, declaredShapes(cfg.ids.kinds));
           if ("error" in r) {
             io.err(`${r.error}\n`);
             return 2;
@@ -346,7 +347,8 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       // REQ-QRY-018 a negative budget is a usage error (050/D11)
       if (f.budget !== undefined && (f.budget as number) < 0) throw new UsageExit("--budget must be 0 or more");
       // REQ-QRY-005 an input that is no known ID is a path in the repository
-      const { wanted, paths, errors, taskId } = resolveInputs(root, io.cwd, entries, p.positional);
+      const { declaredShapes } = await import("../graph/path.ts");
+      const { wanted, paths, errors, taskId } = resolveInputs(root, io.cwd, entries, p.positional, declaredShapes(cfg.ids.kinds));
       if (errors.length) {
         io.err(errors.map((l) => l + "\n").join(""));
         // REQ-QRY-035 a free text input gets the pointer to query. An unknown ID does not.

@@ -104,7 +104,7 @@ Refs: REQ-IDX-003, REQ-QRY-001, ADR-007
 
 #### Scenario: SCN-IDX-018-4 An unknown declared ID
 - **WHEN** the user runs `context FR-099` and no entry `FR-099` exists
-- **THEN** it exits 2, and stderr has `no such file: FR-099` and no `to search by words` line. `context FR-099 FR-100` gives the usage error with no such line
+- **THEN** it exits 2, and stderr has `unknown id(s): FR-099` and no `to search by words` line. `context FR-099 FR-100` gives the usage error with no such line
 
 ### Requirement: REQ-IDX-021 No declared kind under openspec
 A declared kind SHALL NOT define an ID under `openspec/`, because OpenSpec owns the grammar there. The config SHALL refuse a `files` glob that starts with `openspec/` with one ConfigError line and exit 2. The scan SHALL skip a file for a declared kind when its path or its symlink target is under `openspec/`. It SHALL first resolve `./`, `..`, and backslashes, and ignore case on Windows. A `Refs:` line there MAY still name a declared ID.

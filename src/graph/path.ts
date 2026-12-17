@@ -20,7 +20,11 @@ export function changeInput(entries: Entry[], input: string): string | undefined
 }
 
 /** An input that looks like an ID. When it is no file, the error is `unknown id`. */
-export const idShaped = (input: string): boolean => ID_SHAPE.test(input);
+/** REQ-QRY-035 an input of a built-in ID shape, or of a declared kind (REQ-IDX-018). `shapes` holds the whole-match pattern of each declared kind. */
+export const idShaped = (input: string, shapes: readonly RegExp[] = []): boolean => ID_SHAPE.test(input) || shapes.some((r) => r.test(input));
+
+/** REQ-IDX-018 the whole-match pattern of each declared kind, for `idShaped`. */
+export const declaredShapes = (kinds: readonly { pattern: string }[]): RegExp[] => kinds.map((k) => new RegExp(`^(?:${k.pattern})$`));
 
 function real(p: string): string | null {
   try {
@@ -31,7 +35,7 @@ function real(p: string): string | null {
 }
 
 /** REQ-QRY-008 the path against the root, then against the working directory. The result is a file inside the root. */
-export function resolveFileInput(root: string, cwd: string, input: string): FileInput {
+export function resolveFileInput(root: string, cwd: string, input: string, shapes: readonly RegExp[] = []): FileInput {
   const realRoot = real(root) ?? root;
   const tries = isAbsolute(input) ? [input] : [resolve(root, input), resolve(cwd, input)];
   let found: string | null = null;
@@ -42,7 +46,7 @@ export function resolveFileInput(root: string, cwd: string, input: string): File
       break;
     }
   }
-  if (found === null) return idShaped(input) ? { error: `unknown id ${input}` } : { error: `no such file: ${input}` };
+  if (found === null) return idShaped(input, shapes) ? { error: `unknown id ${input}` } : { error: `no such file: ${input}` };
   const rel = relative(realRoot, found);
   if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) return { error: `outside the repository: ${input}` };
   let isFile = false;
@@ -51,6 +55,6 @@ export function resolveFileInput(root: string, cwd: string, input: string): File
   } catch {
     isFile = false;
   }
-  if (!isFile) return idShaped(input) ? { error: `unknown id ${input}` } : { error: `not a file: ${input}` };
+  if (!isFile) return idShaped(input, shapes) ? { error: `unknown id ${input}` } : { error: `not a file: ${input}` };
   return { rel: rel.split(sep).join("/") };
 }

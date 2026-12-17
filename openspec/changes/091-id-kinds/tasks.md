@@ -10,7 +10,7 @@
 
 ## 3. Retrieval
 
-- [ ] 3.1 Port `tests/query/kinds.test.ts` of 078. It runs `query`, `related`, `bundle`, `context`, and `check` on `tests/fixtures/families-repo/`, and `context` reaches recall 1.0 on its three labelled inputs. Make `idShaped` and the unknown input path of `context` use the declared patterns, for one input and for several. Assert the stderr of SCN-IDX-018-4. [REQ-IDX-018] Verify: `bun run build && bun run typecheck && bun test tests/query`
+- [x] 3.1 Port `tests/query/kinds.test.ts` of 078. It runs `query`, `related`, `bundle`, `context`, and `check` on `tests/fixtures/families-repo/`, and `context` reaches recall 1.0 on its three labelled inputs. Make `idShaped` and the unknown input path of `context` use the declared patterns, for one input and for several. Assert the stderr of SCN-IDX-018-4. [REQ-IDX-018] Verify: `bun run build && bun run typecheck && bun test tests/query`
 
 ## 4. Contract and close
 
