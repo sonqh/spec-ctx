@@ -1,0 +1,9 @@
+# A project with a broad kind. The definition lives in docs/. A change links to it.
+[scan]
+specs = ["docs/**/*.md", "openspec/specs/**/*.md"]
+changes = ["openspec/changes/**/*.md"]
+
+[[ids.kind]]
+name = "fr"
+pattern = 'FR-\d{3}'
+site = "heading"
