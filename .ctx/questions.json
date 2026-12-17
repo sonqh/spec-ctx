@@ -1815,5 +1815,13 @@
     "verdict": "approved",
     "answer": "owner approved the 091 plan by message on 2026-12-17, with the three proposals: keep duplicate-task-id, the guard over all of openspec, retire the 079 IDs",
     "resolved_at": "2026-12-17T02:24:23.799Z"
+  },
+  {
+    "n": 178,
+    "asked_at": "2026-12-17T02:57:37.086Z",
+    "task": "091-id-kinds",
+    "text": "archive 091-id-kinds?",
+    "status": "open",
+    "stage": "archive"
   }
 ]
