@@ -1,4 +1,4 @@
-// Covers: REQ-IDX-021, SCN-IDX-021-1, SCN-IDX-021-2, SCN-IDX-021-4, SCN-IDX-004-6
+// Covers: REQ-IDX-021, SCN-IDX-021-1, SCN-IDX-021-2, SCN-IDX-021-3, SCN-IDX-021-4, SCN-IDX-004-6
 import { rmSync, symlinkSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -125,5 +125,39 @@ describe("SCN-IDX-021-4 a path alias", () => {
     r = await p.run("bundle", "FR-012");
     expect(r.err).toContain("index rebuilt");
     expect(r.out).toContain("docs/link.md");
+  });
+});
+
+describe("SCN-IDX-021-3 a reference from a spec", () => {
+  test("a requirement under openspec/specs links to a declared ID, and check --strict exits 0", async () => {
+    p = new Project(FIXTURE);
+    p.write("spec-ctx.toml", p.read("spec-ctx.toml")
+      .replace('specs = ["docs/spec/**/*.md"]', 'specs = ["docs/**/*.md", "openspec/specs/**/*.md"]')
+      .replace('files = ["docs/spec/fr.md"]', 'files = ["docs/**/*.md"]'));
+    p.write("openspec/specs/export/spec.md", `# export Specification
+
+## Purpose
+The export capability writes reports to files that other tools can read.
+
+## Requirements
+
+### Requirement: REQ-EXP-001 Write a CSV file
+The system SHALL write the report as a CSV file.
+
+Refs: FR-001
+
+#### Scenario: SCN-EXP-001-1 A report
+- **WHEN** the user exports a report
+- **THEN** the system writes a CSV file
+`);
+    // the tag is built at run time, so this repo does not read it as a link
+    p.write("tests/export.test.ts", ["// Cov", "ers: REQ-EXP-001, SCN-EXP-001-1\n"].join(""));
+    await p.build();
+    const rel = await p.run("related", "FR-001");
+    expect(rel.out).toContain("REQ-EXP-001");
+    const r = await p.run("check", "--strict");
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).not.toContain("bad-ref");
+    expect(r.out).not.toContain("dangling-ref");
   });
 });

@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-17T02:30:18.575Z",
+  "bundle_chars": 7998,
+  "diff": [
+    "src/baseline/baseline.ts",
+    "src/check/check.ts",
+    "src/check/hints.ts",
+    "src/check/sites.ts",
+    "src/cli/commands.ts",
+    "tests/check/dup-task.test.ts",
+    "tests/check/kind-warning.test.ts",
+    "tests/check/sites.test.ts",
+    "tests/index/kinds-guard.test.ts"
+  ],
+  "files": {
+    "src/baseline/baseline.ts": "23ed701910c013dfa651b5cffb5900dc017715502d5c99bd0330aaf84ccc7a3f",
+    "src/check/check.ts": "994704f607eaf9c70c63cfc31d03bffd90fc3530607594c7ebf47681d43726f4",
+    "src/check/hints.ts": "f3ae24710f543cbb869b08c8ef099ac67984bc0cb6ccf45a5108db7c07459ee2",
+    "src/check/sites.ts": "7351b58f5b33559c6c3cd2e1be104b80647a46fd7578fe6358fd3891a4de0129",
+    "src/cli/commands.ts": "ad235fd24baae7e05ab03f52afe814068f2a1709d498edefed0f033937a261c2",
+    "tests/check/dup-task.test.ts": "3824d49c25ebcaa4b01ebbf0bc40de8549117e11056b3eb50cc5693128336efe",
+    "tests/check/kind-warning.test.ts": "6d3f5611b5b8082d82a2939e4bbc6f7add055f781b353843452a4294babae863",
+    "tests/check/sites.test.ts": "663e3b93229013fa56ae083afedd5d58abdc5ebdb43487266e66024ca2d5e17c",
+    "tests/index/kinds-guard.test.ts": "5eb74ef8074236288cbab1795f77abbef17d4561dac2f9abd5aae40c88fa4c3b",
+    "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CHK-022",
+    "REQ-CHK-023",
+    "REQ-CHK-024",
+    "REQ-IDX-021"
+  ],
+  "started_at": "2026-12-17T02:29:01.564Z",
+  "task": "091/2.1",
+  "tool_version": "0.7.4",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/check tests/index/kinds-guard.test.ts && bash tests/parity/run.sh && node dist/cli.js check --strict",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 133 pass\n 0 fail\n 462 expect() calls\nRan 133 tests across 19 files. [1480.00ms]\nindex rebuilt",
+    "stdout_sha256": "6afb3a87f875c81630ae024447743ca84bc1b625959eb71b036e527cce952118"
+  }
+}
