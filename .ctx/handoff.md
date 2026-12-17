@@ -1,15 +1,12 @@
 # Handoff
 change: 091-id-kinds
 current: none
-base: none
-as_of: 2026-12-16T14:51:14.298Z
+base: 2026-12-16T14:51:14.298Z
+as_of: none
 done:
-- 090/1.1
-- 090/1.2
-- 090/1.3
 reopened:
-- 089/3.1 review: name the drift key drift_key and spell out REQ-LOOP-028 (at 2026-12-16T01:27:52.634Z)
 open_questions:
+- Q177 plan ready for 091-id-kinds. Approve to start the tasks? (task 091-id-kinds, 2026-12-17)
 resolved:
 - Q167 archive 086-issue-fixes? (task 086-issue-fixes, 2026-12-09) answer: Approved by the owner on 2026-12-09, after architect PASS and PM PASS WITH CHANGES. PM edits applied, 6.1 repaired.
 - Q168 plan ready for 087-context-first-touch. Approve to start the tasks? (task 087-context-first-touch, 2026-12-09) answer: Approved by the owner on 2026-12-09 (decisions 1-8 as in PR #68). Continue until the next release is ready.
@@ -23,4 +20,4 @@ resolved:
 - Q176 archive 090-validate-known-diffs? (task 090-validate-known-diffs, 2026-12-16) answer: owner approved the archive by message on 2026-12-17, after the fixes of review 3
 - and 166 more in .ctx/questions.json
 next: 091/1.1  Port the config and the scan of 078 with `git apply -3` of the 078 diff for `src/config.ts`, `src/index/types.ts`, `src/index/scan.ts`, `src/index/canonical.ts`, `src/index/build.ts`, and the tests `tests/index/kinds-config.test.ts` and `tests/index/kinds-scan.test.ts` with the fixture repo `tests/fixtures/families-repo/`. Adapt them to `main`.
-evidence: 3 task(s), 3 command, 0 manual
+evidence: 0 task(s), 0 command, 0 manual
