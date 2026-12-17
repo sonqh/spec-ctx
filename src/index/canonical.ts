@@ -1,8 +1,14 @@
 // REQ-IDX-003 one canonical entry per REQ, SCN, and ADR ID.
 import { cmpTuple } from "../util/pystr.ts";
+import type { Config } from "../config.ts";
 import type { Entry } from "./types.ts";
 
 export const SPEC_KINDS = new Set(["req", "scn", "adr"]);
+
+/** REQ-IDX-017 the kinds with one canonical entry for each ID: the built-in spec kinds and the declared kinds. */
+export function definingKinds(cfg: Config): Set<string> {
+  return new Set([...SPEC_KINDS, ...cfg.ids.kinds.map((k) => k.name)]);
+}
 
 /** Canonical order: active change, then openspec/specs, then archive. A removed entry is never canonical. */
 export function tier(e: Entry): number | null {
@@ -13,10 +19,10 @@ export function tier(e: Entry): number | null {
   return 2;
 }
 
-export function markCanonical(entries: Entry[]): void {
+export function markCanonical(entries: Entry[], defining: ReadonlySet<string> = SPEC_KINDS): void {
   const best = new Map<string, [[number, string, number], Entry]>();
   for (const e of entries) {
-    if (!SPEC_KINDS.has(e.kind)) {
+    if (!defining.has(e.kind)) {
       e.canonical = true;
       continue;
     }

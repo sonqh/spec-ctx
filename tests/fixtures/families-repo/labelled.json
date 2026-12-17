@@ -1,0 +1,5 @@
+[
+  { "input": "BUG-0042", "expected": ["BUG-0042", "FR-001", "AMD-001"] },
+  { "input": "FB-007", "expected": ["FB-007", "FR-003"] },
+  { "input": "FR-001", "expected": ["FR-001", "ADR-001", "AMD-001", "BUG-0042", "FR-002", "FR-003"] }
+]

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { Config } from "../config.ts";
 import { dumps } from "../util/json.ts";
 import { cmpStr, cmpTuple } from "../util/pystr.ts";
-import { markCanonical } from "./canonical.ts";
+import { definingKinds, markCanonical } from "./canonical.ts";
 import { addStructure } from "./structure.ts";
 import { scanMarkdown, scannedOf, scanner, scanSource, walk, type ScanFile, type Scanner } from "./scan.ts";
 import type { Entry, Index, Problem } from "./types.ts";
@@ -46,7 +46,7 @@ function buildOnce(root: string, cfg: Config, list: ScanFile[], s: Scanner, t0: 
     else scanSource(s, f.path, entries, scnNamed);
   }
   addStructure(entries, list, s.changes);
-  markCanonical(entries);
+  markCanonical(entries, definingKinds(cfg));
   entries.sort((a, b) => cmpTuple([a.id, a.file, a.line], [b.id, b.file, b.line]));
   const uniq = new Map<string, Problem>();
   for (const p of problems) uniq.set(JSON.stringify(p), p);
