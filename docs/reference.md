@@ -271,6 +271,30 @@ The change name is the first folder under the fixed prefix of the `changes` glob
 
 With `brackets = true`, `init --schema` installs templates with `[REQ-<CAP>-NNN]` and `[SCN-<CAP>-NNN-N]` in the headers. The merged rules show the same form. Task citations, `Refs:` lines, and tags stay bare. After you change the value, run `specctx init --schema` again. It switches each template and rule that you did not edit. It keeps the ones you edited, unless you add `--force`.
 
+### Your own ID kinds
+
+A project can keep its own IDs next to REQ, SCN, and ADR. Declare each grammar in an `[[ids.kind]]` table:
+
+```toml
+[[ids.kind]]
+name = "fr"                             # lower case, not a built-in kind
+pattern = 'FR-\d{3}'                    # a JavaScript regular expression, tested alone against the whole ID
+site = "heading"                        # "heading" or "title"
+level = 3                               # heading only: 1 to 6, default 3
+label = "Amendment:"                    # optional, heading only: text before the ID
+files = ["docs/spec/fr.md"]             # optional globs that limit the defining files
+```
+
+A `heading` site is a header of the set level that starts with the ID, bare or in brackets, after the label. A `title` site is a level 1 header in the first 3 lines of a file. A `Refs:` line in any block can name the ID. `query`, `related`, `bundle`, and `context` resolve it, and `query --kind fr` lists the kind. A bad key, name, pattern, or site, or a named group in `pattern`, gives one config error and exit 2. A declared kind never takes a built-in ID. The scan reserves the shapes of REQ, SCN, ADR, tasks, and decisions.
+
+No declared kind defines an ID under `openspec/`, because OpenSpec owns the grammar there (ADR-014). A `files` glob under `openspec/` is a config error. The scan skips a file under `openspec/` for every declared kind, and it also skips a symlink or a scan base whose target is under `openspec/`. A spec there can still name a declared ID in its `Refs:` line.
+
+The index stores the declared kinds and the symlink targets. A change to either rebuilds the index. With no kind declared, the index is the same as before.
+
+The scan tests `pattern` against each header and each reference token. A pattern with heavy backtracking, such as `(a+)+`, can make the build slow. Keep it anchored to a fixed prefix and a bounded count, like `FR-\d{3}`.
+
+### Environment variables
+
 Two environment variables change the engine:
 
 | Variable | Effect |

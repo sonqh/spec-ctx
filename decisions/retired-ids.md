@@ -43,3 +43,33 @@ IDs that were removed. Never reuse them.
 | SCN-STAT-014-2 | 2026-12-05 | never allocated to a main spec: cut in 085 plan review. The help case added only plumbing |
 | REQ-GOV-030 | 2026-12-09 | never allocated to a main spec: cut in 086 plan review. The README note needs no test |
 | SCN-GOV-030-1 | 2026-12-09 | never allocated to a main spec: cut in 086 plan review. The README note needs no test |
+| REQ-IDS-007 | 2026-12-17 | retired by 078 on its branch. Change 091-id-kinds moved the kind config to REQ-IDX-016 |
+| SCN-IDS-007-1 | 2026-12-17 | retired by 078 on its branch. Change 091-id-kinds moved the kind config to REQ-IDX-016 |
+| SCN-IDS-007-2 | 2026-12-17 | retired by 078 on its branch. Change 091-id-kinds moved the kind config to REQ-IDX-016 |
+| SCN-IDS-007-3 | 2026-12-17 | retired by 078 on its branch. Change 091-id-kinds moved the kind config to REQ-IDX-016 |
+| REQ-IDX-019 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-IDX-019-1 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-IDX-019-2 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-IDX-019-3 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| REQ-IDX-020 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-IDX-020-1 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-IDX-020-2 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-IDX-020-3 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-IDX-020-4 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-IDX-020-5 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| REQ-CHK-025 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-CHK-025-1 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-CHK-025-2 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-CHK-025-3 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-CHK-025-4 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-CHK-025-5 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-CHK-025-6 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| REQ-QRY-031 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-QRY-031-1 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-QRY-031-2 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-QRY-031-3 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| REQ-QRY-032 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-QRY-032-1 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-QRY-032-2 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-QRY-032-3 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
+| SCN-QRY-032-4 | 2026-12-17 | never allocated to a main spec: change 079 is parked by ADR-014. It takes new IDs from main when it returns (091/D4) |
