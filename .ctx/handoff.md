@@ -1,11 +1,12 @@
 # Handoff
-change: none
+change: 092-task-references-and-evidence
 current: none
 base: 2026-12-17T02:46:43.401Z
 as_of: none
 done:
 reopened:
 open_questions:
+- Q179 plan ready for 092-task-references-and-evidence. Approve to start the tasks? (task 092-task-references-and-evidence, 2026-12-17)
 resolved:
 - Q169 archive 087-context-first-touch? (task 087-context-first-touch, 2026-12-09) answer: Approved by the lead under the owner's 2026-12-09 instruction to continue until the next release is ready: architect and PM PASS WITH CHANGES, all fixes applied, check --strict 0, ci:local ok.
 - Q170 plan ready for 088-query-log. Approve to start the tasks? (task 088-query-log, 2026-12-10) answer: Owner approved the 088 plan on 2026-12-11.
@@ -18,5 +19,5 @@ resolved:
 - Q177 plan ready for 091-id-kinds. Approve to start the tasks? (task 091-id-kinds, 2026-12-17) answer: owner approved the 091 plan by message on 2026-12-17, with the three proposals: keep duplicate-task-id, the guard over all of openspec, retire the 079 IDs
 - Q178 archive 091-id-kinds? (task 091-id-kinds, 2026-12-17) answer: archive 091-id-kinds: approved by the owner
 - and 168 more in .ctx/questions.json
-next: no open task
+next: 092/1.1  Test two temporary checkouts, repeat adds and invalid paths. Implement catalog validation and the writer in `src/graph/references.ts`.
 evidence: 0 task(s), 0 command, 0 manual
