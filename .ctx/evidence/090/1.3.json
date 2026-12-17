@@ -5,7 +5,7 @@
     "docs/verification/090.md"
   ],
   "files": {
-    "docs/verification/090.md": "96558a28d555b0d379134b06c5b902233820d2016b47ad37a2446f6b6041e335"
+    "docs/verification/090.md": "172834e240ec4d9e4b1c8cba652948259787605309e6abf4354faaae5eab83c8"
   },
   "kind": "command",
   "reqs": [
@@ -14,7 +14,7 @@
   "started_at": "2026-12-16T14:47:35.547Z",
   "task": "090/1.3",
   "tool_version": "0.7.4",
-  "verified_at": "2026-12-16T15:08:54.743Z",
+  "verified_at": "2026-12-17T01:41:05.660Z",
   "verify": {
     "command": "node -e 'const s=require(\"fs\").readFileSync(\"docs/verification/090.md\",\"utf8\").split(\"## Weekly run\")[1]||\"\";const ok=/^head: [0-9a-f]{40}$/m.test(s)&&/^run: https:\\/\\/github\\.com\\/sonqh\\/spec-ctx\\/actions\\/runs\\/\\d+$/m.test(s)&&/^2\\.2\\.0: success$/m.test(s)&&/^2\\.4\\.1: (success|skipped)$/m.test(s);process.exit(ok?0:1)'",
     "exit": 0,

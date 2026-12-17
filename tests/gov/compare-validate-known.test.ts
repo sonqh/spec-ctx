@@ -25,12 +25,19 @@ beforeEach(() => {
   writeFileSync(fake, `import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 const { openspec, exit, ...out } = JSON.parse(readFileSync("expected.json", "utf8"));
-const mode = basename(process.cwd()) === process.env.FAKE_CASE ? process.env.FAKE_MODE : "";
+const here = basename(process.cwd());
+const mode = here === process.env.FAKE_CASE ? process.env.FAKE_MODE : here === process.env.FAKE_CASE2 ? "flip2" : "";
+if (mode === "flip2") out.items[0].valid = !out.items[0].valid;
 if (mode === "flip") out.items[1].valid = !out.items[1].valid;
 if (mode === "message" || mode === "message2") out.items[1].issues[0].message = mode + " " + out.items[1].issues[0].message;
 if (mode === "nojson") { console.log("no json here"); process.exit(1); }
 if (mode === "badjson") { console.log("{ not json"); process.exit(1); }
 if (mode === "empty") process.exit(1);
+if (mode === "exitjson") { console.log(JSON.stringify({ exit, ...out })); process.exit(exit === 0 ? 1 : 0); }
+if (mode === "strtype") out.items[1].valid = String(out.items[1].valid);
+if (mode === "nullitem") out.items.push(null);
+if (mode === "sigterm") { console.log(JSON.stringify(out)); process.kill(process.pid, "SIGTERM"); }
+if (mode === "errfield") out.error = { code: 1 };
 console.log(JSON.stringify(out));
 process.exit(exit);
 `);
@@ -85,19 +92,42 @@ describe("validate known differences", () => {
     expect(other.stdout).toContain(`sha256 ${sha}`);
   });
 
-  test.each(["nojson", "badjson", "empty"])("SCN-GOV-031-4 a run error (%s) gives a line with no sha256", (mode) => {
+  test.each(["nojson", "badjson", "empty", "exitjson", "strtype", "nullitem", "sigterm"])("SCN-GOV-031-4 a run error (%s) gives a line with no sha256, and the run goes on", (mode) => {
     known("0".repeat(64));
-    const r = compare({ FAKE_CASE: CASE, FAKE_MODE: mode });
+    const r = compare({ FAKE_CASE: CASE, FAKE_MODE: mode, FAKE_CASE2: "change-ok" });
     expect(r.status).toBe(1);
     const lines = r.stdout.trim().split("\n");
-    expect(lines).toHaveLength(1);
-    expect(lines[0]).toContain(`validate/${CASE}:`);
-    expect(lines[0]).not.toContain("sha256");
+    expect(lines, r.stdout + r.stderr).toHaveLength(2);
+    const mine = lines.find((l) => l.startsWith(`validate/${CASE}:`)) ?? "";
+    expect(mine).not.toBe("");
+    expect(mine).not.toContain("sha256");
+    expect(lines.some((l) => l.startsWith("validate/change-ok:") && l.includes("sha256"))).toBe(true);
   });
 
-  test("a bad entry file gives one line and exit 1", () => {
-    writeFileSync(join(fixtures, "known-diffs.json"), "{ not json");
-    const r = compare();
+  test("SCN-GOV-031-2 the process status wins over an exit field, and a string valid never matches", () => {
+    for (const mode of ["exitjson", "strtype"]) {
+      const r = compare({ FAKE_CASE: CASE, FAKE_MODE: mode });
+      expect(r.status, mode).toBe(1);
+      expect(r.stdout, mode).toContain(`validate/${CASE}:`);
+    }
+  });
+
+  test("an error field from upstream is data: one line with a sha256, and the run goes on", () => {
+    const r = compare({ FAKE_CASE: CASE, FAKE_MODE: "errfield", FAKE_CASE2: "change-ok" });
+    expect(r.status).toBe(1);
+    const lines = r.stdout.trim().split("\n");
+    expect(lines).toHaveLength(2);
+    expect(lines.every((l) => /sha256 [0-9a-f]{64}/.test(l))).toBe(true);
+  });
+
+  test.each([
+    ["not JSON", "{ not json"],
+    ["a null entry", '{"entries":[null]}'],
+    ["a short sha256", '{"entries":[{"case":"x","sha256":"abc","reason":"r"}]}'],
+    ["no reason", `{"entries":[{"case":"x","sha256":"${"0".repeat(64)}"}]}`],
+  ])("a bad entry file (%s) gives one line and exit 1", (_label, body) => {
+    writeFileSync(join(fixtures, "known-diffs.json"), body);
+    const r = compare({ FAKE_CASE: CASE, FAKE_MODE: "message" });
     expect(r.status).toBe(1);
     expect(r.stdout.trim().split("\n")).toEqual([expect.stringContaining("validate/known-diffs.json:")]);
   });
