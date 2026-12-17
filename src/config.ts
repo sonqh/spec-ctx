@@ -73,6 +73,22 @@ function strList(v: unknown, key: string): string[] {
 
 const KIND_KEYS = ["name", "pattern", "site", "level", "label", "files"];
 
+/**
+ * REQ-IDX-021 a path or glob under `openspec/`, after a leading `./`, `..` steps, and backslashes are resolved.
+ * The compare ignores case on Windows.
+ */
+export function underOpenspec(path: string): boolean {
+  const parts: string[] = [];
+  for (const seg of path.split("\\").join("/").split("/")) {
+    if (seg === "" || seg === ".") continue;
+    if (seg === "..") parts.pop();
+    else parts.push(seg);
+  }
+  const first = parts[0] ?? "";
+  const name = process.platform === "win32" ? first.toLowerCase() : first;
+  return parts.length > 1 && name === "openspec";
+}
+
 /** REQ-IDX-016 validate the `[[ids.kind]]` tables. Each fault gives one line that names the key. */
 function idKinds(v: unknown): IdKind[] {
   if (!Array.isArray(v) || !v.every((x) => x !== null && typeof x === "object" && !Array.isArray(x))) {
@@ -98,6 +114,8 @@ function idKinds(v: unknown): IdKind[] {
       throw new ConfigError(`${CONFIG_FILE}: ${at}.pattern is not a regular expression.`);
     }
     if (re.test("")) throw new ConfigError(`${CONFIG_FILE}: ${at}.pattern must not match an empty string.`);
+    // REQ-IDX-016 the scan tests a pattern alone, but a named group still clashes with the next kind or a later engine (091/D8)
+    if (/\(\?<(?![=!])/.test(t.pattern)) throw new ConfigError(`${CONFIG_FILE}: ${at}.pattern must not hold a named group. Write (...) or (?:...).`);
     if (t.site !== "heading" && t.site !== "title") throw new ConfigError(`${CONFIG_FILE}: ${at}.site must be "heading" or "title".`);
     let level = 3;
     if ("level" in t) {
@@ -114,6 +132,10 @@ function idKinds(v: unknown): IdKind[] {
       label = t.label.trim();
     }
     const files = "files" in t ? strList(t.files, `${at}.files`) : [];
+    // REQ-IDX-021 OpenSpec owns the grammar under openspec/, so no declared kind defines an ID there (ADR-014)
+    for (const g of files) {
+      if (underOpenspec(g)) throw new ConfigError(`${CONFIG_FILE}: ${at}.files ${g} is under openspec/. A declared kind cannot define an ID under openspec/.`);
+    }
     out.push({ name, pattern: t.pattern, site: t.site, level: t.site === "title" ? 1 : level, label, files });
   });
   return out;

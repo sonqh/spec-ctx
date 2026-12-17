@@ -1,7 +1,7 @@
 // REQ-IDX-001 scan of specs, changes, decisions, code, and tests.
-import { lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { Config, IdKind } from "../config.ts";
+import { underOpenspec, type Config, type IdKind } from "../config.ts";
 import { changeFolder, changeRules, DEFAULT_RULES, type ChangeRules } from "./changepath.ts";
 import { anyMatch, globBase, globRe } from "../util/glob.ts";
 import { cmpStr, pyStrip, splitLines, squash } from "../util/pystr.ts";
@@ -33,6 +33,8 @@ export type FileKind = "md" | "src";
 export interface ScanFile {
   path: string; // relative, forward slashes
   kind: FileKind;
+  /** REQ-IDX-004 the file is a symlink. Absent for a plain file. */
+  link?: true;
 }
 
 /** REQ-IDX-017 one declared kind with its header pattern and the files that define it. */
@@ -41,21 +43,32 @@ export interface KindScan {
   site: IdKind["site"];
   /** the header level, 1 for a title site */
   level: number;
-  /** groups __a (bare ID), __b (bracketed ID), __t (title) */
+  /** groups __a (bare token), __b (bracketed token), __t (title). `full` tests the token. */
   header: RegExp;
+  /** REQ-IDX-016 the user pattern alone, as a whole match. It never runs inside a larger regex (091/D8). */
+  full: RegExp;
   /** null means every scanned markdown file */
   files: RegExp[] | null;
 }
 
-/** REQ-IDX-017 the header pattern of a declared kind. Each user pattern is wrapped as `(?:...)`. */
+// REQ-IDX-016 a candidate ID in a header: no whitespace, no colon, no comma, no square bracket.
+const TOKEN = `[^ \\t\\n\\r\\f\\v:,\\[\\]]+`;
+// REQ-IDX-018 a candidate ID after `Refs:` in a design decision
+const REF_TOKEN = /[^ \t\n\r\f\v,;()[\]]+/g;
+
+/** REQ-IDX-017 the header pattern of a declared kind. The header takes any token, and `full` tests it alone. */
 function kindScan(k: IdKind): KindScan {
-  const id = `(?:${k.pattern})`;
   const label = k.label === null ? "" : `(?:${k.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${S}*)?`;
-  const header = new RegExp(`^#{${k.level}}${S}+${label}(?:(?<__a>${id})|\\[(?<__b>${id})\\](?=${S}|$))(?=${S}|:|$)${S}*:?${S}*(?<__t>.*)$`, "s");
-  return { name: k.name, site: k.site, level: k.level, header, files: k.files.length ? k.files.map(globRe) : null };
+  const header = new RegExp(`^#{${k.level}}${S}+${label}(?:(?<__a>${TOKEN})|\\[(?<__b>${TOKEN})\\](?=${S}|$))(?=${S}|:|$)${S}*:?${S}*(?<__t>.*)$`, "s");
+  return { name: k.name, site: k.site, level: k.level, header, full: new RegExp(`^(?:${k.pattern})$`), files: k.files.length ? k.files.map(globRe) : null };
 }
 
 const BUILTIN_FULL = new RegExp(`^(?:${BUILTIN_ID})$`);
+
+/** REQ-IDX-017 the built-in ID shapes that no declared kind takes: REQ, SCN, ADR, a task, a decision, a change, a capability. */
+function reservedRe(taskPattern: string): RegExp {
+  return new RegExp(`^(?:${BUILTIN_ID}|change/.+|cap/.+|[^/\\s]+/D\\d+|[^/\\s]+/(?:${taskPattern}))$`);
+}
 
 export interface Scanner {
   root: string;
@@ -69,15 +82,32 @@ export interface Scanner {
   taskRe: RegExp;
   /** REQ-IDX-017 the declared kinds. Empty when the config declares none. */
   kinds: KindScan[];
-  /** REQ-IDX-018 every ID of a built-in or declared kind. Group 1 holds the ID. */
-  idRe: RegExp;
-  /** REQ-IDX-018 the whole of one ID, for a Refs target */
-  idFull: RegExp;
+  /** REQ-IDX-017 the built-in shapes that a declared kind never takes */
+  reserved: RegExp;
+  /** REQ-IDX-021 scanned files whose symlink target is under openspec/. The build fills it before the scan. */
+  kindSkip: Set<string>;
+}
+
+/** REQ-IDX-018 the whole of one ID of a built-in or a declared kind, for a Refs target. Each pattern runs alone. */
+export function isId(sc: Scanner, ref: string): boolean {
+  return BUILTIN_FULL.test(ref) || sc.kinds.some((k) => k.full.test(ref));
+}
+
+/** REQ-IDX-018 the IDs in the text after `Refs:`, in order. With no declared kind this is the built-in match alone. */
+export function refIds(sc: Scanner, text: string): string[] {
+  const hits: [number, string][] = [...text.matchAll(ID_RE)].map((x) => [x.index!, x[1]!]);
+  if (sc.kinds.length) {
+    for (const t of text.matchAll(REF_TOKEN)) {
+      const tok = t[0].replace(/[.:]+$/, "");
+      if (!BUILTIN_FULL.test(tok) && sc.kinds.some((k) => k.full.test(tok))) hits.push([t.index!, tok]);
+    }
+    hits.sort((a, b) => a[0] - b[0]);
+  }
+  return hits.map((h) => h[1]);
 }
 
 export function scanner(root: string, cfg: Config): Scanner {
   const s = cfg.scan;
-  const alt = [BUILTIN_ID, ...cfg.ids.kinds.map((k) => `(?:${k.pattern})`)].join("|");
   const all = [...s.specs, ...s.changes, ...s.decisions, ...s.code, ...s.tests];
   return {
     root,
@@ -88,8 +118,8 @@ export function scanner(root: string, cfg: Config): Scanner {
     changes: changeRules(s.changes),
     bases: [...new Set(all.map(globBase))].sort(cmpStr),
     kinds: cfg.ids.kinds.map(kindScan),
-    idRe: new RegExp(`\\b(${alt})\\b`, "g"),
-    idFull: new RegExp(`^(?:${alt})$`),
+    reserved: reservedRe(cfg.ids.task_pattern),
+    kindSkip: new Set(),
     taskRe: new RegExp(`^${S}*- \\[([ xX]?)\\]${S}*(${cfg.ids.task_pattern})${S}+(.*)$`, "s"),
   };
 }
@@ -105,6 +135,7 @@ function isDir(p: string): boolean {
 /** Files that match the scan globs, sorted by path. The walk reads no file contents. */
 export function walk(sc: Scanner): ScanFile[] {
   const seen = new Map<string, FileKind>();
+  const links = new Set<string>();
   const visit = (abs: string, rel: string): void => {
     let names: string[];
     try {
@@ -134,6 +165,8 @@ export function walk(sc: Scanner): ScanFile[] {
       if (seen.has(path) || anyMatch(sc.ignore, path)) continue;
       if (anyMatch(sc.md, path)) seen.set(path, "md");
       else if (anyMatch(sc.src, path)) seen.set(path, "src");
+      else continue;
+      if (link) links.add(path);
     }
     for (const d of dirs) visit(join(abs, d), pre + d);
   };
@@ -141,7 +174,7 @@ export function walk(sc: Scanner): ScanFile[] {
     const top = base ? join(sc.root, base) : sc.root;
     if (isDir(top)) visit(top, base);
   }
-  return [...seen.keys()].sort(cmpStr).map((path) => ({ path, kind: seen.get(path)! }));
+  return [...seen.keys()].sort(cmpStr).map((path) => (links.has(path) ? { path, kind: seen.get(path)!, link: true as const } : { path, kind: seen.get(path)! }));
 }
 
 /** REQ-IDX-004 count and newest mtime in integer milliseconds, from stat calls only. */
@@ -156,6 +189,47 @@ export function scannedOf(root: string, files: ScanFile[]): Scanned {
     }
   }
   return { count: files.length, newest_mtime_ms: newest };
+}
+
+/** REQ-IDX-004 a resolved path from the real root, with `/`. A path outside the root stays absolute. */
+export function realRel(realRoot: string, abs: string): string {
+  const r = abs.split("\\").join("/");
+  const base = realRoot.split("\\").join("/").replace(/\/$/, "") + "/";
+  return r.startsWith(base) ? r.slice(base.length) : r;
+}
+
+/**
+ * REQ-IDX-004 the resolved target of each scanned file that a symlink reaches: a file link, or a file under a linked scan base.
+ * It reads link targets only, never file contents. A file with no link is left out.
+ */
+export function linkTargets(sc: Scanner, files: ScanFile[]): [string, string][] {
+  if (!sc.kinds.length) return [];
+  let realRoot: string;
+  try {
+    realRoot = realpathSync(sc.root);
+  } catch {
+    return [];
+  }
+  const linkedBases = sc.bases.filter((b) => {
+    if (!b) return false;
+    try {
+      return realRel(realRoot, realpathSync(join(sc.root, b))) !== b;
+    } catch {
+      return false;
+    }
+  });
+  const out: [string, string][] = [];
+  for (const f of files) {
+    if (!f.link && !linkedBases.some((b) => f.path.startsWith(b + "/"))) continue;
+    let target = "";
+    try {
+      target = realRel(realRoot, realpathSync(join(sc.root, f.path)));
+    } catch {
+      // a broken link has no target
+    }
+    out.push([f.path, target]);
+  }
+  return out;
 }
 
 /** REQ-IDX-015 the change name of a path, or `main`. The default rules read `openspec/changes`. */
@@ -233,13 +307,17 @@ function entry(e: Omit<Entry, "canonical" | "text"> & { text?: string }): Pendin
 /** REQ-IDX-017 the first declared kind whose site this line is. A `title` site is a level 1 header in the first 3 lines. */
 function kindHeader(sc: Scanner, rpath: string, line: string, i: number): { k: KindScan; m: RegExpExecArray } | null {
   if (!line.startsWith("#")) return null;
+  // REQ-IDX-021 no declared kind defines an ID under openspec/, by its path or its symlink target (ADR-014)
+  if (underOpenspec(rpath) || sc.kindSkip.has(rpath)) return null;
   for (const k of sc.kinds) {
     if (k.site === "title" && i > 3) continue;
     if (k.files && !anyMatch(k.files, rpath)) continue;
     const m = k.header.exec(line);
-    // 078/D3 the built-in kinds come first. An ID of a built-in shape is never a declared kind.
-    if (m && BUILTIN_FULL.test(m.groups!.__a ?? m.groups!.__b!)) return null;
-    if (m) return { k, m };
+    if (!m) continue;
+    // 078/D3 the built-in kinds come first. An ID of a built-in shape is never a declared kind (091/D8).
+    const id = m.groups!.__a ?? m.groups!.__b!;
+    if (sc.reserved.test(id)) return null;
+    if (k.full.test(id)) return { k, m };
   }
   return null;
 }
@@ -282,7 +360,13 @@ export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], probl
       curReq = null;
       // a header of level 1 or 2 ends the section of a delta or a design, as the `## ` rule below does
       if (ks.k.level <= 2) section = "";
-      curEntry = entry({ id, kind: ks.k.name, file: rpath, line: i, title: pyStrip(ks.m.groups!.__t!), change, status, refs: [] });
+      // REQ-IDX-017 a declared entry follows the section rules of a REQ (091/D8)
+      let st: Status = status;
+      if (status === "active" && change !== "main") {
+        if (section === "MODIFIED") st = "modified";
+        else if (section === "REMOVED") st = "removed";
+      }
+      curEntry = entry({ id, kind: ks.k.name, file: rpath, line: i, title: pyStrip(ks.m.groups!.__t!), change, status: st, refs: [] });
       entries.push(curEntry);
       blocks.push(curEntry);
       continue;
@@ -355,7 +439,7 @@ export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], probl
     m = REFS_RE.exec(pyStrip(line));
     if (m && curEntry !== null) {
       for (const ref of pyStrip(m[1]!).split(COMMA)) {
-        if (sc.idFull.test(ref)) curEntry.refs.push(ref);
+        if (isId(sc, ref)) curEntry.refs.push(ref);
         else problems.push([rpath, i, "bad-ref", ref]);
       }
       continue;
@@ -398,7 +482,7 @@ export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], probl
     e.text = squash([body]);
     if (body.includes("Refs:")) {
       const after = body.slice(body.indexOf("Refs:") + 5);
-      e.refs = [...after.matchAll(sc.idRe)].map((x) => x[1]!);
+      e.refs = refIds(sc, after);
     }
   }
 }

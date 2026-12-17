@@ -58,13 +58,24 @@ describe("declared kinds in the scan", () => {
   });
 
   test("an archived copy is history and the main one is canonical", async () => {
+    // REQ-IDX-021 a changes glob outside openspec/, so the guard does not apply
     p = new Project(FIXTURE);
-    p.write("openspec/changes/archive/2026-01-01-001-old/notes.md", "### FR-001 Old title\nOld.\n");
-    p.write("spec-ctx.toml", p.read("spec-ctx.toml").replace('files = ["docs/spec/fr.md"]', 'files = ["docs/spec/fr.md", "openspec/changes/**/notes.md"]'));
+    p.write("work/archive/2026-01-01-001-old/notes.md", "### FR-001 Old title\nOld.\n");
+    p.write("spec-ctx.toml", p.read("spec-ctx.toml")
+      .replace('changes = ["openspec/changes/**/*.md"]', 'changes = ["openspec/changes/**/*.md", "work/**/*.md"]')
+      .replace('files = ["docs/spec/fr.md"]', 'files = ["docs/spec/fr.md", "work/**/notes.md"]'));
     const es = of(await p.build(), "FR-001");
     expect(es).toHaveLength(2);
     expect(es.find((e: any) => e.file.includes("archive"))).toMatchObject({ status: "archived", canonical: false });
     expect(es.find((e: any) => !e.file.includes("archive"))).toMatchObject({ canonical: true });
+  });
+
+  test("a files glob under openspec is a config error (REQ-IDX-021)", async () => {
+    p = new Project(FIXTURE);
+    p.write("spec-ctx.toml", p.read("spec-ctx.toml").replace('files = ["docs/spec/fr.md"]', 'files = ["docs/spec/fr.md", "openspec/changes/**/notes.md"]'));
+    const r = await p.run("build");
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("openspec/");
   });
 
   test("a design decision Refs line takes the ID of a declared kind", async () => {
@@ -93,11 +104,14 @@ describe("declared kinds in the scan", () => {
   });
 
   test("a level 2 header of a declared kind ends the section of a delta and a design", async () => {
+    // REQ-IDX-021 the reset runs only outside openspec/, so this case uses a changes glob under work/
     p = new Project(FIXTURE);
-    p.write("spec-ctx.toml", p.read("spec-ctx.toml").replace('files = ["docs/spec/amendments.md"]', 'files = ["docs/spec/amendments.md", "openspec/changes/**"]'));
+    p.write("spec-ctx.toml", p.read("spec-ctx.toml")
+      .replace('changes = ["openspec/changes/**/*.md"]', 'changes = ["openspec/changes/**/*.md", "work/**/*.md"]')
+      .replace('files = ["docs/spec/amendments.md"]', 'files = ["docs/spec/amendments.md", "work/**"]'));
     const req = (id: string) => `### Requirement: ${id} T\nText.\n\n#### Scenario: SCN-${id.slice(4)}-1 S\n- **WHEN** a\n- **THEN** b\n`;
-    p.write("openspec/changes/005-ux/specs/alpha/spec.md", "## MODIFIED Requirements\n\n" + req("REQ-AAA-001") + "\n## Amendment: AMD-010 Mid\nText.\n\n" + req("REQ-AAA-009"));
-    p.write("openspec/changes/005-ux/design.md", "## Decisions\n\n- D1 First.\n\n## Amendment: AMD-011 Mid\nText.\n\n- A bullet after.\n");
+    p.write("work/005-ux/specs/alpha/spec.md", "## MODIFIED Requirements\n\n" + req("REQ-AAA-001") + "\n## Amendment: AMD-010 Mid\nText.\n\n" + req("REQ-AAA-009"));
+    p.write("work/005-ux/design.md", "## Decisions\n\n- D1 First.\n\n## Amendment: AMD-011 Mid\nText.\n\n- A bullet after.\n");
     const idx = await p.build();
     expect(of(idx, "REQ-AAA-001")[0]).toMatchObject({ status: "modified" });
     expect(of(idx, "REQ-AAA-009")[0]).toMatchObject({ status: "active" });
