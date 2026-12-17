@@ -17,7 +17,7 @@
     "src/check/check.ts": "994704f607eaf9c70c63cfc31d03bffd90fc3530607594c7ebf47681d43726f4",
     "src/check/hints.ts": "f3ae24710f543cbb869b08c8ef099ac67984bc0cb6ccf45a5108db7c07459ee2",
     "src/check/sites.ts": "7351b58f5b33559c6c3cd2e1be104b80647a46fd7578fe6358fd3891a4de0129",
-    "src/cli/commands.ts": "ad235fd24baae7e05ab03f52afe814068f2a1709d498edefed0f033937a261c2",
+    "src/cli/commands.ts": "96d5e75a1e91e00a89a27e660cbce11d4a8539bd0ee9ef0441bc2fbd294dcd8e",
     "tests/check/dup-task.test.ts": "3824d49c25ebcaa4b01ebbf0bc40de8549117e11056b3eb50cc5693128336efe",
     "tests/check/kind-warning.test.ts": "6d3f5611b5b8082d82a2939e4bbc6f7add055f781b353843452a4294babae863",
     "tests/check/sites.test.ts": "663e3b93229013fa56ae083afedd5d58abdc5ebdb43487266e66024ca2d5e17c",
@@ -34,10 +34,11 @@
   "started_at": "2026-12-17T02:29:01.564Z",
   "task": "091/2.1",
   "tool_version": "0.7.4",
+  "verified_at": "2026-12-17T02:50:47.607Z",
   "verify": {
     "command": "bun run build && bun run typecheck && bun test tests/check tests/index/kinds-guard.test.ts && bash tests/parity/run.sh && node dist/cli.js check --strict",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 133 pass\n 0 fail\n 462 expect() calls\nRan 133 tests across 19 files. [1480.00ms]\nindex rebuilt",
-    "stdout_sha256": "6afb3a87f875c81630ae024447743ca84bc1b625959eb71b036e527cce952118"
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 133 pass\n 0 fail\n 462 expect() calls\nRan 133 tests across 19 files. [1.52s]\nindex rebuilt",
+    "stdout_sha256": "682e31699e0f70582e96bf711afc4a89b2243d93cc5590796ca4206065a07e5a"
   }
 }
