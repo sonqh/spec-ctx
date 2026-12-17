@@ -1,21 +1,12 @@
 # Handoff
-change: 091-id-kinds
+change: none
 current: none
-base: none
-as_of: 2026-12-17T02:46:43.401Z
+base: 2026-12-17T02:46:43.401Z
+as_of: none
 done:
-- 091/1.1
-- 091/1.2
-- 091/1.3
-- 091/2.1
-- 091/3.1
-- 091/4.1
-- 091/4.2
 reopened:
 open_questions:
-- Q178 archive 091-id-kinds? (task 091-id-kinds, 2026-12-17)
 resolved:
-- Q168 plan ready for 087-context-first-touch. Approve to start the tasks? (task 087-context-first-touch, 2026-12-09) answer: Approved by the owner on 2026-12-09 (decisions 1-8 as in PR #68). Continue until the next release is ready.
 - Q169 archive 087-context-first-touch? (task 087-context-first-touch, 2026-12-09) answer: Approved by the lead under the owner's 2026-12-09 instruction to continue until the next release is ready: architect and PM PASS WITH CHANGES, all fixes applied, check --strict 0, ci:local ok.
 - Q170 plan ready for 088-query-log. Approve to start the tasks? (task 088-query-log, 2026-12-10) answer: Owner approved the 088 plan on 2026-12-11.
 - Q171 archive 088-query-log? (task 088-query-log, 2026-12-11) answer: Owner asked to continue until ready to release; both archive reviews passed and their edits are applied.
@@ -25,6 +16,7 @@ resolved:
 - Q175 plan ready for 090-validate-known-diffs. Approve to start the tasks? (task 090-validate-known-diffs, 2026-12-16) answer: owner approved the 090 plan by message on 2026-12-16
 - Q176 archive 090-validate-known-diffs? (task 090-validate-known-diffs, 2026-12-16) answer: owner approved the archive by message on 2026-12-17, after the fixes of review 3
 - Q177 plan ready for 091-id-kinds. Approve to start the tasks? (task 091-id-kinds, 2026-12-17) answer: owner approved the 091 plan by message on 2026-12-17, with the three proposals: keep duplicate-task-id, the guard over all of openspec, retire the 079 IDs
-- and 167 more in .ctx/questions.json
+- Q178 archive 091-id-kinds? (task 091-id-kinds, 2026-12-17) answer: archive 091-id-kinds: approved by the owner
+- and 168 more in .ctx/questions.json
 next: no open task
-evidence: 7 task(s), 7 command, 0 manual
+evidence: 0 task(s), 0 command, 0 manual

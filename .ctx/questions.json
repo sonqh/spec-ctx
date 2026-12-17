@@ -1821,7 +1821,10 @@
     "asked_at": "2026-12-17T02:57:37.086Z",
     "task": "091-id-kinds",
     "text": "archive 091-id-kinds?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "archive 091-id-kinds: approved by the owner",
+    "resolved_at": "2026-12-17T03:15:39.719Z"
   }
 ]
