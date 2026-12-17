@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T02:31:07.489Z",
+  "bundle_chars": 7853,
+  "diff": [
+    "openspec/changes/091-id-kinds/specs/index/spec.md",
+    "src/cli/commands.ts",
+    "src/graph/input.ts",
+    "src/graph/path.ts",
+    "tests/query/kinds.test.ts"
+  ],
+  "files": {
+    "openspec/changes/091-id-kinds/specs/index/spec.md": "ba0d0416a29d5a40f2ba19d102209ac104abab055bde95ab87935786b70c03ce",
+    "src/cli/commands.ts": "96d5e75a1e91e00a89a27e660cbce11d4a8539bd0ee9ef0441bc2fbd294dcd8e",
+    "src/graph/input.ts": "7f2ecbc8982789f47fa304367e21d1db12f560bc70ff3b56911149beb1058bb9",
+    "src/graph/path.ts": "e4dcdc0ed857a155f4375839858a68bcfb06edbc5d962ffaefc824012ffbf7b5",
+    "tests/query/kinds.test.ts": "a39dc90b7a4faf57e3024ad25ace05f47bd3bc2a3988a84f3c7bd89673a63c5d"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-IDX-018"
+  ],
+  "started_at": "2026-12-17T02:30:22.322Z",
+  "task": "091/3.1",
+  "tool_version": "0.7.4",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/query",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 171 pass\n 0 fail\n 944 expect() calls\nRan 171 tests across 25 files. [2.21s]",
+    "stdout_sha256": "b574e3f7fa125026a09e7dbb99f53275a721043250c3aecd152874b0eeb4e1e0"
+  }
+}

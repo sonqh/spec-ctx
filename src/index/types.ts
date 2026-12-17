@@ -1,6 +1,7 @@
 // REQ-IDX-002 record shape of .ctx/index.json.
 
-export type Kind = "req" | "scn" | "adr" | "decision" | "task" | "code" | "test" | "change" | "cap";
+/** REQ-IDX-017 a declared kind is any other string. The built-in names stay for autocomplete. */
+export type Kind = "req" | "scn" | "adr" | "decision" | "task" | "code" | "test" | "change" | "cap" | (string & {});
 export type Status = "active" | "modified" | "removed" | "archived" | "done" | "open";
 
 export interface Entry {
@@ -34,4 +35,12 @@ export interface Index {
   problems: Problem[];
   scanned: Scanned;
   scn_named: string[];
+  /** REQ-IDX-004 only with a declared kind: the declarations in config order and the scanned symlink targets (091/D9) */
+  kinds?: KindsKey;
+}
+
+/** REQ-IDX-004 the part of the config and the file tree that a stat walk does not see */
+export interface KindsKey {
+  declared: unknown[];
+  links: [string, string][];
 }

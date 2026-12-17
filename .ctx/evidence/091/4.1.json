@@ -1,0 +1,52 @@
+{
+  "at": "2026-12-17T02:45:10.158Z",
+  "bundle_chars": 7693,
+  "diff": [
+    "docs/verification/091.md",
+    "scripts/upstream-check.mjs",
+    "tests/fixtures/kinds-contract/docs/fr.md",
+    "tests/fixtures/kinds-contract/openspec/changes/add-csv/.openspec.yaml",
+    "tests/fixtures/kinds-contract/openspec/changes/add-csv/proposal.md",
+    "tests/fixtures/kinds-contract/openspec/changes/add-csv/specs/export/spec.md",
+    "tests/fixtures/kinds-contract/openspec/changes/add-csv/tasks.md",
+    "tests/fixtures/kinds-contract/openspec/changes/archive/.gitkeep",
+    "tests/fixtures/kinds-contract/openspec/config.yaml",
+    "tests/fixtures/kinds-contract/openspec/specs/export/spec.md",
+    "tests/fixtures/kinds-contract/spec-ctx.toml",
+    "tests/gov/upstream-check.test.ts",
+    "tests/index/kinds-contract.test.ts"
+  ],
+  "files": {
+    "docs/verification/091.md": "00693b7ba1c62b1755ba8818588fcc45f8cd5b2120850b8c7264ac2a0d4c0392",
+    "scripts/record-archive-goldens.mjs": "1f7039949959d0a4a184ea0c3741625cb5682aa0fee7fb3ca597ce46d8a960aa",
+    "scripts/record-planning-goldens.mjs": "a12b33a0d422361fdd2a89f70d02a5d125bc6d4d7cfab3ad13059c1bdd5dc3c9",
+    "scripts/record-replay-goldens.mjs": "44ba26ca8561afec6d73ca36811847d2543f3ca26b5717e8e6aa3206e6c0667c",
+    "scripts/record-validate-goldens.mjs": "0a777b3284c08dd3bd4855566ff9e62959fe427f7feb362ec2f14551d9ab6a3a",
+    "scripts/upstream-check.mjs": "8289fd744d54d0abadbcd65f95fb7e063b7a6f604c2d2de9f8429f7bf672a70a",
+    "tests/fixtures/kinds-contract/docs/fr.md": "219eab55490efeb6b85454fa1f223bf9de7e8f58cd7c3253a6e0e9c0ec8cf60d",
+    "tests/fixtures/kinds-contract/openspec/changes/add-csv/.openspec.yaml": "85b53dd24fbe7d19c8b0f0ddccf5e82600c5c372c76b57a2a89dc34dfb0fc5b9",
+    "tests/fixtures/kinds-contract/openspec/changes/add-csv/proposal.md": "26c53c62735d1c8a35172305c8d69eba2cfd1659f9fd06632a6244f6dda67689",
+    "tests/fixtures/kinds-contract/openspec/changes/add-csv/specs/export/spec.md": "944958b64a22a3bed81b3ba03eb16678c8c67e069aa492616de975800e88a743",
+    "tests/fixtures/kinds-contract/openspec/changes/add-csv/tasks.md": "2ae24ffd16872048ab41cef602a16130896ea50573cc4071062be0d30c44a2a4",
+    "tests/fixtures/kinds-contract/openspec/changes/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/fixtures/kinds-contract/openspec/config.yaml": "85b53dd24fbe7d19c8b0f0ddccf5e82600c5c372c76b57a2a89dc34dfb0fc5b9",
+    "tests/fixtures/kinds-contract/openspec/specs/export/spec.md": "1347a36757526103969c633a12cbdf111c3e3b63534100dd606a3bfba2a9c94c",
+    "tests/fixtures/kinds-contract/spec-ctx.toml": "81b9dda5b1f904498d768f95c5072d6777193d5ca15d3e5b0849c87bdf099db9",
+    "tests/gov/upstream-check.test.ts": "3d637994660ffcefd99d22148da574972d01a3015512433c8bc5e745eb56c6fd",
+    "tests/index/kinds-contract.test.ts": "8bbfbe996774eba60e1cfa5467454227a17bd28965f63edd0d6ba58c9be623e3"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-IDX-021"
+  ],
+  "started_at": "2026-12-17T02:31:59.201Z",
+  "task": "091/4.1",
+  "tool_version": "0.7.4",
+  "verified_at": "2026-12-17T02:57:30.571Z",
+  "verify": {
+    "command": "bun run build && bun test tests/index/kinds-contract.test.ts tests/gov/upstream-check.test.ts && v=$(npm view @fission-ai/openspec version) && for x in 2.2.0 \"$v\"; do node scripts/record-validate-goldens.mjs --compare --version \"$x\" && node scripts/record-archive-goldens.mjs --compare --version \"$x\" && node scripts/record-planning-goldens.mjs --compare --version \"$x\" && node scripts/record-replay-goldens.mjs --compare --version \"$x\" && node scripts/upstream-check.mjs --version \"$x\" || exit 1; done && grep -q \"## Contract\" docs/verification/091.md",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 5 pass\n 0 fail\n 25 expect() calls\nRan 5 tests across 2 files. [1.72s]",
+    "stdout_sha256": "45e9d56815fd8d2e5423e389950f2d784d4306f6e7a19f1444691893f090fef9"
+  }
+}

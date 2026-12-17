@@ -2,15 +2,21 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fsNowMs, mtimeMsOf, pause, setMtimeMs } from "./clock.ts";
 import { join } from "node:path";
-import type { Config } from "../config.ts";
+import { underOpenspec, type Config } from "../config.ts";
 import { dumps } from "../util/json.ts";
 import { cmpStr, cmpTuple } from "../util/pystr.ts";
-import { markCanonical } from "./canonical.ts";
+import { definingKinds, markCanonical } from "./canonical.ts";
 import { addStructure } from "./structure.ts";
-import { scanMarkdown, scannedOf, scanner, scanSource, walk, type ScanFile, type Scanner } from "./scan.ts";
-import type { Entry, Index, Problem } from "./types.ts";
+import { linkTargets, scanMarkdown, scannedOf, scanner, scanSource, walk, type ScanFile, type Scanner } from "./scan.ts";
+import type { Entry, Index, KindsKey, Problem } from "./types.ts";
 
 export const INDEX_PATH = ".ctx/index.json";
+
+/** REQ-IDX-004 the kinds key of a config and a walk, or undefined with no declared kind, so the index of such a repo has no key (091/D9). */
+export function kindsKey(cfg: Config, sc: Scanner, files: ScanFile[]): KindsKey | undefined {
+  if (!cfg.ids.kinds.length) return undefined;
+  return { declared: cfg.ids.kinds.map((k) => ({ ...k })), links: linkTargets(sc, files) };
+}
 /** REQ-IDX-014 the most that a file mtime may pass the clock reading of a build and still count as a write in its tick. */
 const TICK_MS = 50;
 /** REQ-IDX-014 the most waits of 2 ms for the file clock to pass the newest mtime: 100 ms in all. */
@@ -41,12 +47,15 @@ function buildOnce(root: string, cfg: Config, list: ScanFile[], s: Scanner, t0: 
   const entries: Entry[] = [];
   const problems: Problem[] = [];
   const scnNamed = new Set<string>();
+  // REQ-IDX-021 a file that a symlink takes into openspec/ defines no declared ID (091/D3)
+  const links = linkTargets(s, list);
+  s.kindSkip = new Set(links.filter(([, t]) => underOpenspec(t)).map(([f]) => f));
   for (const f of list) {
     if (f.kind === "md") scanMarkdown(s, f.path, entries, problems);
     else scanSource(s, f.path, entries, scnNamed);
   }
   addStructure(entries, list, s.changes);
-  markCanonical(entries);
+  markCanonical(entries, definingKinds(cfg));
   entries.sort((a, b) => cmpTuple([a.id, a.file, a.line], [b.id, b.file, b.line]));
   const uniq = new Map<string, Problem>();
   for (const p of problems) uniq.set(JSON.stringify(p), p);
@@ -57,6 +66,7 @@ function buildOnce(root: string, cfg: Config, list: ScanFile[], s: Scanner, t0: 
     scanned: scannedOf(root, list),
     scn_named: [...scnNamed].sort(cmpStr),
   };
+  if (cfg.ids.kinds.length) data.kinds = { declared: cfg.ids.kinds.map((k) => ({ ...k })), links };
   mkdirSync(join(root, ".ctx"), { recursive: true });
   writeFileSync(join(root, INDEX_PATH), dumps(data) + "\n");
   setMtimeMs(join(root, INDEX_PATH), t0);
@@ -83,9 +93,11 @@ export function loadIndex(root: string, cfg: Config): Loaded {
     }
   }
   const fresh = scannedOf(root, files);
+  const key = kindsKey(cfg, sc, files);
   if (data === null || !data.scanned || data.scanned.count !== fresh.count
     || data.scanned.newest_mtime_ms !== fresh.newest_mtime_ms || Object.keys(data.scanned).length !== 2
-    || fresh.newest_mtime_ms >= (mtimeMsOf(p) ?? 0)) {
+    || fresh.newest_mtime_ms >= (mtimeMsOf(p) ?? 0)
+    || dumps(data.kinds ?? null) !== dumps(key ?? null)) {
     return { data: buildIndex(root, cfg, files, sc, t0), rebuilt: true };
   }
   return { data, rebuilt: false };

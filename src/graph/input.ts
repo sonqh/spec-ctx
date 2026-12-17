@@ -16,7 +16,7 @@ export interface Resolved {
 }
 
 /** An ID wins over a change, and a change wins over a path (045/D1, 046/D8). */
-export function resolveInputs(root: string, cwd: string, entries: Entry[], inputs: string[]): Resolved {
+export function resolveInputs(root: string, cwd: string, entries: Entry[], inputs: string[], shapes: readonly RegExp[] = []): Resolved {
   const ids = canon(entries);
   const wanted: string[] = [];
   const paths = new Set<string>();
@@ -34,7 +34,7 @@ export function resolveInputs(root: string, cwd: string, entries: Entry[], input
       wanted.push(ch);
       continue;
     }
-    const r = resolveFileInput(root, cwd, i);
+    const r = resolveFileInput(root, cwd, i, shapes);
     if ("rel" in r) {
       wanted.push(r.rel);
       paths.add(r.rel);

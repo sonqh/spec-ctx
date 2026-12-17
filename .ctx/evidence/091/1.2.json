@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-17T02:27:41.364Z",
+  "bundle_chars": 8452,
+  "diff": [],
+  "files": {
+    "tests/config.test.ts": "b65e60b10de1aba5f45f88354ee1627426b0d829eb2f19be06497d64864a4ab2",
+    "tests/index/kinds-hardening.test.ts": "07630204960c8daa5a6abeb46057ebb031ff8b06073e55e28abc0b23a560fcd0",
+    "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-IDX-004",
+    "REQ-IDX-016",
+    "REQ-IDX-017"
+  ],
+  "started_at": "2026-12-17T02:27:30.882Z",
+  "task": "091/1.2",
+  "tool_version": "0.7.4",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/index tests/config.test.ts && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 118 pass\n 0 fail\n 649 expect() calls\nRan 118 tests across 16 files. [1.51s]",
+    "stdout_sha256": "f0fd2f56fea5316dcacd8f8f49393ae638f8c19678b6e5c4898501e58aa9279f"
+  }
+}

@@ -12,8 +12,9 @@ import { upstreamCmd } from "./upstream-lib.mjs";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CLI = join(repo, "dist", "cli.js");
-// ctx-repo archives a new capability. Upstream writes a short placeholder Purpose for it and strict fails on that, in spec-ctx and in upstream alike. So only no-id-repo archives.
-const FIXTURES = [{ name: "no-id-repo", archive: true }, { name: "ctx-repo", archive: false }];
+// ctx-repo archives a new capability. Upstream writes a short placeholder Purpose for it and strict fails on that, in spec-ctx and in upstream alike. So ctx-repo does not archive.
+// kinds-contract declares a kind. Its change links a requirement to a definition in docs/ (091/D5).
+const FIXTURES = [{ name: "no-id-repo", archive: true }, { name: "ctx-repo", archive: false }, { name: "kinds-contract", archive: true }];
 const TEMPLATES = ["proposal.md", "spec.md", "design.md", "tasks.md"];
 
 const at = process.argv.indexOf("--version");

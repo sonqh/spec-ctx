@@ -1771,5 +1771,60 @@
     "verdict": "approved",
     "answer": "Owner approved the archive in chat on 2026-12-16, after the review fixes of aabe077 and the drift_key rename.",
     "resolved_at": "2026-12-16T01:29:41.420Z"
+  },
+  {
+    "n": 174,
+    "asked_at": "2026-12-16T08:35:01.726Z",
+    "task": "090-id-kinds",
+    "text": "plan ready for 090-id-kinds. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "rejected",
+    "answer": "withdrawn: the owner split issue 73 into change 090 first, so this plan moves to 091-id-kinds",
+    "resolved_at": "2026-12-16T09:16:28.108Z"
+  },
+  {
+    "n": 175,
+    "asked_at": "2026-12-16T09:19:37.118Z",
+    "task": "090-validate-known-diffs",
+    "text": "plan ready for 090-validate-known-diffs. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "owner approved the 090 plan by message on 2026-12-16",
+    "resolved_at": "2026-12-16T14:36:19.463Z"
+  },
+  {
+    "n": 176,
+    "asked_at": "2026-12-16T15:09:03.196Z",
+    "task": "090-validate-known-diffs",
+    "text": "archive 090-validate-known-diffs?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "owner approved the archive by message on 2026-12-17, after the fixes of review 3",
+    "resolved_at": "2026-12-17T01:41:13.945Z"
+  },
+  {
+    "n": 177,
+    "asked_at": "2026-12-17T01:41:22.982Z",
+    "task": "091-id-kinds",
+    "text": "plan ready for 091-id-kinds. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "owner approved the 091 plan by message on 2026-12-17, with the three proposals: keep duplicate-task-id, the guard over all of openspec, retire the 079 IDs",
+    "resolved_at": "2026-12-17T02:24:23.799Z"
+  },
+  {
+    "n": 178,
+    "asked_at": "2026-12-17T02:57:37.086Z",
+    "task": "091-id-kinds",
+    "text": "archive 091-id-kinds?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "archive 091-id-kinds: approved by the owner",
+    "resolved_at": "2026-12-17T03:15:39.719Z"
   }
 ]

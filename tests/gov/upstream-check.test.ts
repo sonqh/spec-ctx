@@ -33,8 +33,8 @@ describe("upstream-check", () => {
     const { r, calls, left } = run({});
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(calls.every((c) => c.startsWith("9.9.9 "))).toBe(true);
-    // adopt of two fixtures and one archive
-    expect(calls.filter((c) => c.endsWith("validate --all --strict --no-interactive")).length).toBe(3);
+    // adopt of three fixtures, and one archive each in no-id-repo and kinds-contract
+    expect(calls.filter((c) => c.endsWith("validate --all --strict --no-interactive")).length).toBe(5);
     expect(calls.some((c) => c.includes("status --change chg --json"))).toBe(true);
     expect(calls.some((c) => c.includes("validate tpl --type change --strict"))).toBe(true);
     expect(left).toEqual([]);
