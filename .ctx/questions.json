@@ -1843,7 +1843,10 @@
     "asked_at": "2026-12-23T04:57:37.130Z",
     "task": "093-restart-keeps-base",
     "text": "archive 093-restart-keeps-base?",
-    "status": "open",
-    "stage": "archive"
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Owner approved the archive of 093 in chat on 2026-12-23.",
+    "resolved_at": "2026-12-23T06:38:26.176Z"
   }
 ]

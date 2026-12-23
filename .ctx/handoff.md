@@ -1,19 +1,12 @@
 # Handoff
-change: 093-restart-keeps-base
+change: none
 current: none
-base: none
-as_of: 2026-12-23T04:57:13.366Z
+base: 2026-12-23T04:57:13.366Z
+as_of: none
 done:
-- 093/1.1
-- 093/2.1
-- 093/2.2
-- 093/3.1
-- 093/3.2
 reopened:
 open_questions:
-- Q180 archive 093-restart-keeps-base? (task 093-restart-keeps-base, 2026-12-23)
 resolved:
-- Q170 plan ready for 088-query-log. Approve to start the tasks? (task 088-query-log, 2026-12-10) answer: Owner approved the 088 plan on 2026-12-11.
 - Q171 archive 088-query-log? (task 088-query-log, 2026-12-11) answer: Owner asked to continue until ready to release; both archive reviews passed and their edits are applied.
 - Q172 plan ready for 089-reverify. Approve to start the tasks? (task 089-reverify, 2026-12-15) answer: Owner approved in chat on mobile, 2026-12-15. Applied by Claude on the owner's request.
 - Q173 archive 089-reverify? (task 089-reverify, 2026-12-15) answer: Owner approved the archive in chat on 2026-12-16, after the review fixes of aabe077 and the drift_key rename.
@@ -23,6 +16,7 @@ resolved:
 - Q177 plan ready for 091-id-kinds. Approve to start the tasks? (task 091-id-kinds, 2026-12-17) answer: owner approved the 091 plan by message on 2026-12-17, with the three proposals: keep duplicate-task-id, the guard over all of openspec, retire the 079 IDs
 - Q178 archive 091-id-kinds? (task 091-id-kinds, 2026-12-17) answer: archive 091-id-kinds: approved by the owner
 - Q179 plan ready for 093-restart-keeps-base. Approve to start the tasks? (task 093-restart-keeps-base, 2026-12-23) answer: Owner approved the 093 plan in chat on 2026-12-23, together with ADR-016.
-- and 169 more in .ctx/questions.json
+- Q180 archive 093-restart-keeps-base? (task 093-restart-keeps-base, 2026-12-23) answer: Owner approved the archive of 093 in chat on 2026-12-23.
+- and 170 more in .ctx/questions.json
 next: no open task
-evidence: 5 task(s), 5 command, 0 manual
+evidence: 0 task(s), 0 command, 0 manual
