@@ -46,3 +46,7 @@ Refs: REQ-TASK-002, REQ-CHK-013
 #### Scenario: SCN-TASK-014-4 Baselined finding
 - **WHEN** the finding is in `.ctx/baseline.json`, and `next` returns `repair` with `task done` for the task
 - **THEN** `task done` closes the task as before
+
+#### Scenario: SCN-TASK-014-5 Hand tick with a weak oracle
+- **WHEN** a hand ticked a task with no evidence, its Verify runs no test of the cited REQ, and no baseline holds the finding
+- **THEN** `next` returns `repair` with `state: oracle_missing` and the reopen command, not `task done`, also while other tasks are open

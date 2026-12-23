@@ -32,7 +32,7 @@ The same replay tested three ways to guess a missing file from the history. None
 - D8 A crashed agent can hold a lane for ever. A human takes the task over with `task start <task> --here`. The refusal first says to run `next` again, because an agent that lost a race must not take over (ADR-016).
 - D9 `next` keeps its ten keys and its ten actions. A plan with no `After:` line keeps the pick of today, and only the rule of D5 or an overlap with another lane can stop it. With no free lane, `next` returns `stop` with `state: lanes_busy`. The reason holds the exact `git merge` command for each finished branch. An installed skill already prints the reason and stops (REQ-LOOP-001).
 - D10 Plain `next` first takes the change of the current task. When the first change has no free lane, it returns the decision of the next approved change. That can be a question or a gate. So agents spread over changes with no flag (ADR-016).
-- D11 The fault of 077 and 094 already had a check, but `task done` closed the task and only warned. Now `task done` refuses before it runs the command. `next` keeps its repair step for a box that a hand ticked. ADR-017 proposes a general way to learn, and change 096 would build it (ADR-016).
+- D11 The fault of 077 and 094 already had a check, but `task done` closed the task and only warned. Now `task done` refuses before it runs the command. For a box that a hand ticked, `next` then returns the reopen and not `task done`, or the two would repeat with no end. The build of task 3.3 found this case. ADR-017 proposes a general way to learn, and change 096 would build it (ADR-016).
 
 The lanes of this change, with the new line in use:
 
