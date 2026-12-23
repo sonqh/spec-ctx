@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-23T09:47:06.274Z",
+  "bundle_chars": 7888,
+  "diff": [
+    "src/lanes/plan.ts",
+    "tests/lanes/plan.test.ts"
+  ],
+  "files": {
+    "src/lanes/plan.ts": "2ad626b84b8e3d4c8dda19a3bc7a1855b7705c458046679627b925097d840883",
+    "tests/lanes/plan.test.ts": "79d9ec73da32ad7948a2c6ae5bae86b41dd262d22a5f189c7311d4fb9728f884"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-029",
+    "REQ-LOOP-030"
+  ],
+  "started_at": "2026-12-23T09:44:27.753Z",
+  "task": "095/1.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/lanes/plan.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 13 pass\n 0 fail\n 35 expect() calls\nRan 13 tests across 1 file. [10.00ms]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}
