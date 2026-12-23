@@ -51,7 +51,7 @@ Refs: ADR-017, REQ-LOOP-009, REQ-LOOP-015
 - **THEN** the reason ends with `Unknown action? Run <run> init --skills --force, then <run> next.` An older skill prints this reason and stops
 
 ### Requirement: REQ-LEARN-003 Record of a skill
-`specctx ran <name> "<result>"` SHALL write one file under `.ctx/ran/<change key>/`, with `at`, `moment`, `name`, and `result`. It SHALL ask the decision of `next` for the change, and exit 1 and write nothing when that is not `skill` with this name. An empty result SHALL exit 2. `--change` picks the change. Two calls never write one file.
+`specctx ran <name> "<result>"` SHALL write one file under `.ctx/ran/<change key>/`, with `at`, `change`, `moment`, `name`, and `result`. It SHALL ask the decision of `next` for the change, and exit 1 and write nothing when that is not `skill` with this name. An empty result SHALL exit 2. `--change` picks the change. Two calls never write one file.
 
 Refs: ADR-017, REQ-LEARN-002
 
@@ -66,6 +66,10 @@ Refs: ADR-017, REQ-LEARN-002
 #### Scenario: SCN-LEARN-003-3 Two active changes
 - **WHEN** 001 and 002 are active, `next --change 002` asks for a skill, and the printed command runs
 - **THEN** the record is for 002, and `next --change 002` goes on
+
+#### Scenario: SCN-LEARN-003-4 A number used again
+- **WHEN** 003-old has a record, its folder is gone, and 003-new takes the number
+- **THEN** `next` asks for each plan skill of 003-new
 
 ### Requirement: REQ-LEARN-004 Note of a correction
 `specctx learn note "<text>"` SHALL write one file under `.ctx/lessons/`, with `at`, `change`, `kind`, and `text`. It works at each step, also with no active change. The file name SHALL hold the key of the note, 6 hex digits, so two branches never write one file. An empty text SHALL exit 2. A note SHALL not change what `next` returns, except the learn step of REQ-LEARN-006.

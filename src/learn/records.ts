@@ -24,6 +24,8 @@ export type Moment = "plan" | "review";
 /** REQ-LEARN-003 the record of one run of a skill. */
 export interface Ran {
   at: string;
+  /** the change folder. The folder of the file holds only the number, which a later change can take again. */
+  change: string;
   moment: Moment;
   name: string;
   result: string;
@@ -71,8 +73,8 @@ function needText(text: string, what: string): string {
 }
 
 /** REQ-LEARN-003 write the record of a skill for one change. An empty result exits 2. */
-export function writeRan(root: string, change: string, r: Omit<Ran, "at">): Stored<Ran> {
-  const v: Ran = { at: isoNow(), moment: r.moment, name: r.name, result: needText(r.result, "the result") };
+export function writeRan(root: string, change: string, r: Omit<Ran, "at" | "change">): Stored<Ran> {
+  const v: Ran = { at: isoNow(), change, moment: r.moment, name: r.name, result: needText(r.result, "the result") };
   return writeNew(root, `${RAN_DIR}/${changeKey(change)}`, `${v.moment}-`, [v.at, change, `${v.moment} ${v.name}`, v.result], v);
 }
 
@@ -109,7 +111,7 @@ function readObject(root: string, path: string): Record<string, unknown> | null 
 const isText = (v: unknown): v is string => typeof v === "string" && v !== "";
 const isKeys = (v: unknown): boolean => Array.isArray(v) && v.every((x) => typeof x === "string");
 
-const isRan = (v: Record<string, unknown>): boolean => isText(v.at) && (v.moment === "plan" || v.moment === "review") && isText(v.name) && isText(v.result);
+const isRan = (v: Record<string, unknown>): boolean => isText(v.at) && isText(v.change) && (v.moment === "plan" || v.moment === "review") && isText(v.name) && isText(v.result);
 
 function isLesson(v: Record<string, unknown>): boolean {
   if (!isText(v.at) || !isText(v.text) || !(v.change === null || isText(v.change))) return false;
@@ -132,7 +134,7 @@ const byAt = (a: Stored<{ at: string }>, b: Stored<{ at: string }>): number => c
 
 /** REQ-LEARN-003 the records of the skills of one change, oldest first. */
 export function readRan(root: string, change: string, warn: Warn): Stored<Ran>[] {
-  return readDir<Ran>(root, `${RAN_DIR}/${changeKey(change)}`, /^(?:plan|review)-([0-9a-f]{6})\.json$/, isRan, "the record of a skill", warn).sort(byAt);
+  return readDir<Ran>(root, `${RAN_DIR}/${changeKey(change)}`, /^(?:plan|review)-([0-9a-f]{6})\.json$/, isRan, "the record of a skill", warn).filter((r) => r.change === change).sort(byAt);
 }
 
 /** REQ-LEARN-005 each lesson of each change, oldest first. */

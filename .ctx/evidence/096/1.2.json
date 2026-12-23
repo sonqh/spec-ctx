@@ -1,25 +1,35 @@
 {
-  "at": "2026-12-23T11:34:58.452Z",
-  "bundle_chars": 7961,
+  "at": "2026-12-23T12:00:13.498Z",
+  "bundle_chars": 7568,
   "diff": [
+    "openspec/changes/096-agents-learn/specs/learning/spec.md",
     "src/learn/records.ts",
+    "tests/cli/ran.test.ts",
     "tests/learn/records.test.ts"
   ],
   "files": {
-    "src/learn/records.ts": "a1cca4168881ab465b4485b6edad086dc816fb1e79d33122faec0a4e0df2baba",
-    "tests/learn/records.test.ts": "ae8f59b25e25723f496cfa2c41f0e71ccbed801796c24c7a2163b70120847c9a"
+    "openspec/changes/096-agents-learn/specs/learning/spec.md": "5b2053515a712845d9ff8a611444a30b19f0833f9c15e167f23a02f6953be312",
+    "src/learn/records.ts": "4a9172168656ecfdff244cf174839568a0643df9879090c19bff34e5fe24b1b7",
+    "tests/cli/ran.test.ts": "17ea1928d72de789fc298161688de5f4a93e89de1ed492007910aefbaf5a61c8",
+    "tests/learn/records.test.ts": "507cfbb46d226c69b7e80b4532628e4c27c817b3d900ee0fc36d55043d84fee5"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-23T11:59:49.725Z",
+      "reason": "review: a skill record of a dropped change counts for a new change with the same number"
+    }
+  ],
   "reqs": [
     "REQ-LEARN-005"
   ],
-  "started_at": "2026-12-23T11:33:01.023Z",
+  "started_at": "2026-12-23T11:59:50.266Z",
   "task": "096/1.2",
   "tool_version": "0.8.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/learn/records.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 10 pass\n 0 fail\n 39 expect() calls\nRan 10 tests across 1 file. [40.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 10 pass\n 0 fail\n 40 expect() calls\nRan 10 tests across 1 file. [49.00ms]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

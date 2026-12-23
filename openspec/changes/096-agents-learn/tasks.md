@@ -3,7 +3,7 @@
 ## 1. Records
 
 - [x] 1.1 Write `tests/cli/skills-config.test.ts` first with the scenarios of REQ-LEARN-001. Then read and check `[skills]` in `src/config.ts`, and add the commented section to its init text. [REQ-LEARN-001] Verify: `bun run typecheck && bun test tests/cli/skills-config.test.ts tests/config.test.ts tests/init`
-- [x] 1.2 Write `tests/learn/records.test.ts` first with the scenarios of REQ-LEARN-005 at the level of the functions. Then add `src/learn/records.ts`. It writes and reads a record of a skill and a lesson of each kind, and lists the experiences now and before. A damaged file gives one line. [REQ-LEARN-005] Verify: `bun run typecheck && bun test tests/learn/records.test.ts`
+- [x] 1.2 Write `tests/learn/records.test.ts` first with the scenarios of REQ-LEARN-005 at the level of the functions. Then add `src/learn/records.ts`. It writes and reads a record of a skill and a lesson of each kind, and lists the experiences now and before. A damaged file gives one line. A record holds its change folder, also in `tests/cli/ran.test.ts`. [REQ-LEARN-005] Verify: `bun run typecheck && bun test tests/learn/records.test.ts`
 
 ## 2. Next
 

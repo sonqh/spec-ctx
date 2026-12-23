@@ -1,4 +1,4 @@
-// Covers: REQ-LEARN-005, SCN-LEARN-005-1, SCN-LEARN-005-2, SCN-LEARN-005-3
+// Covers: REQ-LEARN-005, SCN-LEARN-005-1, SCN-LEARN-005-2, SCN-LEARN-005-3, REQ-LEARN-003, SCN-LEARN-003-4
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { existsSync, readdirSync } from "node:fs";
 import { addQuestion, fullName, resolveQuestion } from "../../src/handoff/questions.ts";
@@ -134,7 +134,7 @@ describe("the files", () => {
     const [c, d] = [writeRan(p.root, "002-b", r), writeRan(p.root, "002-b", r)];
     expect(c.path).toMatch(/^\.ctx\/ran\/002\/plan-[0-9a-f]{6}\.json$/);
     expect(d.path).not.toBe(c.path);
-    expect(JSON.parse(p.read(c.path))).toEqual({ at: process.env.SPECCTX_NOW, ...r });
+    expect(JSON.parse(p.read(c.path))).toEqual({ at: process.env.SPECCTX_NOW, change: "002-b", ...r });
   });
 
   test("the readers give each kind back, oldest first, and only the records of the change", () => {
@@ -153,6 +153,8 @@ describe("the files", () => {
     writeRan(p.root, "002-b", { moment: "plan", name: "z", result: "ok" });
     expect(readRan(p.root, "001-a", warn)).toEqual([one, two]);
     expect(readRan(p.root, "003-c", warn)).toEqual([]);
+    // SCN-LEARN-003-4 a dropped 001-a leaves its records, and a new 001-b takes the number
+    expect(readRan(p.root, "001-b", warn)).toEqual([]);
     expect(lines).toEqual([]);
   });
 

@@ -49,7 +49,7 @@ describe("ran", () => {
     expect(r.out).toBe(`recorded architect for ${C}\n`);
     expect(files()).toHaveLength(1);
     const rel = `.ctx/ran/001/${files()[0]}`;
-    expect(JSON.parse(p.read(rel))).toEqual({ at: process.env.SPECCTX_NOW, moment: "plan", name: "architect", result: "2 faults, both fixed" });
+    expect(JSON.parse(p.read(rel))).toEqual({ at: process.env.SPECCTX_NOW, change: C, moment: "plan", name: "architect", result: "2 faults, both fixed" });
     const two = JSON.parse((await ok("ran", "docs/skills/x/SKILL.md", "not", "available", "--json")).out);
     expect(two).toEqual({ change: C, moment: "plan", name: "docs/skills/x/SKILL.md", path: expect.stringMatching(/^\.ctx\/ran\/001\/plan-[0-9a-f]{6}\.json$/) });
     expect(JSON.parse(p.read(two.path)).result).toBe("not available");
