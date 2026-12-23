@@ -63,15 +63,34 @@ export async function runWorkflow(c: Ctx): Promise<number> {
     }
     case "task next": {
       noMore(c, 0);
-      const { nextTask } = await import("../tasks/tasks.ts");
-      const t = nextTask(c.root, entries, f.change as string | undefined);
+      const { activeChanges, pickTask } = await import("../tasks/tasks.ts");
+      const { approved, changeOrder, decideNext } = await import("../loop/next.ts");
+      const { matchesChange } = await import("../index/scan.ts");
+      const want = f.change as string | undefined;
+      // REQ-TASK-001 the pick of next. A change with no free lane gives way to a later one with an approved plan.
+      const withTasks = new Set(activeChanges(entries).filter((x) => !want || matchesChange(x, want)));
+      let t: import("../tasks/tasks.ts").Task | null = null;
+      let busy: string | null = null;
+      for (const folder of changeOrder(c.root, [...withTasks])) {
+        if (busy !== null && !approved(c.root, c.data, folder)) continue;
+        const pick = pickTask(c.root, c.cfg, entries, folder, (line) => c.io.err(line + "\n"));
+        if (!pick) continue;
+        if ("task" in pick) {
+          t = pick.task;
+          break;
+        }
+        busy ??= pick.busy;
+      }
+      if (!t && busy !== null) {
+        const d = decideNext(c.root, c.cfg, c.data, want);
+        if (c.json) print(c, null);
+        else c.io.out(`${d.state === "lanes_busy" ? d.reason : busy}\n`);
+        return 1;
+      }
       if (!t) {
         if (c.json) print(c, null);
         else {
           // REQ-TASK-001 name the next step. The exit code stays 1.
-          const { activeChanges } = await import("../tasks/tasks.ts");
-          const { matchesChange } = await import("../index/scan.ts");
-          const want = f.change as string | undefined;
           const ready = activeChanges(entries).filter((x) => !want || matchesChange(x, want));
           c.io.out(ready.length
             ? `no open task. Every task in the active changes is done. Next: archive ${ready.join(", ")}.\n`
@@ -417,8 +436,8 @@ async function refuseStart(c: Ctx, task: string, pass: boolean): Promise<boolean
     if (!pass) {
       const places = (lane: string): string => holdersOf(facts, lane).map((h) => h.label).join(", ");
       const why = places(id)
-        ? [`Lane ${id} is held by ${places(id)}.`]
-        : stopsOf(facts, id).filter((s) => s.kind === "overlap").map((s) => `Lane ${id} ${s.why}. Lane ${s.lane} is held by ${places(s.lane!)}.`);
+        ? [`Lane ${id} has another holder: ${places(id)}.`]
+        : stopsOf(facts, id).filter((s) => s.kind === "overlap").map((s) => `Lane ${id} ${s.why}. Lane ${s.lane} has this holder: ${places(s.lane!)}.`);
       if (why.length) {
         c.io.err(`specctx: task ${task} does not start. ${why.join(" ")}\nRun ${rc(c, "next")} for a free lane. If the agent in that place stopped for good, run ${rc(c, `task start ${task} --here`)}.\n`);
         return true;

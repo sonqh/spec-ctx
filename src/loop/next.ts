@@ -2,18 +2,18 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { applyBaseline } from "../baseline/baseline.ts";
-import { check } from "../check/check.ts";
+import { check, type Finding } from "../check/check.ts";
 import { deltaPurposeFindings } from "../check/purpose.ts";
 import { hintOf } from "../check/hints.ts";
 import { oracleFindings } from "../check/oracle.ts";
 import { staleOf } from "../check/evidence.ts";
 import type { Config } from "../config.ts";
-import { printName, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
+import { newestQuestion, printName, readQuestions } from "../handoff/questions.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
 import type { Entry, Index } from "../index/types.ts";
 import { newestVerifiedAt } from "../tasks/evidence.ts";
 import { integrityOf } from "../check/integrity.ts";
-import { evidenceRel, hasEvidence, nextTask, tasksOf } from "../tasks/tasks.ts";
+import { evidenceRel, hasEvidence, pickTask, tasksOf } from "../tasks/tasks.ts";
 import { cmpStr, cmpTuple } from "../util/pystr.ts";
 import { capQuestion, failLine, failsInWindow, openQuestionFor, reverifyFailsInWindow } from "./fails.ts";
 import { runCommand } from "../runcmd.ts";
@@ -108,8 +108,52 @@ function readCurrent(root: string): { task?: string } | null {
   }
 }
 
-/** REQ-LOOP-001 the decision of 024/D2. A pure function of the files. It writes nothing. */
+/** REQ-LOOP-021 REQ-TASK-014 the repair of one `verify-misses-req` finding: the task opens again. */
+function oracleRepair(cfg: Config, miss: Finding): Partial<Decision> {
+  return {
+    action: "repair",
+    command: runCommand(cfg.cli.run, `task reopen ${miss.id} "verify-misses-req: ${miss.detail}"`),
+    reason: `verify-misses-req ${miss.id} cites ${miss.detail}, and no test file in its Verify covers it. ${hintOf("verify-misses-req", cfg.cli.run)}`,
+    state: "oracle_missing",
+    task: miss.id,
+  };
+}
+
+/** REQ-LOOP-009 REQ-LOOP-015 a change may start when its newest plan question approved it, or when a task of it started and none rejected it. */
+export function approved(root: string, data: Index, folder: string): boolean {
+  const newest = newestQuestion(readQuestions(root).filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
+  if (newest?.verdict === "rejected") return false;
+  if (newest?.verdict === "approved") return true;
+  const cur = readCurrent(root)?.task?.split("/")[0];
+  return cur === changeKey(folder) || tasksOf(data.entries).some((t) => t.change === folder && t.status === "done" && !t.file.includes("/archive/"));
+}
+
+/** REQ-LOOP-034 the change of the current task, then the others by name (095/D10). */
+export function changeOrder(root: string, folders: string[] = activeFolders(root)): string[] {
+  const key = readCurrent(root)?.task?.split("/")[0];
+  return folders.sort((a, b) => Number(changeKey(b) === key) - Number(changeKey(a) === key) || cmpStr(a, b));
+}
+
+/**
+ * REQ-LOOP-001 REQ-LOOP-034 the decision of 024/D2 for one change. It reads the files and git, and it writes nothing.
+ * Plain `next` leaves a change with no free lane for the next one with an approved plan (095/D10).
+ */
 export function decideNext(root: string, cfg: Config, data: Index, want?: string): Decision {
+  const first = decideChange(root, cfg, data, want);
+  if (want !== undefined || first.state !== "lanes_busy") return first;
+  const waiting: string[] = [];
+  for (const folder of changeOrder(root).filter((f) => f !== first.change)) {
+    if (!approved(root, data, folder)) {
+      waiting.push(`${changeKey(folder)} waits for its plan approval.`);
+      continue;
+    }
+    const d = decideChange(root, cfg, data, folder);
+    if (d.state !== "lanes_busy") return d;
+  }
+  return waiting.length ? { ...first, reason: `${first.reason} ${waiting.join(" ")}` } : first;
+}
+
+function decideChange(root: string, cfg: Config, data: Index, want?: string): Decision {
   // REQ-CLI-010 every printed command goes through the run prefix (043/D1)
   const rc = (args: string): string => runCommand(cfg.cli.run, args);
   const d: Decision = { action: "stop", attempt: 0, change: null, command: null, human: false, max_attempts: cfg.loop.max_attempts, reason: null, state: "unknown", task: null, tasks: [] };
@@ -120,7 +164,7 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   };
 
   // step 0 and step 1: the change under consideration, or the plan stop with no change
-  const folders = activeFolders(root);
+  const folders = changeOrder(root);
   const folder = want === undefined ? folders[0] : folders.find((f) => matchesChange(f, want));
   if (folder === undefined) {
     const name = want ?? "<name>";
@@ -167,8 +211,8 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   // REQ-LOOP-009 step 4b: the plan stop. It needs no [x] task, no current task, and no question with stage plan, open or resolved. Only --plan sets that stage (034/D1, 041/D2).
   const cur0 = readCurrent(root);
   const started = tasks.some((t) => t.status === "done") || (cur0?.task !== undefined && cur0.task.split("/")[0] === key);
-  // REQ-LOOP-015 REQ-LOOP-016 the newest plan question decides (newestOf). A rejection holds the stop before the started guard. Only an approval ends it. No verdict is no approval (048/D4).
-  const newestPlan = newestOf(qs.filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
+  // REQ-LOOP-015 REQ-LOOP-016 the newest plan question decides (newestQuestion). A rejection holds the stop before the started guard. Only an approval ends it. No verdict is no approval (048/D4).
+  const newestPlan = newestQuestion(qs.filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
   const planText = `plan ready for ${folder}. Approve to start the tasks?`;
   if (newestPlan?.verdict === "rejected") {
     return done({ action: "ask", command: rc(`handoff ask --change ${folder} --plan "${planText}"`), human: true, reason: `plan rejected in question ${newestPlan.n}: ${newestPlan.answer ?? ""}`, state: "plan_stop" });
@@ -178,7 +222,12 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   }
   // REQ-LOOP-013 repair runs Verify, so a ticked task with no Verify command never gets it (044/D2)
   const ticked = tasks.find((t) => t.status === "done" && parseVerify(t.title).command !== null && !hasEvidence(root, t));
-  if (ticked) return done({ action: "repair", command: rc(`task done ${ticked.id}`), state: "done_without_evidence", task: ticked.id });
+  if (ticked) {
+    // REQ-TASK-014 task done refuses a weak oracle, so the repair of such a box is the reopen (095/D11)
+    const weak = applyBaseline(root, oracleFindings(entries, folder), []).findings.find((f) => f.id === ticked.id);
+    if (weak) return done(oracleRepair(cfg, weak));
+    return done({ action: "repair", command: rc(`task done ${ticked.id}`), state: "done_without_evidence", task: ticked.id });
+  }
 
   // step 6: the current task of this change
   const cur = readCurrent(root);
@@ -196,21 +245,15 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
     return done({ action: "work", command: rc(`task done ${current.id}`), reason, state: "task_started", task: current.id });
   }
 
-  // step 7: the next open task
-  const open = nextTask(root, entries, folder);
-  if (open) return done({ action: "start", command: rc(`task start ${open.id}`), state: "task_open", task: open.id });
+  // step 7: the first task of a free lane (095/D9). A warning about a place that git cannot read goes into the reason.
+  const unread: string[] = [];
+  const open = pickTask(root, cfg, entries, folder, (line) => unread.push(line));
+  if (open && "busy" in open) return done({ action: "stop", reason: [open.busy, ...unread].join(" "), state: "lanes_busy" });
+  if (open) return done({ action: "start", command: rc(`task start ${open.task.id}`), reason: unread.join(" ") || null, state: "task_open", task: open.task.id });
 
   // REQ-LOOP-021 step 7a: a ticked task whose Verify runs no test of a cited REQ opens again before the gate (072/D6)
   const miss = applyBaseline(root, oracleFindings(entries, folder), []).findings[0];
-  if (miss) {
-    return done({
-      action: "repair",
-      command: rc(`task reopen ${miss.id} "verify-misses-req: ${miss.detail}"`),
-      reason: `verify-misses-req ${miss.id} cites ${miss.detail}, and no test file in its Verify covers it. ${hintOf("verify-misses-req", cfg.cli.run)}`,
-      state: "oracle_missing",
-      task: miss.id,
-    });
-  }
+  if (miss) return done(oracleRepair(cfg, miss));
 
   // REQ-LOOP-019 step 7b: no archive while a new capability delta has no Purpose. The rule is the one of check (067/D3).
   const noPurpose = applyBaseline(root, deltaPurposeFindings(root, folder), []).findings[0];
@@ -236,7 +279,7 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
     // REQ-LOOP-028 a drift goes to a human. The newest drift question resolved after the evidence of this task decides,
     // so the repair of one task does not void the verdict on another.
     const since = taskEvidenceAt(root, t);
-    const verdict = newestOf(qs.filter((q) => q.stage === "drift" && q.task === t.id && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, since) > 0));
+    const verdict = newestQuestion(qs.filter((q) => q.stage === "drift" && q.task === t.id && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, since) > 0));
     if (verdict?.verdict === "approved" && verdict.drift_key === bad.drift_key) {
       const reopen = rc(`task reopen ${t.id} "${bad.rule}"`);
       return done({ action: "repair", command: runs ? `${reopen} && ${rc(`task done ${t.id}`)}` : reopen, reason: `${bad.rule} approved in question ${verdict.n}`, state: "verify_drift", task: t.id });
@@ -279,23 +322,13 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   if (cfg.loop.archive !== "ask") return done({ action: "archive", command: archive, human: false, state: "gate_passed" });
   // REQ-LOOP-007 a resolved archive question after the newest evidence is the approval. The stage field decides, not the text (031/D2).
   // REQ-LOOP-015 REQ-LOOP-016 the newest archive question after the newest evidence decides. Only an approval counts (048/D5).
-  const decided = newestOf(qs.filter((q) => q.status === "resolved" && q.task === folder && q.stage === "archive" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, newest) > 0));
+  const decided = newestQuestion(qs.filter((q) => q.status === "resolved" && q.task === folder && q.stage === "archive" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, newest) > 0));
   if (decided?.verdict === "approved") return done({ action: "archive", command: archive, human: false, reason: `archive approved in question ${decided.n}`, state: "gate_passed" });
   const askArchive = rc(`handoff ask --change ${folder} "archive ${folder}?"`);
   if (decided?.verdict === "rejected") {
     return done({ action: "archive", command: askArchive, human: true, reason: `archive rejected in question ${decided.n}: ${decided.answer ?? ""}`, state: "gate_passed" });
   }
   return done({ action: "archive", command: askArchive, human: true, state: "gate_passed" });
-}
-
-/**
- * REQ-LOOP-015 the newest question, or undefined: the latest asked_at, then the highest n, then a rejection (094/D10).
- * The order of the files plays no part. A time that is no date, as a migration can leave it, is the oldest.
- */
-function newestOf(qs: StoredQuestion[]): StoredQuestion | undefined {
-  const at = (q: StoredQuestion): string => (/^\d/.test(q.asked_at) ? q.asked_at : "");
-  const rank = (q: StoredQuestion): number => (q.verdict === "rejected" ? 2 : q.verdict === "approved" ? 0 : 1);
-  return qs.slice().sort((a, b) => cmpStr(at(a), at(b)) || a.n - b.n || rank(a) - rank(b) || cmpStr(a.key, b.key)).at(-1);
 }
 
 /** REQ-LOOP-001 REQ-CLI-007 the human form: action first, one line per key, next last (024/D1). Strict mode. */

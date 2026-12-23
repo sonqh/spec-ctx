@@ -2,8 +2,11 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { UsageExit } from "../cli/errors.ts";
-import { matchesChange, resolveTaskId } from "../index/scan.ts";
+import type { Config } from "../config.ts";
+import { changeKey, matchesChange, resolveTaskId } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
+import { holdersOf, readLanes, stateOf, stopsOf, type Lane, type LaneFacts } from "../lanes/state.ts";
+import { runCommand } from "../runcmd.ts";
 import { cmpStr, cmpTuple, splitLines } from "../util/pystr.ts";
 import { parseVerify, type VerifySpec } from "../verify/parse.ts";
 
@@ -95,6 +98,73 @@ export function nextTask(root: string, entries: Entry[], change?: string): Task 
     }
   }
   return null;
+}
+
+/** What `next` may start in one change: a task, or the reason why each lane with open tasks is busy. */
+export type Pick = { task: Task } | { busy: string };
+
+function currentTask(root: string): string | null {
+  try {
+    const v = JSON.parse(readFileSync(join(root, ".ctx/current.json"), "utf8")) as { task?: unknown };
+    return typeof v.task === "string" ? v.task : null;
+  } catch {
+    return null;
+  }
+}
+
+/** why no lane of the change may start. It names each place, each merge, and `next` as the step after (095/D9). */
+function busyReason(cfg: Config, facts: LaneFacts, folder: string, lanes: Lane[]): string {
+  const next = runCommand(cfg.cli.run, "next");
+  const lines = new Set<string>();
+  const place = (lane: Lane): void => {
+    const s = stateOf(facts, lane);
+    if (s.state === "merge") lines.add(`Lane ${lane.id} waits for a merge from ${s.where.join(", ")}. Run git merge ${s.merge}, then run ${next}.`);
+    else lines.add(`Lane ${lane.id} runs in ${s.where.join(", ")}${s.why ? ` (${s.why})` : ""}.`);
+  };
+  for (const lane of lanes) {
+    if (holdersOf(facts, lane.id).length) {
+      place(lane);
+      continue;
+    }
+    for (const stop of stopsOf(facts, lane.id)) {
+      if (stop.kind === "approval") continue;
+      const other = stop.lane === null ? undefined : facts.get(stop.lane);
+      if (other && holdersOf(facts, other.id).length) place(other);
+      else lines.add(`Lane ${lane.id} ${stop.why}.`);
+    }
+  }
+  return `no free lane in ${folder}. ${[...lines].join(" ")} Run ${next} again after you merge that work here.`;
+}
+
+/**
+ * REQ-LOOP-034 REQ-TASK-001 the task that `next` and `task next` give for one change (095/D9). Null with no open task.
+ * The current task comes first. With no other place and no `After:` line it is the pick of nextTask. When the facts
+ * cannot be read, it is that pick too, and `warn` says so.
+ */
+export function pickTask(root: string, cfg: Config, entries: Entry[], folder: string, warn: (line: string) => void): Pick | null {
+  const first = nextTask(root, entries, folder);
+  if (!first) return null;
+  const cur = currentTask(root);
+  const current = tasksOf(entries).find((e) => e.id === cur && e.change === folder && e.status === "open" && !e.file.includes("/archive/"));
+  if (current) return { task: toTask(root, current) };
+  let facts: LaneFacts;
+  try {
+    facts = readLanes(root, cfg, warn);
+  } catch (e) {
+    warn(`specctx: cannot read the lanes: ${(e as Error).message}. The other places are not checked.`);
+    return { task: first };
+  }
+  const all = facts.lanes.filter((l) => l.here && l.change === folder);
+  const lanes = all.filter((l) => l.open.length > 0);
+  if (!lanes.length) return { task: first };
+  const free = lanes.filter((l) => !holdersOf(facts, l.id).length && stopsOf(facts, l.id).every((s) => s.kind === "approval"));
+  // the order of a plan with no After: line, and nothing that another place holds back
+  const plain = all.every((l, i) => l.after.join() === all.slice(0, i).map((x) => x.id).join())
+    && lanes.every((l) => !holdersOf(facts, l.id).length && !stopsOf(facts, l.id).some((s) => s.kind === "overlap"));
+  if (plain) return { task: first };
+  const lane = free.find((l) => l.tasks.some((t) => t.done)) ?? free[0];
+  if (!lane) return { busy: busyReason(cfg, facts, folder, lanes) };
+  return { task: findTask(root, entries, `${changeKey(folder)}/${lane.open[0]!.num}`) };
 }
 
 /** Flip only the box characters on the task line. Every other byte of tasks.md stays. */
