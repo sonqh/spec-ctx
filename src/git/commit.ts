@@ -36,6 +36,11 @@ export function inGitRepo(root: string): boolean {
   return r.status === 0 && r.out.trim() === "true";
 }
 
+/** REQ-LEARN-008 true when HEAD has this path. With no commit yet it has none. */
+export function headHolds(root: string, path: string): boolean {
+  return git(root, ["cat-file", "-e", `HEAD:./${path}`]).status === 0;
+}
+
 /** 070/D2 the tracked paths under the root that the work tree lost since HEAD. A rename gives its old side here. */
 export function deletedSinceHead(root: string): string[] {
   // 086/D8 no rename detection, so a move gives its old side here whatever diff.renames says

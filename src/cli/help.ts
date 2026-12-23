@@ -188,7 +188,7 @@ export const TABLE: CommandHelp[] = [
     flags: [], exit: [OK, ["1", "Git did not write the commit."], USAGE, INTERNAL], example: "specctx commit plan 008",
   },
   {
-    name: "commit archive", group: "Write", args: "<change>", summary: "Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.",
+    name: "commit archive", group: "Write", args: "<change>", summary: "Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, CHANGELOG.md, README.md, and the test of each lesson. Print each other changed path as `left out:`.",
     flags: [], exit: [OK, ["1", "Git did not write the commit."], USAGE, INTERNAL], example: "specctx commit archive 008",
   },
   {
@@ -219,6 +219,31 @@ export const TABLE: CommandHelp[] = [
       ["--reject", "Reject a plan, archive, or drift question. The stop stays."],
     ],
     exit: PLAIN, example: "specctx handoff resolve 1 --approve \"yes, for one release\"",
+  },
+  // REQ-LEARN-003 the record of a skill of [skills] (ADR-017)
+  {
+    name: "ran", group: "Write", args: "<name> <result>", summary: "Record that a skill of [skills] ran. `next` must ask for this skill.",
+    flags: [["--change <name>", "Record it for this change. The key or the full folder name works."]],
+    exit: [OK, ["1", "`next` does not ask for this skill. No file changed."], USAGE, INTERNAL], example: "specctx ran architect \"2 faults, both fixed\" --change 008",
+  },
+  // REQ-LEARN-007 the answers of the learn step
+  {
+    name: "learn none", group: "Write", args: "<why>", summary: "Close the learn step with no lesson. `next` must ask for the learn step.",
+    flags: [["--change <name>", "Answer for this change. The key or the full folder name works."]],
+    exit: [OK, ["1", "`next` does not ask for the learn step. No file changed."], USAGE, INTERNAL], example: "specctx learn none \"one time slip\" --change 008",
+  },
+  {
+    name: "learn test", group: "Write", args: "<file> <fault>", summary: "Close the learn step with one new test file. Run the command of --run once, and write the lesson only when it passes. See the test fail on the fault first.",
+    flags: [
+      ["--change <name>", "Answer for this change. The key or the full folder name works."],
+      ["--run <command>", "The command that runs the new file. It must name the file."],
+    ],
+    exit: [OK, ["1", "The command failed, or the file or the command is not allowed. No lesson is written."], USAGE, INTERNAL], example: "specctx learn test tests/slip.test.ts \"wrong path\" --run \"bun test tests/slip.test.ts\" --change 008",
+  },
+  {
+    name: "learn propose", group: "Write", args: "<fix>", summary: "Close the learn step with a proposal for a later change. Print the key of the proposal. The archive question names it.",
+    flags: [["--change <name>", "Answer for this change. The key or the full folder name works."]],
+    exit: [OK, ["1", "`next` does not ask for the learn step. No file changed."], USAGE, INTERNAL], example: "specctx learn propose \"check the path before the write\" --change 008",
   },
   // REQ-LEARN-004 a correction of the user, at any step
   {

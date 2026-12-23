@@ -32,8 +32,12 @@ export const COMMAND_FLAGS: Record<string, FlagSpec> = {
   "handoff write": {},
   "handoff ask": { change: "string", plan: "bool" },
   "handoff resolve": { approve: "bool", reject: "bool" },
+  ran: { change: "string" },
   // REQ-LEARN-004 REQ-LEARN-005 `learn` is a command and also the first word of its subcommands
   learn: { change: "string" },
+  "learn none": { change: "string" },
+  "learn test": { change: "string", run: "string" },
+  "learn propose": { change: "string" },
   "learn note": {},
   "learn drop": {},
   adopt: { "dry-run": "bool" },
