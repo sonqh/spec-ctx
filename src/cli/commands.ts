@@ -250,13 +250,16 @@ export async function run(p: Parsed, io: Io): Promise<number> {
   const all = !!f.all;
   switch (cmd) {
     case "status": {
-      const { statusReport, statusLines } = await import("./status.ts");
+      const { statusReport, statusLines, trackedHandoffNote } = await import("./status.ts");
       const r = statusReport(root, entries);
       if (json) print(r);
       else {
         // REQ-CLI-007 the next: line is the command of the decision of specctx next, so the two never disagree (030/D1)
         const { decideNext } = await import("../loop/next.ts");
         const d = decideNext(root, cfg, data);
+        // REQ-HND-008 stderr only, so stdout and the exit code stay
+        const tracked = trackedHandoffNote(root);
+        if (tracked) io.err(`${tracked}\n`);
         // REQ-CLI-008 the next: line is dim
         io.out(statusLines(r, d.command).map((l) => (l.startsWith("next: ") ? paint("dim", l, io.tty) : l) + "\n").join(""));
       }

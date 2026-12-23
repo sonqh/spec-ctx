@@ -1,15 +1,37 @@
-// REQ-CLI-001 status reads the index, the handoff file, questions.json, and the .openspec.yaml of each archive folder.
+// REQ-CLI-001 status reads the index, the handoff file, the questions, and the .openspec.yaml of each archive folder.
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Entry } from "../index/types.ts";
 import { readQuestions, renderQuestions } from "../handoff/questions.ts";
+import { childEnv, GIT_REPO_VARS } from "../util/env.ts";
 import { cmpStr, pyStrip, splitLines } from "../util/pystr.ts";
 
 export const HANDOFF_PATH = ".ctx/handoff.md";
 
-/** REQ-HND-003 the open questions as handoff.md renders them, read from .ctx/questions.json (022/D7). */
+/** REQ-HND-003 the open questions as handoff.md renders them (022/D7). */
 export function openQuestions(root: string): string[] {
   return renderQuestions(readQuestions(root)).open_questions;
+}
+
+/** REQ-HND-008 the one stderr line of status for a handoff that git tracks. Strict mode. */
+export const TRACKED_HANDOFF_NOTE = `note: git tracks ${HANDOFF_PATH}. Add it to .gitignore. Run git rm --cached ${HANDOFF_PATH}. Then commit.`;
+
+/**
+ * REQ-HND-008 the note when the index or HEAD holds the handoff, else null (094/D9). It only reads.
+ * HEAD still holds the path after `git rm --cached`, until a commit. The repo variables of a hook stay out.
+ */
+export function trackedHandoffNote(root: string): string | null {
+  const env = childEnv();
+  for (const k of GIT_REPO_VARS) delete env[k];
+  const git = (args: string[]) => spawnSync("git", ["--literal-pathspecs", ...args, "--", HANDOFF_PATH], { cwd: root, env, encoding: "utf8" });
+  const index = git(["ls-files"]);
+  // no git, or no git repository
+  if (index.status !== 0) return null;
+  if (index.stdout !== "") return TRACKED_HANDOFF_NOTE;
+  // with no commit yet, ls-tree fails and prints nothing
+  const head = git(["ls-tree", "--name-only", "HEAD"]);
+  return head.status === 0 && head.stdout !== "" ? TRACKED_HANDOFF_NOTE : null;
 }
 
 export interface StatusReport {
@@ -99,7 +121,8 @@ export function statusLines(r: StatusReport, next: string | null): string[] {
   if (r.handoff) out.push(`handoff: ${HANDOFF_PATH} (read it first)`);
   // REQ-HND-003 the current task shows with or without a handoff file
   if (r.current !== null) out.push(`current: ${r.current}`);
-  if (r.handoff) {
+  // REQ-HND-003 a clone has no handoff file, so an open question alone also shows the count (094/D8)
+  if (r.handoff || r.open_questions.length) {
     out.push(`open_questions: ${r.open_questions.length}`);
     // with no active change the questions are the agenda, so status prints them
     if (!r.changes.length) for (const q of r.open_questions) out.push(`- ${q}`);
