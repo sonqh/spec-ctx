@@ -40,6 +40,8 @@ export interface Lane {
   title: string;
   /** true when the change is active in this worktree */
   here: boolean;
+  /** for a change that is not here, the place that the plan comes from. Else null. */
+  only: string | null;
   /** the resolved items that the lane waits for */
   after: string[];
   files: string[];
@@ -339,7 +341,8 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
 
   const lanes: Lane[] = [];
   const plan = new Map<Lane, AfterItem[]>();
-  const add = (change: string, p: Plan, here: boolean): void => {
+  const add = (change: string, p: Plan, only: string | null): void => {
+    const here = only === null;
     for (const l of p.lanes) {
       const open = here ? l.tasks.filter((t) => !t.done) : l.tasks;
       const items = waitsFor(p, l);
@@ -349,6 +352,7 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
         group: l.group,
         title: l.title,
         here,
+        only,
         after: items.map((i) => (i.kind === "group" ? idOf(change, i.group) : i.kind === "lane" ? idOf(i.change, i.group) : i.change)),
         files: l.files,
         tasks: l.tasks,
@@ -360,20 +364,20 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
       plan.set(lane, items);
     }
   };
-  for (const [change, p] of plans) add(change, p, true);
+  for (const [change, p] of plans) add(change, p, null);
 
   // a change that only another place has (095/D6). One that is archived here is done.
-  const foreign = new Map<string, Plan>();
+  const foreign = new Map<string, { plan: Plan; from: string }>();
   for (const s of seen) {
     for (const view of [s.disk, s.head]) {
       for (const [name, c] of view?.changes ?? []) {
         // a change that a contained commit has and this worktree does not have is old
         if (c.archived || plans.has(name) || archived.includes(name) || (s.place.contained && s.head?.changes.has(name))) continue;
-        if (!foreign.has(name)) foreign.set(name, c.plan);
+        if (!foreign.has(name)) foreign.set(name, { plan: c.plan, from: s.place.label });
       }
     }
   }
-  for (const change of [...foreign.keys()].sort(cmpStr)) add(change, foreign.get(change)!, false);
+  for (const change of [...foreign.keys()].sort(cmpStr)) add(change, foreign.get(change)!.plan, foreign.get(change)!.from);
 
   const get = (id: string): Lane | undefined => lanes.find((l) => l.id === id);
 
@@ -429,9 +433,9 @@ export function stopsOf(facts: LaneFacts, id: string): Stop[] {
   return (lane && facts.stops.get(lane)) ?? [];
 }
 
-/** REQ-LOOP-035 the one state of a lane. */
-export function stateOf(facts: LaneFacts, id: string): StateOf {
-  const lane = facts.get(id)!;
+/** REQ-LOOP-035 the one state of a lane. Pass the lane when two changes on other branches can have one key. */
+export function stateOf(facts: LaneFacts, of: Lane | string): StateOf {
+  const lane = typeof of === "string" ? facts.get(of)! : of;
   const is = (state: LaneState, where: string[] = [], why: string | null = null, merge: string | null = null): StateOf => ({ state, where, why, merge });
   if (lane.here && lane.open.length === 0) return is("done");
   const committed = lane.holders.find((h) => h.committed);
@@ -440,7 +444,7 @@ export function stateOf(facts: LaneFacts, id: string): StateOf {
     const where = [...lane.holders.map((h) => h.label), ...(lane.current !== null ? ["here"] : [])];
     return is("running", where, lane.holders.some((h) => h.uncommitted) ? "finished, not committed" : null);
   }
-  if (!lane.here) return is("waiting", [], "the change is not in this worktree");
-  const stop = stopsOf(facts, id)[0];
+  if (lane.only !== null) return is("waiting", [], `only in ${lane.only}`);
+  const stop = facts.stops.get(lane)?.[0];
   return stop ? is("waiting", [], stop.why) : is("ready");
 }

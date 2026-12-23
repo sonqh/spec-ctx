@@ -228,8 +228,16 @@ describe("state of a lane", () => {
     const f = facts(r.top);
     expect(f.lanes.map((l) => l.id)).toEqual(["001/1", "001/2", "079/1", "079/2"]);
     expect(stateOf(f, "079/2")).toMatchObject({ state: "merge", where: ["branch old"] });
-    expect(stateOf(f, "079/1")).toMatchObject({ state: "waiting", why: "the change is not in this worktree" });
+    expect(stateOf(f, "079/1")).toMatchObject({ state: "waiting", why: "only in branch old" });
     expect(stateOf(f, "001/2").state).toBe("ready");
+  });
+
+  test("two changes on branches with one key keep their own state", () => {
+    const r = make(two);
+    r.branch("x", { "openspec/changes/092-x/tasks.md": tasks([line("1.1")]) });
+    r.branch("y", { "openspec/changes/092-y/tasks.md": tasks([line("1.1").replace("[ ]", "[x]")]), ".ctx/evidence/092/1.1.json": JSON.stringify({ at: "2026-02-01T00:00:00Z" }) });
+    const f = facts(r.top);
+    expect(f.lanes.filter((l) => l.id === "092/1").map((l) => [l.change, stateOf(f, l).state])).toEqual([["092-x", "waiting"], ["092-y", "merge"]]);
   });
 
   test("a current task of a change in another worktree only holds its files", () => {
