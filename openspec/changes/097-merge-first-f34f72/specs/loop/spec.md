@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: REQ-LOOP-036 Merge before a new lane
-Before a lane with no closed task, `next` SHALL return `stop`, `state: merge_first`, when two or more lanes can start here and another worktree waits for them. It waits when its last plain `next` found no free lane and no `task start` passed after it. Each lane comes after one that is closed here and open there. The stop SHALL not come again before a `task start` passes here. With no journal, nothing stops.
+Before a lane with no closed task, `next` SHALL return `stop`, `state: merge_first`, when two or more lanes can start here and another worktree waits for them. It waits when its last `next` was plain and found no free lane, and no `task start` passed after it. Each lane comes after one that is closed here and open there. The stop SHALL not come again before a `task start` passes here. With no journal, nothing stops.
 
 Refs: ADR-016, REQ-JRN-002, REQ-JRN-005
 

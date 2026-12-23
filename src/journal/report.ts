@@ -1,4 +1,4 @@
-// REQ-JRN-004 REQ-JRN-005 the bug report. The only reader of the journal. It never runs gh and never uses the network (057/D6).
+// REQ-JRN-004 REQ-JRN-005 the bug report. `next` has its own reader in waiting.ts. This one never runs gh and never uses the network (057/D6).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "smol-toml";

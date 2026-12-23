@@ -8,7 +8,7 @@ import { defaults } from "../config.ts";
 import { hintOf } from "../check/hints.ts";
 import { paint } from "./color.ts";
 import { runCommand } from "../runcmd.ts";
-import { note } from "../journal/note.ts";
+import { laneSignal, note } from "../journal/note.ts";
 
 /** check with warnings and the baseline filter. Strict mode adds the strict rules and the warnings. */
 async function runCheck(root: string, cfg: import("../config.ts").Config, data: import("../index/types.ts").Index, strict: boolean) {
@@ -322,6 +322,7 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       // REQ-LOOP-001 the decision is a pure function of the files. --json prints the object, else the lines with next: last (024/D1).
       const { decideNext, renderNext } = await import("../loop/next.ts");
       const d = decideNext(root, cfg, data, f.change as string | undefined);
+      note(io, { signal: laneSignal(d.state, f.change === undefined) });
       if (json) print(d);
       else io.out(renderNext(d).split("\n").map((l) => (l.startsWith("next: ") ? paint("dim", l, io.tty) : l)).join("\n"));
       return 0;

@@ -7,7 +7,7 @@
 ## Decisions
 
 - D1 The stop is a `stop` action with the state `merge_first`. The action exists, so an older skill file prints the reason and stops, which is correct (ADR-006).
-- D2 A worktree waits when the last plain `next` or passed `task start` in its journal is a `next` with the signal `no-free-lane`. `next --change` writes no such signal, because its agent may work on one change only. A later start replaces the fact with no cleanup (ADR-016).
+- D2 A worktree waits when the last `next` or passed `task start` in its journal is a `next` with the signal `no-free-lane`. `next --change` writes no such signal, because its agent may work on one change only. A later start replaces the fact with no cleanup (ADR-016).
 - D3 The journal now feeds one decision. This replaces one sentence in decision 1 of ADR-009. The reader is one new file in `src/journal/`, so the read rule stays a test on a short list. `status`, `ran`, and `handoff ask` share the decision of `next`, so they see the same answer. The privacy limits stay. The amendment of ADR-016 holds this.
 - D4 The stop comes once. Each `merge_first` writes the signal `merge-first`, with or without `--change`. After it, `next` returns `start` until a `task start` passes here. So "run" always goes on, also when the other worktree is abandoned or the merge went somewhere else. The engine does not need to know where a lane was merged (ADR-016).
 - D5 With no journal here, or with `SPECCTX_JOURNAL=0`, `next` never stops, because it could not see that it stopped before. With no journal there, that worktree does not wait. A lost journal gives a missed stop, or one stop more (ADR-009).
