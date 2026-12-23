@@ -1,4 +1,5 @@
 // Covers: REQ-TASK-016, SCN-TASK-016-1, SCN-TASK-016-2
+// Covers: REQ-TASK-023, SCN-TASK-023-1, SCN-TASK-023-2, SCN-TASK-023-3
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -133,5 +134,91 @@ describe("warn on untracked files left out", () => {
     expect(r.code, r.err).toBe(0);
     expect(git(p.root, "show", "--name-only", "--format=", "HEAD")).toContain("src/a.ts");
     expect(r.err).toContain(`${WARN}src/unnamed.ts.`);
+  });
+});
+
+const CHANGED = "warning: changed files left out of the commit: ";
+
+/** The repo of the tests above with a tracked config file that no task line names. */
+function withConfig(): Project {
+  const pr = repo();
+  pr.write("app.toml", "a = 1\n");
+  git(pr.root, "add", "app.toml");
+  git(pr.root, "commit", "-q", "-m", "config");
+  pr.write("app.toml", "a = 2\n");
+  return pr;
+}
+
+describe("warn on changed tracked files left out", () => {
+  test("SCN-TASK-023-1 a close with no task start names the file and the fix", async () => {
+    p = withConfig();
+    p.write("src/a.ts", "export const a = 1;\n");
+    const r = await p.run("task", "done", "002/2.1");
+    expect(r.code, r.err).toBe(0);
+    expect(r.err).toContain(`${CHANGED}app.toml. Name each in the task line, then run task reopen 002/2.1 "<why>" and task done 002/2.1.`);
+    expect(r.err.split("\n").filter((l) => l.includes(CHANGED)).length).toBe(1);
+    expect(git(p.root, "show", "--name-only", "--format=", "HEAD")).not.toContain("app.toml");
+    expect(git(p.root, "status", "--porcelain")).toContain(" M app.toml");
+  });
+
+  test("SCN-TASK-023-1 a --manual close names the file too", async () => {
+    p = withConfig();
+    const r = await p.run("task", "done", "002/2.2", "--manual", "seen");
+    expect(r.code, r.err).toBe(0);
+    expect(r.err).toContain(`${CHANGED}app.toml.`);
+    expect(git(p.root, "show", "--name-only", "--format=", "HEAD")).not.toContain("app.toml");
+  });
+
+  test("the line comes after the line for untracked files", async () => {
+    p = withConfig();
+    p.write("src/a.ts", "export const a = 1;\n");
+    p.write("stray.txt", "x\n");
+    const r = await p.run("task", "done", "002/2.1");
+    expect(r.err).toContain(`${WARN}stray.txt.`);
+    expect(r.err.indexOf(CHANGED)).toBeGreaterThan(r.err.indexOf(WARN));
+  });
+
+  test("a staged edit counts, a .ctx or .claude file does not", async () => {
+    p = withConfig();
+    git(p.root, "add", "app.toml");
+    p.write(".claude/settings.json", "{}\n");
+    p.write(".ctx/note.md", "n\n");
+    git(p.root, "add", ".claude/settings.json", ".ctx/note.md");
+    git(p.root, "commit", "-q", "-m", "local", "--", ".claude/settings.json", ".ctx/note.md");
+    p.write(".claude/settings.json", '{"a":1}\n');
+    p.write(".ctx/note.md", "m\n");
+    p.write("src/a.ts", "export const a = 1;\n");
+    const r = await p.run("task", "done", "002/2.1");
+    expect(r.code, r.err).toBe(0);
+    expect(r.err).toContain(`${CHANGED}app.toml. Name`);
+  });
+
+  test("SCN-TASK-023-2 a commit that holds each changed file gives no line", async () => {
+    p = withConfig();
+    git(p.root, "checkout", "-q", "--", "app.toml");
+    await p.run("task", "start", "002/2.1");
+    p.write("app.toml", "a = 2\n");
+    p.write("src/a.ts", "export const a = 1;\n");
+    const r = await p.run("task", "done", "002/2.1");
+    expect(r.code, r.err).toBe(0);
+    expect(r.err).not.toContain(CHANGED);
+    expect(git(p.root, "show", "--name-only", "--format=", "HEAD")).toContain("app.toml");
+  });
+
+  test("SCN-TASK-023-3 commit off gives no line", async () => {
+    p = withConfig();
+    p.write("spec-ctx.toml", '[loop]\ncommit = "off"\n');
+    p.write("src/a.ts", "export const a = 1;\n");
+    const r = await p.run("task", "done", "002/2.1");
+    expect(r.code, r.err).toBe(0);
+    expect(r.err).not.toContain(CHANGED);
+  });
+
+  test("--json prints no line", async () => {
+    p = withConfig();
+    p.write("src/a.ts", "export const a = 1;\n");
+    const r = await p.run("task", "done", "002/2.1", "--json");
+    expect(r.code, r.err).toBe(0);
+    expect(r.err).not.toContain(CHANGED);
   });
 });

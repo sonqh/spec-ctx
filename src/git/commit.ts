@@ -122,6 +122,13 @@ export function untrackedLeft(root: string): string[] {
   return zlist(r.out).filter((p) => p !== ".ctx" && !p.startsWith(".ctx/")).sort(cmpStr);
 }
 
+/** REQ-TASK-023 the tracked paths that still differ from HEAD, under the root and outside `.ctx/` and `.claude/`, sorted (093/D5). */
+export function changedLeft(root: string): string[] {
+  const r = git(root, ["diff", "-z", "--name-only", "--no-renames", "--relative", "HEAD", "--", "."]);
+  if (r.status !== 0) return [];
+  return zlist(r.out).filter((p) => !p.startsWith(".ctx/") && !p.startsWith(".claude/")).sort(cmpStr);
+}
+
 /**
  * 070/D2 the paths of a task: the evidence files and diff, the deleted paths since HEAD, the evidence
  * file and the reopened copies of the task, and the tasks.md of the change. Fail files are gitignored.
