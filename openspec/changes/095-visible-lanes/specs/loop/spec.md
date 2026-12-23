@@ -138,7 +138,7 @@ Refs: REQ-LOOP-035
 - **THEN** the human form has the first line, four lane lines, and two lines that name the change, its branch, and its count of lanes. `--json` holds all 16 lanes
 
 ### Requirement: REQ-LOOP-033 One place for a lane
-`task start <task>` SHALL exit 1 when another place holds the lane, or when an overlap of REQ-LOOP-035 stops it. It SHALL leave the current task as it was. The message SHALL name the place, then `next`, then `--here`. Two starts at the same moment SHALL never both pass. `--here` starts the task in spite of this. A start that passes SHALL print one stderr line for each other running lane, with its files. Stdout stays as in REQ-TASK-002.
+`task start <task>` SHALL exit 1 when another place holds the lane, or when an overlap of REQ-LOOP-035 stops it. It SHALL leave the current task as it was. The message SHALL name the place, then `next`, then `--here`. Two starts at the same moment SHALL never both pass. `--here` starts the task in spite of this. A start that passes SHALL print one stderr line for each other running lane that holds files (REQ-LOOP-035). Stdout stays as in REQ-TASK-002.
 
 Refs: ADR-003, ADR-016, REQ-LOOP-031
 
@@ -169,6 +169,10 @@ Refs: ADR-003, ADR-016, REQ-LOOP-031
 #### Scenario: SCN-LOOP-033-7 A damaged file
 - **WHEN** the `.ctx/current.json` of another worktree is not valid JSON
 - **THEN** it counts as no current task
+
+#### Scenario: SCN-LOOP-033-8 An old branch
+- **WHEN** a branch has a half done change that this worktree does not have, and no worktree runs it
+- **THEN** `task start` prints no line for it
 
 ### Requirement: REQ-LOOP-034 Next lane
 With no current task, `next` SHALL return the first open task of the first lane that may run here. No place holds that lane, and no order or overlap stops it. A lane with a task closed here comes first. With open tasks and no such lane, it SHALL return `stop` with `state: lanes_busy`. Without `--change`, the change of the current task comes first. After a change that is `lanes_busy`, `next` SHALL give the decision of the next change with an approved plan.

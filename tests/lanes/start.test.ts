@@ -1,4 +1,4 @@
-// Covers: REQ-LOOP-033, SCN-LOOP-033-1, SCN-LOOP-033-2, SCN-LOOP-033-3, SCN-LOOP-033-4, SCN-LOOP-033-5, SCN-LOOP-033-6, SCN-LOOP-033-7
+// Covers: REQ-LOOP-033, SCN-LOOP-033-1, SCN-LOOP-033-2, SCN-LOOP-033-3, SCN-LOOP-033-4, SCN-LOOP-033-5, SCN-LOOP-033-6, SCN-LOOP-033-7, SCN-LOOP-033-8
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -129,6 +129,23 @@ describe("task start and the other places", () => {
     expect(currentOf(r.top)).toBeNull();
     const here = await p.runIn(r.top, "task", "start", "001/3.1", "--here");
     expect(here.code, here.err).toBe(0);
+  });
+
+  test("SCN-LOOP-033-8 a half done change on an old branch prints no line", async () => {
+    const { r, p, w } = make();
+    const old = "openspec/changes/002-old";
+    r.branch("old", {
+      [`${old}/tasks.md`]: ["## 1. Old", "", line("1.1", "src/old.ts", "x"), line("1.2", "src/old.ts"), ""].join("\n"),
+      ".ctx/evidence/002/1.1.json": JSON.stringify({ at: "2026-01-01T00:00:00Z", kind: "command" }),
+    });
+    const quiet = await p.runIn(r.top, "task", "start", "001/2.1");
+    expect(quiet.code, quiet.err).toBe(0);
+    expect(quiet.err).not.toContain("002");
+    // a worktree that runs the change makes it live again
+    git(w, "checkout", "-q", "old");
+    current(w, "002/1.2");
+    const live = await p.runIn(r.top, "task", "start", "001/2.1");
+    expect(live.err).toContain(`lane 002/1 runs in worktree ${w}`);
   });
 
   test("SCN-LOOP-033-7 a damaged current.json is no current task", async () => {

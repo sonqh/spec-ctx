@@ -428,7 +428,7 @@ async function replaceFile(root: string, rel: string, text: string): Promise<voi
  * A start that passes prints one line for each other running lane. The order and the approval refuse nothing.
  */
 async function refuseStart(c: Ctx, task: string, pass: boolean): Promise<boolean> {
-  const { holdersOf, laneIdOf, readLanes, stateOf, stopsOf } = await import("../lanes/state.ts");
+  const { holdersOf, holdsFiles, laneIdOf, readLanes, stateOf, stopsOf } = await import("../lanes/state.ts");
   try {
     const facts = readLanes(c.root, c.cfg, (line) => c.io.err(line + "\n"));
     const id = laneIdOf(task);
@@ -444,7 +444,7 @@ async function refuseStart(c: Ctx, task: string, pass: boolean): Promise<boolean
       }
     }
     for (const lane of facts.lanes) {
-      const s = lane === own ? null : stateOf(facts, lane);
+      const s = lane === own || !holdsFiles(lane) ? null : stateOf(facts, lane);
       if (s?.state === "running") c.io.err(`specctx: lane ${lane.id} runs in ${s.where.join(", ")}. Files: ${lane.files.join(", ") || "none named"}.\n`);
     }
   } catch (e) {

@@ -318,6 +318,11 @@ function approvalStop(questions: StoredQuestion[], change: string, started: bool
 
 const idOf = (change: string, group: string): string => `${changeKey(change)}/${group}`;
 
+/** REQ-LOOP-035 true when the lane holds its files back. `task start` names the same lanes (REQ-LOOP-033). */
+export function holdsFiles(l: Lane): boolean {
+  return l.here ? l.holders.length > 0 || l.current !== null : l.holders.some((h) => h.running !== null);
+}
+
 /** Read all facts once. `warn` gets one line for each place that git cannot read. */
 export function readLanes(root: string, cfg: Config, warn: (line: string) => void): LaneFacts {
   const pattern = cfg.ids.task_pattern;
@@ -383,7 +388,7 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
 
   const questions = readQuestions(root);
   // REQ-LOOP-035 a lane holds its files back while it runs or waits for a merge. A change on a branch only holds nothing.
-  const busy = lanes.filter((l) => (l.here ? l.holders.length > 0 || l.current !== null : l.holders.some((h) => h.running !== null)));
+  const busy = lanes.filter(holdsFiles);
   const finished = (change: string): boolean => plans.get(change)!.lanes.every((l) => l.tasks.every((t) => t.done));
   /** why one item of an `After:` line still holds, or null */
   const orderStop = (change: string, item: AfterItem): Stop | null => {

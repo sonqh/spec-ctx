@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-23T10:05:04.084Z",
+  "bundle_chars": 7673,
+  "diff": [
+    "openspec/changes/095-visible-lanes/specs/loop/spec.md",
+    "src/cli/workflow.ts",
+    "src/lanes/state.ts",
+    "tests/lanes/start.test.ts",
+    "tests/lanes/worktrees.test.ts"
+  ],
+  "files": {
+    "openspec/changes/095-visible-lanes/specs/loop/spec.md": "f039cfbbbf2198d9c915e189a215dfd4685df3b536829e3178ff0f914e79f9b5",
+    "src/cli/workflow.ts": "dfc1a51c71db64518ed7b7c2ed0ddff16e78e0752fdafae867d94bbacf42d531",
+    "src/lanes/state.ts": "257342a53ee19fe78a473b384c4677a3bc03841fbafa5f0329205e2eaabfe7a2",
+    "tests/lanes/start.test.ts": "2f9b252e8f0c7054a697cb6d4903551f31c35564fb627ea72e0e7fac318fd37a",
+    "tests/lanes/worktrees.test.ts": "2e7d899532c6fbbfa64cb96faf93342d82dde7980ff4bbd0314b5e72c031dd6f"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-034",
+    "REQ-LOOP-033"
+  ],
+  "started_at": "2026-12-23T10:02:26.979Z",
+  "task": "095/4.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/lanes",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 54 pass\n 0 fail\n 315 expect() calls\nRan 54 tests across 5 files. [11.80s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}
