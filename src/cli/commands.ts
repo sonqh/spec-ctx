@@ -240,6 +240,40 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     }
   }
   if ((cmd === "status" || cmd === "check" || cmd === "next") && p.positional.length) throw new UsageExit(`${cmd} takes no arguments`);
+  if (cmd === "lanes") {
+    // REQ-LOOP-032 it reads the files and git, and no index. It writes nothing (095/D6).
+    if (p.positional.length) throw new UsageExit("lanes takes no arguments");
+    const { matchesChange } = await import("../index/scan.ts");
+    const { overlapOf } = await import("../lanes/plan.ts");
+    const { readLanes, stateOf } = await import("../lanes/state.ts");
+    const facts = readLanes(root, cfg, (line) => io.err(line + "\n"));
+    const want = f.change as string | undefined;
+    const lanes = facts.lanes.filter((l) => want === undefined || matchesChange(l.change, want));
+    const { activeFolders } = await import("../loop/next.ts");
+    // a change with no task yet has no lane, and it is still a change
+    const active = activeFolders(root).filter((c) => want === undefined || matchesChange(c, want));
+    if (want !== undefined && !lanes.length && !active.length) throw new UsageExit(`no change ${want}`);
+    const rows = lanes.map((l) => ({ lane: l, ...stateOf(facts, l), closed: l.here ? l.tasks.length - l.open.length : 0 }));
+    if (json) {
+      print(rows.map(({ lane: l, state, where, why, closed }) => ({ after: l.after, change: l.change, closed, files: l.files, id: l.id, state, title: l.title, total: l.tasks.length, where, why })));
+      return 0;
+    }
+    if (!rows.length && !active.length) {
+      io.out("no active change\n");
+      return 0;
+    }
+    // two ready lanes with one file cannot both start now
+    const free: string[][] = [];
+    for (const r of rows) if (r.state === "ready" && !free.some((other) => overlapOf(r.lane.files, other))) free.push(r.lane.files);
+    const width = Math.max(...rows.map((r) => r.lane.id.length));
+    io.out(`${free.length} lane${free.length === 1 ? "" : "s"} can start now.\n`);
+    for (const { lane: l, state, where, why, closed } of rows) {
+      const what = state === "ready" ? runCommand(cfg.cli.run, `task start ${l.id.slice(0, l.id.lastIndexOf("/"))}/${l.open[0]!.num}`)
+        : where.length ? where.join(", ") + (why ? ` (${why})` : "") : (why ?? "");
+      io.out([l.id.padEnd(width), state.padEnd(7), `${closed}/${l.tasks.length}`, l.title, what].filter(Boolean).join("  ") + "\n");
+    }
+    return 0;
+  }
   const { data, rebuilt } = loadIndex(root, cfg);
   if (rebuilt) io.err("index rebuilt\n");
   const entries = data.entries;
