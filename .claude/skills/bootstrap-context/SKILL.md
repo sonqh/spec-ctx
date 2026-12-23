@@ -10,7 +10,7 @@ Load only what one task needs. The engine is `node dist/cli.js`. Run `bun run bu
 
 ## Steps
 
-1. Run `node dist/cli.js status`. Every command rebuilds a stale index first, so you need no separate build step. Read `.ctx/handoff.md` if it exists. Note the change, the current task, the reopened tasks, and the open questions. Keep the file. `handoff write` regenerates it.
+1. Run `node dist/cli.js status`. Every command rebuilds a stale index first, so you need no separate build step. Run `node dist/cli.js handoff write` when `.ctx/handoff.md` does not exist, because git does not hold it. Then read it. Note the change, the current task, the reopened tasks, and the open questions. Keep the file. `handoff write` regenerates it.
 2. If `status` prints `no active change`, list the open questions for the user. Ask which change to start. Stop here.
 3. Read `openspec/config.yaml`. Apply its `context` and `rules` as constraints. Do not copy them into files.
 4. Pick the task. Use the handoff, then the user's message, then `node dist/cli.js task next`.
@@ -38,4 +38,4 @@ Load only what one task needs. The engine is `node dist/cli.js`. Run `bun run bu
 
 ## At the end of the session
 
-Run `node dist/cli.js handoff write`. It writes `.ctx/handoff.md` from the index, the evidence, and the open questions. Commit it with the work.
+Run `node dist/cli.js handoff write`. It writes `.ctx/handoff.md` from the index, the evidence, and the open questions. Git ignores this file. Commit the rest of `.ctx/` with the work.
