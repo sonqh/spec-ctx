@@ -535,7 +535,7 @@ Example:
   `specctx commit plan 008`
 
 == commit archive
-specctx commit archive: Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.
+specctx commit archive: Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, CHANGELOG.md, README.md, and the test of each lesson. Print each other changed path as `left out:`.
 
 Usage:
   `specctx commit archive <change> [flags]`
@@ -655,6 +655,27 @@ Exit codes:
 
 Example:
   `specctx handoff resolve 1 --approve "yes, for one release"`
+
+== ran
+specctx ran: Record that a skill of [skills] ran. `next` must ask for this skill.
+
+Usage:
+  `specctx ran <name> <result> [flags]`
+
+Flags:
+  `--change <name>`            Record it for this change. The key or the full folder name works.
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `1` `next` does not ask for this skill. No file changed.
+  `2` A usage error.
+  `3` An internal error.
+
+Example:
+  `specctx ran architect "2 faults, both fixed" --change 008`
 
 == learn note
 specctx learn note: Write what the user corrected to a file in .ctx/lessons/. It works at each step. The next learn step shows it.

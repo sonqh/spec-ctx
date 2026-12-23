@@ -188,7 +188,7 @@ export const TABLE: CommandHelp[] = [
     flags: [], exit: [OK, ["1", "Git did not write the commit."], USAGE, INTERNAL], example: "specctx commit plan 008",
   },
   {
-    name: "commit archive", group: "Write", args: "<change>", summary: "Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.",
+    name: "commit archive", group: "Write", args: "<change>", summary: "Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, CHANGELOG.md, README.md, and the test of each lesson. Print each other changed path as `left out:`.",
     flags: [], exit: [OK, ["1", "Git did not write the commit."], USAGE, INTERNAL], example: "specctx commit archive 008",
   },
   {
@@ -219,6 +219,12 @@ export const TABLE: CommandHelp[] = [
       ["--reject", "Reject a plan, archive, or drift question. The stop stays."],
     ],
     exit: PLAIN, example: "specctx handoff resolve 1 --approve \"yes, for one release\"",
+  },
+  // REQ-LEARN-003 the record of a skill of [skills] (ADR-017)
+  {
+    name: "ran", group: "Write", args: "<name> <result>", summary: "Record that a skill of [skills] ran. `next` must ask for this skill.",
+    flags: [["--change <name>", "Record it for this change. The key or the full folder name works."]],
+    exit: [OK, ["1", "`next` does not ask for this skill. No file changed."], USAGE, INTERNAL], example: "specctx ran architect \"2 faults, both fixed\" --change 008",
   },
   // REQ-LEARN-004 a correction of the user, at any step
   {
