@@ -1,4 +1,4 @@
-// Covers: REQ-DIST-002, REQ-SCH-003, REQ-SKL-002, SCN-DIST-002-13
+// Covers: REQ-DIST-002, REQ-SCH-003, REQ-SKL-002, SCN-DIST-002-13, REQ-HND-008
 import { afterEach, describe, expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, readdirSync, readFileSync } from "node:fs";
@@ -252,26 +252,26 @@ describe("init", () => {
     expect(p.read("spec-ctx.toml")).toBe("# mine\n");
   });
 
-  test("SCN-DIST-002-6 init writes the four .gitignore lines once (022/D5)", async () => {
+  test("SCN-DIST-002-6 init writes the five .gitignore lines once (022/D5)", async () => {
     p = freshOpenspec();
-    const four = "# spec-ctx\n.ctx/index.json\nadopt-report.md\n.ctx/current.json\n.ctx/gate-log.jsonl\n";
+    const five = "# spec-ctx\n.ctx/index.json\nadopt-report.md\n.ctx/current.json\n.ctx/gate-log.jsonl\n.ctx/handoff.md\n";
     // no .gitignore at all
     const r = await p.run("init");
     expect(r.code, r.err).toBe(0);
-    expect(r.out).toContain("wrote .gitignore (4 lines)\n");
-    expect(p.read(".gitignore")).toBe(four);
+    expect(r.out).toContain("wrote .gitignore (5 lines)\n");
+    expect(p.read(".gitignore")).toBe(five);
     const again = await p.run("init", "--schema");
     expect(again.code).toBe(0);
     expect(again.out).toContain("kept .gitignore\n");
     expect(again.out).not.toContain("wrote .gitignore");
-    expect(p.read(".gitignore")).toBe(four);
-    // an existing file without a final newline, with three of the four lines present
-    p.write(".gitignore", "node_modules/\n/adopt-report.md\n.ctx/current.json\n.ctx/gate-log.jsonl");
+    expect(p.read(".gitignore")).toBe(five);
+    // an existing file without a final newline, with four of the five lines present
+    p.write(".gitignore", "node_modules/\n/adopt-report.md\n.ctx/current.json\n.ctx/gate-log.jsonl\n/.ctx/handoff.md");
     expect((await p.run("init", "--schema", "--force")).out).toContain("wrote .gitignore (1 line)\n");
-    expect(p.read(".gitignore")).toBe("node_modules/\n/adopt-report.md\n.ctx/current.json\n.ctx/gate-log.jsonl\n\n# spec-ctx\n.ctx/index.json\n");
+    expect(p.read(".gitignore")).toBe("node_modules/\n/adopt-report.md\n.ctx/current.json\n.ctx/gate-log.jsonl\n/.ctx/handoff.md\n\n# spec-ctx\n.ctx/index.json\n");
     const j = JSON.parse((await p.run("init", "--schema", "--force", "--json")).out);
     expect(j.kept).toContain(".gitignore");
-    // nothing to do stays when every file and both lines are present
+    // nothing to do stays when every file and every line is present
     expect((await p.run("init", "--schema")).out).toContain("nothing to do\n");
   });
 

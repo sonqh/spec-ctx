@@ -17,7 +17,7 @@
 
 ## 4. Lane D: local view, 4.2 after 1.1
 
-- [ ] 4.1 Add `.ctx/handoff.md` to the lines of `src/init/init.ts`, and update `tests/init/init.test.ts` first. [REQ-DIST-002] [REQ-HND-008] Verify: `bun run typecheck && bun test tests/init`
+- [x] 4.1 Add `.ctx/handoff.md` to the lines of `src/init/init.ts`, and update `tests/init/init.test.ts` first. [REQ-DIST-002] [REQ-HND-008] Verify: `bun run typecheck && bun test tests/init`
 - [ ] 4.2 Write `tests/cli/status-local.test.ts` first with SCN-HND-003-3 and SCN-HND-008-1. Then print the count with no handoff and the note for a tracked handoff in `src/cli/status.ts` and `src/cli/commands.ts` (design D9). [REQ-HND-003] [REQ-HND-008] Verify: `bun run typecheck && bun run build && bun test tests/cli/status-local.test.ts tests/cli/status-archived.test.ts && bash tests/parity/run.sh`
 
 ## 5. Lane E: close, after lanes B, C, and D
