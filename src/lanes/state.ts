@@ -78,9 +78,9 @@ export interface LaneFacts {
   stops: Map<Lane, Stop[]>;
 }
 
-/** The lane of a task ID such as `095/2.1` is `095/2`. */
+/** The lane of a task ID such as `095/2.1` or `095/2.1.3` is `095/2`, the group of parsePlan. */
 export function laneIdOf(task: string): string {
-  return task.replace(/\.\d+$/, "");
+  return task.replace(/(\/[^./]+)\..*$/, "$1");
 }
 
 /** One change as one place holds it. */
@@ -389,7 +389,11 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
   const questions = readQuestions(root);
   // REQ-LOOP-035 a lane holds its files back while it runs or waits for a merge. A change on a branch only holds nothing.
   const busy = lanes.filter(holdsFiles);
-  const finished = (change: string): boolean => plans.get(change)!.lanes.every((l) => l.tasks.every((t) => t.done));
+  // a change with no task is still in planning, so it is not finished
+  const finished = (change: string): boolean => {
+    const { lanes: ls } = plans.get(change)!;
+    return ls.length > 0 && ls.every((l) => l.tasks.every((t) => t.done));
+  };
   /** why one item of an `After:` line still holds, or null */
   const orderStop = (change: string, item: AfterItem): Stop | null => {
     const name = item.kind === "group" ? change : [...plans.keys()].find((c) => matchesChange(c, item.change));

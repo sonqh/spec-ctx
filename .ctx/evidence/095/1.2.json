@@ -1,37 +1,43 @@
 {
-  "at": "2026-12-23T09:51:15.957Z",
-  "bundle_chars": 7988,
+  "at": "2026-12-23T10:14:59.629Z",
+  "bundle_chars": 7617,
   "diff": [
+    "openspec/changes/095-visible-lanes/specs/loop/spec.md",
     "src/git/refs.ts",
     "src/handoff/questions.ts",
     "src/lanes/state.ts",
     "tests/lanes/state.test.ts"
   ],
   "files": {
-    "src/git/refs.ts": "be0e1a285c18f79236d3c3ecb5308a942c046be1db4d469fa16b796401f06ddb",
+    "openspec/changes/095-visible-lanes/specs/loop/spec.md": "964fc19fa882fa7757c96b10f79652c3f3f848c243be58bdc5bf07d8b6f578cf",
+    "src/git/refs.ts": "ebd9f078de3bd71979baadb3e4a7e04136a73628589f41960e8806a40522bbc7",
     "src/handoff/questions.ts": "32a594080110a54d8cdafea1450b446a34277586ac992fd5800817adbad1ab61",
-    "src/lanes/state.ts": "017e1eb60d4f2abc9e349e0ba12a667346e1b89a00c0e0c06a642b13a6020c1e",
+    "src/lanes/state.ts": "f9afefcfd705637252742de8cb0a3acf960270aae5ec87835ac592507f1843e9",
     "tests/git/refs.test.ts": "f8c0bdc9d5bc2525cd7b599625a41ece2f8eb8c6558f2037c64e63f188b37bd0",
-    "tests/lanes/state.test.ts": "9130c26fb2c8bc722b3b1d91049e0468e91375da5b5af07f08beaa4a59dcef52"
+    "tests/lanes/state.test.ts": "1e063fa7ef1c6caeafaf8895aa2046bed1376c6c79299640f8a2457bb90033d0"
   },
   "kind": "command",
   "reopens": [
     {
       "at": "2026-12-23T09:50:58.255Z",
       "reason": "two changes on branches with one key gave one state, and a lane of such a change named no branch"
+    },
+    {
+      "at": "2026-12-23T10:14:21.733Z",
+      "reason": "archive review: findings 1, 2, and 5"
     }
   ],
   "reqs": [
     "REQ-LOOP-031",
     "REQ-LOOP-035"
   ],
-  "started_at": "2026-12-23T09:50:59.368Z",
+  "started_at": "2026-12-23T10:14:22.245Z",
   "task": "095/1.2",
   "tool_version": "0.8.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/lanes/state.test.ts tests/git/refs.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 36 pass\n 1 skip\n 0 fail\n 75 expect() calls\nRan 37 tests across 2 files. [1.98s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 39 pass\n 1 skip\n 0 fail\n 82 expect() calls\nRan 40 tests across 2 files. [2.35s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

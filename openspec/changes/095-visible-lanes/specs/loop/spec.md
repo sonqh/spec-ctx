@@ -108,6 +108,10 @@ Refs: REQ-LOOP-030, REQ-LOOP-031
 - **WHEN** a worktree on a detached `HEAD` committed all tasks of lane 2
 - **THEN** lane 2 is `merge` with the commit
 
+#### Scenario: SCN-LOOP-035-7 A change in planning
+- **WHEN** a lane has `After: 006`, and change 006 has a proposal and no task
+- **THEN** the lane is `waiting`
+
 ### Requirement: REQ-LOOP-032 Lanes command
 `specctx lanes [--change <c>] [--json]` SHALL print one line for each lane of the active changes. It holds the ID, state, task count, title, and what holds it. The first line SHALL say how many can start now. A `ready` line ends with its start command. A change of other places only gets one line. `--json` prints the sorted keys `after`, `change`, `closed`, `files`, `id`, `state`, `title`, `total`, `where`, `why`. An unread place SHALL give one stderr line.
 
@@ -169,6 +173,10 @@ Refs: ADR-003, ADR-016, REQ-LOOP-031
 #### Scenario: SCN-LOOP-033-7 A damaged file
 - **WHEN** the `.ctx/current.json` of another worktree is not valid JSON
 - **THEN** it counts as no current task
+
+#### Scenario: SCN-LOOP-033-9 A task number with three levels
+- **WHEN** `task_pattern` allows 2.1.1, another worktree has that current task, and `task start` runs on it here
+- **THEN** it exits 1
 
 #### Scenario: SCN-LOOP-033-8 An old branch
 - **WHEN** a branch has a half done change that this worktree does not have, and no worktree runs it

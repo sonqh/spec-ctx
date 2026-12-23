@@ -1,9 +1,9 @@
-// Covers: REQ-LOOP-031, REQ-LOOP-035, SCN-LOOP-031-1, SCN-LOOP-031-2, SCN-LOOP-031-3, SCN-LOOP-031-4, SCN-LOOP-031-5, SCN-LOOP-031-6, SCN-LOOP-031-7, SCN-LOOP-035-1, SCN-LOOP-035-2, SCN-LOOP-035-3, SCN-LOOP-035-4, SCN-LOOP-035-5, SCN-LOOP-035-6
+// Covers: REQ-LOOP-031, REQ-LOOP-035, SCN-LOOP-031-1, SCN-LOOP-031-2, SCN-LOOP-031-3, SCN-LOOP-031-4, SCN-LOOP-031-5, SCN-LOOP-031-6, SCN-LOOP-031-7, SCN-LOOP-035-1, SCN-LOOP-035-2, SCN-LOOP-035-3, SCN-LOOP-035-4, SCN-LOOP-035-5, SCN-LOOP-035-6, SCN-LOOP-035-7
 import { existsSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { defaults } from "../../src/config.ts";
-import { holdersOf, readLanes, stateOf, stopsOf, type LaneFacts } from "../../src/lanes/state.ts";
+import { holdersOf, laneIdOf, readLanes, stateOf, stopsOf, type LaneFacts } from "../../src/lanes/state.ts";
 import { breakBlob, git, put, repo, type Repo } from "../git/repo.ts";
 
 const repos: Repo[] = [];
@@ -157,6 +157,20 @@ describe("who holds a lane", () => {
     expect(warnings).toEqual([expect.stringContaining("branch bad")]);
   });
 
+  test("a branch with a damaged commit gives one line, and the worktrees still count", () => {
+    const r = make();
+    const w = tree(r, "w");
+    start(w, "001/2.1");
+    r.branch("gone", { "x.md": "x\n" });
+    const sha = git(r.top, "rev-parse", "gone");
+    const object = `.git/objects/${sha.slice(0, 2)}/${sha.slice(2)}`;
+    rmSync(join(r.top, object));
+    put(r.top, object, "junk");
+    const warnings: string[] = [];
+    expect(holdersOf(facts(r.top, warnings), "001/2").map((h) => h.label)).toEqual([`worktree ${w}`]);
+    expect(warnings).toEqual(["specctx: cannot read the list of branches. The result does not include all of them."]);
+  });
+
   test("a project with no git has no place", () => {
     const r = make();
     rmSync(join(r.top, ".git"), { recursive: true });
@@ -257,6 +271,21 @@ describe("state of a lane", () => {
     expect(states(r.top)["001/2"]).toBe("ready");
     approve(r.top, "001-a", 3, "rejected");
     expect(view(r.top, "001/2")).toEqual(["waiting", [], "the plan was rejected in question 3"]);
+  });
+
+  test("SCN-LOOP-035-7 a change in planning is not finished", () => {
+    const r = make(tasks(["After: 006", line("1.1")]));
+    expect(states(r.top)["001/1"]).toBe("waiting");
+    put(r.top, "openspec/changes/006-b/proposal.md", "## Why\n");
+    expect(states(r.top)["001/1"]).toBe("waiting");
+    put(r.top, "openspec/changes/006-b/tasks.md", "## 1. Later\n");
+    expect(states(r.top)["001/1"]).toBe("waiting");
+    put(r.top, "openspec/changes/006-b/tasks.md", tasks([line("1.1", "src/b.ts").replace("[ ]", "[x]")]));
+    expect(states(r.top)["001/1"]).toBe("ready");
+  });
+
+  test("the lane of a task ID", () => {
+    expect(["095/2.1", "095/2.1.3", "add-v1.2/12.4"].map(laneIdOf)).toEqual(["095/2", "095/2", "add-v1.2/12"]);
   });
 
   test("SCN-LOOP-035-5 a lane that names no file", () => {

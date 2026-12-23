@@ -100,7 +100,9 @@ function clone(root: string, warn: Warn): Clone {
   const [here = "", prefix = ""] = top.out.split("\n");
   const list = git(root, ["worktree", "list", "--porcelain"]);
   const heads = git(root, ["for-each-ref", "--no-merged", "HEAD", "--format=%(objectname)%09%(refname)%09%(symref)", "refs/heads", "refs/remotes"]);
-  if (!ran(list) || !ran(heads)) return fail();
+  if (!ran(list)) return fail();
+  // one damaged branch can stop the list of branches. The worktrees still count.
+  if (!ran(heads)) warn("specctx: cannot read the list of branches. The result does not include all of them.");
 
   const trees: Clone["trees"] = [];
   const refs = new Map<string, Source>();
