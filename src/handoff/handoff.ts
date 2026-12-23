@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { UsageExit } from "../cli/errors.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
-import { activeFolders } from "../loop/next.ts";
+import { activeFolders, gatePassed } from "../loop/next.ts";
 import type { Entry } from "../index/types.ts";
 import { readLessons, type Warn } from "../learn/records.ts";
 import { listEvidence, readRecord, type Reopen } from "../tasks/evidence.ts";
@@ -218,7 +218,7 @@ export function ask(root: string, entries: Entry[], text: string, change?: strin
     const folder = activeFolders(root).find((f) => matchesChange(f, change));
     if (folder === undefined) throw new UsageExit(`no active change ${change}`);
     task = folder;
-    stage = stageOf(entries, folder, plan);
+    stage = stageOf(root, entries, folder, plan);
     if (stage === "archive" && text.trim()) text += learned(root, folder, warn);
   }
   const migrated = ensureMigrated(root);
@@ -237,11 +237,11 @@ function learned(root: string, folder: string, warn: Warn): string {
     .join("");
 }
 
-/** REQ-LOOP-007 plan with the flag, whatever the task state. Else archive when the change has a task and every task is [x]. Else design. The text plays no part (041/D2). */
-export function stageOf(entries: Entry[], folder: string, plan = false): QuestionStage {
+/** REQ-LOOP-007 plan with the flag, whatever the task state. Else archive when every task of the change is [x] and the gate passed after them, so an answer to an earlier question approves no archive. Else design. The text plays no part (041/D2). */
+export function stageOf(root: string, entries: Entry[], folder: string, plan = false): QuestionStage {
   if (plan) return "plan";
   const tasks = entries.filter((e) => e.kind === "task" && e.change === folder && !e.file.includes("/archive/"));
-  if (tasks.length > 0 && tasks.every((t) => t.status === "done")) return "archive";
+  if (tasks.length > 0 && tasks.every((t) => t.status === "done") && gatePassed(root, folder)) return "archive";
   return "design";
 }
 

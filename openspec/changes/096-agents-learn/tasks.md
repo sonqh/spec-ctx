@@ -10,7 +10,7 @@
 After: 1
 
 - [x] 2.1 Write `tests/loop/skill-next.test.ts` first with the scenarios of REQ-LEARN-002. Then return `skill` in `src/loop/next.ts`, and extend the walk over the actions in `tests/loop/next.test.ts`. [REQ-LEARN-002] [REQ-LOOP-001] [REQ-LOOP-009] Verify: `bun run typecheck && bun test tests/loop`
-- [x] 2.2 Write `tests/loop/learn-next.test.ts` first with the scenarios of REQ-LEARN-006, SCN-LOOP-026-4, and SCN-LOOP-015-1. Then return `learn` in `src/loop/next.ts`, compare the gate with the records, and extend `tests/loop/next.test.ts`. Adapt `tests/loop/archive-stop.test.ts` and `tests/cli/run-prefix.test.ts` to the new step. [REQ-LEARN-006] [REQ-LOOP-015] [REQ-LOOP-026] Verify: `bun run typecheck && bun test tests/loop tests/lanes`
+- [x] 2.2 Write `tests/loop/learn-next.test.ts` first with the scenarios of REQ-LEARN-006, SCN-LOOP-026-4, and SCN-LOOP-015-1. Then return `learn` in `src/loop/next.ts`, compare the gate with the records, and extend `tests/loop/next.test.ts`. Adapt `tests/loop/archive-stop.test.ts` and `tests/cli/run-prefix.test.ts` to the new step. In `src/handoff/handoff.ts`, only a question after the gate gets the archive stage. `tests/handoff/learned.test.ts` runs the gate first. [REQ-LOOP-007] [REQ-LEARN-006] [REQ-LOOP-015] [REQ-LOOP-026] Verify: `bun run typecheck && bun test tests/loop tests/lanes`
 
 ## 3. Notes
 

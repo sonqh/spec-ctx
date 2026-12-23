@@ -61,6 +61,7 @@ describe("the lessons in the archive question", () => {
   test("SCN-LEARN-009-3 after a rejection and the answer none, the new question still names the proposal", async () => {
     await ok("task", "done", "001/1.1");
     const fix = propose("check the path");
+    passGate();
     await ok("handoff", "ask", "--change", C, Q);
     await ok("handoff", "resolve", "1", "--reject", "the docs are wrong");
     none();
@@ -73,6 +74,7 @@ describe("the lessons in the archive question", () => {
     await ok("task", "done", "001/1.1");
     none();
     lesson({ kind: "note", change: C, text: "short lines" });
+    passGate();
     await ok("handoff", "ask", "--change", C, Q);
     expect(last()).toMatchObject({ stage: "archive", text: Q });
     propose("check the path");
@@ -92,6 +94,7 @@ describe("the lessons in the archive question", () => {
     expect((await p.run("handoff", "ask", "--change", C, " ")).code).toBe(2);
     expect(asked(p)).toEqual([]);
     p.write(".ctx/lessons/aaaaaa.json", "{");
+    passGate();
     const r = await ok("handoff", "ask", "--change", C, Q);
     expect(r.err).toContain("warning: .ctx/lessons/aaaaaa.json does not hold a lesson\n");
     expect(String(last().text)).toContain("learned: propose");

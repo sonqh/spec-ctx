@@ -201,6 +201,12 @@ function newestOf(root: string, folder: string): string {
   return [newestVerifiedAt(root, changeKey(folder)), ...times].sort(cmpStr).at(-1)!;
 }
 
+/** REQ-LOOP-026 the last gate passed after the newest record of the change. An equal time counts as before, so the gate runs again. */
+export function gatePassed(root: string, folder: string, newest = newestOf(root, folder)): boolean {
+  const gate = lastGate(root);
+  return gate !== null && gate.ok && cmpStr(gate.at, newest) > 0;
+}
+
 /** REQ-LOOP-009 REQ-LOOP-015 a change may start when its newest plan question approved it, or when a task of it started and none rejected it. */
 export function approved(root: string, data: Index, folder: string): boolean {
   const newest = newestQuestion(readQuestions(root).filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
@@ -447,9 +453,7 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   }
 
   // step 8: the gate must pass after the newest evidence
-  const gate = lastGate(root);
-  // REQ-LOOP-026 an equal time counts as before, so the gate runs again
-  if (!gate || !gate.ok || cmpStr(gate.at, newest) <= 0) {
+  if (!gatePassed(root, folder, newest)) {
     return done({ action: "gate", command: rc("gate --strict"), state: "gate_due" });
   }
 

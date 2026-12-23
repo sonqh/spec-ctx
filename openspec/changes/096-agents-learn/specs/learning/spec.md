@@ -22,7 +22,7 @@ Refs: ADR-017, REQ-DIST-002
 - **THEN** the section and its example are comments, and the config has two empty lists
 
 ### Requirement: REQ-LEARN-002 Skill step
-`next` SHALL return `skill`, `human: false`, for the first name of the moment with no record. `plan` comes when `next` would ask the plan question, before REQ-LOOP-009 and REQ-LOOP-015. `review` comes when no task is open, before the reverify and the gate. A record counts when it is newer than the newest rejection of that stage. After a rejection the reason SHALL start with its answer. An open question or an empty list changes nothing.
+`next` SHALL return `skill`, `human: false`, for the first name with no record. `plan` comes when `next` would ask the plan question, before REQ-LOOP-009 and REQ-LOOP-015. `review` comes when no task is open and none needs a repair, before the stale reverify and the gate. A record counts when it is newer than the newest rejection of that stage. After a rejection the reason SHALL start with its answer. An open question or an empty list changes nothing.
 
 Refs: ADR-017, REQ-LOOP-009, REQ-LOOP-015
 

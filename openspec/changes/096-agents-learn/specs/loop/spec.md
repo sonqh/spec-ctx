@@ -21,6 +21,31 @@ Refs: ADR-017, REQ-CLI-007, REQ-LOOP-002, REQ-LOOP-023
 - **WHEN** every task has `[x]` and evidence, and `.ctx/gate-log.jsonl` has no `ok: true` line after the newest evidence, then has one. Then an open question names a task of the change
 - **THEN** `next` prints `gate` with `specctx gate --strict`, then `archive` with `human: true` and the command of REQ-LOOP-007 under `[loop] archive = "ask"`, or with `human: false` and `specctx archive <c> -y` under `"auto"`. Then `ask` with `human: true` and the question text as the reason before any other rule
 
+### Requirement: REQ-LOOP-007 Archive stop in the engine
+`handoff ask --change <c>` SHALL store `stage: plan` with `--plan`, whatever the task state. Else it SHALL store `stage: archive` when every task is `[x]` and the gate passed as REQ-LOOP-026 says, or `stage: design`. At the archive stop `next` SHALL return the command `specctx handoff ask --change <c> "archive <c>?"`. The newest archive question, approved after the newest evidence, SHALL give `archive` with `human: false`.
+
+Refs: REQ-LOOP-001, REQ-LOOP-005, REQ-HND-002, REQ-HND-004, ADR-006
+
+#### Scenario: SCN-LOOP-007-1 Archive stop asks
+- **WHEN** every task of `002-ids` has `[x]` and evidence, the gate passed, and `[loop] archive` is `ask`
+- **THEN** `next --json` prints `action: archive`, `human: true`, and the command `specctx handoff ask --change 002-ids "archive 002-ids?"`
+
+#### Scenario: SCN-LOOP-007-2 Open archive question
+- **WHEN** the state of SCN-LOOP-007-1 holds and `handoff ask --change 002 "archive 002-ids?"` runs
+- **THEN** `.ctx/questions/` gains one open question file with `task: 002-ids` and `stage: archive`, and `next --json` prints `action: ask` with `human: true`
+
+#### Scenario: SCN-LOOP-007-3 Resolve approves the archive
+- **WHEN** a human resolves the question of SCN-LOOP-007-2 with `handoff resolve <n> --approve "yes"`. Then a second project has only a resolved question with `stage: plan` for the change
+- **THEN** `next --json` prints `action: archive`, `human: false`, and `specctx archive 002-ids -y` for the first project, and `human: true` for the second
+
+#### Scenario: SCN-LOOP-007-4 Stage by flag
+- **WHEN** `002-ids` has an open task and `handoff ask --change 002 "q"` runs, then `handoff ask --change 002 --plan "p"` runs
+- **THEN** the first question has `stage: design` and the second has `stage: plan`
+
+#### Scenario: SCN-LOOP-007-5 Another question before the gate
+- **WHEN** every task is `[x]`, `next` returns `skill`, `learn`, or `gate`, and `handoff ask --change 002 "May I rename a file later?"` gets the answer "yes"
+- **THEN** the question has `stage: design` and refuses `--approve`, the same step comes back, and after the gate `next` returns `archive` with `human: true`
+
 ### Requirement: REQ-LOOP-009 Plan stop in next
 Take a change with planning complete, no `[x]` task, and no current task. It has no `stage: plan` question, or its newest (REQ-LOOP-015) is neither open nor approved. After REQ-LEARN-002, `next` SHALL return `ask`, `human: true`, state `plan_stop`, and `specctx handoff ask --change <c> --plan "plan ready for <c>. Approve to start the tasks?"`. A question without `--plan` SHALL not end the stop. `<c>` is the folder name. No config switch.
 

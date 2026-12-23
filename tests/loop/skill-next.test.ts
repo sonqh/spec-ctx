@@ -1,10 +1,11 @@
-// Covers: REQ-LEARN-002, SCN-LEARN-002-1, SCN-LEARN-002-2, SCN-LEARN-002-3, SCN-LEARN-002-4, SCN-LEARN-002-5, SCN-LEARN-002-6, REQ-LOOP-009, REQ-LOOP-015
+// Covers: REQ-LEARN-002, SCN-LEARN-002-1, SCN-LEARN-002-2, SCN-LEARN-002-3, SCN-LEARN-002-4, SCN-LEARN-002-5, SCN-LEARN-002-6, REQ-LOOP-009, REQ-LOOP-015, REQ-LOOP-007, SCN-LOOP-007-5
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { rmSync } from "node:fs";
 import { fullName, addQuestion, resolveQuestion, type QuestionStage, type Verdict } from "../../src/handoff/questions.ts";
 import { type Moment, writeRan } from "../../src/learn/records.ts";
 import { lintSte } from "../../src/lint/ste.ts";
 import { Project } from "../helpers.ts";
+import { asked } from "../handoff/asked.ts";
 
 // The skill step of 096/D2 on the base fixture. `ran` is lane 6, so the records come from the function that it will call.
 
@@ -79,6 +80,32 @@ describe("the skill step of next", () => {
     const d = await next();
     expect(d.command).toBe(`npx spec-ctx ran architect "<result>" --change ${C}`);
     expect(d.reason).toContain("Unknown action? Run npx spec-ctx init --skills --force, then npx spec-ctx next.");
+  });
+
+  test("SCN-LOOP-007-5 an answer to another question before the gate approves no archive and skips no step", async () => {
+    skills([], ["architect"]);
+    answer("plan", "yes", "approved");
+    await ok("task", "done", "001/1.1");
+    await ok("task", "reopen", "001/1.1", "wrong path");
+    await ok("task", "done", "001/1.1");
+    await ok("task", "done", "001/1.2");
+    const other = async (n: number): Promise<void> => {
+      await ok("handoff", "ask", "--change", C, "May I rename a file later?");
+      expect(asked(p).at(-1)).toMatchObject({ n, stage: "design" });
+      // it is no approval question, so the flag is an error and the plain answer is not a verdict
+      expect((await p.run("handoff", "resolve", String(n), "--approve", "yes")).code).toBe(2);
+      await ok("handoff", "resolve", String(n), "yes");
+    };
+    await other(2);
+    expect(await next()).toMatchObject({ action: "skill", state: "skill_review" });
+    ran("review", "architect");
+    await other(3);
+    expect((await next()).action).toBe("learn");
+    await ok("learn", "none", "one slip");
+    await other(4);
+    expect((await next()).action).toBe("gate");
+    passGate();
+    expect(await next()).toMatchObject({ action: "archive", human: true, command: `specctx handoff ask --change ${C} "archive ${C}?"` });
   });
 
   test("SCN-LEARN-002-2 the review comes after the last task, before the stale evidence and the gate", async () => {
