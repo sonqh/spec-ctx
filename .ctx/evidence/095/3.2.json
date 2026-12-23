@@ -1,30 +1,38 @@
 {
-  "at": "2026-12-23T10:01:51.626Z",
-  "bundle_chars": 7840,
+  "at": "2026-12-23T10:08:02.825Z",
+  "bundle_chars": 7961,
   "diff": [
+    "openspec/changes/095-visible-lanes/specs/loop/spec.md",
     "src/cli/workflow.ts",
     "src/loop/next.ts",
     "src/tasks/tasks.ts",
     "tests/lanes/next.test.ts"
   ],
   "files": {
-    "src/cli/workflow.ts": "1d18fa1b547d051dd1d5b8546d673d7db2e57187068844a6f5b0fc30e79fea84",
-    "src/loop/next.ts": "67e5d21cdba5791c9be952a9bbb654bbd51ad8db5aaee681f58ce51e7b2d8504",
-    "src/tasks/tasks.ts": "4e09b4eb19900589541ecdd9019712ba971b7275883297615cd54ad79056e74c",
-    "tests/lanes/next.test.ts": "5f2041cf023e6675987d5b4062195fe9eaa8399fc0e36e967c9fa5212e2c2e39"
+    "openspec/changes/095-visible-lanes/specs/loop/spec.md": "2f0ef684d698638c98d158efc1c943152055477f8b1a07808ed80b49e6ffdfc9",
+    "src/cli/workflow.ts": "dfc1a51c71db64518ed7b7c2ed0ddff16e78e0752fdafae867d94bbacf42d531",
+    "src/loop/next.ts": "1fc45f9950f323d3c673dfcefb362dba60808aa438a4b21336471e1692863cbe",
+    "src/tasks/tasks.ts": "f88301f6856b165346bb79d7cac5e2f4b44b245e8c790f3836b63a04449f589d",
+    "tests/lanes/next.test.ts": "c6e6d48b6c9b725e5c7ed1f0605c46626625de05c8660ffa4fffeeb04e352223"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-23T10:06:50.054Z",
+      "reason": "a new worktree without the plan gets new change"
+    }
+  ],
   "reqs": [
     "REQ-LOOP-034",
     "REQ-TASK-001"
   ],
-  "started_at": "2026-12-23T09:57:35.306Z",
+  "started_at": "2026-12-23T10:06:50.502Z",
   "task": "095/3.2",
   "tool_version": "0.8.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/lanes/next.test.ts tests/loop tests/tasks",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 285 pass\n 0 fail\n 1897 expect() calls\nRan 285 tests across 42 files. [30.61s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 286 pass\n 0 fail\n 1902 expect() calls\nRan 286 tests across 42 files. [31.46s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

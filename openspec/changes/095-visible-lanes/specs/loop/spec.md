@@ -175,7 +175,7 @@ Refs: ADR-003, ADR-016, REQ-LOOP-031
 - **THEN** `task start` prints no line for it
 
 ### Requirement: REQ-LOOP-034 Next lane
-With no current task, `next` SHALL return the first open task of the first lane that may run here. No place holds that lane, and no order or overlap stops it. A lane with a task closed here comes first. With open tasks and no such lane, it SHALL return `stop` with `state: lanes_busy`. Without `--change`, the change of the current task comes first. After a change that is `lanes_busy`, `next` SHALL give the decision of the next change with an approved plan.
+With no current task, `next` SHALL return the first open task of the first lane that may run here. No place holds it, and no order or overlap stops it. A lane with a task closed here comes first. With open tasks and no such lane, it SHALL return `stop` with `state: lanes_busy`. Without `--change`, the change of the current task comes first. After a `lanes_busy` change, `next` SHALL decide for the next approved change. With no change here, the reason SHALL name each worktree that has one.
 
 Refs: REQ-LOOP-001, REQ-LOOP-035
 
@@ -206,3 +206,7 @@ Refs: REQ-LOOP-001, REQ-LOOP-035
 #### Scenario: SCN-LOOP-034-7 Human stops
 - **WHEN** the change has an open question, a rejected plan, or no approval
 - **THEN** `next` returns the same stop as before, also when another place holds a lane
+
+#### Scenario: SCN-LOOP-034-8 A plan that nobody committed
+- **WHEN** a new worktree has no change, and another worktree has 001-a with no commit
+- **THEN** `next` returns `plan` as before. The reason names 001-a and that worktree, and says to commit the plan there and merge it here

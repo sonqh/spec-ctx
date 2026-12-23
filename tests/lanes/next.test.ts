@@ -1,4 +1,5 @@
-// Covers: REQ-LOOP-034, REQ-TASK-001, REQ-TASK-014, SCN-LOOP-034-1, SCN-LOOP-034-2, SCN-LOOP-034-3, SCN-LOOP-034-4, SCN-LOOP-034-5, SCN-LOOP-034-6, SCN-LOOP-034-7, SCN-TASK-001-4, SCN-TASK-014-5
+// Covers: REQ-LOOP-034, REQ-TASK-001, REQ-TASK-014, SCN-LOOP-034-1, SCN-LOOP-034-2, SCN-LOOP-034-3, SCN-LOOP-034-4, SCN-LOOP-034-5, SCN-LOOP-034-6, SCN-LOOP-034-7, SCN-LOOP-034-8, SCN-TASK-001-4, SCN-TASK-014-5
+import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { COVERS, planFiles, Project } from "../helpers.ts";
@@ -170,6 +171,18 @@ describe("next picks a free lane", () => {
     current(asked.w, "001/2.1");
     put(asked.r.top, ".ctx/questions/2-aaaaaa.json", JSON.stringify({ n: 2, asked_at: "2026-01-02T00:00:00Z", task: "001-a", text: "which?", status: "open" }));
     expect(await next(asked.p, asked.r.top)).toMatchObject({ action: "ask", state: "question_open" });
+  });
+
+  test("SCN-LOOP-034-8 a plan that nobody committed", async () => {
+    const { r, p, w } = make(() => {});
+    change(r.top, "001-a", PLAN);
+    const d = await next(p, w);
+    expect(d).toMatchObject({ action: "plan", state: "no_change", change: null, human: true });
+    expect(d.reason).toBe(`no active change here. worktree ${r.top} has 001-a. To build it here, commit it there and merge that branch here.`);
+    // an old branch with a change says nothing about this worktree
+    rmSync(join(r.top, "openspec/changes"), { recursive: true });
+    r.branch("old", { [`${dirOf("002-b")}/tasks.md`]: PLAN });
+    expect((await next(p, w)).reason).toBe("no active change");
   });
 
   test("SCN-LOOP-034-5 with no git, and with a branch that git cannot read", async () => {

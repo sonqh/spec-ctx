@@ -133,7 +133,9 @@ function busyReason(cfg: Config, facts: LaneFacts, folder: string, lanes: Lane[]
       else lines.add(`Lane ${lane.id} ${stop.why}.`);
     }
   }
-  return `no free lane in ${folder}. ${[...lines].join(" ")} Run ${next} again after you merge that work here.`;
+  const text = [...lines];
+  const last = text.every((l) => l.includes("Run git merge ")) ? "" : ` Run ${next} again after you merge that work here.`;
+  return `no free lane in ${folder}. ${text.join(" ")}${last}`;
 }
 
 /**

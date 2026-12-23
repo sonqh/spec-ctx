@@ -16,6 +16,7 @@ import { integrityOf } from "../check/integrity.ts";
 import { evidenceRel, hasEvidence, pickTask, tasksOf } from "../tasks/tasks.ts";
 import { cmpStr, cmpTuple } from "../util/pystr.ts";
 import { capQuestion, failLine, failsInWindow, openQuestionFor, reverifyFailsInWindow } from "./fails.ts";
+import { readLanes } from "../lanes/state.ts";
 import { runCommand } from "../runcmd.ts";
 import { parseVerify } from "../verify/parse.ts";
 import { planningState, stepText } from "../planning/state.ts";
@@ -134,6 +135,20 @@ export function changeOrder(root: string, folders: string[] = activeFolders(root
   return folders.sort((a, b) => Number(changeKey(b) === key) - Number(changeKey(a) === key) || cmpStr(a, b));
 }
 
+/** REQ-LOOP-034 the worktrees that have a change which is not here, so no agent plans it again. Null with none. */
+function elsewhere(root: string, cfg: Config, want?: string): string | null {
+  const at = new Map<string, string>();
+  try {
+    for (const l of readLanes(root, cfg, () => {}).lanes) {
+      if (l.only?.startsWith("worktree ") && (want === undefined || matchesChange(l.change, want))) at.set(l.change, l.only);
+    }
+  } catch {
+    // with no facts, the plain reason stays
+  }
+  if (!at.size) return null;
+  return `${want === undefined ? "no active change" : `no change ${want}`} here. ${[...at].map(([c, w]) => `${w} has ${c}.`).join(" ")} To build it here, commit it there and merge that branch here.`;
+}
+
 /**
  * REQ-LOOP-001 REQ-LOOP-034 the decision of 024/D2 for one change. It reads the files and git, and it writes nothing.
  * Plain `next` leaves a change with no free lane for the next one with an approved plan (095/D10).
@@ -168,7 +183,7 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   const folder = want === undefined ? folders[0] : folders.find((f) => matchesChange(f, want));
   if (folder === undefined) {
     const name = want ?? "<name>";
-    return done({ action: "plan", change: want ?? null, command: rc(`new change ${name}`), human: true, reason: want === undefined ? "no active change" : `no change ${want}`, state: "no_change" });
+    return done({ action: "plan", change: want ?? null, command: rc(`new change ${name}`), human: true, reason: elsewhere(root, cfg, want) ?? (want === undefined ? "no active change" : `no change ${want}`), state: "no_change" });
   }
   d.change = folder;
   const key = changeKey(folder);
