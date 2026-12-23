@@ -1,4 +1,6 @@
-// REQ-LEARN-003 REQ-LEARN-004 REQ-LEARN-005 REQ-LEARN-007 REQ-LEARN-010 the commands of the skill step and the learn step (ADR-017).
+// REQ-LEARN-003 REQ-LEARN-004 REQ-LEARN-005 REQ-LEARN-007 REQ-LEARN-008 REQ-LEARN-010 the commands of the skill step and the learn step (ADR-017).
+import { lstatSync } from "node:fs";
+import { join, posix } from "node:path";
 import type { Config } from "../config.ts";
 import { matchesChange } from "../index/scan.ts";
 import { type Experience, experiences, experiencesNow, readLessons, writeLesson, writeRan } from "../learn/records.ts";
@@ -100,6 +102,53 @@ async function answer(c: LearnCtx, kind: "none" | "propose"): Promise<number> {
   return 0;
 }
 
+/** REQ-LEARN-008 why this file and command make no lesson, or null. It runs nothing (096/D8, 096/D9). */
+async function testFault(c: LearnCtx, file: string, command: string): Promise<string | null> {
+  const { anyMatch, globRe } = await import("../util/glob.ts");
+  const { verifyTokens } = await import("../check/oracle.ts");
+  const { isWeakVerify } = await import("../verify/parse.ts");
+  const { headHolds, inGitRepo } = await import("../git/commit.ts");
+  // nobody reads the archive question then, so a test needs the owner first
+  if (c.cfg.loop.archive === "auto") return '[loop] archive is "auto", so nobody reads the lesson. Use learn none or learn propose.';
+  if (file === ".." || file.startsWith("../") || file.startsWith("/")) return `${file} is outside the project.`;
+  if (!anyMatch(c.cfg.scan.tests.map(globRe), file)) return `${file} does not match [scan] tests.`;
+  if (!lstatSync(join(c.root, file), { throwIfNoEntry: false })?.isFile()) return `${file} is not a file.`;
+  if (!verifyTokens(command).includes(file)) return `the command does not name ${file}.`;
+  if (isWeakVerify(command)) return "the command runs no test.";
+  if (!inGitRepo(c.root)) return "there is no git repository, so nothing shows that the file is new.";
+  if (headHolds(c.root, file)) return `HEAD holds ${file}. The lesson must be a new file.`;
+  return null;
+}
+
+/** REQ-LEARN-008 `learn test`: a new test file that passes once is the lesson. */
+async function learnTest(c: LearnCtx): Promise<number> {
+  const [input, ...words] = c.p.positional;
+  if (input === undefined) throw new UsageExit("learn test needs a file");
+  const text = words.join(" ");
+  if (!text.trim()) throw new UsageExit("the fault must not be empty");
+  const command = ((c.p.flags.run as string | undefined) ?? "").trim();
+  if (!command) throw new UsageExit('learn test needs --run "<command>"');
+  const d = await decision(c);
+  if (d.action !== "learn" || d.change === null) return refuse(c, STEP, d);
+  const file = posix.normalize(input);
+  const fault = await testFault(c, file, command);
+  if (fault !== null) {
+    c.io.err(`learn test: ${fault} The command did not run.\n`);
+    return 1;
+  }
+  const { runVerify, tail } = await import("../verify/run.ts");
+  const r = await runVerify(command, c.root, c.cfg.verify.timeout_s);
+  if (r.timedOut || r.exit !== 0) {
+    const last = tail(r.output);
+    print(c, { exit: r.exit, tail: last, timed_out: r.timedOut }, last ? `${last}\n` : "");
+    c.io.err(`learn test: The test ${r.timedOut ? `timed out after ${c.cfg.verify.timeout_s}s` : `failed (exit ${r.exit})`}. No lesson is written.\n`);
+    return 1;
+  }
+  const l = writeLesson(c.root, { kind: "test", change: d.change, text, file, run: command, notes: shownNotes(c, d.change) });
+  print(c, { change: d.change, file, key: l.key, kind: "test", path: l.path }, `learned: test ${file}, for ${d.change}\n`);
+  return 0;
+}
+
 /** REQ-LEARN-004 one file for each correction, at each step, also with no active change. */
 function noteOf(c: LearnCtx): number {
   const l = writeLesson(c.root, { kind: "note", change: changeOf(c), text: c.p.positional.join(" ") });
@@ -127,6 +176,8 @@ export async function runLearn(c: LearnCtx): Promise<number> {
       return show(c);
     case "learn none":
       return answer(c, "none");
+    case "learn test":
+      return learnTest(c);
     case "learn propose":
       return answer(c, "propose");
     case "learn note":

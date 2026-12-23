@@ -127,7 +127,7 @@ describe("the answers of the learn step", () => {
   });
 
   test("the subcommands are in the error of an unknown one", async () => {
-    expect((await run("learn", "maybe")).err).toContain("Use none, propose, note, drop");
+    expect((await run("learn", "maybe")).err).toContain("Use none, test, propose, note, drop");
     // a drop is no answer, so it does not close the step
     await slip();
     const l = writeLesson(p.root, { kind: "propose", change: "000-old", text: "x", notes: [] });

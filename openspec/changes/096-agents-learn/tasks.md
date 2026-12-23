@@ -38,7 +38,7 @@ After: 2, 3
 
 - [x] 6.1 Write `tests/cli/ran.test.ts` first with the scenarios of REQ-LEARN-003. Then add `ran` in `src/cli/learn.ts`, `src/cli/args.ts`, `src/cli/help.ts`, and `src/cli/commands.ts`. Record `tests/fixtures/help-golden/help.out` and `tests/fixtures/help-golden/pages.out` again. [REQ-LEARN-003] Verify: `bun run typecheck && bun test tests/cli/ran.test.ts tests/cli/help.test.ts`
 - [x] 6.2 Write `tests/cli/learn-answer.test.ts` first with the scenarios of REQ-LEARN-007. Then add `learn none` and `learn propose` in `src/cli/learn.ts`, `src/cli/args.ts`, and `src/cli/help.ts`, with the goldens of 6.1. [REQ-LEARN-007] Verify: `bun run typecheck && bun test tests/cli/learn-answer.test.ts tests/cli/help.test.ts`
-- [ ] 6.3 Write `tests/cli/learn-test.test.ts` first with the scenarios of REQ-LEARN-008. Then add `learn test` in `src/cli/learn.ts`, `src/cli/args.ts`, and `src/cli/help.ts`, with the goldens of 6.1. [REQ-LEARN-008] Verify: `bun run typecheck && bun test tests/cli/learn-test.test.ts tests/cli/help.test.ts`
+- [x] 6.3 Write `tests/cli/learn-test.test.ts` first with the scenarios of REQ-LEARN-008. Then add `learn test` in `src/cli/learn.ts`, `src/cli/args.ts`, and `src/cli/help.ts`, with the goldens of 6.1. [REQ-LEARN-008] Verify: `bun run typecheck && bun test tests/cli/learn-test.test.ts tests/cli/help.test.ts`
 
 ## 7. Start of a proposal
 

@@ -41,6 +41,7 @@ Write:
                                Move open question n to the resolved list. When two open questions have one n, give n and the key, as in 7-1a2b3c.
   `ran <name> <result>`        Record that a skill of [skills] ran. `next` must ask for this skill.
   `learn none <why>`           Close the learn step with no lesson. `next` must ask for the learn step.
+  `learn test <file> <fault>`  Close the learn step with one new test file. Run the command of --run once, and write the lesson only when it passes. See the test fail on the fault first.
   `learn propose <fix>`        Close the learn step with a proposal for a later change. Print the key of the proposal. The archive question names it.
   `learn note <text>`          Write what the user corrected to a file in .ctx/lessons/. It works at each step. The next learn step shows it.
   `learn drop <key> <why>`     Drop a proposal that the owner does not want. The file of the proposal stays.
@@ -91,6 +92,8 @@ Command flags:
   `handoff resolve --reject`   Reject a plan, archive, or drift question. The stop stays.
   `ran --change <name>`        Record it for this change. The key or the full folder name works.
   `learn none --change <name>` Answer for this change. The key or the full folder name works.
+  `learn test --change <name>` Answer for this change. The key or the full folder name works.
+  `learn test --run <command>` The command that runs the new file. It must name the file.
   `learn propose --change <name>`
                                Answer for this change. The key or the full folder name works.
   `init --schema`              Also install the ID templates and add the spec-ctx rules to openspec/config.yaml.

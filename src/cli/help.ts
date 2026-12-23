@@ -233,6 +233,14 @@ export const TABLE: CommandHelp[] = [
     exit: [OK, ["1", "`next` does not ask for the learn step. No file changed."], USAGE, INTERNAL], example: "specctx learn none \"one time slip\" --change 008",
   },
   {
+    name: "learn test", group: "Write", args: "<file> <fault>", summary: "Close the learn step with one new test file. Run the command of --run once, and write the lesson only when it passes. See the test fail on the fault first.",
+    flags: [
+      ["--change <name>", "Answer for this change. The key or the full folder name works."],
+      ["--run <command>", "The command that runs the new file. It must name the file."],
+    ],
+    exit: [OK, ["1", "The command failed, or the file or the command is not allowed. No lesson is written."], USAGE, INTERNAL], example: "specctx learn test tests/slip.test.ts \"wrong path\" --run \"bun test tests/slip.test.ts\" --change 008",
+  },
+  {
     name: "learn propose", group: "Write", args: "<fix>", summary: "Close the learn step with a proposal for a later change. Print the key of the proposal. The archive question names it.",
     flags: [["--change <name>", "Answer for this change. The key or the full folder name works."]],
     exit: [OK, ["1", "`next` does not ask for the learn step. No file changed."], USAGE, INTERNAL], example: "specctx learn propose \"check the path before the write\" --change 008",

@@ -165,7 +165,7 @@ describe("learn", () => {
     expect(c.err).toContain("no active change 009");
     const s = await p.run("learn", "nothing");
     expect(s.code).toBe(2);
-    expect(s.err).toMatch(/unknown subcommand nothing\. Use none, propose, note, drop/);
+    expect(s.err).toMatch(/unknown subcommand nothing\. Use none, test, propose, note, drop/);
   });
 });
 
