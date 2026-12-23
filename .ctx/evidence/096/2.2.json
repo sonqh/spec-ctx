@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-23T11:40:57.541Z",
+  "bundle_chars": 8219,
+  "diff": [
+    "src/loop/next.ts",
+    "tests/cli/run-prefix.test.ts",
+    "tests/loop/archive-stop.test.ts",
+    "tests/loop/learn-next.test.ts",
+    "tests/loop/next.test.ts"
+  ],
+  "files": {
+    "src/loop/next.ts": "46daeca8d526484bda5f1aa8b98876e267838f8ebd23e7fec461eba0cac53198",
+    "tests/cli/run-prefix.test.ts": "23ad3b17c8c2537b358d2486e5c122dea9387691975e589f67ad89d41d5a7858",
+    "tests/loop/archive-stop.test.ts": "0556dadb62b4f6b632506fbafac93cbc4e767479c7d88c5bbce9ede712bdb281",
+    "tests/loop/learn-next.test.ts": "18d895de7f0e25fc865d976a606017fc4f162ab552500086d9e4971336f7f55f",
+    "tests/loop/next.test.ts": "5c7a6b8c58b05e7142f0309d6750106d1c4606a5640ecf5e3132c9a1a60cc1c9"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LEARN-006",
+    "REQ-LOOP-015",
+    "REQ-LOOP-026"
+  ],
+  "started_at": "2026-12-23T11:36:29.546Z",
+  "task": "096/2.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/loop tests/lanes",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 195 pass\n 0 fail\n 1371 expect() calls\nRan 195 tests across 27 files. [15.96s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

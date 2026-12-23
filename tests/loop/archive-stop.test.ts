@@ -1,8 +1,9 @@
-// Covers: REQ-LOOP-007, REQ-LOOP-015, REQ-LOOP-016, REQ-HND-002
+// Covers: REQ-LOOP-007, REQ-LOOP-015, REQ-LOOP-016, REQ-HND-002, REQ-LEARN-006
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { chmodSync, rmSync } from "node:fs";
 import { NO_ID_FIXTURE, Project } from "../helpers.ts";
 import { readQuestions } from "../../src/handoff/questions.ts";
+import { writeLesson } from "../../src/learn/records.ts";
 import { asked } from "../handoff/asked.ts";
 
 // The archive stop of 031/D1 and 031/D2 on a copy of the no-ID fixture with planning complete and cited tasks.
@@ -92,6 +93,10 @@ describe("the verdict at the archive stop", () => {
   const reject = async (n: number, answer: string): Promise<void> => {
     expect((await p.run("handoff", "ask", "--change", CHANGE, ARCHIVE_Q)).code).toBe(0);
     expect((await p.run("handoff", "resolve", String(n), "--reject", answer)).code).toBe(0);
+    // REQ-LEARN-006 the learn step comes first. Its answer is newer than the rejection.
+    expect(await next()).toMatchObject({ action: "learn", human: false, state: "learn_due" });
+    await new Promise((ok) => setTimeout(ok, 5));
+    writeLesson(p.root, { kind: "none", change: CHANGE, text: "one slip", notes: [] });
   };
 
   test("SCN-LOOP-015-1 a rejected archive question keeps the stop and names the rejection", async () => {
@@ -112,6 +117,7 @@ describe("the verdict at the archive stop", () => {
   });
 
   test("SCN-LOOP-016-2 a resolved archive question with no verdict is not an approval", async () => {
+    rmSync(p.path(".ctx/questions"), { recursive: true, force: true });
     p.write(".ctx/questions.json", JSON.stringify([{ n: 1, asked_at: "2026-10-28", task: CHANGE, text: ARCHIVE_Q, status: "resolved", answer: "yes", resolved_at: "2999-01-01T00:00:00.000Z", stage: "archive" }]) + "\n");
     expect(await next()).toMatchObject({ action: "archive", human: true, command: ASK });
   });

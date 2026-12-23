@@ -80,7 +80,7 @@ describe("the run prefix on next and status", () => {
     expect(r.action).toBe("repair");
     expect(r.command).toBe(`${RUN} task reopen 001/1.1 "evidence-invalid" && ${RUN} task done 001/1.1`);
     p.write(".ctx/evidence/001/1.1.json", "");
-    expect((await p.run("task", "reopen", "001/1.1", "test")).code).toBe(0);
+    expect((await p.run("task", "reopen", "001/1.1", "stale evidence: src/a.ts")).code).toBe(0);
     expect((await p.run("task", "done", "001/1.1")).code).toBe(0);
     p.append("src/a.ts", "export const later = 2;\n");
     expect((await next()).command).toBe(`${RUN} task reverify 001-x`);
