@@ -3,6 +3,9 @@
   "asked_at": "2026-12-23T11:22:00.072Z",
   "task": "096-agents-learn",
   "text": "plan ready for 096-agents-learn. Approve to start the tasks?",
-  "status": "open",
-  "stage": "plan"
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "approved",
+  "answer": "The owner approved the plan and the amendment of ADR-017 in session on 2026-12-23. Build with three worktrees.",
+  "resolved_at": "2026-12-23T11:31:47.921Z"
 }
