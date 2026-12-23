@@ -31,6 +31,6 @@ Coordination, and Proof for the last item.
 
 ## Out of scope
 
-- The labels `Files:` and `Needs:`, and the flags `--ready` and `--busy`. ADR-016 holds the proposed amendment.
+- The labels `Files:` and `Needs:`, and the flags `--ready` and `--busy`. ADR-016 holds the amendment.
 - The planner and its score (step 4). A worker mode and a lead mode (step 5).
 - Lessons and skills that `next` calls (ADR-017, change 096).

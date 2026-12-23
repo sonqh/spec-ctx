@@ -3,6 +3,9 @@
   "asked_at": "2026-12-23T09:01:00.671Z",
   "task": "095-visible-lanes",
   "text": "plan ready for 095-visible-lanes. Approve to start the tasks?",
-  "status": "open",
-  "stage": "plan"
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "approved",
+  "answer": "The owner approved the plan of 095, the amendment of ADR-016, and ADR-017 in chat on 2026-12-23.",
+  "resolved_at": "2026-12-23T09:43:27.266Z"
 }
