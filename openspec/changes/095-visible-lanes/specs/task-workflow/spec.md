@@ -1,3 +1,8 @@
+## RENAMED Requirements
+
+- FROM: `### Requirement: REQ-TASK-014 Task done names a weak oracle`
+- TO: `### Requirement: REQ-TASK-014 Task done refuses a weak oracle`
+
 ## MODIFIED Requirements
 
 ### Requirement: REQ-TASK-001 Next task
@@ -20,3 +25,24 @@ Refs: REQ-LOOP-034
 #### Scenario: SCN-TASK-001-4 Busy lanes
 - **WHEN** the only open lane runs in another worktree
 - **THEN** `task next` prints the reason that `next` gives and exits 1
+
+### Requirement: REQ-TASK-014 Task done refuses a weak oracle
+Before it runs the Verify command, `task done` SHALL run the rule `verify-misses-req` for the task on a fresh index, with the baseline applied. With a finding it SHALL exit 1, print the rule, the task, the REQs, and the hint, and leave the box as it was. It SHALL write no evidence and no fail file, and it SHALL not run the command. `--manual` SHALL stay as it was.
+
+Refs: REQ-TASK-002, REQ-CHK-013
+
+#### Scenario: SCN-TASK-014-1 Warning on close
+- **WHEN** `task done` runs for a task that cites REQ-AAA-001 with Verify: `bun test tests/b.test.ts`, and `tests/b.test.ts` covers only REQ-BBB-001
+- **THEN** it exits 1, stderr names `verify-misses-req`, the task, REQ-AAA-001, and the hint. The box stays `[ ]`, and no evidence and no fail file exist. `--json` prints the rule and the hint
+
+#### Scenario: SCN-TASK-014-2 JSON and a clean close
+- **WHEN** the test file gains `// Covers: REQ-AAA-001`, or the Verify line names a test that covers it, and `task done` runs again
+- **THEN** it runs the command and closes the task
+
+#### Scenario: SCN-TASK-014-3 No test file named
+- **WHEN** the Verify is `npm test` or names no indexed test file
+- **THEN** `task done` works as before
+
+#### Scenario: SCN-TASK-014-4 Baselined finding
+- **WHEN** the finding is in `.ctx/baseline.json`, and `next` returns `repair` with `task done` for the task
+- **THEN** `task done` closes the task as before

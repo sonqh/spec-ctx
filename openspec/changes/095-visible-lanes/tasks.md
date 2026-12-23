@@ -10,19 +10,20 @@ After: 1
 
 - [ ] 2.1 Write `tests/check/lanes.test.ts` first with the scenarios of REQ-CHK-027 and REQ-CHK-028. Then add the rules in `src/check/lanes.ts`, call them from `src/check/check.ts`, and add their levels and hints to `src/check/hints.ts` and `src/cli/commands.ts` (design D2 and D3). [REQ-CHK-027] [REQ-CHK-028] Verify: `bun run typecheck && bun test tests/check`
 
-## 3. Next and start
+## 3. Next, start, and done
 
 After: 1
 
 - [ ] 3.1 Write `tests/lanes/start.test.ts` first with the scenarios of REQ-LOOP-033. Two processes start at the same moment, as SCN-LOOP-033-2 says. Then add the guard and `--here` to `src/cli/workflow.ts` (design D7 and D8). [REQ-LOOP-033] Verify: `bun run typecheck && bun test tests/lanes/start.test.ts tests/tasks`
 - [ ] 3.2 Write `tests/lanes/next.test.ts` first with the scenarios of REQ-LOOP-034 and SCN-TASK-001-4. Then pick the lane in `src/loop/next.ts` and `src/tasks/tasks.ts`, and use the same pick for `task next` in `src/cli/workflow.ts` (design D9 and D10). [REQ-LOOP-034] [REQ-TASK-001] Verify: `bun run typecheck && bun test tests/lanes/next.test.ts tests/loop tests/tasks`
+- [ ] 3.3 Change `tests/tasks/oracle-warn.test.ts` first to the scenarios of REQ-TASK-014. Then move the check in `task done` before the command, apply the baseline, and let it refuse, in `src/cli/workflow.ts` (design D12). The setup of `tests/loop/oracle-next.test.ts` closes such a task, so it ticks the box itself. [REQ-TASK-014] Verify: `bun run typecheck && bun test tests/tasks/oracle-warn.test.ts tests/loop/oracle-next.test.ts`
 
 ## 4. Learn from rework
 
 After: none
 
 - [ ] 4.1 Write `tests/stat/rework.test.ts` first with the scenarios of REQ-STAT-021. Then list the reasons in `src/stats/stats.ts` (design D11). [REQ-STAT-021] Verify: `bun run typecheck && bun test tests/stat`
-- [ ] 4.2 Write `tests/skills/learn.test.ts` first with the scenarios of REQ-SKL-009. Then add the step to the `archive` bullet of `skills/specctx-run/SKILL.md`, and add the first rule to `openspec/config.yaml` (design D11 and D12). Refresh the copies with `bun run build && node dist/cli.js init --skills --force`. [REQ-SKL-009] Verify: `bun run build && bun test tests/skills`
+- [ ] 4.2 Write `tests/skills/learn.test.ts` first with the scenarios of REQ-SKL-009. Then add the step to the `archive` bullet of `skills/specctx-run/SKILL.md` (design D11). Refresh the copies with `bun run build && node dist/cli.js init --skills --force`. [REQ-SKL-009] Verify: `bun run build && bun test tests/skills`
 
 ## 5. Close
 
