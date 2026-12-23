@@ -102,4 +102,12 @@ The user says "run", as today, and corrects the agent in plain words. There is n
 | Faults that return after a `test` or an archived proposal | No data | 0 in five changes |
 | New commands that the user must learn | 0 | 0 |
 
+## Amendment of change 096
+
+Status: proposed on 2026-12-23. The owner decides it with the plan of change 096.
+
+- `specctx learn test <file> "<fault>"` also takes `--run "<command>"`. The engine does not know the test runner of a project, and the command must name the file.
+- A change names a proposal with its folder name, which ends with the key of the proposal.
+- A plan that the owner does not want at all ends with `specctx learn drop <key> "<why>"`. The agent runs it after the owner says so in plain words.
+
 Refs: ADR-003, ADR-006, ADR-012, ADR-013, ADR-016
