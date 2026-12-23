@@ -163,6 +163,21 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       }
       // REQ-HND-006 a damaged question file stops the command before it runs or writes anything
       if (!dry) (await import("../handoff/questions.ts")).readQuestions(c.root);
+      // REQ-TASK-014 a Verify that runs no test of a cited REQ never runs and never closes the task. The box stays as it was.
+      // The index of this run is fresh, so a new Covers line counts.
+      if (!dry) {
+        const { coversByFile, oracleFinding } = await import("../check/oracle.ts");
+        const { applyBaseline } = await import("../baseline/baseline.ts");
+        const found = oracleFinding(t.entry, coversByFile(c.data.entries));
+        const miss = found && applyBaseline(c.root, [found], []).findings[0];
+        if (miss) {
+          const { hintOf } = await import("../check/hints.ts");
+          const hint = hintOf(miss.rule, c.cfg.cli.run);
+          if (c.json) print(c, { hint, reqs: miss.detail!.split(", "), rule: miss.rule, task: t.id });
+          c.io.err(`specctx: ${miss.rule} ${t.id} cites ${miss.detail}, and no test file in its Verify covers it. ${hint} The command did not run.\n`);
+          return 1;
+        }
+      }
       const { runVerify, tail } = await import("../verify/run.ts");
       const { resolve: resolvePath, relative, isAbsolute } = await import("node:path");
       let dir = c.root;
@@ -239,14 +254,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       for (const q of readQuestions(c.root)) {
         if (isCapQuestion(q, t.id)) resolveQuestion(c.root, fullName(q), "Verify passed. Resolved by task done.");
       }
-      // REQ-TASK-014 a pass names a Verify that runs no test of a cited REQ. Stdout and the exit code stay (072/D5).
-      const { coversByFile, oracleFinding } = await import("../check/oracle.ts");
-      const { hintOf } = await import("../check/hints.ts");
-      const miss = oracleFinding(t.entry, coversByFile(c.data.entries));
-      const warnings = miss ? [{ rule: miss.rule, hint: hintOf(miss.rule, c.cfg.cli.run) }] : [];
-      if (!c.json) for (const w of warnings) c.io.err(`warning: ${w.rule} ${t.id}: ${w.hint}\n`);
       const commit = await taskCommit(c, t, rel, tf);
-      if (c.json) print(c, { ...(commit ? { commit: commit.sha } : {}), evidence: rel, kind: "command", task: t.id, ...(warnings.length ? { warnings } : {}) });
+      if (c.json) print(c, { ...(commit ? { commit: commit.sha } : {}), evidence: rel, kind: "command", task: t.id });
       else c.io.out(paint("ok", `done ${t.id}. Evidence: ${rel}\n`, c.io.tty) + (commit?.line ?? "")); // REQ-CLI-008
       return 0;
     }

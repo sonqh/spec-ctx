@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-23T09:46:10.583Z",
+  "bundle_chars": 8025,
+  "diff": [
+    "src/cli/workflow.ts",
+    "tests/loop/oracle-next.test.ts",
+    "tests/tasks/oracle-warn.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "a1adbb915e9d815c28c3e6535fbf6d2553d531021191585c5261f563db35199f",
+    "tests/loop/oracle-next.test.ts": "7c4296f13a588ce9b0989268743f5af690a1b85e9910be27fdf6cc22e0d72e91",
+    "tests/tasks/oracle-warn.test.ts": "9a8a8c4f4677626b89cf018eccf8ade7d1727ec4f85c02701517b61b65436441"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-014"
+  ],
+  "started_at": "2026-12-23T09:44:27.316Z",
+  "task": "095/3.3",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/tasks/oracle-warn.test.ts tests/loop/oracle-next.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 6 pass\n 0 fail\n 36 expect() calls\nRan 6 tests across 2 files. [208.00ms]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

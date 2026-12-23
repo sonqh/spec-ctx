@@ -26,8 +26,11 @@ beforeAll(async () => {
   // an approved plan, so next walks to the tasks after the reopen
   expect((await p.run("handoff", "ask", "--change", CHANGE, "--plan", "plan?")).code).toBe(0);
   expect((await p.run("handoff", "resolve", "1", "--approve", "yes")).code).toBe(0);
+  // task done refuses this Verify (REQ-TASK-014), so the baseline holds the finding for the close
+  p.write(".ctx/baseline.json", JSON.stringify([`verify-misses-req ${CHANGE}/1.1`]) + "\n");
   expect((await p.run("task", "start", `${CHANGE}/1.1`)).code).toBe(0);
   expect((await p.run("task", "done", `${CHANGE}/1.1`)).code).toBe(0);
+  p.write(".ctx/baseline.json", "[]\n");
   p.write(".ctx/gate-log.jsonl", JSON.stringify({ at: "2999-01-01T00:00:00.000Z", duration_s: 1, failed_step: null, ok: true, steps: [], strict: true }) + "\n");
 });
 
