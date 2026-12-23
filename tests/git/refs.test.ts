@@ -38,8 +38,8 @@ describe("cloneIds", () => {
     put(other, SPEC, `${reqHeader("REQ-SEA-002")}\n#### Scenario: SCN-SEA-002-1 S\n- a\n`);
     put(other, "openspec/changes/001-a/specs/search/spec.md", reqHeader("[REQ-SEA-003]"));
     put(other, "decisions/ADR-004-x.md", "# ADR-004 A choice\n");
-    put(other, "decisions/retired-ids.md", "| ID | Date | Reason |\n| --- | --- | --- |\n| REQ-SEA-007 | 2026-01-01 | REQ-SEA-090 |\n");
-    expect(read(r.top)).toEqual({ ids: ["ADR-004", "REQ-SEA-002", "REQ-SEA-003", "REQ-SEA-007", "SCN-SEA-002-1"], warnings: [] });
+    put(other, "decisions/retired-ids.md", "| ID | Date | Reason |\n| --- | --- | --- |\n| REQ-SEA-007 | 2026-01-01 | REQ-SEA-090 |\n| `REQ-SEA-008` | 2026-01-01 | x |\n");
+    expect(read(r.top)).toEqual({ ids: ["ADR-004", "REQ-SEA-002", "REQ-SEA-003", "REQ-SEA-007", "REQ-SEA-008", "SCN-SEA-002-1"], warnings: [] });
   });
 
   test("reads an unmerged branch and a remote-tracking branch, and no merged one", () => {

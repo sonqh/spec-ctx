@@ -123,7 +123,7 @@ const DEFINITION = [
   /^#### Scenario:[ \t\f\v]*(?:\[(SCN-[A-Z]{2,6}-\d{3}-\d+)\]|(SCN-[A-Z]{2,6}-\d{3}-\d+)\b)/,
   /^# (ADR-\d{3})\s/,
 ];
-const ROW = /^\|.*?\b(REQ-[A-Z]{2,6}-\d{3}|SCN-[A-Z]{2,6}-\d{3}-\d+|ADR-\d{3})\b/;
+const ROW = /^\|[^A-Za-z|]*(REQ-[A-Z]{2,6}-\d{3}|SCN-[A-Z]{2,6}-\d{3}-\d+|ADR-\d{3})\b/;
 const FENCE = /^\s*(```|~~~)/;
 
 /** 094/D2 add the IDs that these lines of one file define. A header in a code fence is a sample. */
@@ -144,8 +144,8 @@ function defined(path: string, lines: Iterable<string>, out: Set<string>): void 
   }
 }
 
-/** The lines of git grep that can hold a definition, and the fence lines around them. */
-const GREP = ["^### Requirement:", "^#### Scenario:", "^# ADR-[0-9]", "^\\|.*(REQ|SCN|ADR)-", "^[[:space:]]*(```|~~~)"].flatMap((p) => ["-e", p]);
+/** The lines of git grep that can hold a definition, and the fence lines around them. One pattern is much faster than five. */
+const GREP = "^(### Requirement:|#### Scenario:|# ADR-[0-9]|\\|[^A-Za-z|]*(REQ|SCN|ADR)-|[[:space:]]*(```|~~~))";
 
 /** Which files can define an ID: the spec, change, and decision globs of the index, and the retired IDs. */
 function idFiles(cfg: Config): { bases: string[]; takes: (path: string) => boolean } {
@@ -201,7 +201,7 @@ function treeIds(dir: string, files: ReturnType<typeof idFiles>, out: Set<string
 
 /** The IDs that these commits define, or null when git gave an error. One call reads them all. */
 function refIds(root: string, refs: Source[], files: ReturnType<typeof idFiles>): Set<string> | null {
-  const r = git(root, ["grep", "-z", "-a", "-E", "--no-color", ...GREP, ...refs.map((x) => x.sha), "--", ...files.bases]);
+  const r = git(root, ["grep", "-z", "-a", "-E", "--no-color", "-e", GREP, ...refs.map((x) => x.sha), "--", ...files.bases]);
   // exit 1 means no match
   if (!ran(r, [0, 1])) return null;
   const byFile = new Map<string, string[]>();
