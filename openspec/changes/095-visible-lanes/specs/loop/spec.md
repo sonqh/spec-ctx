@@ -109,9 +109,9 @@ Refs: REQ-LOOP-030, REQ-LOOP-031
 - **THEN** lane 2 is `merge` with the commit
 
 ### Requirement: REQ-LOOP-032 Lanes command
-`specctx lanes [--change <c>] [--json]` SHALL print one line for each lane of the active changes. It holds the ID, the state, the task count, the title, and what holds or runs it. The first line SHALL say how many lanes can start now. A `ready` line ends with its `task start` command. A change that only other places have gets one line. `--json` prints each lane with the sorted keys `after`, `change`, `closed`, `files`, `id`, `state`, `title`, `total`, `where`, `why`. A place that git cannot read SHALL give one stderr line.
+`specctx lanes [--change <c>] [--json]` SHALL print one line for each lane of the active changes. It holds the ID, state, task count, title, and what holds it. The first line SHALL say how many can start now. A `ready` line ends with its start command. A change of other places only gets one line. `--json` prints the sorted keys `after`, `change`, `closed`, `files`, `id`, `state`, `title`, `total`, `where`, `why`. An unread place SHALL give one stderr line.
 
-Refs: REQ-LOOP-035, REQ-CLI-007
+Refs: REQ-LOOP-035
 
 #### Scenario: SCN-LOOP-032-1 Human form
 - **WHEN** one lane is done, one runs in a worktree, two are ready, and one waits
