@@ -525,7 +525,7 @@ Flags:
 
 Exit codes:
   `0` Success.
-  `1` The name is bad, the change exists, or the schema is not spec-driven. No file changed.
+  `1` The name is bad, the change exists, the number is taken, or the schema is not spec-driven. No file changed.
   `2` A usage error.
   `3` An internal error.
 
@@ -594,7 +594,7 @@ Example:
   `specctx handoff ask --change 008 --plan "plan ready for 008-tasks. Approve to start the tasks?"`
 
 == handoff resolve
-specctx handoff resolve: Move open question n to the resolved list.
+specctx handoff resolve: Move open question n to the resolved list. When two open questions have one n, give n and the key, as in 7-1a2b3c.
 
 Usage:
   `specctx handoff resolve <n> <answer> [flags]`

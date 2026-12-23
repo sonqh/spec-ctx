@@ -8,7 +8,7 @@ import { hintOf } from "../check/hints.ts";
 import { oracleFindings } from "../check/oracle.ts";
 import { staleOf } from "../check/evidence.ts";
 import type { Config } from "../config.ts";
-import { readQuestions, type Question } from "../handoff/questions.ts";
+import { printName, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
 import type { Entry, Index } from "../index/types.ts";
 import { newestVerifiedAt } from "../tasks/evidence.ts";
@@ -60,14 +60,6 @@ export function activeFolders(root: string): string[] {
     }
   }
   return out.sort(cmpStr);
-}
-
-function questions(root: string): Question[] {
-  try {
-    return readQuestions(root);
-  } catch {
-    return [];
-  }
 }
 
 /** REQ-LOOP-011 the last line of the gate log that is not a rerun line, or null. A line with steps exactly ["rerun"] never counts (041/D1). Only `ok` with `strict: true` passes (042/D2). */
@@ -138,7 +130,8 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   const key = changeKey(folder);
   const entries = data.entries;
   const ofChange = (t: Entry): boolean => t.change === folder && !t.file.includes("/archive/");
-  const qs = questions(root);
+  // REQ-HND-006 a damaged question file fails next, so no open question and no rejection is skipped
+  const qs = readQuestions(root);
 
   // step 2: an open question for the change blocks it
   const blocking = qs.find((q) => q.status === "open" && (q.task === folder || q.task === key || q.task.startsWith(`${key}/`)));
@@ -147,7 +140,7 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
     const attempt = task ? failsInWindow(root, task, qs).length : 0;
     // REQ-LOOP-015 REQ-LOOP-028 a plan, archive, or drift question shows the verdict form (048/D6)
     const form = blocking.stage === "plan" || blocking.stage === "archive" || blocking.stage === "drift" ? "<--approve|--reject> " : "";
-    return done({ action: "ask", attempt, command: rc(`handoff resolve ${blocking.n} ${form}"<answer>"`), human: true, reason: blocking.text, state: "question_open", task });
+    return done({ action: "ask", attempt, command: rc(`handoff resolve ${printName(blocking, qs)} ${form}"<answer>"`), human: true, reason: blocking.text, state: "question_open", task });
   }
 
   // step 3: REQ-LOOP-023 REQ-LOOP-024 planning state from the files of the change. No OpenSpec process starts (075/D8).
@@ -174,7 +167,7 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   // REQ-LOOP-009 step 4b: the plan stop. It needs no [x] task, no current task, and no question with stage plan, open or resolved. Only --plan sets that stage (034/D1, 041/D2).
   const cur0 = readCurrent(root);
   const started = tasks.some((t) => t.status === "done") || (cur0?.task !== undefined && cur0.task.split("/")[0] === key);
-  // REQ-LOOP-015 REQ-LOOP-016 the newest plan question decides, the one with the highest n. A rejection holds the stop before the started guard. Only an approval ends it. No verdict is no approval (048/D4).
+  // REQ-LOOP-015 REQ-LOOP-016 the newest plan question decides (newestOf). A rejection holds the stop before the started guard. Only an approval ends it. No verdict is no approval (048/D4).
   const newestPlan = newestOf(qs.filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
   const planText = `plan ready for ${folder}. Approve to start the tasks?`;
   if (newestPlan?.verdict === "rejected") {
@@ -295,9 +288,14 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   return done({ action: "archive", command: askArchive, human: true, state: "gate_passed" });
 }
 
-/** The question with the highest n, or undefined (048/D4). */
-function newestOf(qs: Question[]): Question | undefined {
-  return qs.reduce<Question | undefined>((a, q) => (a === undefined || q.n > a.n ? q : a), undefined);
+/**
+ * REQ-LOOP-015 the newest question, or undefined: the latest asked_at, then the highest n, then a rejection (094/D10).
+ * The order of the files plays no part. A time that is no date, as a migration can leave it, is the oldest.
+ */
+function newestOf(qs: StoredQuestion[]): StoredQuestion | undefined {
+  const at = (q: StoredQuestion): string => (/^\d/.test(q.asked_at) ? q.asked_at : "");
+  const rank = (q: StoredQuestion): number => (q.verdict === "rejected" ? 2 : q.verdict === "approved" ? 0 : 1);
+  return qs.slice().sort((a, b) => cmpStr(at(a), at(b)) || a.n - b.n || rank(a) - rank(b) || cmpStr(a.key, b.key)).at(-1);
 }
 
 /** REQ-LOOP-001 REQ-CLI-007 the human form: action first, one line per key, next last (024/D1). Strict mode. */

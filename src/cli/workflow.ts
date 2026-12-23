@@ -161,6 +161,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
           throw new UsageExit(`task ${t.id}: the Verify command changed since task start. Run ${rc(c, `task start ${t.id}`)} again.`);
         }
       }
+      // REQ-HND-006 a damaged question file stops the command before it runs or writes anything
+      if (!dry) (await import("../handoff/questions.ts")).readQuestions(c.root);
       const { runVerify, tail } = await import("../verify/run.ts");
       const { resolve: resolvePath, relative, isAbsolute } = await import("node:path");
       let dir = c.root;
@@ -194,17 +196,18 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         const msg = r.timedOut ? `verify timed out after ${c.cfg.verify.timeout_s}s` : `verify failed with exit ${r.exit}`;
         // REQ-LOOP-002 the fail file is the retry record. At the cap, one question stops the loop (024/D4, 024/D5).
         const { writeFail, openQuestionFor, capQuestion, blockedLine } = await import("../loop/fails.ts");
-        const { addQuestion } = await import("../handoff/questions.ts");
+        const { addQuestion, printName, readQuestions } = await import("../handoff/questions.ts");
         // REQ-HND-002 an old handoff.md keeps its questions when the cap question is the first write (069/D4)
         (await import("../handoff/handoff.ts")).ensureMigrated(c.root);
         // REQ-TASK-008 the fail file and the cap question hold no machine path. The printed tail stays as it is (056/D5).
         const { redactPaths } = await import("../util/redact.ts");
         const kept = redactPaths(outTail, c.root);
         const fail = writeFail(c.root, t.id, { command: t.verify.command, exit: r.timedOut ? null : r.exit }, kept);
-        let question: number | null = openQuestionFor(c.root, t.id)?.n ?? null;
-        if (question === null && fail.file.attempt >= c.cfg.loop.max_attempts) {
-          question = addQuestion(c.root, t.id, capQuestion(t.id, fail.file.attempt, kept), "cap").n;
+        let asked = openQuestionFor(c.root, t.id) ?? null;
+        if (asked === null && fail.file.attempt >= c.cfg.loop.max_attempts) {
+          asked = addQuestion(c.root, t.id, capQuestion(t.id, fail.file.attempt, kept), "cap");
         }
+        const question = asked?.n ?? null;
         if (c.json) print(c, { attempt: fail.file.attempt, command: t.verify.command, error: msg, exit: r.exit, fail: fail.rel, log, question, tail: outTail, task: t.id });
         else c.io.out((outTail ? outTail + "\n" : "") + (log ? `full output: ${log}\n` : ""));
         // REQ-VER-003 a timeout keeps its own line on stderr
@@ -212,7 +215,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         // REQ-TASK-003 the refusal is the last line of the output. REQ-CLI-008 it is red on a TTY.
         else if (!c.json) c.io.out(paint("fail", `Verify failed (exit ${r.exit}). The task stays open.\n`, c.io.tty));
         // REQ-LOOP-002 the blocked line comes after the failure text, so the last line names the way out
-        if (!c.json && question !== null) c.io.out(blockedLine(question, c.cfg.cli.run) + "\n");
+        // REQ-HND-005 a command for a double number names the question by its key
+        if (!c.json && asked !== null) c.io.out(blockedLine(printName(asked, readQuestions(c.root)), c.cfg.cli.run) + "\n");
         return 1;
       }
       const { sha256 } = await import("../util/hash.ts");
@@ -231,9 +235,9 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       clearCurrent(c.root, t.id);
       // REQ-LOOP-014 a pass closes the attempt-cap question of the task. Plan, design, and archive questions stay (044/D3).
       const { isCapQuestion } = await import("../loop/fails.ts");
-      const { readQuestions, resolveQuestion } = await import("../handoff/questions.ts");
+      const { fullName, readQuestions, resolveQuestion } = await import("../handoff/questions.ts");
       for (const q of readQuestions(c.root)) {
-        if (isCapQuestion(q, t.id)) resolveQuestion(c.root, q.n, "Verify passed. Resolved by task done.");
+        if (isCapQuestion(q, t.id)) resolveQuestion(c.root, fullName(q), "Verify passed. Resolved by task done.");
       }
       // REQ-TASK-014 a pass names a Verify that runs no test of a cited REQ. Stdout and the exit code stay (072/D5).
       const { coversByFile, oracleFinding } = await import("../check/oracle.ts");
@@ -259,9 +263,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       }
       // REQ-LOOP-025 a failed batch is one attempt of the change. An integrity stop writes no fail file (089/D7).
       if (r.outcome !== "integrity") {
-        let question: number | null = null;
         const { writeReverifyFail, reverifyCapQuestion, blockedLine } = await import("../loop/fails.ts");
-        const { addQuestion, readQuestions } = await import("../handoff/questions.ts");
+        const { addQuestion, printName, readQuestions } = await import("../handoff/questions.ts");
         const { changeKey } = await import("../index/scan.ts");
         (await import("../handoff/handoff.ts")).ensureMigrated(c.root);
         const bad = r.groups.filter((g) => g.timed_out || g.exit !== 0);
@@ -274,14 +277,15 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         });
         const fail = written.rel;
         const attempt = written.file.attempt;
-        question = readQuestions(c.root).find((q) => q.status === "open" && q.task === folder)?.n ?? null;
-        if (question === null && attempt >= c.cfg.loop.max_attempts) {
-          question = addQuestion(c.root, folder, reverifyCapQuestion(folder, attempt, last), "reverify").n;
+        let asked = readQuestions(c.root).find((q) => q.status === "open" && q.task === folder) ?? null;
+        if (asked === null && attempt >= c.cfg.loop.max_attempts) {
+          asked = addQuestion(c.root, folder, reverifyCapQuestion(folder, attempt, last), "reverify");
         }
+        const question = asked?.n ?? null;
         if (c.json) print(c, { ...summary(r), attempt, fail, question });
         else {
           c.io.out(reverifyText(r));
-          if (question !== null) c.io.out(blockedLine(question, c.cfg.cli.run) + "\n");
+          if (asked !== null) c.io.out(blockedLine(printName(asked, readQuestions(c.root)), c.cfg.cli.run) + "\n");
         }
         return 1;
       }
@@ -289,11 +293,13 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       const { driftQuestions } = await import("../tasks/reverify.ts");
       (await import("../handoff/handoff.ts")).ensureMigrated(c.root);
       const drift = driftQuestions(c.root, r);
-      if (c.json) print(c, { ...summary(r), attempt: null, fail: null, question: drift[0] ?? null, questions: drift });
+      if (c.json) print(c, { ...summary(r), attempt: null, fail: null, question: drift[0]?.n ?? null, questions: drift.map((q) => q.n) });
       else {
         c.io.out(reverifyText(r));
         const { blockedLine } = await import("../loop/fails.ts");
-        for (const n of drift) c.io.out(blockedLine(n, c.cfg.cli.run) + "\n");
+        const { printName, readQuestions } = await import("../handoff/questions.ts");
+        const all = readQuestions(c.root);
+        for (const q of drift) c.io.out(blockedLine(printName(q, all), c.cfg.cli.run) + "\n");
       }
       return 1;
     }
@@ -305,13 +311,15 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       if (!t.done) throw new UsageExit(`task ${t.id} is open`);
       if (t.archived) throw new UsageExit(`task ${t.id} is in an archived change`);
       const { reopenEvidence } = await import("../tasks/evidence.ts");
-      const { addReopened } = await import("../handoff/handoff.ts");
+      const { renderReopened } = await import("../handoff/handoff.ts");
+      // REQ-HND-006 a damaged question file stops the command before it writes anything
+      (await import("../handoff/questions.ts")).readQuestions(c.root);
       setBox(c.root, t, false);
       // REQ-TASK-005 no reopened-<n> copy. Git history keeps the old evidence, the local record keeps the reason (071/D1).
       // REQ-TASK-019 the record keeps a diff base, so a repair with no task start keeps its diff. current.json stays (086/D3).
       const { snapshotBase } = await import("../tasks/files.ts");
       reopenEvidence(c.root, t, reason, snapshotBase(c.root));
-      addReopened(c.root, entries, t.id, reason);
+      renderReopened(c.root, entries);
       if (c.json) print(c, { evidence: null, task: t.id });
       else c.io.out(`reopened ${t.id}.\n`);
       return 0;
@@ -339,12 +347,13 @@ export async function runWorkflow(c: Ctx): Promise<number> {
     }
     case "handoff resolve": {
       const { resolve } = await import("../handoff/handoff.ts");
+      // REQ-HND-005 `<n>`, or `<n>-<key>` when two open questions have one n
       const n = arg(c, 0, "a question number");
-      if (!/^\d+$/.test(n)) throw new UsageExit("handoff resolve needs a question number");
+      if (!/^\d+(-[0-9a-f]{6})?$/.test(n)) throw new UsageExit("handoff resolve needs a question number");
       const approve = c.p.flags.approve === true;
       const reject = c.p.flags.reject === true;
       const verdict = approve && reject ? "both" : approve ? "approved" : reject ? "rejected" : undefined;
-      const h = resolve(c.root, entries, Number(n), c.p.positional.slice(1).join(" "), verdict);
+      const h = resolve(c.root, entries, n, c.p.positional.slice(1).join(" "), verdict);
       if (c.json) print(c, { open_questions: h.open_questions, resolved: h.resolved });
       else c.io.out(`resolved question ${n}\n`);
       return 0;
@@ -414,7 +423,7 @@ async function commitCommand(c: Ctx): Promise<number> {
     if (what === "plan") {
       const folder = dirOf("openspec/changes").find((f) => f !== "archive" && matchesChange(f, input));
       if (folder === undefined) throw new UsageExit(`no active change ${input}`);
-      const keep = (p: string): boolean => p.startsWith(`openspec/changes/${folder}/`) || p.startsWith("decisions/") || p === ".ctx/handoff.md" || p === ".ctx/questions.json";
+      const keep = (p: string): boolean => p.startsWith(`openspec/changes/${folder}/`) || p.startsWith("decisions/") || p === ".ctx/handoff.md" || p === ".ctx/questions.json" || p.startsWith(".ctx/questions/");
       paths = changed.filter(keep);
       // REQ-LOOP-020 the plan form names what it leaves out, like the archive form (086/D6)
       leftOut.push(...changed.filter((p) => !keep(p)));
@@ -430,6 +439,8 @@ async function commitCommand(c: Ctx): Promise<number> {
     }
   }
   const r = g.commitPaths(c.root, paths, message);
+  // REQ-HND-008 a path that stays out of git is named like every other path that the commit does not hold
+  leftOut.push(...(r.left ?? []));
   const sha = r.kind === "committed" ? r.sha : null;
   if (c.json) print(c, { commit: sha, left_out: leftOut });
   else {

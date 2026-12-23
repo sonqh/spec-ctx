@@ -182,7 +182,7 @@ export const TABLE: CommandHelp[] = [
     name: "new change", group: "Write", args: "<name>",
     summary: "Create openspec/changes/<name>/ with .openspec.yaml. Add openspec/specs/, openspec/changes/archive/, and a config when none exists. It has no --json. Write nothing when a check fails.",
     flags: [],
-    exit: [OK, ["1", "The name is bad, the change exists, or the schema is not spec-driven. No file changed."], USAGE, INTERNAL], example: "specctx new change 009-add-login",
+    exit: [OK, ["1", "The name is bad, the change exists, the number is taken, or the schema is not spec-driven. No file changed."], USAGE, INTERNAL], example: "specctx new change 009-add-login",
   },
   {
     name: "archive", group: "Write", args: "<change>",
@@ -200,7 +200,7 @@ export const TABLE: CommandHelp[] = [
     exit: PLAIN, example: "specctx handoff ask --change 008 --plan \"plan ready for 008-tasks. Approve to start the tasks?\"",
   },
   {
-    name: "handoff resolve", group: "Write", args: "<n> <answer>", summary: "Move open question n to the resolved list.",
+    name: "handoff resolve", group: "Write", args: "<n> <answer>", summary: "Move open question n to the resolved list. When two open questions have one n, give n and the key, as in 7-1a2b3c.",
     flags: [
       ["--approve", "Approve a plan, archive, or drift question. These questions need this or --reject."],
       ["--reject", "Reject a plan, archive, or drift question. The stop stays."],

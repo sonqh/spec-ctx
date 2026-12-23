@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { redactPaths } from "../../src/util/redact.ts";
 import { Project } from "../helpers.ts";
+import { asked } from "../handoff/asked.ts";
 
 // Machine paths out of evidence, fail files, and the cap question (056/D5).
 
@@ -53,7 +54,7 @@ describe("redaction in task done", () => {
       expect(r.out).toContain(`FAIL ${p.root}/a.test.ts`);
     }
     for (const n of [1, 2, 3]) expect(JSON.parse(p.read(`.ctx/evidence/002/2.2.fail-${n}.json`)).stderr_tail).toBe("FAIL ./a.test.ts");
-    const qs = JSON.parse(p.read(".ctx/questions.json"));
+    const qs = asked(p);
     expect(qs[0].text).toBe("task 002/2.2 failed Verify 3 times. Last: FAIL ./a.test.ts. What should change?");
   });
 });

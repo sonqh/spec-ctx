@@ -36,7 +36,7 @@ Write:
   `handoff write`              Write .ctx/handoff.md from the index and the evidence.
   `handoff ask <question>`     Add an open question to the handoff.
   `handoff resolve <n> <answer>`
-                               Move open question n to the resolved list.
+                               Move open question n to the resolved list. When two open questions have one n, give n and the key, as in 7-1a2b3c.
 
 Setup:
   `init`                       Write a default spec-ctx.toml file.

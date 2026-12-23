@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, rmSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { Project } from "../helpers.ts";
+import { asked } from "../handoff/asked.ts";
 
 // Stale evidence, integrity, and drift in next (089/D8, 089/D13). The base fixture tags src/a.ts with REQ-AAA-001.
 // Each Verify names tests/a.cases.ts, which covers the cited REQs, so no verify-misses-req stop comes first.
@@ -44,7 +45,7 @@ async function close(...ids: string[]): Promise<void> {
 const closeAll = (): Promise<void> => close("001/1.1", "001/1.2", "001/2.1");
 const edit = (): void => p.append("src/a.ts", "export const later = 2;\n");
 const passGate = (at: string): void => p.write(".ctx/gate-log.jsonl", JSON.stringify({ at, duration_s: 1, failed_step: null, ok: true, steps: [], strict: true }) + "\n");
-const questions = (): Record<string, unknown>[] => (existsSync(p.path(".ctx/questions.json")) ? (JSON.parse(p.read(".ctx/questions.json")) as Record<string, unknown>[]) : []);
+const questions = (): Record<string, unknown>[] => asked(p);
 const failFiles = (): string[] => readdirSync(p.path(".ctx/evidence/001")).filter((n) => n.startsWith("reverify.fail-"));
 const setVerify = (id: string, cmd: string): void => p.write(TASKS, p.read(TASKS).replace(new RegExp(`(- \\[x\\] ${id.replace(".", "\\.")} .*?Verify: )\`[^\`]*\``), `$1\`${cmd}\``));
 

@@ -1,6 +1,7 @@
 // Covers: REQ-LOOP-014, REQ-LOOP-002
 import { afterEach, describe, expect, test } from "vitest";
 import { OPENSPEC_STUB, Project } from "../helpers.ts";
+import { asked } from "../handoff/asked.ts";
 
 let p: Project;
 afterEach(() => {
@@ -10,7 +11,7 @@ afterEach(() => {
 
 const TASKS = "openspec/changes/002-t/tasks.md";
 const BODY = "# Tasks\n\n## 2. Work\n\n- [ ] 2.2 Fail. [REQ-AAA-001] Verify: `test -f flag.txt`\n- [ ] 2.3 Other. [REQ-AAA-001] Verify: `echo ok`\n";
-const questions = (): { n: number; task: string; status: string; stage?: string; answer?: string }[] => JSON.parse(p.read(".ctx/questions.json"));
+const questions = (): { n: number; task: string; status: string; stage?: string; answer?: string }[] => asked(p);
 
 function setup(): Project {
   const pr = new Project();

@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { Project } from "../helpers.ts";
+import { asked } from "../handoff/asked.ts";
 
 let p: Project;
 afterEach(() => p?.cleanup());
@@ -193,7 +194,7 @@ describe("task done", () => {
       "Verify failed (exit 1). The task stays open.",
       'blocked: question 1 written. Run specctx handoff resolve 1 "<answer>" to continue.',
     ]);
-    const qs = JSON.parse(p.read(".ctx/questions.json"));
+    const qs = asked(p);
     expect(qs[0]).toMatchObject({ n: 1, task: "002/2.2", status: "open", text: "task 002/2.2 failed Verify 2 times. Last: bad. What should change?" });
     const j = await p.run("task", "done", "002/2.2", "--json");
     expect(JSON.parse(j.out).question).toBe(1);
