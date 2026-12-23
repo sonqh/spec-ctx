@@ -50,6 +50,8 @@ function git(root: string, args: string[]): GitRun {
   // a partial clone must not fetch. The second variable holds for a git that does not know the first.
   env.GIT_NO_LAZY_FETCH = "1";
   env.GIT_ALLOW_PROTOCOL = "none";
+  // `broken` reads the words "error:" and "fatal:", and git translates them in another locale
+  env.LC_ALL = "C";
   const config = ["grep.fullName=false", "grep.lineNumber=false", "grep.column=false", "submodule.recurse=false"].flatMap((c) => ["-c", c]);
   const r = spawnSync("git", [...config, "--literal-pathspecs", ...args], { cwd: root, env, maxBuffer: 256 * 1024 * 1024 });
   if (r.error) return { status: null, out: "", broken: true };

@@ -1,5 +1,5 @@
 // Covers: REQ-IDS-008
-import { chmodSync, readdirSync, rmSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { defaults } from "../../src/config.ts";
@@ -105,6 +105,28 @@ describe("cloneIds", () => {
     const got = read(r.top);
     expect(got.ids).toEqual(["REQ-SEA-002"]);
     expect(got.warnings).toEqual(["specctx: cannot read branch bad. The result does not include all of it."]);
+  });
+
+  test("a git that prints another language still names the branch it cannot read", () => {
+    const r = make();
+    r.branch("bad", { [SPEC]: reqHeader("REQ-SEA-009") });
+    breakBlob(r.top, "bad", SPEC);
+    // git translates "error:" when its locale is not C. This shim does the same.
+    const real = (process.env.PATH ?? "").split(":").map((d) => join(d, "git")).find((f) => existsSync(f))!;
+    const bin = join(r.tmp, "bin");
+    mkdirSync(bin);
+    writeFileSync(
+      join(bin, "git"),
+      `#!/bin/bash\n[ "$LC_ALL" = C ] && exec "${real}" "$@"\n"${real}" "$@" 2> >(sed "s/^error:/loi:/;s/^fatal:/loi:/" >&2)\n`,
+      { mode: 0o755 },
+    );
+    const old = process.env.PATH;
+    process.env.PATH = `${bin}:${old}`;
+    try {
+      expect(read(r.top).warnings).toEqual(["specctx: cannot read branch bad. The result does not include all of it."]);
+    } finally {
+      process.env.PATH = old;
+    }
   });
 
   test("a partial clone fetches nothing and names the branch", () => {
