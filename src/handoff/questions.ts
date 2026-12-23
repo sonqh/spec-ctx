@@ -47,6 +47,16 @@ export function printName(q: StoredQuestion, all: StoredQuestion[]): string {
   return all.some((x) => x.status === "open" && x.n === q.n && x.key !== q.key) ? fullName(q) : String(q.n);
 }
 
+/**
+ * REQ-LOOP-015 the newest question, or undefined: the latest asked_at, then the highest n, then a rejection (094/D10).
+ * The order of the files plays no part. A time that is no date, as a migration can leave it, is the oldest.
+ */
+export function newestQuestion(qs: StoredQuestion[]): StoredQuestion | undefined {
+  const at = (q: StoredQuestion): string => (/^\d/.test(q.asked_at) ? q.asked_at : "");
+  const rank = (q: StoredQuestion): number => (q.verdict === "rejected" ? 2 : q.verdict === "approved" ? 0 : 1);
+  return qs.slice().sort((a, b) => cmpStr(at(a), at(b)) || a.n - b.n || rank(a) - rank(b) || cmpStr(a.key, b.key)).at(-1);
+}
+
 /** REQ-HND-005 `<n>-<key>`. Engine code resolves by this name, so it changes only the question it means. */
 export function fullName(q: StoredQuestion): string {
   return `${q.n}-${q.key}`;

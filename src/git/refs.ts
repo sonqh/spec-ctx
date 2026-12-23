@@ -28,13 +28,17 @@ type Warn = (line: string) => void;
 interface Source {
   sha: string;
   label: string;
+  /** what `git merge` takes: a branch name, or a short commit of a detached head */
+  merge: string;
 }
 
 interface Clone {
-  /** the folder of this project in each other worktree that exists */
-  trees: { dir: string; label: string }[];
+  /** the folder of this project in each other worktree that exists. `sha` is its head, or the empty string. */
+  trees: ({ dir: string } & Source)[];
   /** the commits to read, one for each different tip */
   refs: Source[];
+  /** the folder of the project in the repository, such as `app/`, or the empty string */
+  prefix: string;
 }
 
 interface GitRun {
@@ -45,6 +49,11 @@ interface GitRun {
 }
 
 function git(root: string, args: string[]): GitRun {
+  const r = gitRaw(root, args);
+  return { status: r.status, out: r.out.toString("utf8"), broken: r.broken };
+}
+
+function gitRaw(root: string, args: string[], input?: string): { status: number | null; out: Buffer; broken: boolean } {
   const env = childEnv();
   for (const k of GIT_REPO_VARS) delete env[k];
   // a partial clone must not fetch. The second variable holds for a git that does not know the first.
@@ -53,9 +62,9 @@ function git(root: string, args: string[]): GitRun {
   // `broken` reads the words "error:" and "fatal:", and git translates them in another locale
   env.LC_ALL = "C";
   const config = ["grep.fullName=false", "grep.lineNumber=false", "grep.column=false", "submodule.recurse=false"].flatMap((c) => ["-c", c]);
-  const r = spawnSync("git", [...config, "--literal-pathspecs", ...args], { cwd: root, env, maxBuffer: 256 * 1024 * 1024 });
-  if (r.error) return { status: null, out: "", broken: true };
-  return { status: r.status, out: r.stdout.toString("utf8"), broken: /^(error|fatal):/m.test(r.stderr.toString("utf8")) };
+  const r = spawnSync("git", [...config, "--literal-pathspecs", ...args], { cwd: root, env, input, maxBuffer: 256 * 1024 * 1024 });
+  if (r.error) return { status: null, out: Buffer.alloc(0), broken: true };
+  return { status: r.status, out: r.stdout, broken: /^(error|fatal):/m.test(r.stderr.toString("utf8")) };
 }
 
 const ran = (r: GitRun, ok: number[] = [0]): boolean => r.status !== null && ok.includes(r.status) && !r.broken;
@@ -80,7 +89,7 @@ function real(p: string): string {
 
 /** The other worktrees and unmerged branches. A project with no git or no commit has none. */
 function clone(root: string, warn: Warn): Clone {
-  const none: Clone = { trees: [], refs: [] };
+  const none: Clone = { trees: [], refs: [], prefix: "" };
   const fail = (): Clone => {
     warn("specctx: cannot read the git repository. The result does not include other branches or worktrees.");
     return none;
@@ -95,8 +104,8 @@ function clone(root: string, warn: Warn): Clone {
 
   const trees: Clone["trees"] = [];
   const refs = new Map<string, Source>();
-  const add = (sha: string, label: string): void => {
-    if (!refs.has(sha)) refs.set(sha, { sha, label });
+  const add = (sha: string, label: string, merge: string = sha.slice(0, 7)): void => {
+    if (!refs.has(sha)) refs.set(sha, { sha, label, merge });
   };
   for (const block of list.out.split("\n\n")) {
     const lines = block.split("\n");
@@ -104,19 +113,22 @@ function clone(root: string, warn: Warn): Clone {
     const path = value("worktree");
     if (path === undefined || lines.includes("bare") || real(path) === real(here)) continue;
     // a worktree whose folder is gone is read as a branch. An unborn one has a zero commit.
+    const head = value("HEAD") ?? "";
+    const sha = /^0+$/.test(head) ? "" : head;
+    const merge = value("branch")?.replace(/^refs\/heads\//, "") ?? sha.slice(0, 7);
     if (!existsSync(path)) {
-      const sha = value("HEAD");
-      if (sha && !/^0+$/.test(sha) && git(root, ["merge-base", "--is-ancestor", sha, "HEAD"]).status !== 0) add(sha, `worktree ${path}`);
+      if (sha && git(root, ["merge-base", "--is-ancestor", sha, "HEAD"]).status !== 0) add(sha, `worktree ${path}`, merge);
       continue;
     }
-    trees.push({ dir: join(path, prefix), label: `worktree ${path}` });
+    trees.push({ dir: join(path, prefix), label: `worktree ${path}`, sha, merge });
   }
   for (const line of heads.out.split("\n")) {
     const [sha, name, symref] = line.split("\t");
     if (!sha || !name || symref) continue;
-    add(sha, `branch ${name.replace(/^refs\/(heads|remotes)\//, "")}`);
+    const short = name.replace(/^refs\/(heads|remotes)\//, "");
+    add(sha, `branch ${short}`, short);
   }
-  return { trees, refs: [...refs.values()] };
+  return { trees, refs: [...refs.values()], prefix };
 }
 
 // the same header forms as the index: a bare ID or an ID in square brackets
@@ -241,6 +253,74 @@ export function cloneIds(root: string, cfg: Config, warn: Warn): Set<string> {
     const ids = refIds(root, [ref], files);
     if (ids) for (const id of ids) out.add(id);
     else warn(unread(ref.label));
+  }
+  return out;
+}
+
+/** REQ-LOOP-031 another worktree, or a branch that HEAD does not contain (095/D6). */
+export interface Place {
+  /** `worktree <path>` or `branch <name>` */
+  label: string;
+  /** the folder of this project in a worktree that exists, or null */
+  dir: string | null;
+  /** the head or the tip, or the empty string */
+  sha: string;
+  /** what `git merge` takes */
+  merge: string;
+  /** true when HEAD here contains the commit */
+  contained: boolean;
+}
+
+/** The other worktrees, then the unmerged branches that no worktree has as its head. */
+export function clonePlaces(root: string, warn: Warn): { places: Place[]; prefix: string } {
+  const c = clone(root, warn);
+  const heads = new Set(c.trees.map((t) => t.sha));
+  const shas = [...heads].filter(Boolean);
+  let ahead: Set<string> = new Set(shas);
+  if (shas.length) {
+    const r = git(root, ["rev-list", ...shas, "--not", "HEAD"]);
+    if (ran(r)) ahead = new Set(r.out.split("\n"));
+  }
+  const places: Place[] = c.trees.map((t) => ({ label: t.label, dir: t.dir, sha: t.sha, merge: t.merge, contained: !ahead.has(t.sha) }));
+  for (const r of c.refs) if (!heads.has(r.sha)) places.push({ label: r.label, dir: null, sha: r.sha, merge: r.merge, contained: false });
+  return { places, prefix: c.prefix };
+}
+
+/**
+ * One `git cat-file --batch` call for all these objects (095/D6). A missing object is null.
+ * The whole result is null when git failed.
+ */
+export function catObjects(root: string, specs: string[]): (Buffer | null)[] | null {
+  if (specs.length === 0) return [];
+  const r = gitRaw(root, ["cat-file", "--batch"], specs.join("\n") + "\n");
+  if (r.status !== 0 || r.broken) return null;
+  const out: (Buffer | null)[] = [];
+  let at = 0;
+  for (let i = 0; i < specs.length; i++) {
+    const end = r.out.indexOf(10, at);
+    if (end < 0) return null;
+    const m = /^[0-9a-f]+ \w+ (\d+)$/.exec(r.out.toString("utf8", at, end));
+    at = end + 1;
+    if (!m) {
+      out.push(null);
+      continue;
+    }
+    out.push(r.out.subarray(at, at + Number(m[1])));
+    at += Number(m[1]) + 1;
+  }
+  return out;
+}
+
+/** The entries of a raw git tree. `bytes` is the length of an object name: 20, or 32 with SHA-256. */
+export function treeEntries(tree: Buffer, bytes: number): { name: string; dir: boolean; oid: string }[] {
+  const out: { name: string; dir: boolean; oid: string }[] = [];
+  let at = 0;
+  while (at < tree.length) {
+    const nul = tree.indexOf(0, at);
+    const head = tree.toString("utf8", at, nul);
+    const space = head.indexOf(" ");
+    out.push({ name: head.slice(space + 1), dir: head.slice(0, space) === "40000", oid: tree.toString("hex", nul + 1, nul + 1 + bytes) });
+    at = nul + 1 + bytes;
   }
   return out;
 }

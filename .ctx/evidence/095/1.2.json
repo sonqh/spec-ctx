@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T09:49:32.649Z",
+  "bundle_chars": 7676,
+  "diff": [
+    "src/git/refs.ts",
+    "src/handoff/questions.ts",
+    "src/lanes/state.ts",
+    "tests/lanes/state.test.ts"
+  ],
+  "files": {
+    "src/git/refs.ts": "be0e1a285c18f79236d3c3ecb5308a942c046be1db4d469fa16b796401f06ddb",
+    "src/handoff/questions.ts": "32a594080110a54d8cdafea1450b446a34277586ac992fd5800817adbad1ab61",
+    "src/lanes/state.ts": "c54a3ee02f9bfea76a7400c80a96ca3dcdec70e22d766c799b362141d4793658",
+    "tests/git/refs.test.ts": "f8c0bdc9d5bc2525cd7b599625a41ece2f8eb8c6558f2037c64e63f188b37bd0",
+    "tests/lanes/state.test.ts": "387f8486628a25b99998058f2a044d2de436fb78de904fe28f8b30c8167cbe1e"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-031",
+    "REQ-LOOP-035"
+  ],
+  "started_at": "2026-12-23T09:47:08.742Z",
+  "task": "095/1.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/lanes/state.test.ts tests/git/refs.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 35 pass\n 1 skip\n 0 fail\n 74 expect() calls\nRan 36 tests across 2 files. [2.42s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}
