@@ -362,8 +362,11 @@ export function mergedCount(x: { added: number; replaced?: number }): string {
   return x.added ? `${x.added} added, ${x.replaced} replaced` : `${x.replaced} replaced`;
 }
 
-/** REQ-DIST-002 the four lines init owns in .gitignore (017/D2, 022/D5). current.json and gate-log.jsonl are per session. */
-export const GITIGNORE_LINES = [".ctx/index.json", "adopt-report.md", ".ctx/current.json", ".ctx/gate-log.jsonl"];
+/**
+ * REQ-DIST-002 the five lines init owns in .gitignore (017/D2, 022/D5). current.json and gate-log.jsonl are per session.
+ * REQ-HND-008 the handoff is a view of one machine, so git ignores it (094/D8).
+ */
+export const GITIGNORE_LINES = [".ctx/index.json", "adopt-report.md", ".ctx/current.json", ".ctx/gate-log.jsonl", ".ctx/handoff.md"];
 const GITIGNORE = ".gitignore";
 
 /** The lines of a .gitignore, trimmed, with a leading slash dropped, so `/x` and `x` compare equal. */
@@ -373,7 +376,7 @@ function ignoreLines(text: string): Set<string> {
 
 /**
  * REQ-DIST-002 add the absent lines under a `# spec-ctx` comment. Create the file when it is missing.
- * Returns the number of lines added, 0 when all four are present.
+ * Returns the number of lines added, 0 when all five are present.
  */
 export function writeGitignore(root: string): number {
   const p = join(root, GITIGNORE);
@@ -498,7 +501,7 @@ export function runInit(root: string, o: InitOpts): InitResult {
     // REQ-SCH-003 the schema line is the user's. A legacy value gets a note and stays (025/D5)
     if (hasLegacySchema(cur)) res.notes.push(LEGACY_SCHEMA_NOTE);
   }
-  // REQ-DIST-002 the four .gitignore lines (017/D2, 022/D5)
+  // REQ-DIST-002 the five .gitignore lines (017/D2, 022/D5)
   if (!skillsOnly) {
     const added = writeGitignore(root);
     if (added) res.written.push(`${GITIGNORE} (${added} line${added === 1 ? "" : "s"})`);
