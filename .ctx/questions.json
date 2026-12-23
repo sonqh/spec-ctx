@@ -1826,5 +1826,13 @@
     "verdict": "approved",
     "answer": "archive 091-id-kinds: approved by the owner",
     "resolved_at": "2026-12-17T03:15:39.719Z"
+  },
+  {
+    "n": 179,
+    "asked_at": "2026-12-23T04:38:55.021Z",
+    "task": "093-restart-keeps-base",
+    "text": "plan ready for 093-restart-keeps-base. Approve to start the tasks?",
+    "status": "open",
+    "stage": "plan"
   }
 ]
