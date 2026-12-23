@@ -148,4 +148,20 @@ Stop rule: the trial of step 6 must reach the 0.7 target. If it does not, steps 
 - The evidence comes from one owner and this repository. The trial on a consumer project is the first real test.
 - OpenSpec may add its own dependency labels. The labels stay a preview until 1.0, so they can change.
 
+## Proposed amendment of change 095
+
+Status: proposed on 2026-12-23. It holds when the owner approves the plan of change 095. Until then the decisions above stay as they are.
+
+| Part | Today | Proposed |
+| --- | --- | --- |
+| Order, decision 3 | `After:` on a task adds an order | `After:` is one line of a group. Without it, a group waits for all earlier groups. |
+| Files, step 3 | The label `Files:` | No label. The paths in the task lines decide. In a replay they found 9 of 15 real overlaps. A second list by the same author would miss the same files. |
+| Shared resources, decision 2 and step 3 | The label `Needs:` | No label for now. Lanes that share a device need an `After:`, which also waits for the merge. |
+| Another machine, decision 8 | `--busy` | Not needed. A pushed branch and a `git fetch` give the fact. |
+| Files outside the plan, step 5 and the measure of 10 percent | Compared with `Files:` | Compared with the paths in the task lines. Today 59 of 152 tasks, 39 percent, change a file that their line does not name. |
+| Free lanes, step 3 | `lanes --ready` | Not needed. The state is in each line and in `--json`. |
+| Who hands out lanes | The lead | `next` gives each worktree a free lane. |
+| The 1.0 condition | A promise for three labels | A promise for the `After:` line. |
+| Learning | None | At the archive stop, the agent may propose one planning rule from the reasons of the reopens. The human approves it with the archive. It goes into `rules` of `openspec/config.yaml`. ADR-013 stays rejected. |
+
 Refs: ADR-003, ADR-006, ADR-007, ADR-010, ADR-011, ADR-014, ADR-015
