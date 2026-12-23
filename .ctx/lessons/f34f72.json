@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-23T12:10:14.979Z",
+  "change": "096-agents-learn",
+  "kind": "propose",
+  "notes": [
+    "e878f2"
+  ],
+  "text": "When a lane closes and two or more waiting lanes need only that lane, next stops the agent and asks for the merge first. The reason names the merge command and the lanes that open. So a free agent can take a lane in place of one agent that builds them in a row"
+}

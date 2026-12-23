@@ -11,14 +11,14 @@
     "tests/fixtures/help-golden/pages.out"
   ],
   "files": {
-    "src/cli/args.ts": "9ed733ee6e91139bd563bbf1ca30a49263f3556bb5d483fe8b6667ffe3fbd085",
-    "src/cli/commands.ts": "630a9695a91299cb1777d2558063731769209e2be847922cdcd9a56d5c37198b",
-    "src/cli/help.ts": "a56dab0365f5ef7b47ca74f882797c15f3a07015f274a6318b248ce607623dd0",
-    "src/cli/learn.ts": "3a473d92a62af27ad32e4be059b92fb5027d33eca336b7c6643a68b7214ed3ba",
+    "src/cli/args.ts": "3aebf57a32bf8ace23305f1ab92d987d99b0df609ce39d99ce9071ca1230ce08",
+    "src/cli/commands.ts": "e4ca7bf0ec93f5bbfde51505b903f69be53a37c6990e7783ff5abba665c4190b",
+    "src/cli/help.ts": "3361d25b0cbce891ef9c1a65d019133911e66d078f98eae28a2c9f8c76191607",
+    "src/cli/learn.ts": "3622fb2ad91b408eff0968d6d1f55d9d9a1f8a17ceae4aca892810b431926153",
     "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
-    "tests/cli/learn-note.test.ts": "a330414274ea8a4b041d51e6934bab68763de0847e1bc5efa86c5c84b55dbcbe",
-    "tests/fixtures/help-golden/help.out": "91676c20637f8bfb00b432a1a1a104347951f4202fd31687089ccfa6335e8300",
-    "tests/fixtures/help-golden/pages.out": "df1fb77133a66f4246608d4649746754304e325740bf364526ecfd0ef98fb9ef"
+    "tests/cli/learn-note.test.ts": "cdb9cf604509e3d19f7c3c4794d3933b93a36ee9201055a10271bc7133d615a3",
+    "tests/fixtures/help-golden/help.out": "ef69624a4df0cb13eb4cd5278c2151da1f4ac9477f888ce50f3f1ac55c958198",
+    "tests/fixtures/help-golden/pages.out": "340bc400c45e8909b1072e59661799750a33748c265753dee8f3b8d336e2ee2b"
   },
   "kind": "command",
   "reqs": [
@@ -28,10 +28,11 @@
   "started_at": "2026-12-23T11:41:15.102Z",
   "task": "096/3.1",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T12:15:18.721Z",
   "verify": {
     "command": "bun run typecheck && bun test tests/cli/learn-note.test.ts tests/cli/help.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 23 pass\n 0 fail\n 229 expect() calls\nRan 23 tests across 2 files. [185.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 23 pass\n 0 fail\n 241 expect() calls\nRan 23 tests across 2 files. [188.00ms]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

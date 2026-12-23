@@ -7,9 +7,9 @@
     "tests/handoff/learned.test.ts"
   ],
   "files": {
-    "src/cli/workflow.ts": "f4d0b2665ee93d049cf6fa8af865ffa456454a2e09a1a69801d9251966c0eb2b",
-    "src/handoff/handoff.ts": "33a03964f89610f95ed3dda1617be4c7b625ded8fa9ccab3dea8f5a48dd81e78",
-    "tests/handoff/learned.test.ts": "bcbc41f310ee16d62b3c735f7d4c6ea02055b70e8dca3152e14f4bf3467587e7"
+    "src/cli/workflow.ts": "69a849242f5b00cc6f59eaf23f76211b7867b108fa0e54f6935a072f1c80479a",
+    "src/handoff/handoff.ts": "1416b4f09be9314d36211db7cd2638a887b45c746f8cf02c5214b3faf26c2a7f",
+    "tests/handoff/learned.test.ts": "1968eb7f8cadf280cc81ae2b32c5d17cf3f13635a4e39122fc8ee4f46119163b"
   },
   "kind": "command",
   "reqs": [
@@ -18,10 +18,11 @@
   "started_at": "2026-12-23T11:44:33.426Z",
   "task": "096/4.1",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T12:15:18.721Z",
   "verify": {
     "command": "bun run typecheck && bun test tests/handoff",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 48 pass\n 0 fail\n 406 expect() calls\nRan 48 tests across 6 files. [1.86s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 48 pass\n 0 fail\n 406 expect() calls\nRan 48 tests across 6 files. [1.83s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

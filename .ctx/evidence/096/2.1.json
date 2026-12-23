@@ -7,9 +7,9 @@
     "tests/loop/skill-next.test.ts"
   ],
   "files": {
-    "src/loop/next.ts": "61cb830351e12972a260ba1ffe739bf81d0f7ebc78c00f938a8c6cbe559566be",
-    "tests/loop/next.test.ts": "b37299c2a1d5f312af5a017298d4dc825180b69294ebef44452d89b2e5a078d1",
-    "tests/loop/skill-next.test.ts": "4931bd6d62c0ce07abbd25c1e8a11d99dd5e9cd614be4baa9544b35b14d8dbf1"
+    "src/loop/next.ts": "c9df57e1fc49c11e58c6317b2712e267469ad56413ac90352e278a240e2e5e33",
+    "tests/loop/next.test.ts": "5c7a6b8c58b05e7142f0309d6750106d1c4606a5640ecf5e3132c9a1a60cc1c9",
+    "tests/loop/skill-next.test.ts": "458a89553d8133bc68274d5b3e038707a4695b185ecdf10a91d9289c52395e75"
   },
   "kind": "command",
   "reqs": [
@@ -20,10 +20,11 @@
   "started_at": "2026-12-23T11:35:04.223Z",
   "task": "096/2.1",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T12:15:18.721Z",
   "verify": {
     "command": "bun run typecheck && bun test tests/loop",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 123 pass\n 0 fail\n 921 expect() calls\nRan 123 tests across 21 files. [4.00s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 139 pass\n 0 fail\n 1102 expect() calls\nRan 139 tests across 23 files. [4.55s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

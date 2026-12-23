@@ -5,7 +5,7 @@
     "docs/verification/096.md"
   ],
   "files": {
-    "docs/verification/096.md": "6e21ea3f9d9bf666efb39f5442594b1f21c0917c33a731375dedb7316f78b933"
+    "docs/verification/096.md": "bee1ae807b11c1fc6fa428d03dccaedcfc7f9e05566b56a3e524904d8e24331c"
   },
   "kind": "command",
   "reqs": [
@@ -14,6 +14,7 @@
   "started_at": "2026-12-23T11:57:44.959Z",
   "task": "096/8.3",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T12:15:18.721Z",
   "verify": {
     "command": "bun run ci:local",
     "exit": 0,

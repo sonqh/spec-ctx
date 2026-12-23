@@ -8,8 +8,8 @@
     "tests/git/learn-commit.test.ts"
   ],
   "files": {
-    "openspec/changes/096-agents-learn/specs/learning/spec.md": "f776a53978e2c577db6393206052042295c8dc45c7d53dbcaeec6aefe48ab888",
-    "src/cli/workflow.ts": "caf9bd1103851ce485a42089e8be1c8c89831d425e15075583c94f039a227226",
+    "openspec/changes/096-agents-learn/specs/learning/spec.md": "033dae8e7f462c368560452f3470b18b6fb8f67fe6aca810f6ce998acbe59cce",
+    "src/cli/workflow.ts": "69a849242f5b00cc6f59eaf23f76211b7867b108fa0e54f6935a072f1c80479a",
     "src/git/commit.ts": "1bc2c93023ab2f85867669dafe768ebce2fff2a7c90a8f53c1becbffdb92dfb5",
     "tests/git/learn-commit.test.ts": "5ba95d70400ffcf7fcba1ee44e0704a4e0f726966752fea0d5a82fecae1fa02c"
   },
@@ -26,10 +26,11 @@
   "started_at": "2026-12-23T12:01:55.639Z",
   "task": "096/4.2",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T12:15:18.721Z",
   "verify": {
     "command": "bun run typecheck && bun test tests/git tests/tasks",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 187 pass\n 1 skip\n 0 fail\n 1076 expect() calls\nRan 188 tests across 24 files. [28.09s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 187 pass\n 1 skip\n 0 fail\n 1076 expect() calls\nRan 188 tests across 24 files. [30.27s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

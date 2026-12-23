@@ -203,7 +203,7 @@ A task reaches the same delta entries and the design decisions that its line nam
 | `task reverify <c>` | Run the `Verify:` command of each done task of change `<c>` whose recorded files changed. Tasks with the same command and cwd share one run. It first checks the evidence of every done task: `evidence-invalid` or `verify-drift` stops it before any run. It reads every recorded file before the runs and again after them. It writes `verify`, `files`, and `verified_at` only when every run passed and no file changed. `at` and `diff` keep the values of the close. It never reopens a task, ticks a box, or commits. A failed run writes `.ctx/evidence/<key>/reverify.fail-<n>.json`. At `[loop] max_attempts` it adds a question with `stage: reverify`. A drift adds a question with `stage: drift`. `--json` prints one summary. |
 | `task next`, `start`, `verify`, `done`, `reopen` | The task state machine. `task done` writes the full output of each Verify run to `.ctx/local/verify.log`. After a failure it prints the last 20 lines and `full output: .ctx/local/verify.log`. `task verify` writes no log. `task reopen` deletes the evidence file and keeps the reason, the time, and the old `diff` in `.ctx/local/reopen/`. The next close adds them to the `reopens` list of the new evidence. It writes no `reopened-<n>` copy. `task start` refuses a task when another worktree or branch holds its lane. See [Lanes](#lanes). `task done` refuses a Verify that names test files when none of them covers a cited REQ. It does not run the command, exits 1, and prints `verify-misses-req <task>` with the hint. `--json` prints `hint`, `reqs`, `rule`, and `task`. A finding in the baseline does not count. |
 | `lanes` | The lanes of the active changes, and who works on each. Flags: `--change`, `--json`. See [Lanes](#lanes). |
-| `handoff write`, `ask`, `resolve` | The session handoff and its open questions. Each question is one file under `.ctx/questions/`. A plan or archive question needs `--approve` or `--reject`, and a rejection keeps the stop. When two open questions have one number after a merge, `resolve` takes `<n>-<key>`, the name of the file. |
+| `handoff write`, `ask`, `resolve` | The session handoff and its open questions. Each question is one file under `.ctx/questions/`. `ask --plan` writes a plan question. `ask --change` writes an archive question only when `next` returns `archive` for the change. A plan or archive question needs `--approve` or `--reject`, and a rejection keeps the stop. When two open questions have one number after a merge, `resolve` takes `<n>-<key>`, the name of the file. |
 | `ran <name> "<result>"` | Record that a skill of `[skills]` ran. It exits 1 when `next` does not ask for this skill. Flag: `--change`. See [Skills and lessons](#skills-and-lessons). |
 | `learn` | What went wrong in the change and before, and the three answers. It writes nothing. Flag: `--change`. |
 | `learn none`, `test`, `propose` | The three answers that close the learn step. Each exits 1 when `next` does not ask for the step. Flag: `--change`. `learn test` also needs `--run`. |
@@ -364,7 +364,7 @@ The record shows that the step ran. It cannot show that the review was good.
 
 ### The learn step
 
-`next` returns the action `learn` after the reviews and before the gate, when something went wrong in the change. That is one of these:
+`next` returns the action `learn` after the reviews and before the gate, when something went wrong in the change. It comes once, and once more after you reject the archive. Something went wrong means one of these:
 
 - A `task reopen` for a reason other than stale evidence.
 - A Verify that failed `max_attempts` times.
@@ -379,7 +379,7 @@ The record shows that the step ran. It cannot show that the review was good.
 | `specctx learn test <file> "<fault>" --run "<command>"` | One new test file that fails on the fault. |
 | `specctx learn propose "<fix>"` | A fix that edits code, a skill, a check, or a rule. |
 
-- `learn test` runs the command once and keeps the lesson only when it passes. The command must name the file. The file must match `[scan] tests`, and `HEAD` must not hold it. So the agent cannot weaken a test that exists.
+- `learn test` runs the command once and keeps the lesson only when it passes. The command must name the file. The file must match `[scan] tests`. Neither `HEAD` nor the evidence of a task may hold it. So the agent cannot weaken a test that exists.
 - With `[loop] archive = "auto"`, `learn test` exits 1, because nobody reads the archive question.
 - The archive question lists each `test` and each `propose` of the change, as `learned: ...`.
 - Each lesson is one file under `.ctx/lessons/`, so two branches never write one file.
@@ -416,7 +416,7 @@ With `[loop] commit = "task"` in `spec-ctx.toml`, the loop writes three kinds of
 | Commit | Who writes it | What it holds |
 | --- | --- | --- |
 | `plan: <change>` | `specctx commit plan <c>`, after the human approves the plan | The change folder, new or changed files under `decisions/`, the question files, the records of the skills, and the lessons. |
-| `<task id>: <task text>` | `task done`, after a pass, a `--manual` close, or a repair run | The files of the evidence and its diff, the paths deleted since `HEAD`, the evidence files of the task. It also holds the changed skill copies under `.claude/skills/` and `.agents/skills/`, the `tasks.md` of the change, and each changed lesson and question file. A `tasks.md` at any other path counts as work. A path removed with `git rm` counts, like one removed with `rm`. After the commit, `task done` prints one warning on stderr that lists the untracked files that it left out. Name each in the task line, then run `task reopen <id>` and `task done <id>`. |
+| `<task id>: <task text>` | `task done`, after a pass, a `--manual` close, or a repair run | The files of the evidence and its diff, the paths deleted since `HEAD`, the evidence files of the task. It also holds the changed skill copies under `.claude/skills/` and `.agents/skills/`, and the `tasks.md` of the change. It also takes each changed lesson and question file, and the test of each lesson of the change. A `tasks.md` at any other path counts as work. A path removed with `git rm` counts, like one removed with `rm`. After the commit, `task done` prints one warning on stderr that lists the untracked files that it left out. Name each in the task line, then run `task reopen <id>` and `task done <id>`. |
 | `archive: <change>` | `specctx commit archive <c>`, after the archive steps | The changes under `openspec/`, `decisions/`, `docs/`, and `.ctx/`, plus `CHANGELOG.md`, `README.md`, and the test of each lesson of the change. Each other changed path prints as `left out: <path>`. |
 
 - A task commit uses `git commit --only`, so work that you staged before the task stays staged.
