@@ -33,6 +33,9 @@ async function runCheck(root: string, cfg: import("../config.ts").Config, data: 
   const { placeholderPurposeWarnings } = await import("../check/purpose.ts");
   // REQ-CHK-011 strict mode reports it as a hard finding from check(), so the warning stays in plain mode only
   if (!strict) warnings = [...warnings, ...placeholderPurposeWarnings(root)];
+  // REQ-CHK-027 REQ-CHK-028 the advisory lines of the lanes
+  const { laneWarnings } = await import("../check/lanes.ts");
+  warnings = [...warnings, ...laneWarnings(root, cfg, data.entries, strict)];
   // REQ-CHK-024 a declared kind with no entry is an advisory line in both modes
   const { kindWarnings } = await import("../check/sites.ts");
   warnings = [...warnings, ...kindWarnings(cfg, data.entries)];
@@ -60,7 +63,8 @@ export function checkText(r: { findings: { file: string; line: number; rule: str
     count.set(rule!, (count.get(rule!) ?? 0) + 1);
     // REQ-CHK-005 a weak-verify warning ends with <file>:<line> of the task line (028/D4)
     // REQ-CHK-013 a verify-misses-req warning has the same shape (072/D3)
-    if ((rule === "weak-verify" || rule === "verify-misses-req") && at) files.add(at.replace(/:\d+$/, ""));
+    // REQ-CHK-027 REQ-CHK-028 the warnings of the lanes have the same shape
+    if (["weak-verify", "verify-misses-req", "unseen-after", "lane-overlap", "shared-req"].includes(rule!) && at) files.add(at.replace(/:\d+$/, ""));
     // a manual-evidence warning names a task. Its file is the evidence file of the task.
     else if (task?.includes("/")) files.add(`.ctx/evidence/${task}.json`);
   }

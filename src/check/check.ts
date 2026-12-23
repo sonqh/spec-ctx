@@ -14,6 +14,7 @@ import { specLengthFindings } from "./length.ts";
 import { readRenamed } from "../validate/delta.ts";
 import { validateFindings } from "../validate/findings.ts";
 import { oracleFindings } from "./oracle.ts";
+import { orderFindings } from "./lanes.ts";
 import { isWeakVerify, parseVerify } from "../verify/parse.ts";
 
 // the first ID of a retired row can be a scenario. Only a REQ or ADR can be reused, but the SCN still counts as the row ID.
@@ -257,6 +258,7 @@ export function check(root: string, cfg: Config, data: Index, strict: boolean): 
   // REQ-CHK-013 verify-misses-req is hard only in strict mode, like weak-verify (072/D3).
   // REQ-CHK-012 a requirement over 500 characters fails strict validate after archive. Strict mode only (069/D6).
   // REQ-CHK-018 the native validator and the hard placeholder Purpose. Strict mode only (073/D5, D6).
-  const all = [...plain, ...siteFindings(entries, defining, rulesOf(cfg)), ...retitleFindings(root, entries), ...(strict ? [...weakVerifyFindings(entries), ...oracleFindings(entries), ...deltaPurposeFindings(root), ...specLengthFindings(root), ...validateFindings(root)] : [])];
+  // REQ-CHK-027 bad-after is hard in both modes
+  const all = [...plain, ...orderFindings(root, cfg), ...siteFindings(entries, defining, rulesOf(cfg)), ...retitleFindings(root, entries), ...(strict ? [...weakVerifyFindings(entries), ...oracleFindings(entries), ...deltaPurposeFindings(root), ...specLengthFindings(root), ...validateFindings(root)] : [])];
   return all.sort((a, b) => cmpTuple([a.file, a.line, a.rule, a.id], [b.file, b.line, b.rule, b.id]));
 }

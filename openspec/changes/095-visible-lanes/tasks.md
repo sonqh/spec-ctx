@@ -8,7 +8,7 @@
 
 After: 1
 
-- [ ] 2.1 Write `tests/check/lanes.test.ts` first with the scenarios of REQ-CHK-027 and REQ-CHK-028. Then add the rules in `src/check/lanes.ts`, call them from `src/check/check.ts`, and add their levels and hints to `src/check/hints.ts` and `src/cli/commands.ts` (design D2 and D3). [REQ-CHK-027] [REQ-CHK-028] Verify: `bun run typecheck && bun test tests/check`
+- [x] 2.1 Write `tests/check/lanes.test.ts` first with the scenarios of REQ-CHK-027 and REQ-CHK-028. Then add the rules in `src/check/lanes.ts`, call them from `src/check/check.ts`, and add their levels and hints to `src/check/hints.ts` and `src/cli/commands.ts` (design D2 and D3). [REQ-CHK-027] [REQ-CHK-028] Verify: `bun run typecheck && bun test tests/check`
 
 ## 3. Next, start, and done
 
