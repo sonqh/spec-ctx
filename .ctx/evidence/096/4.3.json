@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-23T11:47:28.843Z",
+  "bundle_chars": 7221,
+  "diff": [
+    "src/learn/proposals.ts",
+    "src/planning/newchange.ts",
+    "tests/learn/proposals.test.ts"
+  ],
+  "files": {
+    "src/learn/proposals.ts": "ae35ad6df48f1f5de1549a65c83539f3411b3318a298600d8bdd5c549884ef25",
+    "src/planning/newchange.ts": "7d1abe421bb316bcdc3d4a41b3701ab8898eac4045f99dd699af64da65c1f4dc",
+    "tests/learn/proposals.test.ts": "2fc46ac4fb3e3754742bb8c6b8f938c6df377b90ac29731bd8204874649681d1"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LEARN-010"
+  ],
+  "started_at": "2026-12-23T11:47:16.546Z",
+  "task": "096/4.3",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/learn/proposals.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 8 pass\n 0 fail\n 15 expect() calls\nRan 8 tests across 1 file. [286.00ms]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

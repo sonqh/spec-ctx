@@ -31,7 +31,7 @@ interface Folder {
 }
 
 /** The change folders of this worktree, active and archived. */
-function localChanges(root: string): Folder[] {
+export function localChanges(root: string): Folder[] {
   const out: Folder[] = [];
   for (const parent of ["openspec/changes", "openspec/changes/archive"]) {
     if (!existsSync(join(root, parent))) continue;
