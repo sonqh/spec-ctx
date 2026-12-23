@@ -50,3 +50,7 @@ Refs: REQ-TASK-002, REQ-CHK-013
 #### Scenario: SCN-TASK-014-5 Hand tick with a weak oracle
 - **WHEN** a hand ticked a task with no evidence, its Verify runs no test of the cited REQ, and no baseline holds the finding
 - **THEN** `next` returns `repair` with `state: oracle_missing` and the reopen command, not `task done`, also while other tasks are open
+
+#### Scenario: SCN-TASK-014-6 The current task has a weak oracle
+- **WHEN** the Verify of the current task runs no test of the cited REQ
+- **THEN** the reason of `next` says that `task done` refuses, and names the requirement to cover

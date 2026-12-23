@@ -116,10 +116,14 @@ function currentTask(root: string): string | null {
 function busyReason(cfg: Config, facts: LaneFacts, folder: string, lanes: Lane[]): string {
   const next = runCommand(cfg.cli.run, "next");
   const lines = new Set<string>();
+  let merges = true;
   const place = (lane: Lane): void => {
     const s = stateOf(facts, lane);
     if (s.state === "merge") lines.add(`Lane ${lane.id} waits for a merge from ${s.where.join(", ")}. Run git merge ${s.merge}, then run ${next}.`);
-    else lines.add(`Lane ${lane.id} runs in ${s.where.join(", ")}${s.why ? ` (${s.why})` : ""}.`);
+    else {
+      merges = false;
+      lines.add(`Lane ${lane.id} runs in ${s.where.join(", ")}${s.why ? ` (${s.why})` : ""}.`);
+    }
   };
   for (const lane of lanes) {
     if (holdersOf(facts, lane.id).length) {
@@ -129,13 +133,15 @@ function busyReason(cfg: Config, facts: LaneFacts, folder: string, lanes: Lane[]
     for (const stop of stopsOf(facts, lane.id)) {
       if (stop.kind === "approval") continue;
       const other = stop.lane === null ? undefined : facts.get(stop.lane);
-      if (other && holdersOf(facts, other.id).length) place(other);
-      else lines.add(`Lane ${lane.id} ${stop.why}.`);
+      const placed = other !== undefined && holdersOf(facts, other.id).length > 0;
+      if (!placed) merges = false;
+      // the shared path tells the reader why a lane with an order of its own still waits
+      if (!placed || stop.kind === "overlap") lines.add(`Lane ${lane.id} ${stop.why}.`);
+      if (placed) place(other);
     }
   }
-  const text = [...lines];
-  const last = text.every((l) => l.includes("Run git merge ")) ? "" : ` Run ${next} again after you merge that work here.`;
-  return `no free lane in ${folder}. ${text.join(" ")}${last}`;
+  const last = merges ? "" : ` Run ${next} again after you merge that work here.`;
+  return `no free lane in ${folder}. ${[...lines].join(" ")}${last}`;
 }
 
 /**

@@ -1,38 +1,44 @@
 {
-  "at": "2026-12-23T10:08:02.825Z",
-  "bundle_chars": 7961,
+  "at": "2026-12-23T10:18:08.843Z",
+  "bundle_chars": 8065,
   "diff": [
     "openspec/changes/095-visible-lanes/specs/loop/spec.md",
+    "openspec/changes/095-visible-lanes/specs/task-workflow/spec.md",
     "src/cli/workflow.ts",
     "src/loop/next.ts",
     "src/tasks/tasks.ts",
     "tests/lanes/next.test.ts"
   ],
   "files": {
-    "openspec/changes/095-visible-lanes/specs/loop/spec.md": "2f0ef684d698638c98d158efc1c943152055477f8b1a07808ed80b49e6ffdfc9",
-    "src/cli/workflow.ts": "dfc1a51c71db64518ed7b7c2ed0ddff16e78e0752fdafae867d94bbacf42d531",
-    "src/loop/next.ts": "1fc45f9950f323d3c673dfcefb362dba60808aa438a4b21336471e1692863cbe",
-    "src/tasks/tasks.ts": "f88301f6856b165346bb79d7cac5e2f4b44b245e8c790f3836b63a04449f589d",
-    "tests/lanes/next.test.ts": "c6e6d48b6c9b725e5c7ed1f0605c46626625de05c8660ffa4fffeeb04e352223"
+    "openspec/changes/095-visible-lanes/specs/loop/spec.md": "37052173b430749941a71fbbae29e44e481864b250253d64144c86a49d0e1dea",
+    "openspec/changes/095-visible-lanes/specs/task-workflow/spec.md": "e155d9d0f743ec6b30b5d25440f435959f1b8ea5baa89d7875b6a05a4fb98fe9",
+    "src/cli/workflow.ts": "1ae77d3c01d011135365727cd0063a069a3c28b8d91767db9222b1d398f70d3c",
+    "src/loop/next.ts": "d8ee2f9c1d9872a33cc65321f7c630e0a0e48002b7a632d9a43f74fd866652c1",
+    "src/tasks/tasks.ts": "4f61254c9b695787a6972f945cba629d7b5d6a62292a7adeb84311c61e1c1da0",
+    "tests/lanes/next.test.ts": "11b398d2f76ccab46216996693bf25e24047d0c9e7679ac08b6f135d70f25e2f"
   },
   "kind": "command",
   "reopens": [
     {
       "at": "2026-12-23T10:06:50.054Z",
       "reason": "a new worktree without the plan gets new change"
+    },
+    {
+      "at": "2026-12-23T10:16:36.178Z",
+      "reason": "archive review: findings 6 and 7"
     }
   ],
   "reqs": [
     "REQ-LOOP-034",
     "REQ-TASK-001"
   ],
-  "started_at": "2026-12-23T10:06:50.502Z",
+  "started_at": "2026-12-23T10:16:36.695Z",
   "task": "095/3.2",
   "tool_version": "0.8.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/lanes/next.test.ts tests/loop tests/tasks",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 286 pass\n 0 fail\n 1902 expect() calls\nRan 286 tests across 42 files. [31.46s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 288 pass\n 0 fail\n 1911 expect() calls\nRan 288 tests across 42 files. [31.43s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

@@ -226,3 +226,7 @@ Refs: REQ-LOOP-001, REQ-LOOP-035
 #### Scenario: SCN-LOOP-034-8 A plan that nobody committed
 - **WHEN** a new worktree has no change, and another worktree has 001-a with no commit
 - **THEN** `next` returns `plan` as before. The reason names 001-a and that worktree, and says to commit the plan there and merge it here
+
+#### Scenario: SCN-LOOP-034-9 The shared path
+- **WHEN** lane 3 names a file of lane 2, which runs in another worktree, and no other lane is free
+- **THEN** the reason names the shared path and the worktree

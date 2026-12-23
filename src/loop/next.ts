@@ -5,7 +5,7 @@ import { applyBaseline } from "../baseline/baseline.ts";
 import { check, type Finding } from "../check/check.ts";
 import { deltaPurposeFindings } from "../check/purpose.ts";
 import { hintOf } from "../check/hints.ts";
-import { oracleFindings } from "../check/oracle.ts";
+import { coversByFile, oracleFinding, oracleFindings } from "../check/oracle.ts";
 import { staleOf } from "../check/evidence.ts";
 import type { Config } from "../config.ts";
 import { newestQuestion, printName, readQuestions } from "../handoff/questions.ts";
@@ -256,8 +256,12 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
       const q = capQuestion(current.id, fails.length, last?.file.stderr_tail ?? "");
       return done({ action: "ask", attempt: fails.length, command: rc(`handoff ask "${q}"`), human: true, reason, state: "attempts_exhausted", task: current.id });
     }
-    if (fails.length) return done({ action: "fix", attempt: fails.length, command: rc(`task done ${current.id}`), reason, state: "task_failed", task: current.id });
-    return done({ action: "work", command: rc(`task done ${current.id}`), reason, state: "task_started", task: current.id });
+    // REQ-TASK-014 task done refuses a weak Verify and leaves no fail file, so the reason says what to change first
+    const weak = oracleFinding(current, coversByFile(entries));
+    const miss = weak && applyBaseline(root, [weak], []).findings[0];
+    const why = miss ? `task done refuses until a test file in the Verify covers ${miss.detail}. ${hintOf(miss.rule, cfg.cli.run)}` : null;
+    if (fails.length) return done({ action: "fix", attempt: fails.length, command: rc(`task done ${current.id}`), reason: why ?? reason, state: "task_failed", task: current.id });
+    return done({ action: "work", command: rc(`task done ${current.id}`), reason: why, state: "task_started", task: current.id });
   }
 
   // step 7: the first task of a free lane (095/D9). A warning about a place that git cannot read goes into the reason.

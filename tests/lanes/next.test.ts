@@ -1,4 +1,4 @@
-// Covers: REQ-LOOP-034, REQ-TASK-001, REQ-TASK-014, SCN-LOOP-034-1, SCN-LOOP-034-2, SCN-LOOP-034-3, SCN-LOOP-034-4, SCN-LOOP-034-5, SCN-LOOP-034-6, SCN-LOOP-034-7, SCN-LOOP-034-8, SCN-TASK-001-4, SCN-TASK-014-5
+// Covers: REQ-LOOP-034, REQ-TASK-001, REQ-TASK-014, SCN-LOOP-034-1, SCN-LOOP-034-2, SCN-LOOP-034-3, SCN-LOOP-034-4, SCN-LOOP-034-5, SCN-LOOP-034-6, SCN-LOOP-034-7, SCN-LOOP-034-8, SCN-LOOP-034-9, SCN-TASK-014-6, SCN-TASK-001-4, SCN-TASK-014-5
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -173,6 +173,19 @@ describe("next picks a free lane", () => {
     expect(await next(asked.p, asked.r.top)).toMatchObject({ action: "ask", state: "question_open" });
   });
 
+  test("SCN-LOOP-034-9 a shared file is in the reason", async () => {
+    const { r, p, w } = one([
+      lane(1, null, line("1.1", "src/one.ts", "x")),
+      lane(2, "1", line("2.1", "src/two.ts")),
+      lane(3, "1", line("3.1", "src/two.ts")),
+    ].join("\n"));
+    current(w, "001/2.1");
+    const d = await next(p, r.top);
+    expect(d.state).toBe("lanes_busy");
+    expect(String(d.reason)).toContain("Lane 001/3 shares src/two.ts with 001/2.");
+    expect(String(d.reason)).toContain(`Lane 001/2 runs in worktree ${w}.`);
+  });
+
   test("SCN-LOOP-034-8 a plan that nobody committed", async () => {
     const { r, p, w } = make(() => {});
     change(r.top, "001-a", PLAN);
@@ -217,6 +230,17 @@ describe("task next", () => {
 });
 
 describe("a hand tick with a weak oracle", () => {
+  test("SCN-TASK-014-6 the reason of a started task says what to cover", async () => {
+    const { r, p } = one([lane(1, null, line("1.1", "src/one.ts", "x")), lane(2, null, line("2.1", "src/two.ts", " ", "test -f tests/b.test.ts"))].join("\n"));
+    put(r.top, "tests/b.test.ts", `// ${COVERS}REQ-ZZZ-001\n`);
+    current(r.top, "001/2.1");
+    const d = await next(p, r.top);
+    expect(d).toMatchObject({ action: "work", state: "task_started" });
+    expect(String(d.reason)).toContain("task done refuses until a test file in the Verify covers REQ-SEA-001");
+    put(r.top, "tests/b.test.ts", `// ${COVERS}REQ-SEA-001\n`);
+    expect((await next(p, r.top)).reason).toBeNull();
+  });
+
   test("SCN-TASK-014-5 next reopens it and never says task done", async () => {
     const { r, p } = one([
       lane(1, null, line("1.1", "src/one.ts", "x")),
