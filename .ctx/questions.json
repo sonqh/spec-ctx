@@ -1854,7 +1854,10 @@
     "asked_at": "2026-12-23T06:47:52.085Z",
     "task": "094-state-across-branches",
     "text": "plan ready for 094-state-across-branches. Approve to start the tasks?",
-    "status": "open",
-    "stage": "plan"
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Owner approved plan 094 in chat on 2026-12-23, with the handoff leaving git, and asked for three agents on three worktrees.",
+    "resolved_at": "2026-12-23T07:21:24.712Z"
   }
 ]
