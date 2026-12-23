@@ -274,6 +274,26 @@ Exit codes:
 Example:
   `specctx stats --write`
 
+== learn
+specctx learn: Print what went wrong in the change and before, and the three answers that close the learn step. Write nothing.
+
+Usage:
+  `specctx learn [flags]`
+
+Flags:
+  `--change <name>`            Read this change. The key or the full folder name works.
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `2` A usage error.
+  `3` An internal error.
+
+Example:
+  `specctx learn --change 008`
+
 == report
 specctx report: Print a bug report from the run journal in .ctx/local. Review it, then file it with `gh issue create`. Write nothing.
 
@@ -635,6 +655,44 @@ Exit codes:
 
 Example:
   `specctx handoff resolve 1 --approve "yes, for one release"`
+
+== learn note
+specctx learn note: Write what the user corrected to a file in .ctx/lessons/. It works at each step. The next learn step shows it.
+
+Usage:
+  `specctx learn note <text> [flags]`
+
+Flags:
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `2` A usage error.
+  `3` An internal error.
+
+Example:
+  `specctx learn note "the owner wants short lines"`
+
+== learn drop
+specctx learn drop: Drop a proposal that the owner does not want. The file of the proposal stays.
+
+Usage:
+  `specctx learn drop <key> <why> [flags]`
+
+Flags:
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `2` A usage error, or no proposal has the key.
+  `3` An internal error.
+
+Example:
+  `specctx learn drop a1b2c3 "not worth it"`
 
 == init
 specctx init: Write a default spec-ctx.toml file.

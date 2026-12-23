@@ -379,7 +379,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       const { ask } = await import("../handoff/handoff.ts");
       const plan = c.p.flags.plan === true;
       if (plan && c.p.flags.change === undefined) throw new UsageExit("--plan needs --change");
-      const h = ask(c.root, entries, c.p.positional.join(" "), c.p.flags.change as string | undefined, plan);
+      const h = ask(c.root, entries, c.p.positional.join(" "), c.p.flags.change as string | undefined, plan, (l) => c.io.err(`warning: ${l}\n`));
       if (c.json) print(c, { open_questions: h.open_questions });
       else c.io.out(`${h.migrated ? `migrated ${h.migrated} question(s) to .ctx/questions.json\n` : ""}open question ${h.asked ?? h.open_questions.length} added\n`);
       return 0;
@@ -517,7 +517,7 @@ async function commitCommand(c: Ctx): Promise<number> {
     if (what === "plan") {
       const folder = dirOf("openspec/changes").find((f) => f !== "archive" && matchesChange(f, input));
       if (folder === undefined) throw new UsageExit(`no active change ${input}`);
-      const keep = (p: string): boolean => p.startsWith(`openspec/changes/${folder}/`) || p.startsWith("decisions/") || p === ".ctx/handoff.md" || p === ".ctx/questions.json" || p.startsWith(".ctx/questions/");
+      const keep = (p: string): boolean => p.startsWith(`openspec/changes/${folder}/`) || p.startsWith("decisions/") || p === ".ctx/handoff.md" || p === ".ctx/questions.json" || [".ctx/questions/", ".ctx/ran/", ".ctx/lessons/"].some((d) => p.startsWith(d)); // REQ-LEARN-012
       paths = changed.filter(keep);
       // REQ-LOOP-020 the plan form names what it leaves out, like the archive form (086/D6)
       leftOut.push(...changed.filter((p) => !keep(p)));
@@ -526,7 +526,11 @@ async function commitCommand(c: Ctx): Promise<number> {
       const strip = (f: string): string => f.replace(/^\d{4}-\d{2}-\d{2}-/, "");
       const archived = dirOf("openspec/changes/archive").find((f) => matchesChange(strip(f), input));
       if (archived === undefined) throw new UsageExit(`no archived change ${input}`);
-      const keep = (p: string): boolean => ["openspec/", "decisions/", "docs/", ".ctx/"].some((d) => p.startsWith(d)) || p === "CHANGELOG.md" || p === "README.md";
+      // REQ-LEARN-012 the new test of each lesson of the change. No task names it, so no other commit takes it.
+      const { readLessons } = await import("../learn/records.ts");
+      const lessons = readLessons(c.root, (l) => c.io.err(`warning: ${l}\n`));
+      const tests = new Set(lessons.flatMap((l) => (l.kind === "test" && l.change === strip(archived) ? [l.file] : [])));
+      const keep = (p: string): boolean => ["openspec/", "decisions/", "docs/", ".ctx/"].some((d) => p.startsWith(d)) || p === "CHANGELOG.md" || p === "README.md" || tests.has(p);
       paths = changed.filter(keep);
       leftOut.push(...changed.filter((p) => !keep(p)));
       message = `archive: ${strip(archived)}\n`;

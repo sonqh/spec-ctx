@@ -17,6 +17,7 @@ Read:
   `task next`                  Show the next open task.
   `task verify <task>`         Run the `Verify:` command of a task. Write nothing.
   `stats`                      Show five metrics for each change and the gate runs.
+  `learn`                      Print what went wrong in the change and before, and the three answers that close the learn step. Write nothing.
   `report`                     Print a bug report from the run journal in .ctx/local. Review it, then file it with `gh issue create`. Write nothing.
   `lint tells <file...>`       Find the AI writing tells in markdown files. Read stdin when no file is given.
   `lint ste <file...>`         Find the breaks of the structural STE rules in markdown files. Read stdin when no file is given.
@@ -38,6 +39,8 @@ Write:
   `handoff ask <question>`     Add an open question to the handoff.
   `handoff resolve <n> <answer>`
                                Move open question n to the resolved list. When two open questions have one n, give n and the key, as in 7-1a2b3c.
+  `learn note <text>`          Write what the user corrected to a file in .ctx/lessons/. It works at each step. The next learn step shows it.
+  `learn drop <key> <why>`     Drop a proposal that the owner does not want. The file of the proposal stays.
 
 Setup:
   `init`                       Write a default spec-ctx.toml file.
@@ -72,6 +75,7 @@ Command flags:
   `task next --change <name>`  Look only in this change. The key or the full folder name works.
   `stats --change <name>`      Show only this change.
   `stats --write`              Also write docs/metrics/<date>.md.
+  `learn --change <name>`      Read this change. The key or the full folder name works.
   `id new --for <REQ-ID>`      Give the requirement of a new scenario.
   `id new --count <n>`         Print n IDs in sequence. Use it to get several IDs before `build`.
   `task start --here`          Start the task although another place holds its lane. Use it to take over a lane.

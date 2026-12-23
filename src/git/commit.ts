@@ -144,6 +144,7 @@ export function changedLeft(root: string): string[] {
 /**
  * 070/D2 the paths of a task: the evidence files and diff, the deleted paths since HEAD, the evidence
  * file and the reopened copies of the task, and the tasks.md of the change. Fail files are gitignored.
+ * REQ-LEARN-012 also each changed lesson and question, so what an agent wrote in a lane reaches the merge.
  */
 export function taskCommitPaths(root: string, ev: { files?: Record<string, string>; diff?: string[] }, evidenceRel: string, tasksFile: string): string[] {
   const out = new Set<string>([...Object.keys(ev.files ?? {}), ...(ev.diff ?? []), ...deletedSinceHead(root), ...changedSkillCopies(root), evidenceRel, tasksFile]);
@@ -152,7 +153,8 @@ export function taskCommitPaths(root: string, ev: { files?: Record<string, strin
   if (existsSync(join(root, dir))) {
     for (const n of readdirSync(join(root, dir))) if (n.startsWith(`${base}.reopened-`)) out.add(`${dir}/${n}`);
   }
-  return [...out].filter((p) => p === evidenceRel || !(p === ".ctx" || p.startsWith(".ctx/")) || p.startsWith(`${dir}/${base}.`));
+  const own = [...out].filter((p) => p === evidenceRel || !(p === ".ctx" || p.startsWith(".ctx/")) || p.startsWith(`${dir}/${base}.`));
+  return [...own, ...changedPaths(root).filter((p) => p.startsWith(".ctx/lessons/") || p.startsWith(".ctx/questions/"))];
 }
 
 /** 070/D7 the changed and untracked paths, not ignored, under the root. */

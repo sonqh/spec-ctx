@@ -5,6 +5,7 @@ import { UsageExit } from "../cli/errors.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
 import { activeFolders } from "../loop/next.ts";
 import type { Entry } from "../index/types.ts";
+import { readLessons, type Warn } from "../learn/records.ts";
 import { listEvidence, readRecord, type Reopen } from "../tasks/evidence.ts";
 import { activeChanges, nextTask } from "../tasks/tasks.ts";
 import { cmpStr, splitLines } from "../util/pystr.ts";
@@ -208,8 +209,9 @@ function refresh(root: string, entries: Entry[]): Handoff {
 /**
  * REQ-HND-002 write an open question and render the handoff again (022/D6).
  * REQ-LOOP-005 with a change, the question carries the active change folder, so next blocks the change (029/D1).
+ * REQ-LEARN-009 an archive question names each lesson of the change (096/D10).
  */
-export function ask(root: string, entries: Entry[], text: string, change?: string, plan = false): Handoff {
+export function ask(root: string, entries: Entry[], text: string, change?: string, plan = false, warn: Warn = () => {}): Handoff {
   let task = currentTask(root);
   let stage: QuestionStage | undefined;
   if (change !== undefined) {
@@ -217,6 +219,7 @@ export function ask(root: string, entries: Entry[], text: string, change?: strin
     if (folder === undefined) throw new UsageExit(`no active change ${change}`);
     task = folder;
     stage = stageOf(entries, folder, plan);
+    if (stage === "archive" && text.trim()) text += learned(root, folder, warn);
   }
   const migrated = ensureMigrated(root);
   const q = addQuestion(root, task, text, stage);
@@ -224,6 +227,14 @@ export function ask(root: string, entries: Entry[], text: string, change?: strin
   h.asked = q.n;
   if (migrated) h.migrated = migrated;
   return h;
+}
+
+/** REQ-LEARN-009 ` | learned: <lesson>` for each test and each proposal of the change, oldest first. Empty with none. */
+function learned(root: string, folder: string, warn: Warn): string {
+  return readLessons(root, warn)
+    .filter((l) => l.change === folder)
+    .map((l) => (l.kind === "test" ? ` | learned: test ${l.file} (${l.text})` : l.kind === "propose" ? ` | learned: propose ${l.key} "${l.text}"` : ""))
+    .join("");
 }
 
 /** REQ-LOOP-007 plan with the flag, whatever the task state. Else archive when the change has a task and every task is [x]. Else design. The text plays no part (041/D2). */

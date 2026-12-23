@@ -2,29 +2,29 @@
 
 ## 1. Records
 
-- [ ] 1.1 Write `tests/cli/skills-config.test.ts` first with the scenarios of REQ-LEARN-001. Then read and check `[skills]` in `src/config.ts`, and add the commented section to its init text. [REQ-LEARN-001] Verify: `bun run typecheck && bun test tests/cli/skills-config.test.ts tests/config.test.ts tests/init`
-- [ ] 1.2 Write `tests/learn/records.test.ts` first with the scenarios of REQ-LEARN-005 at the level of the functions. Then add `src/learn/records.ts`. It writes and reads a record of a skill and a lesson of each kind, and lists the experiences now and before. A damaged file gives one line. [REQ-LEARN-005] Verify: `bun run typecheck && bun test tests/learn/records.test.ts`
+- [x] 1.1 Write `tests/cli/skills-config.test.ts` first with the scenarios of REQ-LEARN-001. Then read and check `[skills]` in `src/config.ts`, and add the commented section to its init text. [REQ-LEARN-001] Verify: `bun run typecheck && bun test tests/cli/skills-config.test.ts tests/config.test.ts tests/init`
+- [x] 1.2 Write `tests/learn/records.test.ts` first with the scenarios of REQ-LEARN-005 at the level of the functions. Then add `src/learn/records.ts`. It writes and reads a record of a skill and a lesson of each kind, and lists the experiences now and before. A damaged file gives one line. [REQ-LEARN-005] Verify: `bun run typecheck && bun test tests/learn/records.test.ts`
 
 ## 2. Next
 
 After: 1
 
-- [ ] 2.1 Write `tests/loop/skill-next.test.ts` first with the scenarios of REQ-LEARN-002. Then return `skill` in `src/loop/next.ts`, and extend the walk over the actions in `tests/loop/next.test.ts`. [REQ-LEARN-002] [REQ-LOOP-001] [REQ-LOOP-009] Verify: `bun run typecheck && bun test tests/loop`
-- [ ] 2.2 Write `tests/loop/learn-next.test.ts` first with the scenarios of REQ-LEARN-006, SCN-LOOP-026-4, and SCN-LOOP-015-1. Then return `learn` in `src/loop/next.ts`, compare the gate with the records, and extend `tests/loop/next.test.ts`. [REQ-LEARN-006] [REQ-LOOP-015] [REQ-LOOP-026] Verify: `bun run typecheck && bun test tests/loop tests/lanes`
+- [x] 2.1 Write `tests/loop/skill-next.test.ts` first with the scenarios of REQ-LEARN-002. Then return `skill` in `src/loop/next.ts`, and extend the walk over the actions in `tests/loop/next.test.ts`. [REQ-LEARN-002] [REQ-LOOP-001] [REQ-LOOP-009] Verify: `bun run typecheck && bun test tests/loop`
+- [x] 2.2 Write `tests/loop/learn-next.test.ts` first with the scenarios of REQ-LEARN-006, SCN-LOOP-026-4, and SCN-LOOP-015-1. Then return `learn` in `src/loop/next.ts`, compare the gate with the records, and extend `tests/loop/next.test.ts`. Adapt `tests/loop/archive-stop.test.ts` and `tests/cli/run-prefix.test.ts` to the new step. [REQ-LEARN-006] [REQ-LOOP-015] [REQ-LOOP-026] Verify: `bun run typecheck && bun test tests/loop tests/lanes`
 
 ## 3. Notes
 
 After: 1
 
-- [ ] 3.1 Write `tests/cli/learn-note.test.ts` first with the scenarios of REQ-LEARN-004, the output of REQ-LEARN-005, and SCN-LEARN-010-3. Then add `learn`, `learn note`, and `learn drop` in `src/cli/learn.ts`, `src/cli/args.ts`, `src/cli/help.ts`, and `src/cli/commands.ts`. Record `tests/fixtures/help-golden/help.out` and `tests/fixtures/help-golden/pages.out` again. [REQ-LEARN-004] [REQ-LEARN-005] Verify: `bun run typecheck && bun test tests/cli/learn-note.test.ts tests/cli/help.test.ts`
+- [x] 3.1 Write `tests/cli/learn-note.test.ts` first with the scenarios of REQ-LEARN-004, the output of REQ-LEARN-005, and SCN-LEARN-010-3. Then add `learn`, `learn note`, and `learn drop` in `src/cli/learn.ts`, `src/cli/args.ts`, `src/cli/help.ts`, and `src/cli/commands.ts`. Record `tests/fixtures/help-golden/help.out` and `tests/fixtures/help-golden/pages.out` again. [REQ-LEARN-004] [REQ-LEARN-005] Verify: `bun run typecheck && bun test tests/cli/learn-note.test.ts tests/cli/help.test.ts`
 
 ## 4. Archive and proposals
 
 After: 1
 
-- [ ] 4.1 Write `tests/handoff/learned.test.ts` first with the scenarios of REQ-LEARN-009. Then add the lessons to the question in `src/handoff/handoff.ts`. [REQ-LEARN-009] Verify: `bun run typecheck && bun test tests/handoff`
-- [ ] 4.2 Write `tests/git/learn-commit.test.ts` first with the scenarios of REQ-LEARN-012. Then take the records in the three commits, in `src/git/commit.ts` and `src/cli/workflow.ts`. [REQ-LEARN-012] Verify: `bun run typecheck && bun test tests/git tests/tasks`
-- [ ] 4.3 Write `tests/learn/proposals.test.ts` first with SCN-LEARN-010-1 and SCN-LEARN-010-2. Then add `openProposals` in `src/learn/proposals.ts`. [REQ-LEARN-010] Verify: `bun run typecheck && bun test tests/learn/proposals.test.ts`
+- [x] 4.1 Write `tests/handoff/learned.test.ts` first with the scenarios of REQ-LEARN-009. Then add the lessons to the question in `src/handoff/handoff.ts`. [REQ-LEARN-009] Verify: `bun run typecheck && bun test tests/handoff`
+- [x] 4.2 Write `tests/git/learn-commit.test.ts` first with the scenarios of REQ-LEARN-012. Then take the records in the three commits, in `src/git/commit.ts` and `src/cli/workflow.ts`. [REQ-LEARN-012] Verify: `bun run typecheck && bun test tests/git tests/tasks`
+- [x] 4.3 Write `tests/learn/proposals.test.ts` first with SCN-LEARN-010-1 and SCN-LEARN-010-2. Then add `openProposals` in `src/learn/proposals.ts`. [REQ-LEARN-010] Verify: `bun run typecheck && bun test tests/learn/proposals.test.ts`
 
 ## 5. Skill
 

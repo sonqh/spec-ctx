@@ -8,8 +8,9 @@ import { hintOf } from "../check/hints.ts";
 import { coversByFile, oracleFinding, oracleFindings } from "../check/oracle.ts";
 import { staleOf } from "../check/evidence.ts";
 import type { Config } from "../config.ts";
-import { newestQuestion, printName, readQuestions } from "../handoff/questions.ts";
+import { newestQuestion, printName, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
+import { experiencesNow, type Lesson, type Moment, readLessons, readRan, type Stored } from "../learn/records.ts";
 import type { Entry, Index } from "../index/types.ts";
 import { newestVerifiedAt } from "../tasks/evidence.ts";
 import { integrityOf } from "../check/integrity.ts";
@@ -22,7 +23,7 @@ import { parseVerify } from "../verify/parse.ts";
 import { planningState, stepText } from "../planning/state.ts";
 
 /** The closed action list. A skill stops on any value outside it. */
-export const ACTIONS = ["plan", "cite", "start", "work", "fix", "repair", "gate", "archive", "ask", "stop"] as const;
+export const ACTIONS = ["plan", "cite", "start", "work", "fix", "repair", "gate", "archive", "ask", "stop", "skill", "learn"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** The keys of the object, sorted. Every state prints all of them. */
@@ -118,6 +119,84 @@ function oracleRepair(cfg: Config, miss: Finding): Partial<Decision> {
     state: "oracle_missing",
     task: miss.id,
   };
+}
+
+/** REQ-LEARN-002 the command that closes the skill step. `ran` compares it with the command of `next` (096/D2). */
+export function ranCommand(cfg: Config, folder: string, name: string): string {
+  return runCommand(cfg.cli.run, `ran ${name} "<result>" --change ${folder}`);
+}
+
+/** REQ-LEARN-002 an older skill file does not know the action. It stops and prints the reason, so the reason holds the way out (096/D3). */
+function refreshText(cfg: Config): string {
+  return `Unknown action? Run ${runCommand(cfg.cli.run, "init --skills --force")}, then ${runCommand(cfg.cli.run, "next")}.`;
+}
+
+/** The newest rejection of the plan or the archive of one change, by the time of the answer. */
+function newestRejection(qs: StoredQuestion[], folder: string, stage: "plan" | "archive"): StoredQuestion | undefined {
+  return qs
+    .filter((q) => q.stage === stage && q.task === folder && q.verdict === "rejected")
+    .sort((a, b) => cmpStr(a.resolved_at ?? "", b.resolved_at ?? ""))
+    .at(-1);
+}
+
+/** `<stage> rejected in question <n>: <answer>. <what to repair first> `, or an empty text with no rejection (096/D5). */
+function rejectionText(q: StoredQuestion | undefined, first: string): string {
+  return q ? `${q.stage} rejected in question ${q.n}: ${(q.answer ?? "").replace(/\.$/, "")}. ${first} ` : "";
+}
+
+/**
+ * REQ-LEARN-002 the first skill of the moment with no record. A record counts when it is newer than the newest rejection
+ * of the stage, and an equal time counts as before. Null when each skill has its record.
+ */
+function skillStep(root: string, cfg: Config, qs: StoredQuestion[], folder: string, moment: Moment): Partial<Decision> | null {
+  if (!cfg.skills[moment].length) return null;
+  const rejected = newestRejection(qs, folder, moment === "plan" ? "plan" : "archive");
+  const damaged: string[] = [];
+  const ran = new Set(
+    readRan(root, folder, (line) => damaged.push(`${line}. `))
+      .filter((r) => r.moment === moment && cmpStr(r.at, rejected?.resolved_at ?? "") > 0)
+      .map((r) => r.name),
+  );
+  const name = cfg.skills[moment].find((n) => !ran.has(n));
+  if (name === undefined) return null;
+  const first = rejectionText(rejected, moment === "plan" ? "Change the plan first." : "Repair the work first.");
+  const what = moment === "plan" ? "plan" : "work";
+  return {
+    action: "skill",
+    command: ranCommand(cfg, folder, name),
+    reason: `${first}Run the skill ${name} on the ${what} of ${folder} and fix what it finds. Then run the command with the result. ${damaged.join("")}${refreshText(cfg)}`,
+    state: `skill_${moment}`,
+  };
+}
+
+/** REQ-LEARN-006 the answers of one change to its learn step. A note and a drop are none. */
+function answersOf(lessons: Stored<Lesson>[], folder: string): Stored<Lesson>[] {
+  return lessons.filter((l) => l.change === folder && (l.kind === "none" || l.kind === "test" || l.kind === "propose"));
+}
+
+/**
+ * REQ-LEARN-006 the learn step: the change has an experience, and no answer is newer than the newest rejection of its
+ * archive. An equal time counts as before. Null when it is not due.
+ */
+function learnStep(root: string, cfg: Config, qs: StoredQuestion[], folder: string): Partial<Decision> | null {
+  const damaged: string[] = [];
+  const warn = (line: string): void => void damaged.push(`${line}. `);
+  const lessons = readLessons(root, warn);
+  const rejected = newestRejection(qs, folder, "archive");
+  if (answersOf(lessons, folder).some((l) => cmpStr(l.at, rejected?.resolved_at ?? "") > 0)) return null;
+  if (!experiencesNow(root, folder, warn, qs, lessons).length) return null;
+  return {
+    action: "learn",
+    command: runCommand(cfg.cli.run, `learn --change ${folder}`),
+    reason: `${rejectionText(rejected, "Repair the work first.")}Run the command. It prints what went wrong in ${folder} and before. Look for a fault that came back, and give one of the three answers. ${damaged.join("")}${refreshText(cfg)}`,
+    state: "learn_due",
+  };
+}
+
+/** REQ-LOOP-026 the newest time of the evidence, the records of the skills, and the learn answers of a change. A note does not count. */
+function newestOf(root: string, folder: string): string {
+  const times = [...readRan(root, folder, () => {}), ...answersOf(readLessons(root, () => {}), folder)].map((r) => r.at);
+  return [newestVerifiedAt(root, changeKey(folder)), ...times].sort(cmpStr).at(-1)!;
 }
 
 /** REQ-LOOP-009 REQ-LOOP-015 a change may start when its newest plan question approved it, or when a task of it started and none rejected it. */
@@ -229,6 +308,11 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   // REQ-LOOP-015 REQ-LOOP-016 the newest plan question decides (newestQuestion). A rejection holds the stop before the started guard. Only an approval ends it. No verdict is no approval (048/D4).
   const newestPlan = newestQuestion(qs.filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
   const planText = `plan ready for ${folder}. Approve to start the tasks?`;
+  // REQ-LEARN-002 the plan skills come before each form of the plan question
+  if (newestPlan?.verdict === "rejected" || (!started && newestPlan?.verdict !== "approved")) {
+    const skill = skillStep(root, cfg, qs, folder, "plan");
+    if (skill) return done(skill);
+  }
   if (newestPlan?.verdict === "rejected") {
     return done({ action: "ask", command: rc(`handoff ask --change ${folder} --plan "${planText}"`), human: true, reason: `plan rejected in question ${newestPlan.n}: ${newestPlan.answer ?? ""}`, state: "plan_stop" });
   }
@@ -286,7 +370,7 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   }
 
   // REQ-LOOP-027 REQ-LOOP-028 the integrity step: a done task whose evidence is not valid, or whose Verify changed (089/D13)
-  const newest = newestVerifiedAt(root, key);
+  const newest = newestOf(root, folder);
   for (const t of tasks) {
     if (t.status !== "done" || !hasEvidence(root, t)) continue;
     const bad = integrityOf(root, t, evidenceRel(t));
@@ -307,6 +391,15 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
       return done({ action: "ask", command: null, human: true, reason: `drift rejected in question ${verdict.n}: ${verdict.answer ?? ""}. Restore the Verify of ${t.id} in tasks.md.`, state: "verify_drift", task: t.id });
     }
     return done({ action: "repair", command: rc(`task reverify ${folder}`), reason: `${bad.rule} ${bad.detail}`, state: "verify_drift", task: t.id });
+  }
+
+  // REQ-LEARN-002 REQ-LEARN-006 step 7c1: the review skills and then the learn step, before the reverify and the gate,
+  // because both lead to edits (096/D4). A repair of a broken task comes first, as an open task does. An approved archive
+  // question ends both, so a skill that the project adds later, or a late note, does not void the approval.
+  const newestArchive = newestQuestion(qs.filter((q) => q.stage === "archive" && q.task === folder && q.status === "resolved"));
+  if (newestArchive?.verdict !== "approved") {
+    const step = skillStep(root, cfg, qs, folder, "review") ?? learnStep(root, cfg, qs, folder);
+    if (step) return done(step);
   }
 
   // REQ-LOOP-008 step 7c: the done command tasks whose evidence went stale run again in one reverify (089/D8)
@@ -340,12 +433,14 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   const archive = rc(`archive ${folder} -y`);
   if (cfg.loop.archive !== "ask") return done({ action: "archive", command: archive, human: false, state: "gate_passed" });
   // REQ-LOOP-007 a resolved archive question after the newest evidence is the approval. The stage field decides, not the text (031/D2).
-  // REQ-LOOP-015 REQ-LOOP-016 the newest archive question after the newest evidence decides. Only an approval counts (048/D5).
-  const decided = newestQuestion(qs.filter((q) => q.status === "resolved" && q.task === folder && q.stage === "archive" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, newest) > 0));
-  if (decided?.verdict === "approved") return done({ action: "archive", command: archive, human: false, reason: `archive approved in question ${decided.n}`, state: "gate_passed" });
+  // REQ-LOOP-015 REQ-LOOP-016 the newest archive question decides. Only an approval counts (048/D5), and a rejection holds
+  // after the learn answer and the edits that it led to.
+  if (newestArchive?.verdict === "approved" && cmpStr(newestArchive.resolved_at ?? "", newest) > 0) {
+    return done({ action: "archive", command: archive, human: false, reason: `archive approved in question ${newestArchive.n}`, state: "gate_passed" });
+  }
   const askArchive = rc(`handoff ask --change ${folder} "archive ${folder}?"`);
-  if (decided?.verdict === "rejected") {
-    return done({ action: "archive", command: askArchive, human: true, reason: `archive rejected in question ${decided.n}: ${decided.answer ?? ""}`, state: "gate_passed" });
+  if (newestArchive?.verdict === "rejected") {
+    return done({ action: "archive", command: askArchive, human: true, reason: `archive rejected in question ${newestArchive.n}: ${newestArchive.answer ?? ""}`, state: "gate_passed" });
   }
   return done({ action: "archive", command: askArchive, human: true, state: "gate_passed" });
 }

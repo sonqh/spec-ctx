@@ -38,6 +38,8 @@ export interface Config {
   loop: { max_attempts: number; archive: "ask" | "auto"; commit: "off" | "task" };
   /** REQ-CLI-010 the prefix of every command that spec-ctx prints for a person or agent to run (043/D1). */
   cli: { run: string };
+  /** REQ-LEARN-001 the skills that next names before the plan question and after the last task (ADR-017). */
+  skills: { plan: string[]; review: string[] };
 }
 
 
@@ -60,6 +62,7 @@ export function defaults(): Config {
     gate: { markdown: [], base: "origin/main", openspec: "" },
     loop: { max_attempts: 3, archive: "ask", commit: "off" },
     cli: { run: "specctx" },
+    skills: { plan: [], review: [] },
   };
 }
 
@@ -139,6 +142,18 @@ function idKinds(v: unknown): IdKind[] {
     out.push({ name, pattern: t.pattern, site: t.site, level: t.site === "title" ? 1 : level, label, files });
   });
   return out;
+}
+
+/** REQ-LEARN-001 one list of [skills]. A name needs no quotes in a printed command, and no command reads it as an option. */
+function skillNames(v: unknown, key: string): string[] {
+  const names = strList(v, key);
+  names.forEach((n, i) => {
+    if (!/^[A-Za-z0-9._:/][A-Za-z0-9._:/-]*$/.test(n)) {
+      throw new ConfigError(`${CONFIG_FILE}: ${key} holds the name ${JSON.stringify(n)}. Use only letters, digits, and . _ : / - in a name, and no - at the start.`);
+    }
+    if (names.indexOf(n) !== i) throw new ConfigError(`${CONFIG_FILE}: ${key} names ${n} twice.`);
+  });
+  return names;
 }
 
 /** Read the config of a project root. A missing file gives all defaults. */
@@ -232,6 +247,15 @@ export function loadConfig(root: string): Config {
     if (typeof cli.run !== "string" || !cli.run.trim()) throw new ConfigError(`${CONFIG_FILE}: cli.run must be a string that is not empty.`);
     cfg.cli.run = cli.run.trim();
   }
+  // REQ-LEARN-001 a typo in this section would skip a review with no word, so another key is an error
+  if ("skills" in raw) {
+    const v = raw.skills;
+    if (v === null || typeof v !== "object" || Array.isArray(v)) throw new ConfigError(`${CONFIG_FILE}: skills must be a table. Write [skills].`);
+    for (const [k, list] of Object.entries(v)) {
+      if (k !== "plan" && k !== "review") throw new ConfigError(`${CONFIG_FILE}: skills.${k} is not a key. Use plan, review.`);
+      cfg.skills[k] = skillNames(list, `skills.${k}`);
+    }
+  }
   return cfg;
 }
 
@@ -286,4 +310,11 @@ max_attempts = 3
 archive = "ask"
 # "task" makes task done write one git commit per task. "off" writes no commit.
 commit = "off"
+
+# Skills that the next command asks the agent to run. A name is a skill, an agent type, or the path of a SKILL.md.
+# plan runs before the plan question. review runs after the last task, before the gate.
+# To turn it on, remove the comment signs of the next three lines and write your names.
+# [skills]
+# plan = ["product-manager", "architect"]
+# review = ["docs/skills/review/SKILL.md"]
 `;
