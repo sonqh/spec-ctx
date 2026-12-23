@@ -12,7 +12,7 @@
   ],
   "files": {
     ".agents/skills/specctx-run/SKILL.md": "b6aaa7cd4fd5b729597234814e8cbd7faa85ea455ac7b0cc565354dad14ceb3c",
-    "openspec/changes/095-visible-lanes/specs/loop/spec.md": "415cfde88121ccd3466316dccb1b137a128de1bf4701f02da641826fd1b450ef",
+    "openspec/changes/095-visible-lanes/specs/loop/spec.md": "37052173b430749941a71fbbae29e44e481864b250253d64144c86a49d0e1dea",
     "schemas/spec-driven-ids/templates/tasks.md": "e258092ee8961fc2b11d113fae769b97ffc9684c66063b84d3bc456b36a55151",
     "scripts/upstream-check.mjs": "cc64ce830ec6d5bcbf3fa7a0c246ec1161ec7e7eca60d31fd5b0993e08716366",
     "skills/specctx-run/SKILL.md": "b6aaa7cd4fd5b729597234814e8cbd7faa85ea455ac7b0cc565354dad14ceb3c",
@@ -32,10 +32,11 @@
   "started_at": "2026-12-23T10:08:11.012Z",
   "task": "095/4.2",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T10:23:58.696Z",
   "verify": {
     "command": "bun run build && bun test tests/skills tests/schema",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 32 pass\n 0 fail\n 178 expect() calls\nRan 32 tests across 6 files. [270.00ms]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 32 pass\n 0 fail\n 178 expect() calls\nRan 32 tests across 6 files. [277.00ms]",
     "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
   }
 }

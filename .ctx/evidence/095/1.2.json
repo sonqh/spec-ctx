@@ -9,7 +9,7 @@
     "tests/lanes/state.test.ts"
   ],
   "files": {
-    "openspec/changes/095-visible-lanes/specs/loop/spec.md": "964fc19fa882fa7757c96b10f79652c3f3f848c243be58bdc5bf07d8b6f578cf",
+    "openspec/changes/095-visible-lanes/specs/loop/spec.md": "37052173b430749941a71fbbae29e44e481864b250253d64144c86a49d0e1dea",
     "src/git/refs.ts": "ebd9f078de3bd71979baadb3e4a7e04136a73628589f41960e8806a40522bbc7",
     "src/handoff/questions.ts": "32a594080110a54d8cdafea1450b446a34277586ac992fd5800817adbad1ab61",
     "src/lanes/state.ts": "f9afefcfd705637252742de8cb0a3acf960270aae5ec87835ac592507f1843e9",
@@ -34,10 +34,11 @@
   "started_at": "2026-12-23T10:14:22.245Z",
   "task": "095/1.2",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T10:23:58.696Z",
   "verify": {
     "command": "bun run typecheck && bun test tests/lanes/state.test.ts tests/git/refs.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 39 pass\n 1 skip\n 0 fail\n 82 expect() calls\nRan 40 tests across 2 files. [2.35s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 39 pass\n 1 skip\n 0 fail\n 82 expect() calls\nRan 40 tests across 2 files. [2.16s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

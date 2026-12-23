@@ -12,7 +12,7 @@
     "src/check/check.ts": "e94de11e26f1446bcab4c56018071ec85b6b4fd1b28a8caf564a9e4aa9ce4fb7",
     "src/check/hints.ts": "7c12a5e8171bccb14d6d16b03833db9671436f08af6fe0cf1ae6d8112da0a685",
     "src/check/lanes.ts": "74ea299274c1292300e6647ae808ee6cf6190a0d81c7074eb6c8f1650fd69fd3",
-    "src/cli/commands.ts": "3c66230bfbfff8d9d1bffa2fccc6f723f6425652960ebc7cfd1f9323174c0fcc",
+    "src/cli/commands.ts": "359ee539aa0f79c58e0c111b05cda194894a763b1ccd01b0248afcf7454dd648",
     "tests/check/lanes.test.ts": "952a8e35ca69bb80cf1f7c663cbdafafba0da0b67e3a799488983995efc58cf1"
   },
   "kind": "command",
@@ -23,10 +23,11 @@
   "started_at": "2026-12-23T09:53:29.304Z",
   "task": "095/2.1",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T10:23:58.696Z",
   "verify": {
     "command": "bun run typecheck && bun test tests/check",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 134 pass\n 0 fail\n 453 expect() calls\nRan 134 tests across 19 files. [1.65s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 134 pass\n 0 fail\n 453 expect() calls\nRan 134 tests across 19 files. [1.68s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }
