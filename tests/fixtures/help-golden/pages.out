@@ -37,6 +37,26 @@ Exit codes:
 Example:
   `specctx next --json`
 
+== lanes
+specctx lanes: Show each lane of the active changes, its state, and who holds it. Write nothing.
+
+Usage:
+  `specctx lanes [flags]`
+
+Flags:
+  `--change <name>`            Show only this change. The key or the full folder name works.
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `2` A usage error.
+  `3` An internal error.
+
+Example:
+  `specctx lanes --json`
+
 == query
 specctx query: Rank the entries that contain all terms with BM25. When none do, rank the entries that contain some. With --change and no term, list every entry of that change.
 
@@ -380,6 +400,7 @@ Usage:
   `specctx task start <task> [flags]`
 
 Flags:
+  `--here`                     Start the task although another place holds its lane. Use it to take over a lane.
   `--root <path>`              Use this project root.
   `--json`                     Print one JSON document.
   `--help`                     Show this help.

@@ -2,7 +2,7 @@
 
 - [x] 1.1 Write `tests/lanes/plan.test.ts` first with the scenarios of REQ-LOOP-029 and REQ-LOOP-030. Then parse the groups, the `After:` line, and the paths of a `tasks.md`, and compare two lanes, in `src/lanes/plan.ts` (design D1 to D3). It reads no git and no index. [REQ-LOOP-029] [REQ-LOOP-030] Verify: `bun run typecheck && bun test tests/lanes/plan.test.ts`
 - [x] 1.2 Write `tests/lanes/state.test.ts` first with the scenarios of REQ-LOOP-031 and REQ-LOOP-035, in temp git repos. Then write the rule for a held lane and the states in `src/lanes/state.ts` (design D5 and D6). Read the files of all branches with one call in `src/git/refs.ts`. [REQ-LOOP-031] [REQ-LOOP-035] Verify: `bun run typecheck && bun test tests/lanes/state.test.ts tests/git/refs.test.ts`
-- [ ] 1.3 Write `tests/cli/lanes.test.ts` first with the scenarios of REQ-LOOP-032. Then add the command to `src/cli/commands.ts`, and add its flags and help row to `src/cli/args.ts` and `src/cli/help.ts`. Do the same for `task start --here`. Record the goldens under `tests/fixtures/help-golden/`. [REQ-LOOP-032] Verify: `bun run typecheck && bun test tests/cli/lanes.test.ts tests/cli/help.test.ts`
+- [x] 1.3 Write `tests/cli/lanes.test.ts` first with the scenarios of REQ-LOOP-032. Then add the command to `src/cli/commands.ts`, and add its flags and help row to `src/cli/args.ts` and `src/cli/help.ts`. Do the same for `task start --here`. Record the goldens under `tests/fixtures/help-golden/`. [REQ-LOOP-032] Verify: `bun run typecheck && bun test tests/cli/lanes.test.ts tests/cli/help.test.ts`
 
 ## 2. Check
 

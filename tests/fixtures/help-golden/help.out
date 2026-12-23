@@ -5,6 +5,7 @@ Usage: specctx <command> [flags]
 Read:
   `status`                     Show the active changes, the current task, and the open questions.
   `next`                       Name the next action of the loop from the files on disk. Write nothing.
+  `lanes`                      Show each lane of the active changes, its state, and who holds it. Write nothing.
   `query [term...]`            Rank the entries that contain all terms with BM25. When none do, rank the entries that contain some. With --change and no term, list every entry of that change.
   `context <task|ID|path|change>`
                                Print what an agent needs before it edits a task, an ID, a file, or a change.
@@ -47,6 +48,7 @@ Setup:
 
 Command flags:
   `next --change <name>`       Decide for this change. The key or the full folder name works.
+  `lanes --change <name>`      Show only this change. The key or the full folder name works.
   `query --kind <kind>`        Show only entries of this kind. Any case works.
   `query --change <name>`      Show only entries of this change. The key or the full folder name works.
   `query --limit <n>`          Show n lines at most. The default is 20. Use 0 for no limit.
@@ -72,6 +74,7 @@ Command flags:
   `stats --write`              Also write docs/metrics/<date>.md.
   `id new --for <REQ-ID>`      Give the requirement of a new scenario.
   `id new --count <n>`         Print n IDs in sequence. Use it to get several IDs before `build`.
+  `task start --here`          Start the task although another place holds its lane. Use it to take over a lane.
   `task done --manual <note>`  Record a manual note. A task with no `Verify:` command needs this flag.
   `archive -y, --yes`          Archive although a task is open. Without it an open task stops the archive.
   `handoff ask --change <name>`

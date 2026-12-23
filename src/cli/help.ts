@@ -50,6 +50,12 @@ export const TABLE: CommandHelp[] = [
     flags: [["--change <name>", "Decide for this change. The key or the full folder name works."]],
     exit: PLAIN, example: "specctx next --json",
   },
+  // REQ-LOOP-032 the lanes of the active changes (095/D6)
+  {
+    name: "lanes", group: "Read", args: "", summary: "Show each lane of the active changes, its state, and who holds it. Write nothing.",
+    flags: [["--change <name>", "Show only this change. The key or the full folder name works."]],
+    exit: PLAIN, example: "specctx lanes --json",
+  },
   {
     name: "query", group: "Read", args: "[term...]", summary: "Rank the entries that contain all terms with BM25. When none do, rank the entries that contain some. With --change and no term, list every entry of that change.",
     flags: [
@@ -149,7 +155,8 @@ export const TABLE: CommandHelp[] = [
   },
   {
     name: "task start", group: "Write", args: "<task>", summary: "Print the bundle of a task and set it as the current task.",
-    flags: [], exit: [OK, ["2", "A usage error, or the task is done or unknown."], INTERNAL], example: "specctx task start 008/1.1",
+    flags: [["--here", "Start the task although another place holds its lane. Use it to take over a lane."]],
+    exit: [OK, ["2", "A usage error, or the task is done or unknown."], INTERNAL], example: "specctx task start 008/1.1",
   },
   {
     name: "task done", group: "Write", args: "<task>", summary: "Run the `Verify:` command. On success, write the evidence and set the checkbox.",

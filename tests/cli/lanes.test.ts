@@ -1,0 +1,128 @@
+// Covers: REQ-LOOP-032, SCN-LOOP-032-1, SCN-LOOP-032-2, SCN-LOOP-032-3, SCN-LOOP-032-4, SCN-LOOP-032-5
+import { join } from "node:path";
+import { afterEach, describe, expect, test } from "vitest";
+import { Project } from "../helpers.ts";
+import { breakBlob, git, put, repo, type Repo } from "../git/repo.ts";
+
+const cleanups: (() => void)[] = [];
+afterEach(() => {
+  for (const c of cleanups.splice(0)) c();
+});
+
+const A = "openspec/changes/001-a";
+const line = (num: string, path: string, box = " "): string => `- [${box}] ${num} Edit \`${path}\` [REQ-SEA-001] Verify: \`true\``;
+const lane = (n: number, after: string | null, ...tasks: string[]): string => [`## ${n}. Lane ${n}`, "", ...(after ? [`After: ${after}`, ""] : []), ...tasks, ""].join("\n");
+/** done, running elsewhere, two ready lanes, and one that waits */
+const PLAN = [
+  lane(1, null, line("1.1", "src/one.ts", "x")),
+  lane(2, "1", line("2.1", "src/two.ts"), line("2.2", "src/two.ts")),
+  lane(3, "1", line("3.1", "src/three.ts")),
+  lane(4, "1", line("4.1", "src/four.ts")),
+  lane(5, null, line("5.1", "src/five.ts")),
+].join("\n");
+
+function make(plan = PLAN): { r: Repo; p: Project; lanes: (...args: string[]) => Promise<{ code: number; out: string; err: string }> } {
+  const r = repo();
+  const p = new Project(null);
+  cleanups.push(r.cleanup, () => p.cleanup());
+  put(r.top, "spec-ctx.toml", "");
+  put(r.top, "openspec/config.yaml", "schema: spec-driven\n");
+  put(r.top, ".gitignore", ".ctx/current.json\n.ctx/index.json\n");
+  put(r.top, `${A}/tasks.md`, plan);
+  r.commit();
+  return { r, p, lanes: (...args) => p.runIn(r.top, "lanes", ...args) };
+}
+
+function runs(r: Repo, task: string): string {
+  const dir = join(r.tmp, "w");
+  git(r.top, "worktree", "add", "-q", "-b", "w", dir);
+  put(dir, ".ctx/current.json", JSON.stringify({ task }));
+  return dir;
+}
+
+describe("lanes", () => {
+  test("SCN-LOOP-032-1 the human form", async () => {
+    const { r, lanes } = make();
+    const w = runs(r, "001/2.1");
+    const res = await lanes();
+    expect(res).toMatchObject({ code: 0, err: "" });
+    expect(res.out.split("\n")).toEqual([
+      "2 lanes can start now.",
+      "001/1  done     1/1  Lane 1",
+      `001/2  running  0/2  Lane 2  worktree ${w}`,
+      "001/3  ready    0/1  Lane 3  specctx task start 001/3.1",
+      "001/4  ready    0/1  Lane 4  specctx task start 001/4.1",
+      "001/5  waiting  0/1  Lane 5  waits for 001/2",
+      "",
+    ]);
+  });
+
+  test("two ready lanes with one common file count as 1", async () => {
+    const { lanes } = make(PLAN.replace("src/four.ts", "src/three.ts"));
+    const out = (await lanes()).out;
+    expect(out.split("\n")[0]).toBe("2 lanes can start now.");
+    const one = make([lane(1, null, line("1.1", "src/a.ts")), lane(2, "none", line("2.1", "src/a.ts"))].join("\n"));
+    put(one.r.top, ".ctx/questions/1-abcdef.json", JSON.stringify({ n: 1, asked_at: "2026-01-01T00:00:00Z", task: "001-a", text: "plan?", status: "resolved", stage: "plan", verdict: "approved" }));
+    const lines = (await one.lanes()).out.split("\n");
+    expect(lines.slice(0, 3).map((l) => l.split(/ +/).slice(0, 2).join(" "))).toEqual(["1 lane", "001/1 ready", "001/2 ready"]);
+  });
+
+  test("a lane that finished elsewhere and is not committed says so", async () => {
+    const { r, lanes } = make();
+    const w = runs(r, "001/3.1");
+    put(w, `${A}/tasks.md`, PLAN.replace("- [ ] 3.1", "- [x] 3.1"));
+    put(w, ".ctx/evidence/001/3.1.json", JSON.stringify({ at: "2026-02-01T00:00:00Z" }));
+    expect((await lanes()).out).toContain(`001/3  running  0/1  Lane 3  worktree ${w} (finished, not committed)\n`);
+    r.commit(w);
+    expect((await lanes()).out).toContain("001/3  merge    0/1  Lane 3  branch w\n");
+  });
+
+  test("SCN-LOOP-032-2 JSON with ten sorted keys", async () => {
+    const { r, lanes } = make();
+    const w = runs(r, "001/2.1");
+    const res = await lanes("--json");
+    expect((await lanes("--json")).out).toBe(res.out);
+    const list = JSON.parse(res.out) as Record<string, unknown>[];
+    for (const o of list) expect(Object.keys(o)).toEqual(["after", "change", "closed", "files", "id", "state", "title", "total", "where", "why"]);
+    expect(list[1]).toEqual({ after: ["001/1"], change: "001-a", closed: 0, files: ["src/two.ts"], id: "001/2", state: "running", title: "Lane 2", total: 2, where: [`worktree ${w}`], why: null });
+    expect(list[4]).toMatchObject({ after: ["001/1", "001/2", "001/3", "001/4"], state: "waiting", where: [], why: "waits for 001/2" });
+  });
+
+  test("--change limits the lines to one change", async () => {
+    const { r, lanes } = make();
+    put(r.top, "openspec/changes/002-b/tasks.md", lane(1, null, line("1.1", "src/b.ts")));
+    const ids = async (c: string): Promise<string[]> => (JSON.parse((await lanes("--change", c, "--json")).out) as { id: string }[]).map((l) => l.id);
+    expect(await ids("002")).toEqual(["002/1"]);
+    expect(await ids("002-b")).toEqual(["002/1"]);
+    expect(await lanes("--change", "009")).toMatchObject({ code: 2, err: "specctx: no change 009\n" });
+    expect((await lanes("extra")).code).toBe(2);
+  });
+
+  test("SCN-LOOP-032-3 nothing active", async () => {
+    const { r, lanes } = make();
+    git(r.top, "rm", "-q", "-r", A);
+    r.commit();
+    expect(await lanes()).toEqual({ code: 0, out: "no active change\n", err: "" });
+    expect((await lanes("--json")).out).toBe("[]\n");
+  });
+
+  test("SCN-LOOP-032-4 a branch that git cannot read", async () => {
+    const { r, lanes } = make();
+    r.branch("bad", { [`${A}/tasks.md`]: `${PLAN}\nbroken\n` });
+    breakBlob(r.top, "bad", `${A}/tasks.md`);
+    const res = await lanes();
+    expect(res.code).toBe(0);
+    expect(res.err).toBe("specctx: cannot read branch bad. The result does not include all of it.\n");
+    expect(res.out.split("\n")).toHaveLength(7);
+  });
+
+  test("SCN-LOOP-032-5 help lists the command and the flag", async () => {
+    const { p } = make();
+    const help = (await p.run("--help")).out.split("\n");
+    const read = help.slice(help.indexOf("Read:") + 1, help.indexOf("Write:"));
+    expect(read.some((l) => l.startsWith("  `lanes`"))).toBe(true);
+    expect(help.some((l) => l.startsWith("  `lanes --change <name>`"))).toBe(true);
+    expect(help.some((l) => l.startsWith("  `task start --here`"))).toBe(true);
+    expect((await p.run("task", "start", "--help")).out).toContain("`--here`");
+  });
+});
