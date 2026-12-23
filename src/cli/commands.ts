@@ -253,7 +253,7 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     // a change with no task yet has no lane, and it is still a change
     const active = activeFolders(root).filter((c) => want === undefined || matchesChange(c, want));
     if (want !== undefined && !lanes.length && !active.length) throw new UsageExit(`no change ${want}`);
-    const rows = lanes.map((l) => ({ lane: l, ...stateOf(facts, l.id), closed: l.here ? l.tasks.length - l.open.length : 0 }));
+    const rows = lanes.map((l) => ({ lane: l, ...stateOf(facts, l), closed: l.here ? l.tasks.length - l.open.length : 0 }));
     if (json) {
       print(rows.map(({ lane: l, state, where, why, closed }) => ({ after: l.after, change: l.change, closed, files: l.files, id: l.id, state, title: l.title, total: l.tasks.length, where, why })));
       return 0;
