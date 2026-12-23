@@ -311,13 +311,15 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       if (!t.done) throw new UsageExit(`task ${t.id} is open`);
       if (t.archived) throw new UsageExit(`task ${t.id} is in an archived change`);
       const { reopenEvidence } = await import("../tasks/evidence.ts");
-      const { addReopened } = await import("../handoff/handoff.ts");
+      const { renderReopened } = await import("../handoff/handoff.ts");
+      // REQ-HND-006 a damaged question file stops the command before it writes anything
+      (await import("../handoff/questions.ts")).readQuestions(c.root);
       setBox(c.root, t, false);
       // REQ-TASK-005 no reopened-<n> copy. Git history keeps the old evidence, the local record keeps the reason (071/D1).
       // REQ-TASK-019 the record keeps a diff base, so a repair with no task start keeps its diff. current.json stays (086/D3).
       const { snapshotBase } = await import("../tasks/files.ts");
       reopenEvidence(c.root, t, reason, snapshotBase(c.root));
-      addReopened(c.root, entries, t.id, reason);
+      renderReopened(c.root, entries);
       if (c.json) print(c, { evidence: null, task: t.id });
       else c.io.out(`reopened ${t.id}.\n`);
       return 0;
