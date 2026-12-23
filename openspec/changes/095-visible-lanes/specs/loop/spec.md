@@ -175,7 +175,7 @@ Refs: ADR-003, ADR-016, REQ-LOOP-031
 - **THEN** `task start` prints no line for it
 
 ### Requirement: REQ-LOOP-034 Next lane
-With no current task, `next` SHALL return the first open task of the first lane that may run here. No place holds it, and no order or overlap stops it. A lane with a task closed here comes first. With open tasks and no such lane, it SHALL return `stop` with `state: lanes_busy`. Without `--change`, the change of the current task comes first. After a `lanes_busy` change, `next` SHALL decide for the next approved change. With no change here, the reason SHALL name each worktree that has one.
+With no current task, `next` SHALL return the first open task of the first lane that is free here. No place holds it, and no order or overlap stops it. A lane with a task closed here comes first. With open tasks and no free lane, it SHALL return `stop`, `state: lanes_busy`. The change of the current task comes first. After a `lanes_busy` change, `next` SHALL decide the next approved change. With no change here, the reason SHALL name each worktree that has one.
 
 Refs: REQ-LOOP-001, REQ-LOOP-035
 

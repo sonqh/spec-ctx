@@ -1,31 +1,41 @@
 {
-  "at": "2026-12-23T09:57:11.383Z",
-  "bundle_chars": 7945,
+  "at": "2026-12-23T10:08:24.942Z",
+  "bundle_chars": 7092,
   "diff": [
     ".agents/skills/specctx-run/SKILL.md",
+    "openspec/changes/095-visible-lanes/specs/loop/spec.md",
     "schemas/spec-driven-ids/templates/tasks.md",
+    "scripts/upstream-check.mjs",
     "skills/specctx-run/SKILL.md",
     "src/assets.generated.ts",
     "tests/skills/lanes.test.ts"
   ],
   "files": {
     ".agents/skills/specctx-run/SKILL.md": "b6aaa7cd4fd5b729597234814e8cbd7faa85ea455ac7b0cc565354dad14ceb3c",
+    "openspec/changes/095-visible-lanes/specs/loop/spec.md": "415cfde88121ccd3466316dccb1b137a128de1bf4701f02da641826fd1b450ef",
     "schemas/spec-driven-ids/templates/tasks.md": "e258092ee8961fc2b11d113fae769b97ffc9684c66063b84d3bc456b36a55151",
+    "scripts/upstream-check.mjs": "cc64ce830ec6d5bcbf3fa7a0c246ec1161ec7e7eca60d31fd5b0993e08716366",
     "skills/specctx-run/SKILL.md": "b6aaa7cd4fd5b729597234814e8cbd7faa85ea455ac7b0cc565354dad14ceb3c",
     "src/assets.generated.ts": "e33898854aa208166ab6b18fcf00b52d0fe3926382482c64c279dc76efa3d2d3",
     "tests/skills/lanes.test.ts": "1e7c978d0879bd6cd02ce4108219e8293399adc021d580a6007290cbdb1710a8"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-23T10:08:10.524Z",
+      "reason": "the upstream check does not accept the new template"
+    }
+  ],
   "reqs": [
     "REQ-SKL-010"
   ],
-  "started_at": "2026-12-23T09:56:45.184Z",
+  "started_at": "2026-12-23T10:08:11.012Z",
   "task": "095/4.2",
   "tool_version": "0.8.0",
   "verify": {
     "command": "bun run build && bun test tests/skills tests/schema",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 32 pass\n 0 fail\n 178 expect() calls\nRan 32 tests across 6 files. [351.00ms]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 32 pass\n 0 fail\n 178 expect() calls\nRan 32 tests across 6 files. [270.00ms]",
     "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
   }
 }
