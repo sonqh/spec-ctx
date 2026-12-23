@@ -3,6 +3,9 @@
   "asked_at": "2026-12-23T07:46:49.688Z",
   "task": "094-state-across-branches",
   "text": "archive 094-state-across-branches?",
-  "status": "open",
-  "stage": "archive"
+  "status": "resolved",
+  "stage": "archive",
+  "verdict": "approved",
+  "answer": "The owner approved the archive in chat on 2026-12-23.",
+  "resolved_at": "2026-12-23T08:43:35.952Z"
 }

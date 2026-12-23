@@ -88,7 +88,7 @@ Refs: ADR-004, ADR-006, REQ-VER-001
 
 #### Scenario: SCN-TASK-003-9 Question at the cap
 - **WHEN** the failure count reaches `[loop] max_attempts`
-- **THEN** `.ctx/questions.json` has an open question with the task ID, the output ends with `blocked: question <k> written. Run specctx handoff resolve <k> "<answer>" to continue.`, `--json` prints `question: <k>`, and the exit code is 1
+- **THEN** `.ctx/questions/` has one open question file with the task ID, the output ends with `blocked: question <k> written. Run specctx handoff resolve <k> "<answer>" to continue.`, `--json` prints `question: <k>`, and the exit code is 1
 
 ### Requirement: REQ-TASK-004 Evidence shape
 Each evidence file SHALL be JSON with sorted keys: `task`, `reqs`, `kind`, `verify`, `files`, `diff`, `at`, `tool_version`, and optional `verified_at`. `at` and `diff` SHALL record the completion. `verify` SHALL hold the newest pass. `files` SHALL map each file the task line or Verify names, and each REQ-TASK-009 file, to its sha256 then, or `null` if absent. `verified_at` falls back to `at`. A tag alone SHALL not add a file. Equal inputs differ only in times.

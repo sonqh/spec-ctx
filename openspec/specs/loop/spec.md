@@ -37,7 +37,7 @@ Refs: ADR-006, REQ-TASK-003, REQ-HND-002
 
 #### Scenario: SCN-LOOP-002-2 Cap reached
 - **WHEN** `[loop] max_attempts = 3` and the third `task done 002/2.2` since `task start` fails
-- **THEN** `.ctx/questions.json` gains an open question with `task: 002/2.2` and the text `task 002/2.2 failed Verify 3 times. Last: <the failing line of the tail>. What should change?`, the last line is `blocked: question <k> written. Run specctx handoff resolve <k> "<answer>" to continue.`. A fourth run adds no second question. The exit code is 1
+- **THEN** `.ctx/questions/` gains one open question file with `task: 002/2.2` and the text `task 002/2.2 failed Verify 3 times. Last: <the failing line of the tail>. What should change?`, the last line is `blocked: question <k> written. Run specctx handoff resolve <k> "<answer>" to continue.`. A fourth run adds no second question. The exit code is 1
 
 #### Scenario: SCN-LOOP-002-3 Attempt window
 - **WHEN** two fail files of `002/2.2` exist from before `current.json.started_at`, or `handoff resolve` closed the question of the cap
@@ -92,7 +92,7 @@ Refs: REQ-HND-002, REQ-LOOP-001, ADR-006
 
 #### Scenario: SCN-LOOP-005-1 Plan stop blocks the change
 - **WHEN** planning of `002-ids` is complete and `handoff ask --change 002 "plan ready for 002-ids. Approve to start the tasks?"` runs
-- **THEN** `questions.json` gains an open question with `task: 002-ids`, and `next --json` prints `action: ask`, `human: true`, `task: null`, the question text as the reason, and the command `specctx handoff resolve <n> "<answer>"`
+- **THEN** `.ctx/questions/` gains one open question file with `task: 002-ids`, and `next --json` prints `action: ask`, `human: true`, `task: null`, the question text as the reason, and the command `specctx handoff resolve <n> "<answer>"`
 
 #### Scenario: SCN-LOOP-005-2 Resolve ends the stop
 - **WHEN** the question of SCN-LOOP-005-1 is open and `handoff resolve <n> "yes"` runs, or `handoff ask --change 999 "x"` runs with no active change `999`
@@ -134,7 +134,7 @@ Refs: REQ-LOOP-001, REQ-LOOP-005, REQ-HND-002, REQ-HND-004, ADR-006
 
 #### Scenario: SCN-LOOP-007-2 Open archive question
 - **WHEN** the state of SCN-LOOP-007-1 holds and `handoff ask --change 002 "archive 002-ids?"` runs
-- **THEN** `questions.json` gains an open question with `task: 002-ids` and `stage: archive`, and `next --json` prints `action: ask` with `human: true`
+- **THEN** `.ctx/questions/` gains one open question file with `task: 002-ids` and `stage: archive`, and `next --json` prints `action: ask` with `human: true`
 
 #### Scenario: SCN-LOOP-007-3 Resolve approves the archive
 - **WHEN** a human resolves the question of SCN-LOOP-007-2 with `handoff resolve <n> --approve "yes"`. Then a second project has only a resolved question with `stage: plan` for the change
@@ -162,7 +162,7 @@ Refs: REQ-LOOP-001, REQ-CHK-003, REQ-TASK-020, ADR-015
 - **THEN** `next --json` prints `task: 002/1.2`, `tasks: ["002/1.2"]`, the reason `stale-evidence 002/1.2 src/a.ts`, and the command `specctx task reverify 002-ids`
 
 ### Requirement: REQ-LOOP-009 Plan stop in next
-Take a change with planning complete, no `[x]` task, and no current task. It has no `stage: plan` question, or its newest (highest `n`) is neither open nor approved. `next` SHALL return `ask` with `human: true`, state `plan_stop`, and the command `specctx handoff ask --change <c> --plan "plan ready for <c>. Approve to start the tasks?"`. A question without `--plan` SHALL not end the stop. `<c>` is the folder name. No config switch.
+Take a change with planning complete, no `[x]` task, and no current task. It has no `stage: plan` question, or its newest (REQ-LOOP-015) is neither open nor approved. `next` SHALL return `ask` with `human: true`, state `plan_stop`, and the command `specctx handoff ask --change <c> --plan "plan ready for <c>. Approve to start the tasks?"`. A question without `--plan` SHALL not end the stop. `<c>` is the folder name. No config switch.
 
 Refs: REQ-LOOP-005, REQ-LOOP-007, REQ-LOOP-015, ADR-006
 
@@ -247,7 +247,7 @@ Refs: REQ-LOOP-002, REQ-HND-002
 - **THEN** every one of these questions stays open
 
 ### Requirement: REQ-LOOP-015 Rejection holds the stop
-A plan or archive question resolved with `--reject` SHALL keep `next` at that stop. The newest question of the stage decides, the one with the highest `n`. `next` SHALL return `ask` at the plan stop and `archive` with `human: true` at the archive stop. The reason names the rejection, the number, and the answer. A rejected newest plan question SHALL hold the stop after a task started. An open one SHALL print `--approve` and `--reject` in its command.
+A plan or archive question resolved with `--reject` SHALL keep `next` at that stop. The newest question decides: latest `asked_at`, then highest `n`, then a rejection. `next` SHALL return `ask` at the plan stop and `archive` with `human: true` at the archive stop. The reason names the rejection, `n`, and the answer. A rejected newest plan question SHALL hold after a task started. An open one SHALL print `--approve` and `--reject` in its command.
 
 Refs: REQ-HND-004, REQ-LOOP-007, REQ-LOOP-009
 
@@ -270,6 +270,10 @@ Refs: REQ-HND-004, REQ-LOOP-007, REQ-LOOP-009
 #### Scenario: SCN-LOOP-015-5 The highest number decides
 - **WHEN** a human approves plan question 1, rejects plan question 2, and later approves plan question 3. The archive stop has the same order
 - **THEN** `next --json` holds the stop after question 2, and ends it after question 3
+
+#### Scenario: SCN-LOOP-015-6 Two branches decide one stop
+- **WHEN** a merge brings two plan questions of one change with the same `n`, one approved and one asked and rejected later
+- **THEN** `next` returns `ask` with state `plan_stop` and the answer of the rejection, whatever the order of the files
 
 ### Requirement: REQ-LOOP-016 No verdict is no approval
 A resolved plan or archive question with no `verdict` SHALL count as not approved at both stops. The human asks again. At the plan stop, a newest question with no verdict SHALL NOT override the started guard. A change with a `[x]` or current task does not stop again.
