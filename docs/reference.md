@@ -198,10 +198,11 @@ A task reaches the same delta entries and the design decisions that its line nam
 | `related <ID\|path\|change>` | Linked entries with the reason for each link. A file path or a change works too. Flags: `--depth`, `--all`. |
 | `impact <path>` | The requirements that a file touches, the tasks that cite them with their state, and the `Verify:` commands as a plan. Flags: `--archived`, `--all`. |
 | `bundle <ID\|path\|change...>` | The answer of `context` for several inputs. Flags: `--budget`, `--depth`, `--all`, `--block`. |
-| `check` | ID and link integrity. `--strict` adds test coverage and evidence. For an active change, the coverage rules start when the change has a task and no open task. While a task is open, or when the change has no task, `--strict` prints `deferred: <change>  <n> untested delta items, <k> open tasks` for the delta items that have no test yet. A count of 1 is singular. `--strict --json` holds the same in a `deferred` array. A clean result with a `deferred:` line does not show that the tests are complete. A change with no task shows `0 open tasks`. `retitle-needs-renamed` names a retitled delta header that needs a RENAMED pair before `specctx archive`. `--strict` reports `delta-without-purpose` for a delta of a new capability with no `## Purpose` text, because `specctx archive` copies that section into the new main spec. `check` warns `placeholder-purpose` for a main spec whose Purpose reads as `TBD`, `TODO`, or the archive placeholder. `--strict` reports `spec-length` for a delta requirement over 500 characters, at the line of its header, with the count and the limit. `--strict` reports `verify-misses-req` for a ticked task of an active change. It fires when the Verify names test files and none of them has a `Covers:` tag for a cited REQ. A path, a folder above the file, or a glob names a test file. A Verify that names no test file, such as `npm test`, gives no finding. Plain `check` prints it as a warning. |
+| `check` | ID and link integrity. `--strict` adds test coverage and evidence. For an active change, the coverage rules start when the change has a task and no open task. While a task is open, or when the change has no task, `--strict` prints `deferred: <change>  <n> untested delta items, <k> open tasks` for the delta items that have no test yet. A count of 1 is singular. `--strict --json` holds the same in a `deferred` array. A clean result with a `deferred:` line does not show that the tests are complete. A change with no task shows `0 open tasks`. `retitle-needs-renamed` names a retitled delta header that needs a RENAMED pair before `specctx archive`. `--strict` reports `delta-without-purpose` for a delta of a new capability with no `## Purpose` text, because `specctx archive` copies that section into the new main spec. `check` warns `placeholder-purpose` for a main spec whose Purpose reads as `TBD`, `TODO`, or the archive placeholder. `--strict` reports `spec-length` for a delta requirement over 500 characters, at the line of its header, with the count and the limit. `--strict` reports `verify-misses-req` for a ticked task of an active change. It fires when the Verify names test files and none of them has a `Covers:` tag for a cited REQ. A path, a folder above the file, or a glob names a test file. A Verify that names no test file, such as `npm test`, gives no finding. Plain `check` prints it as a warning. `bad-after`, `unseen-after`, `lane-overlap`, and `shared-req` check the [lanes](#lanes). |
 | `id new`, `id retire` | Allocate and retire IDs. |
 | `task reverify <c>` | Run the `Verify:` command of each done task of change `<c>` whose recorded files changed. Tasks with the same command and cwd share one run. It first checks the evidence of every done task: `evidence-invalid` or `verify-drift` stops it before any run. It reads every recorded file before the runs and again after them. It writes `verify`, `files`, and `verified_at` only when every run passed and no file changed. `at` and `diff` keep the values of the close. It never reopens a task, ticks a box, or commits. A failed run writes `.ctx/evidence/<key>/reverify.fail-<n>.json`. At `[loop] max_attempts` it adds a question with `stage: reverify`. A drift adds a question with `stage: drift`. `--json` prints one summary. |
-| `task next`, `start`, `verify`, `done`, `reopen` | The task state machine. `task done` writes the full output of each Verify run to `.ctx/local/verify.log`. After a failure it prints the last 20 lines and `full output: .ctx/local/verify.log`. `task verify` writes no log. `task reopen` deletes the evidence file and keeps the reason, the time, and the old `diff` in `.ctx/local/reopen/`. The next close adds them to the `reopens` list of the new evidence. It writes no `reopened-<n>` copy. After a pass, `task done` prints `warning: verify-misses-req <task>: <hint>` on stderr when the Verify misses the cited REQ, and `--json` gains `warnings`. |
+| `task next`, `start`, `verify`, `done`, `reopen` | The task state machine. `task done` writes the full output of each Verify run to `.ctx/local/verify.log`. After a failure it prints the last 20 lines and `full output: .ctx/local/verify.log`. `task verify` writes no log. `task reopen` deletes the evidence file and keeps the reason, the time, and the old `diff` in `.ctx/local/reopen/`. The next close adds them to the `reopens` list of the new evidence. It writes no `reopened-<n>` copy. `task start` refuses a task when another worktree or branch holds its lane. See [Lanes](#lanes). `task done` refuses a Verify that names test files when none of them covers a cited REQ. It does not run the command, exits 1, and prints `verify-misses-req <task>` with the hint. `--json` prints `hint`, `reqs`, `rule`, and `task`. A finding in the baseline does not count. |
+| `lanes` | The lanes of the active changes, and who works on each. Flags: `--change`, `--json`. See [Lanes](#lanes). |
 | `handoff write`, `ask`, `resolve` | The session handoff and its open questions. Each question is one file under `.ctx/questions/`. A plan or archive question needs `--approve` or `--reject`, and a rejection keeps the stop. When two open questions have one number after a merge, `resolve` takes `<n>-<key>`, the name of the file. |
 | `init` | Config file, ID templates and rules, and skills. Flags: `--schema`, `--skills`, `--all`, `--force`. |
 | `adopt` | IDs for a project without them. `--dry-run` writes nothing. |
@@ -370,6 +371,63 @@ With `[loop] commit = "task"` in `spec-ctx.toml`, the loop writes three kinds of
 ## Several branches
 
 Two branches or worktrees can each plan and build a change. Their state merges with no conflict under `.ctx/`.
+
+### Lanes
+
+Several agents can build one plan at the same time.
+
+1. Approve the plan and commit it. A new worktree has only committed files. With `[loop] commit = "task"` the agent makes each commit. With `"off"`, commit the work of each agent before you merge it.
+2. Open one worktree for each agent, for example `git worktree add ../work-2 -b work-2`.
+3. Say "run" to the agent in each worktree. Each one gets a different part of the plan.
+4. When an agent stops, run the `git merge` command that it shows. Then say "run" again.
+
+A lane is one group of `tasks.md`. A group waits for all groups before it. One optional line under the heading, before the first task, changes that:
+
+```markdown
+## 3. Search page
+
+After: 1
+
+- [ ] 3.1 Build `src/search.ts` [REQ-SEA-001] Verify: `bun test tests/search.test.ts`
+```
+
+| Line | The group waits for |
+| --- | --- |
+| No line | All groups before it |
+| `After: 1` | Group 1. Use commas for more than one, as in `After: 1, 2` |
+| `After: none` | Nothing |
+| `After: 006/2` | Group 2 of change 006 |
+| `After: 006` | All of change 006 |
+
+The files of a lane are the paths in the code spans of its task lines. Two lanes with one common file never run at the same time. A lane that names no file overlaps every other lane.
+
+`specctx lanes` shows each lane, its state, and what holds it:
+
+| State | Meaning |
+| --- | --- |
+| `ready` | An agent can start it now. The line ends with the command. |
+| `running` | A worktree has a current task in it, or another place closed a part of it. |
+| `merge` | A branch closed all of its tasks. The line names the branch. |
+| `waiting` | It waits for an approval, another lane, or a shared file. |
+| `done` | This worktree has all of its tasks closed. |
+
+- `next` gives each worktree a free lane. With none, it returns `stop` with `state: lanes_busy`. The reason names each worktree, and each `git merge` command to run. This is no failure. When the change is only in another worktree, `next` says to commit it there.
+- `task start` exits 1 when another place holds the lane, or when a running lane shares a file with it. Run `next` again. When two agents start at the same moment, at most one gets the lane.
+- An agent that stopped for good can hold a lane. Then a human runs `specctx task start <task> --here` in another worktree.
+- A lane has no holder until the first `task start` in it.
+- `task start` does not check the order of the lanes. Use `next`, which does.
+- The facts come from the worktrees and branches of this clone. The state of another machine is as old as the last `git fetch`.
+
+`check` reads the plan before the build:
+
+| Rule | Level | It reports |
+| --- | --- | --- |
+| `bad-after` | Hard | An `After:` line in the wrong place, an unknown group, or a cycle |
+| `unseen-after` | Warning | A change that this worktree does not have |
+| `lane-overlap` | Warning, `--strict` only | Two open lanes of one change with one common file and no order |
+| `shared-req` | Warning, `--strict` only | Two changes that modify or remove one requirement with no order |
+
+### State files
 
 - `id new` counts the IDs of the other worktrees, also uncommitted ones, and of each branch that `HEAD` does not contain. `new change` refuses a number that one of them has.
 - Both read what git already has. They never fetch. Run `git fetch` first when another machine works on the project.

@@ -37,7 +37,7 @@ Tick no checkbox by hand. Allocate IDs with `node dist/cli.js id new`. Do not op
 
 ## Workflow
 
-- Several changes can be active (ADR-016). Use `next --change <c>` while more than one is active, because plain `next` takes the first. Archive one change at a time. Run `git fetch` before `id new` and `new change`. Create a change with `node dist/cli.js new change <name>` and plan it with the `specctx-run` skill. Read specs with `specctx bundle` or `specctx query`. Archive with the command that `specctx next` prints, the native `specctx archive`. spec-ctx works with or without the OpenSpec CLI, and OpenSpec is the authority on the grammar. Never run `/opsx:apply`. The `specctx-run` skill replaces it.
+- Several changes can be active (ADR-016). Plain `next` takes a free lane of an approved change. `lanes` shows who works on what. Archive one change at a time. Run `git fetch` before `id new` and `new change`. Create a change with `node dist/cli.js new change <name>` and plan it with the `specctx-run` skill. Read specs with `specctx bundle` or `specctx query`. Archive with the command that `specctx next` prints, the native `specctx archive`. spec-ctx works with or without the OpenSpec CLI, and OpenSpec is the authority on the grammar. Never run `/opsx:apply`. The `specctx-run` skill replaces it.
 - Tag code with its REQ: `// REQ-IDX-001`. Tag tests: `// Covers: REQ-IDX-001`.
 - A task closes when `task done` ran its `Verify:` command with exit 0 and wrote the evidence under `.ctx/evidence/`.
 - Before archive: `check --strict` must exit 0. It holds the native validate. Run it again after archive, before push.
