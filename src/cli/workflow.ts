@@ -379,7 +379,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       const { ask } = await import("../handoff/handoff.ts");
       const plan = c.p.flags.plan === true;
       if (plan && c.p.flags.change === undefined) throw new UsageExit("--plan needs --change");
-      const h = ask(c.root, entries, c.p.positional.join(" "), c.p.flags.change as string | undefined, plan);
+      const h = ask(c.root, entries, c.p.positional.join(" "), c.p.flags.change as string | undefined, plan, (l) => c.io.err(`warning: ${l}\n`));
       if (c.json) print(c, { open_questions: h.open_questions });
       else c.io.out(`${h.migrated ? `migrated ${h.migrated} question(s) to .ctx/questions.json\n` : ""}open question ${h.asked ?? h.open_questions.length} added\n`);
       return 0;

@@ -22,7 +22,7 @@ After: 1
 
 After: 1
 
-- [ ] 4.1 Write `tests/handoff/learned.test.ts` first with the scenarios of REQ-LEARN-009. Then add the lessons to the question in `src/handoff/handoff.ts`. [REQ-LEARN-009] Verify: `bun run typecheck && bun test tests/handoff`
+- [x] 4.1 Write `tests/handoff/learned.test.ts` first with the scenarios of REQ-LEARN-009. Then add the lessons to the question in `src/handoff/handoff.ts`. [REQ-LEARN-009] Verify: `bun run typecheck && bun test tests/handoff`
 - [ ] 4.2 Write `tests/git/learn-commit.test.ts` first with the scenarios of REQ-LEARN-012. Then take the records in the three commits, in `src/git/commit.ts` and `src/cli/workflow.ts`. [REQ-LEARN-012] Verify: `bun run typecheck && bun test tests/git tests/tasks`
 - [ ] 4.3 Write `tests/learn/proposals.test.ts` first with SCN-LEARN-010-1 and SCN-LEARN-010-2. Then add `openProposals` in `src/learn/proposals.ts`. [REQ-LEARN-010] Verify: `bun run typecheck && bun test tests/learn/proposals.test.ts`
 
