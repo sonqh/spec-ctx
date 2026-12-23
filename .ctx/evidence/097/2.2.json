@@ -5,7 +5,7 @@
     "tests/lanes/worktrees.test.ts"
   ],
   "files": {
-    "tests/lanes/worktrees.test.ts": "31164d3dda54d667ad473f99d554ee5a5ff8597dd7012d942d65cb4d86c843ae"
+    "tests/lanes/worktrees.test.ts": "29f59407dc7eda314963f1bbfbf86e40ec203bc366f2ceef4000c2832517390b"
   },
   "kind": "command",
   "reqs": [
@@ -14,10 +14,11 @@
   "started_at": "2026-12-23T14:48:59.569Z",
   "task": "097/2.2",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T15:16:36.273Z",
   "verify": {
     "command": "bun run build && bun test tests/lanes/worktrees.test.ts",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 3 pass\n 0 fail\n 110 expect() calls\nRan 3 tests across 1 file. [10.84s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 3 pass\n 0 fail\n 112 expect() calls\nRan 3 tests across 1 file. [11.61s]",
     "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
   }
 }
