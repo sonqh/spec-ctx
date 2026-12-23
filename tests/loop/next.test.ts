@@ -143,6 +143,10 @@ describe("specctx next walks the decision order", () => {
     p.touchForward(TASKS, 6000);
     // REQ-LOOP-009 SCN-LOOP-009-1 the plan stop comes first. SCN-LOOP-009-2 the printed command with a resolve ends it.
     const text = `plan ready for ${CHANGE}. Approve to start the tasks?`;
+    // REQ-LEARN-002 a plan skill comes before the plan question
+    p.write("spec-ctx.toml", '[skills]\nplan = ["architect"]\n');
+    expect(await next()).toMatchObject({ action: "skill", command: `specctx ran architect "<result>" --change ${CHANGE}`, human: false, state: "skill_plan", task: null });
+    rmSync(p.path("spec-ctx.toml"));
     expect(await next()).toEqual(base({
       action: "ask", command: `specctx handoff ask --change ${CHANGE} --plan "${text}"`, human: true, reason: text, state: "plan_stop",
     }));

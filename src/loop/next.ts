@@ -8,8 +8,9 @@ import { hintOf } from "../check/hints.ts";
 import { coversByFile, oracleFinding, oracleFindings } from "../check/oracle.ts";
 import { staleOf } from "../check/evidence.ts";
 import type { Config } from "../config.ts";
-import { newestQuestion, printName, readQuestions } from "../handoff/questions.ts";
+import { newestQuestion, printName, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
+import { type Moment, readRan } from "../learn/records.ts";
 import type { Entry, Index } from "../index/types.ts";
 import { newestVerifiedAt } from "../tasks/evidence.ts";
 import { integrityOf } from "../check/integrity.ts";
@@ -22,7 +23,7 @@ import { parseVerify } from "../verify/parse.ts";
 import { planningState, stepText } from "../planning/state.ts";
 
 /** The closed action list. A skill stops on any value outside it. */
-export const ACTIONS = ["plan", "cite", "start", "work", "fix", "repair", "gate", "archive", "ask", "stop"] as const;
+export const ACTIONS = ["plan", "cite", "start", "work", "fix", "repair", "gate", "archive", "ask", "stop", "skill"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** The keys of the object, sorted. Every state prints all of them. */
@@ -117,6 +118,54 @@ function oracleRepair(cfg: Config, miss: Finding): Partial<Decision> {
     reason: `verify-misses-req ${miss.id} cites ${miss.detail}, and no test file in its Verify covers it. ${hintOf("verify-misses-req", cfg.cli.run)}`,
     state: "oracle_missing",
     task: miss.id,
+  };
+}
+
+/** REQ-LEARN-002 the command that closes the skill step. `ran` compares it with the command of `next` (096/D2). */
+export function ranCommand(cfg: Config, folder: string, name: string): string {
+  return runCommand(cfg.cli.run, `ran ${name} "<result>" --change ${folder}`);
+}
+
+/** REQ-LEARN-002 an older skill file does not know the action. It stops and prints the reason, so the reason holds the way out (096/D3). */
+function refreshText(cfg: Config): string {
+  return `Unknown action? Run ${runCommand(cfg.cli.run, "init --skills --force")}, then ${runCommand(cfg.cli.run, "next")}.`;
+}
+
+/** The newest rejection of the plan or the archive of one change, by the time of the answer. */
+function newestRejection(qs: StoredQuestion[], folder: string, stage: "plan" | "archive"): StoredQuestion | undefined {
+  return qs
+    .filter((q) => q.stage === stage && q.task === folder && q.verdict === "rejected")
+    .sort((a, b) => cmpStr(a.resolved_at ?? "", b.resolved_at ?? ""))
+    .at(-1);
+}
+
+/** `<stage> rejected in question <n>: <answer>. <what to repair first> `, or an empty text with no rejection (096/D5). */
+function rejectionText(q: StoredQuestion | undefined, first: string): string {
+  return q ? `${q.stage} rejected in question ${q.n}: ${(q.answer ?? "").replace(/\.$/, "")}. ${first} ` : "";
+}
+
+/**
+ * REQ-LEARN-002 the first skill of the moment with no record. A record counts when it is newer than the newest rejection
+ * of the stage, and an equal time counts as before. Null when each skill has its record.
+ */
+function skillStep(root: string, cfg: Config, qs: StoredQuestion[], folder: string, moment: Moment): Partial<Decision> | null {
+  if (!cfg.skills[moment].length) return null;
+  const rejected = newestRejection(qs, folder, moment === "plan" ? "plan" : "archive");
+  const damaged: string[] = [];
+  const ran = new Set(
+    readRan(root, folder, (line) => damaged.push(`${line}. `))
+      .filter((r) => r.moment === moment && cmpStr(r.at, rejected?.resolved_at ?? "") > 0)
+      .map((r) => r.name),
+  );
+  const name = cfg.skills[moment].find((n) => !ran.has(n));
+  if (name === undefined) return null;
+  const first = rejectionText(rejected, moment === "plan" ? "Change the plan first." : "Repair the work first.");
+  const what = moment === "plan" ? "plan" : "work";
+  return {
+    action: "skill",
+    command: ranCommand(cfg, folder, name),
+    reason: `${first}Run the skill ${name} on the ${what} of ${folder} and fix what it finds. Then run the command with the result. ${damaged.join("")}${refreshText(cfg)}`,
+    state: `skill_${moment}`,
   };
 }
 
@@ -229,6 +278,11 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   // REQ-LOOP-015 REQ-LOOP-016 the newest plan question decides (newestQuestion). A rejection holds the stop before the started guard. Only an approval ends it. No verdict is no approval (048/D4).
   const newestPlan = newestQuestion(qs.filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
   const planText = `plan ready for ${folder}. Approve to start the tasks?`;
+  // REQ-LEARN-002 the plan skills come before each form of the plan question
+  if (newestPlan?.verdict === "rejected" || (!started && newestPlan?.verdict !== "approved")) {
+    const skill = skillStep(root, cfg, qs, folder, "plan");
+    if (skill) return done(skill);
+  }
   if (newestPlan?.verdict === "rejected") {
     return done({ action: "ask", command: rc(`handoff ask --change ${folder} --plan "${planText}"`), human: true, reason: `plan rejected in question ${newestPlan.n}: ${newestPlan.answer ?? ""}`, state: "plan_stop" });
   }
@@ -273,6 +327,14 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   // REQ-LOOP-021 step 7a: a ticked task whose Verify runs no test of a cited REQ opens again before the gate (072/D6)
   const miss = applyBaseline(root, oracleFindings(entries, folder), []).findings[0];
   if (miss) return done(oracleRepair(cfg, miss));
+
+  // REQ-LEARN-002 step 7a2: the review skills, before each reverify and the gate, because a review leads to edits (096/D4).
+  // An approved archive question ends them, so a skill that the project adds later does not void the approval.
+  const newestArchive = newestQuestion(qs.filter((q) => q.stage === "archive" && q.task === folder && q.status === "resolved"));
+  if (newestArchive?.verdict !== "approved") {
+    const skill = skillStep(root, cfg, qs, folder, "review");
+    if (skill) return done(skill);
+  }
 
   // REQ-LOOP-019 step 7b: no archive while a new capability delta has no Purpose. The rule is the one of check (067/D3).
   const noPurpose = applyBaseline(root, deltaPurposeFindings(root, folder), []).findings[0];
