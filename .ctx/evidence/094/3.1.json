@@ -25,11 +25,11 @@
     "tests/tasks/reverify-bench.test.ts"
   ],
   "files": {
-    "src/cli/workflow.ts": "5b5b936fd98fc6441dfd81a817eb701b3721a13ab4e0d24a434c02885713ae53",
-    "src/handoff/handoff.ts": "54cd66c1b9d151decd53f8d98e370198313f7cf50a8e7e005aa0a660a37cf2bb",
-    "src/handoff/questions.ts": "235f4b3a37490cedef20223f5efad11125e425952ef4f32ddb50ba1fb74a2c99",
-    "src/loop/fails.ts": "86c82560cc73922a3782652454eb49fa4f4bdeef0050c25237a387772932c65c",
-    "src/loop/next.ts": "5be58376e4b3bd010c9b8834baba6f6a76f55a4033fdcb2a6477628431464784",
+    "src/cli/workflow.ts": "6dbab096d8ec7653c8e824f488a5266723882193987c58ee8a888198e6ade4a1",
+    "src/handoff/handoff.ts": "d0b1660a7839943203d199310dcfd277cc782b82fd75d3405feb75ba5b6b3d87",
+    "src/handoff/questions.ts": "420dd542afa05abf1658452a654ec7e1e4c11ee9ce9f7ebc8c6213d232790059",
+    "src/loop/fails.ts": "ebbd3edad0b949ea6a88454b726337f6b43b86d541f305f15b7401e90cb8f66a",
+    "src/loop/next.ts": "14744d6332647cd0056132e691d66cfe6eb6c799dee7a3baad9ded91f3df113e",
     "tests/cli/cli.test.ts": "b536a9274c5e14b92257a5f69e201cfa96097bbdc6c537a9ef070690ade8cc09",
     "tests/handoff/asked.ts": "f1711f8243f0d78d6c0fc0ecd83c425cd33d793a0769ae91b796e57fba50c167",
     "tests/handoff/handoff.test.ts": "704e9dfccf8fd0ed64d832270edace72a8dfc12c2c8f0b14934b3ac4fcf08161",
@@ -60,10 +60,11 @@
   "started_at": "2026-12-23T07:22:40.068Z",
   "task": "094/3.1",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T07:46:39.701Z",
   "verify": {
     "command": "bun run typecheck && bun test tests/handoff tests/loop tests/tasks tests/cli/cli.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 312 pass\n 0 fail\n 2079 expect() calls\nRan 312 tests across 44 files. [32.90s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 330 pass\n 0 fail\n 2277 expect() calls\nRan 330 tests across 47 files. [34.86s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

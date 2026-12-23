@@ -8,10 +8,10 @@
     "src/planning/newchange.ts"
   ],
   "files": {
-    "src/cli/commands.ts": "3c0e5b08024bdf2a9e37a7a4c5d83485606c40b862de0d51e91f3801019d54b5",
-    "src/cli/workflow.ts": "332d478405909c2dc8d24516bff621f7bac2000e089c15090f7d26dc1d16dd35",
-    "src/ids/ids.ts": "65bcbf8d6695fb7a415c2fe0c43be99ad1dd188a758ec98fbb16fd79aceaa6da",
-    "src/planning/newchange.ts": "a921c9772f516cef96b603e24f7d17caf0e18dd0a43f96c75544b9bc827b0c2d"
+    "src/cli/commands.ts": "ef55bdc6b8eae4060f3ecc74fb3e3f07c0a59d1115b23a1fa4f84c8cd02122a1",
+    "src/cli/workflow.ts": "6dbab096d8ec7653c8e824f488a5266723882193987c58ee8a888198e6ade4a1",
+    "src/ids/ids.ts": "de3eaaf2ee43191d1ec27bfc699123e2041e1595bd3a5e1bec51c46dd31af888",
+    "src/planning/newchange.ts": "7fbd452604ee2e355d6a6208643212cd22aa4371ff43fe75610f37971e3b9dab"
   },
   "kind": "command",
   "reqs": [
@@ -20,10 +20,11 @@
   "started_at": "2026-12-23T07:21:25.463Z",
   "task": "094/1.1",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T07:46:39.701Z",
   "verify": {
     "command": "bun run typecheck && bun test tests/ids tests/planning",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 61 pass\n 0 fail\n 216 expect() calls\nRan 61 tests across 5 files. [358.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 74 pass\n 0 fail\n 244 expect() calls\nRan 74 tests across 7 files. [811.00ms]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

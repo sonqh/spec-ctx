@@ -7,7 +7,7 @@
     "tests/handoff/rebuild.test.ts"
   ],
   "files": {
-    "src/cli/workflow.ts": "92f1096cd23f6751bca0ef8994270d88f287bef0b6897c67b696171cef44bee2",
+    "src/cli/workflow.ts": "6dbab096d8ec7653c8e824f488a5266723882193987c58ee8a888198e6ade4a1",
     "src/handoff/handoff.ts": "d0b1660a7839943203d199310dcfd277cc782b82fd75d3405feb75ba5b6b3d87",
     "tests/handoff/rebuild.test.ts": "0ee689705bd75650c63e3d53cc7120c75daf6eb45a6a2dc576ee0b8455843107",
     "tests/tasks/reopen-base.test.ts": "d23b566d20292c51229eea82a0edfebb912d664f43eb7045f97def22900e8860",
@@ -21,10 +21,11 @@
   "started_at": "2026-12-23T07:32:28.495Z",
   "task": "094/3.3",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T07:46:39.701Z",
   "verify": {
     "command": "bun run typecheck && bun test tests/handoff tests/tasks/reopen.test.ts tests/tasks/reopen-local.test.ts tests/tasks/reopen-base.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 54 pass\n 0 fail\n 342 expect() calls\nRan 54 tests across 7 files. [3.23s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 56 pass\n 0 fail\n 429 expect() calls\nRan 56 tests across 8 files. [3.89s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

@@ -8,9 +8,9 @@
     "tests/ids/clone.test.ts"
   ],
   "files": {
-    "src/git/refs.ts": "5a7adf8a88baa114dbdb47f6992734c089e740096fc72d099087b402d6599e91",
+    "src/git/refs.ts": "1b7151d04bd73c878196b64d80fa5fceedecfd3ccd14b46a0be331804c6b523d",
     "src/ids/ids.ts": "de3eaaf2ee43191d1ec27bfc699123e2041e1595bd3a5e1bec51c46dd31af888",
-    "tests/git/refs.test.ts": "23c8332d9fb5d0f6a43b723820d8253a5a3f29a1f1d83dbaa91b4863cbd7c42a",
+    "tests/git/refs.test.ts": "f8c0bdc9d5bc2525cd7b599625a41ece2f8eb8c6558f2037c64e63f188b37bd0",
     "tests/ids/clone.test.ts": "07af90d1d5a1e61dd715f254eb6ab3e58f3d8573e0a58ec55d5a19ead21ee63c"
   },
   "kind": "command",
@@ -21,10 +21,11 @@
   "started_at": "2026-12-23T07:25:11.180Z",
   "task": "094/2.2",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T07:46:39.701Z",
   "verify": {
     "command": "bun run typecheck && bun test tests/ids tests/git/refs.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 40 pass\n 1 skip\n 0 fail\n 96 expect() calls\nRan 41 tests across 4 files. [1.72s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 41 pass\n 1 skip\n 0 fail\n 97 expect() calls\nRan 42 tests across 4 files. [1293.00ms]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }
