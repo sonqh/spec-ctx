@@ -7,7 +7,7 @@
     "tests/tasks/restart-base.test.ts"
   ],
   "files": {
-    "src/cli/workflow.ts": "5b294b5382b899611e9fe2d432fe4d1050ea715e0f1eaf10ec624c43aee30aca",
+    "src/cli/workflow.ts": "e62fd8f7f50c4bb4657ad4310b3852ea43f9746dcdef82140f63cb1f0191a4fa",
     "src/tasks/files.ts": "fc4cc9edeeb693c46ac14a70c7ed926a7266c4a8ea015b1b6a5f4ddce6b21f37",
     "tests/tasks/files.test.ts": "9cd64e1a1ae7a490efc0d514ebdc263008267be4be928a619e073601c79f22b7",
     "tests/tasks/reopen-base.test.ts": "d23b566d20292c51229eea82a0edfebb912d664f43eb7045f97def22900e8860",
@@ -21,10 +21,11 @@
   "started_at": "2026-12-23T04:51:09.597Z",
   "task": "093/1.1",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T04:57:26.703Z",
   "verify": {
     "command": "bun run typecheck && bun test tests/tasks/restart-base.test.ts tests/tasks/reopen-base.test.ts tests/tasks/files.test.ts tests/tasks/start.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 41 pass\n 0 fail\n 139 expect() calls\nRan 41 tests across 4 files. [5.86s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 41 pass\n 0 fail\n 139 expect() calls\nRan 41 tests across 4 files. [5.54s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

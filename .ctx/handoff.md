@@ -1,11 +1,17 @@
 # Handoff
 change: 093-restart-keeps-base
 current: none
-base: 2026-12-17T02:46:43.401Z
-as_of: none
+base: none
+as_of: 2026-12-23T04:57:13.366Z
 done:
+- 093/1.1
+- 093/2.1
+- 093/2.2
+- 093/3.1
+- 093/3.2
 reopened:
 open_questions:
+- Q180 archive 093-restart-keeps-base? (task 093-restart-keeps-base, 2026-12-23)
 resolved:
 - Q170 plan ready for 088-query-log. Approve to start the tasks? (task 088-query-log, 2026-12-10) answer: Owner approved the 088 plan on 2026-12-11.
 - Q171 archive 088-query-log? (task 088-query-log, 2026-12-11) answer: Owner asked to continue until ready to release; both archive reviews passed and their edits are applied.
@@ -18,5 +24,5 @@ resolved:
 - Q178 archive 091-id-kinds? (task 091-id-kinds, 2026-12-17) answer: archive 091-id-kinds: approved by the owner
 - Q179 plan ready for 093-restart-keeps-base. Approve to start the tasks? (task 093-restart-keeps-base, 2026-12-23) answer: Owner approved the 093 plan in chat on 2026-12-23, together with ADR-016.
 - and 169 more in .ctx/questions.json
-next: 093/1.1  Write `tests/tasks/restart-base.test.ts` first, with `// Covers: REQ-TASK-022` and its four scenarios, in temp git repos like `tests/tasks/reopen-base.test.ts`. Run it and see SCN-TASK-022-1 and SCN-TASK-022-3 fail. Then add `carryBase` to `src/tasks/files.ts` and call it from `task start` in `src/cli/workflow.ts` (design D1 to D3).
-evidence: 0 task(s), 0 command, 0 manual
+next: no open task
+evidence: 5 task(s), 5 command, 0 manual

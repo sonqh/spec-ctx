@@ -1837,5 +1837,13 @@
     "verdict": "approved",
     "answer": "Owner approved the 093 plan in chat on 2026-12-23, together with ADR-016.",
     "resolved_at": "2026-12-23T04:51:08.488Z"
+  },
+  {
+    "n": 180,
+    "asked_at": "2026-12-23T04:57:37.130Z",
+    "task": "093-restart-keeps-base",
+    "text": "archive 093-restart-keeps-base?",
+    "status": "open",
+    "stage": "archive"
   }
 ]
