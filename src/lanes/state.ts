@@ -76,6 +76,8 @@ export interface LaneFacts {
   /** the lane of this ID. A change that is active here wins over one that is not. */
   get(id: string): Lane | undefined;
   stops: Map<Lane, Stop[]>;
+  /** REQ-LOOP-034 the place of each change that is not here, also of one with no task yet */
+  foreign: Map<string, string>;
 }
 
 /** The lane of a task ID such as `095/2.1` or `095/2.1.3` is `095/2`, the group of parsePlan. */
@@ -425,7 +427,7 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
     const order = plan.get(lane)!.map((i) => orderStop(lane.change, i)).filter((s): s is Stop => s !== null);
     return [lane, [...(approval ? [approval] : []), ...order, ...overlapStops(lane)]];
   }));
-  return { lanes, get, stops };
+  return { lanes, get, stops, foreign: new Map([...foreign].map(([name, f]) => [name, f.from])) };
 }
 
 /** REQ-LOOP-031 the other places that hold the lane. `next`, `task start`, and `lanes` all ask this (095/D5). */

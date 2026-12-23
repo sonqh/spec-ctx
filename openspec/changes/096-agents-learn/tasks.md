@@ -44,7 +44,7 @@ After: 2, 3
 
 After: 2, 4
 
-- [ ] 7.1 Write `tests/loop/proposal-next.test.ts` first with the scenarios of REQ-LEARN-011. Then start an open proposal in `src/loop/next.ts`. [REQ-LEARN-011] Verify: `bun run typecheck && bun test tests/loop`
+- [x] 7.1 Write `tests/loop/proposal-next.test.ts` first with the scenarios of REQ-LEARN-011. Then start an open proposal in `src/loop/next.ts`. [REQ-LEARN-011] Verify: `bun run typecheck && bun test tests/loop`
 
 ## 8. Close
 
