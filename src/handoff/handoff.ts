@@ -3,8 +3,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { UsageExit } from "../cli/errors.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
-import { activeFolders, gatePassed } from "../loop/next.ts";
-import type { Entry } from "../index/types.ts";
+import { activeFolders, decideNext } from "../loop/next.ts";
+import type { Config } from "../config.ts";
+import type { Entry, Index } from "../index/types.ts";
 import { readLessons, type Warn } from "../learn/records.ts";
 import { listEvidence, readRecord, type Reopen } from "../tasks/evidence.ts";
 import { activeChanges, nextTask } from "../tasks/tasks.ts";
@@ -211,19 +212,19 @@ function refresh(root: string, entries: Entry[]): Handoff {
  * REQ-LOOP-005 with a change, the question carries the active change folder, so next blocks the change (029/D1).
  * REQ-LEARN-009 an archive question names each lesson of the change (096/D10).
  */
-export function ask(root: string, entries: Entry[], text: string, change?: string, plan = false, warn: Warn = () => {}): Handoff {
+export function ask(root: string, cfg: Config, data: Index, text: string, change?: string, plan = false, warn: Warn = () => {}): Handoff {
   let task = currentTask(root);
   let stage: QuestionStage | undefined;
   if (change !== undefined) {
     const folder = activeFolders(root).find((f) => matchesChange(f, change));
     if (folder === undefined) throw new UsageExit(`no active change ${change}`);
     task = folder;
-    stage = stageOf(root, entries, folder, plan);
+    stage = stageOf(root, cfg, data, folder, plan);
     if (stage === "archive" && text.trim()) text += learned(root, folder, warn);
   }
   const migrated = ensureMigrated(root);
   const q = addQuestion(root, task, text, stage);
-  const h = refresh(root, entries);
+  const h = refresh(root, data.entries);
   h.asked = q.n;
   if (migrated) h.migrated = migrated;
   return h;
@@ -237,12 +238,13 @@ function learned(root: string, folder: string, warn: Warn): string {
     .join("");
 }
 
-/** REQ-LOOP-007 plan with the flag, whatever the task state. Else archive when every task of the change is [x] and the gate passed after them, so an answer to an earlier question approves no archive. Else design. The text plays no part (041/D2). */
-export function stageOf(root: string, entries: Entry[], folder: string, plan = false): QuestionStage {
+/**
+ * REQ-LOOP-007 plan with the flag, whatever the state. Else archive when `next` is at the archive stop of the change, so
+ * an answer to a question at any other step approves no archive. Else design. The text plays no part (041/D2).
+ */
+function stageOf(root: string, cfg: Config, data: Index, folder: string, plan: boolean): QuestionStage {
   if (plan) return "plan";
-  const tasks = entries.filter((e) => e.kind === "task" && e.change === folder && !e.file.includes("/archive/"));
-  if (tasks.length > 0 && tasks.every((t) => t.status === "done") && gatePassed(root, folder)) return "archive";
-  return "design";
+  return decideNext(root, cfg, data, folder).action === "archive" ? "archive" : "design";
 }
 
 /** REQ-HND-002 REQ-HND-005 resolve question `<n>` or `<n>-<key>` and render the handoff again (022/D6). */

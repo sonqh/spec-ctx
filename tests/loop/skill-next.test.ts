@@ -82,7 +82,7 @@ describe("the skill step of next", () => {
     expect(d.reason).toContain("Unknown action? Run npx spec-ctx init --skills --force, then npx spec-ctx next.");
   });
 
-  test("SCN-LOOP-007-5 an answer to another question before the gate approves no archive and skips no step", async () => {
+  test("SCN-LOOP-007-5 an answer to another question before the archive stop approves no archive and skips no step", async () => {
     skills([], ["architect"]);
     answer("plan", "yes", "approved");
     await ok("task", "done", "001/1.1");
@@ -106,6 +106,16 @@ describe("the skill step of next", () => {
     expect((await next()).action).toBe("gate");
     passGate();
     expect(await next()).toMatchObject({ action: "archive", human: true, command: `specctx handoff ask --change ${C} "archive ${C}?"` });
+
+    // the old gate still counts after a rejection, and the owner has not seen the repair
+    await ok("handoff", "ask", "--change", C, `archive ${C}?`);
+    expect(asked(p).at(-1)).toMatchObject({ n: 5, stage: "archive" });
+    await ok("handoff", "resolve", "5", "--reject", "the docs are wrong");
+    await other(6);
+    expect(await next()).toMatchObject({ action: "skill", state: "skill_review", human: false });
+    ran("review", "architect");
+    await other(7);
+    expect((await next()).action).toBe("learn");
   });
 
   test("SCN-LEARN-002-2 the review comes after the last task, before the stale evidence and the gate", async () => {
