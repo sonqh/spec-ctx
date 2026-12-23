@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-23T07:25:10.106Z",
+  "bundle_chars": 7725,
+  "diff": [
+    "src/git/refs.ts",
+    "tests/git/refs.test.ts",
+    "tests/git/repo.ts"
+  ],
+  "files": {
+    "src/git/refs.ts": "8274183fbafeea0be74569195aaf65dfdcc7447a2d7cb1f028bc13e94d431d01",
+    "tests/git/refs.test.ts": "88d0605aaedccba5cbdd875014c001fa120748c2ad78374cfd6c1f891f4dea3a",
+    "tests/git/repo.ts": "2949b7bf09914e22f8088f5a6c72206bb63ffdc611e012547bf446994cdc9d5f"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-IDS-008"
+  ],
+  "started_at": "2026-12-23T07:22:38.485Z",
+  "task": "094/2.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/git/refs.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 13 pass\n 1 skip\n 0 fail\n 20 expect() calls\nRan 14 tests across 1 file. [745.00ms]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

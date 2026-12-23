@@ -4,7 +4,7 @@
 
 ## 2. Lane B: numbers, after 1.1
 
-- [ ] 2.1 Write `tests/git/refs.test.ts` first, in temp git repos. Then write `src/git/refs.ts` (design D1 and D2). It returns the defined IDs and the change folders of each other worktree and unmerged branch. It names each source it could not read. Cover a subfolder project, a partial clone, a deleted worktree folder, a detached worktree, and a repository with no commit. [REQ-IDS-008] Verify: `bun run typecheck && bun test tests/git/refs.test.ts`
+- [x] 2.1 Write `tests/git/refs.test.ts` first, in temp git repos. Then write `src/git/refs.ts` (design D1 and D2). It returns the defined IDs and the change folders of each other worktree and unmerged branch. It names each source it could not read. Cover a subfolder project, a partial clone, a deleted worktree folder, a detached worktree, and a repository with no commit. [REQ-IDS-008] Verify: `bun run typecheck && bun test tests/git/refs.test.ts`
 - [ ] 2.2 Write `tests/ids/clone.test.ts` first with the eight scenarios of REQ-IDS-008. Then count the IDs of the clone in `newIds` in `src/ids/ids.ts` (design D3). [REQ-IDS-008] [REQ-IDS-001] Verify: `bun run typecheck && bun test tests/ids tests/git/refs.test.ts`
 - [ ] 2.3 Write `tests/planning/number-taken.test.ts` first with the three scenarios of REQ-CLI-019. Then refuse a taken number in `src/planning/newchange.ts` (design D4). [REQ-CLI-019] Verify: `bun run typecheck && bun test tests/planning`
 
