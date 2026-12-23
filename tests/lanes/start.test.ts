@@ -1,6 +1,6 @@
-// Covers: REQ-LOOP-033, SCN-LOOP-033-1, SCN-LOOP-033-2, SCN-LOOP-033-3, SCN-LOOP-033-4, SCN-LOOP-033-5, SCN-LOOP-033-6, SCN-LOOP-033-7, SCN-LOOP-033-8
+// Covers: REQ-LOOP-033, SCN-LOOP-033-1, SCN-LOOP-033-2, SCN-LOOP-033-3, SCN-LOOP-033-4, SCN-LOOP-033-5, SCN-LOOP-033-6, SCN-LOOP-033-7, SCN-LOOP-033-8, SCN-LOOP-033-9, SCN-LOOP-033-10, SCN-LOOP-033-11
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { cleanEnv, planFiles, Project, REPO } from "../helpers.ts";
@@ -146,6 +146,35 @@ describe("task start and the other places", () => {
     current(w, "002/1.2");
     const live = await p.runIn(r.top, "task", "start", "001/2.1");
     expect(live.err).toContain(`lane 002/1 runs in worktree ${w}`);
+  });
+
+  test("SCN-LOOP-033-9 a task number with three levels", async () => {
+    const { r, p, w } = make(["## 2. Two", "", line("2.1.1", "src/two.ts"), line("2.1.2", "src/two.ts"), ""].join("\n"));
+    put(r.top, "spec-ctx.toml", "[ids]\ntask_pattern = '\\d+\\.\\d+\\.\\d+'\n");
+    current(w, "001/2.1.1");
+    const res = await p.runIn(r.top, "task", "start", "001/2.1.1");
+    expect(res.code, res.err).toBe(1);
+    expect(res.err).toContain("Lane 001/2 has another holder");
+  });
+
+  test("SCN-LOOP-033-10 a refused start does not touch current.json", async () => {
+    const { r, p, w } = make();
+    current(r.top, "001/2.1");
+    current(w, "001/3.1");
+    const { ino, mtimeMs } = statSync(join(r.top, CURRENT));
+    expect((await p.runIn(r.top, "task", "start", "001/3.1")).code).toBe(1);
+    const after = statSync(join(r.top, CURRENT));
+    expect([after.ino, after.mtimeMs]).toEqual([ino, mtimeMs]);
+  });
+
+  test("SCN-LOOP-033-11 a damaged question file stops the start", async () => {
+    const { r, p, w } = make();
+    current(w, "001/2.1");
+    put(r.top, ".ctx/questions/2-aaaaaa.json", "{");
+    const res = await p.runIn(r.top, "task", "start", "001/2.1");
+    expect(res.code).toBe(2);
+    expect(res.err).toContain("2-aaaaaa.json");
+    expect(currentOf(r.top)).toBeNull();
   });
 
   test("SCN-LOOP-033-7 a damaged current.json is no current task", async () => {

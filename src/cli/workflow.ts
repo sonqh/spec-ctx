@@ -133,10 +133,13 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       const prev = readCurrent(c.root);
       const base = snap && prev?.task === t.id && prev.base?.files ? carryBase(prev.base, snap) : snap;
       // REQ-LOOP-033 write current.json first, then read the other places. Of two starts, the later write sees the earlier one (095/D7).
+      // A refused start writes nothing, so the lane that this worktree holds stays held. The check after the write closes the race.
+      const pass = f.here === true || prev?.task === t.id;
+      if (await refuseStart(c, t.id, pass, false)) return 1;
       const before = readText(join(c.root, CURRENT_PATH));
       await replaceFile(c.root, CURRENT_PATH, dumps({ ...(base ? { base } : {}), bundle_chars: cpLen(b.text), started_at: isoNow(), task: t.id, verify: t.verify.command }) + "\n");
       // REQ-LOOP-033 a second start of the current task here passes, as before. --here takes a lane over (095/D8).
-      if (await refuseStart(c, t.id, f.here === true || prev?.task === t.id)) {
+      if (await refuseStart(c, t.id, pass, true)) {
         if (before === null) rmSync(join(c.root, CURRENT_PATH), { force: true });
         else await replaceFile(c.root, CURRENT_PATH, before);
         return 1;
@@ -425,12 +428,12 @@ async function replaceFile(root: string, rel: string, text: string): Promise<voi
 
 /**
  * REQ-LOOP-033 true when another place holds the lane of the task, or an overlap stops it. It prints why.
- * A start that passes prints one line for each other running lane. The order and the approval refuse nothing.
+ * With `report`, a start that passes prints one line for each other running lane. The order and the approval refuse nothing.
  */
-async function refuseStart(c: Ctx, task: string, pass: boolean): Promise<boolean> {
+async function refuseStart(c: Ctx, task: string, pass: boolean, report: boolean): Promise<boolean> {
   const { holdersOf, holdsFiles, laneIdOf, readLanes, stateOf, stopsOf } = await import("../lanes/state.ts");
   try {
-    const facts = readLanes(c.root, c.cfg, (line) => c.io.err(line + "\n"));
+    const facts = readLanes(c.root, c.cfg, (line) => report && c.io.err(line + "\n"));
     const id = laneIdOf(task);
     const own = facts.get(id);
     if (!pass) {
@@ -443,13 +446,16 @@ async function refuseStart(c: Ctx, task: string, pass: boolean): Promise<boolean
         return true;
       }
     }
+    if (!report) return false;
     for (const lane of facts.lanes) {
       const s = lane === own || !holdsFiles(lane) ? null : stateOf(facts, lane);
       if (s?.state === "running") c.io.err(`specctx: lane ${lane.id} runs in ${s.where.join(", ")}. Files: ${lane.files.join(", ") || "none named"}.\n`);
     }
   } catch (e) {
+    // REQ-HND-006 a damaged question file stops the start, as it stops next
+    if (e instanceof UsageExit) throw e;
     // the start goes on as before, and it says what it did not check
-    c.io.err(`specctx: cannot read the lanes: ${(e as Error).message}. task start did not check the other places.\n`);
+    if (report) c.io.err(`specctx: cannot read the lanes: ${(e as Error).message}. task start did not check the other places.\n`);
   }
   return false;
 }

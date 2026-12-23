@@ -407,6 +407,7 @@ Flags:
 
 Exit codes:
   `0` Success.
+  `1` Another place holds the lane, or a running lane shares a file with it.
   `2` A usage error, or the task is done or unknown.
   `3` An internal error.
 
@@ -427,7 +428,7 @@ Flags:
 
 Exit codes:
   `0` Success.
-  `1` The `Verify:` command failed. The task stays open.
+  `1` The `Verify:` command failed, or its test files cover no cited requirement. The task stays open.
   `2` A usage error.
   `3` An internal error.
 

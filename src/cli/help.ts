@@ -156,12 +156,12 @@ export const TABLE: CommandHelp[] = [
   {
     name: "task start", group: "Write", args: "<task>", summary: "Print the bundle of a task and set it as the current task.",
     flags: [["--here", "Start the task although another place holds its lane. Use it to take over a lane."]],
-    exit: [OK, ["2", "A usage error, or the task is done or unknown."], INTERNAL], example: "specctx task start 008/1.1",
+    exit: [OK, ["1", "Another place holds the lane, or a running lane shares a file with it."], ["2", "A usage error, or the task is done or unknown."], INTERNAL], example: "specctx task start 008/1.1",
   },
   {
     name: "task done", group: "Write", args: "<task>", summary: "Run the `Verify:` command. On success, write the evidence and set the checkbox.",
     flags: [["--manual <note>", "Record a manual note. A task with no `Verify:` command needs this flag."]],
-    exit: [OK, ["1", "The `Verify:` command failed. The task stays open."], USAGE, INTERNAL], example: "specctx task done 008/1.1",
+    exit: [OK, ["1", "The `Verify:` command failed, or its test files cover no cited requirement. The task stays open."], USAGE, INTERNAL], example: "specctx task done 008/1.1",
   },
   {
     name: "task reopen", group: "Write", args: "<task> <why>", summary: "Clear the checkbox and keep the reason. Git history keeps the old evidence.",

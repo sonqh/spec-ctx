@@ -178,6 +178,14 @@ Refs: ADR-003, ADR-016, REQ-LOOP-031
 - **WHEN** `task_pattern` allows 2.1.1, another worktree has that current task, and `task start` runs on it here
 - **THEN** it exits 1
 
+#### Scenario: SCN-LOOP-033-10 A refusal writes nothing
+- **WHEN** this worktree holds lane 2, and `task start` of lane 3 is refused
+- **THEN** `.ctx/current.json` is the same file as before, so lane 2 stays held for each other worktree
+
+#### Scenario: SCN-LOOP-033-11 A damaged question file
+- **WHEN** a question file here is not valid JSON, and `task start` runs
+- **THEN** it exits 2 as `next` does, and names the file
+
 #### Scenario: SCN-LOOP-033-8 An old branch
 - **WHEN** a branch has a half done change that this worktree does not have, and no worktree runs it
 - **THEN** `task start` prints no line for it

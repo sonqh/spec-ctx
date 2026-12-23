@@ -1,25 +1,37 @@
 {
-  "at": "2026-12-23T09:57:30.939Z",
-  "bundle_chars": 7595,
+  "at": "2026-12-23T10:16:35.436Z",
+  "bundle_chars": 7536,
   "diff": [
+    "openspec/changes/095-visible-lanes/specs/loop/spec.md",
+    "src/cli/help.ts",
     "src/cli/workflow.ts",
+    "tests/fixtures/help-golden/pages.out",
     "tests/lanes/start.test.ts"
   ],
   "files": {
-    "src/cli/workflow.ts": "3f99829f2e67c87ba780014ff8921fcc843b283144676f33afd9d22864516825",
-    "tests/lanes/start.test.ts": "e5f188701d6b912c492b9ce5c371e39ec37875634e8cf01de066480abf254d9f"
+    "openspec/changes/095-visible-lanes/specs/loop/spec.md": "7ebea2e5f31b44e235cb7eb13fb0af14b64eca6626df333bd532680da0de4295",
+    "src/cli/help.ts": "8d2a566f4e67a50042bae4330f6d8604960610ed73e4b5d5336fa5e2afd33bad",
+    "src/cli/workflow.ts": "1ae77d3c01d011135365727cd0063a069a3c28b8d91767db9222b1d398f70d3c",
+    "tests/fixtures/help-golden/pages.out": "31e48032ff137c4d7bb821f7a85424791ec37e9b8740b1eb1f0768af2c4cbc90",
+    "tests/lanes/start.test.ts": "a90e306321edf93cce8273e08a38aee90ac9c571863a29af67e1d0b3e9f3d5ab"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-23T10:15:00.328Z",
+      "reason": "archive review: findings 2, 3, 4, and the help"
+    }
+  ],
   "reqs": [
     "REQ-LOOP-033"
   ],
-  "started_at": "2026-12-23T09:53:27.849Z",
+  "started_at": "2026-12-23T10:15:00.822Z",
   "task": "095/3.1",
   "tool_version": "0.8.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/lanes/start.test.ts tests/tasks",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 169 pass\n 0 fail\n 1109 expect() calls\nRan 169 tests across 22 files. [36.03s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 173 pass\n 0 fail\n 1119 expect() calls\nRan 173 tests across 22 files. [35.17s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }
