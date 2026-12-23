@@ -677,6 +677,48 @@ Exit codes:
 Example:
   `specctx ran architect "2 faults, both fixed" --change 008`
 
+== learn none
+specctx learn none: Close the learn step with no lesson. `next` must ask for the learn step.
+
+Usage:
+  `specctx learn none <why> [flags]`
+
+Flags:
+  `--change <name>`            Answer for this change. The key or the full folder name works.
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `1` `next` does not ask for the learn step. No file changed.
+  `2` A usage error.
+  `3` An internal error.
+
+Example:
+  `specctx learn none "one time slip" --change 008`
+
+== learn propose
+specctx learn propose: Close the learn step with a proposal for a later change. Print the key of the proposal. The archive question names it.
+
+Usage:
+  `specctx learn propose <fix> [flags]`
+
+Flags:
+  `--change <name>`            Answer for this change. The key or the full folder name works.
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `1` `next` does not ask for the learn step. No file changed.
+  `2` A usage error.
+  `3` An internal error.
+
+Example:
+  `specctx learn propose "check the path before the write" --change 008`
+
 == learn note
 specctx learn note: Write what the user corrected to a file in .ctx/lessons/. It works at each step. The next learn step shows it.
 

@@ -226,6 +226,17 @@ export const TABLE: CommandHelp[] = [
     flags: [["--change <name>", "Record it for this change. The key or the full folder name works."]],
     exit: [OK, ["1", "`next` does not ask for this skill. No file changed."], USAGE, INTERNAL], example: "specctx ran architect \"2 faults, both fixed\" --change 008",
   },
+  // REQ-LEARN-007 the answers of the learn step
+  {
+    name: "learn none", group: "Write", args: "<why>", summary: "Close the learn step with no lesson. `next` must ask for the learn step.",
+    flags: [["--change <name>", "Answer for this change. The key or the full folder name works."]],
+    exit: [OK, ["1", "`next` does not ask for the learn step. No file changed."], USAGE, INTERNAL], example: "specctx learn none \"one time slip\" --change 008",
+  },
+  {
+    name: "learn propose", group: "Write", args: "<fix>", summary: "Close the learn step with a proposal for a later change. Print the key of the proposal. The archive question names it.",
+    flags: [["--change <name>", "Answer for this change. The key or the full folder name works."]],
+    exit: [OK, ["1", "`next` does not ask for the learn step. No file changed."], USAGE, INTERNAL], example: "specctx learn propose \"check the path before the write\" --change 008",
+  },
   // REQ-LEARN-004 a correction of the user, at any step
   {
     name: "learn note", group: "Write", args: "<text>", summary: "Write what the user corrected to a file in .ctx/lessons/. It works at each step. The next learn step shows it.",

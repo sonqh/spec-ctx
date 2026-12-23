@@ -1,7 +1,7 @@
-// REQ-LEARN-003 REQ-LEARN-004 REQ-LEARN-005 REQ-LEARN-010 the commands of the skill step and the learn step (ADR-017).
+// REQ-LEARN-003 REQ-LEARN-004 REQ-LEARN-005 REQ-LEARN-007 REQ-LEARN-010 the commands of the skill step and the learn step (ADR-017).
 import type { Config } from "../config.ts";
 import { matchesChange } from "../index/scan.ts";
-import { type Experience, experiences, readLessons, writeLesson, writeRan } from "../learn/records.ts";
+import { type Experience, experiences, experiencesNow, readLessons, writeLesson, writeRan } from "../learn/records.ts";
 import { changeOrder, decideNext, type Decision, ranCommand } from "../loop/next.ts";
 import type { Io } from "../main.ts";
 import { runCommand } from "../runcmd.ts";
@@ -73,13 +73,30 @@ function show(c: LearnCtx): number {
   }
   const change = changeOf(c);
   const r = experiences(c.root, change, (l) => c.io.err(`warning: ${l}\n`));
-  const answer = (args: string): string => `  ${runCommand(c.cfg.cli.run, `learn ${args}`)}${change === null ? "" : ` --change ${change}`}\n`;
+  const form = (args: string): string => `  ${runCommand(c.cfg.cli.run, `learn ${args}`)}${change === null ? "" : ` --change ${change}`}\n`;
   print(c, r, [
     `now, ${change === null ? "with no active change" : `in ${change}`}:\n`, list(r.now),
     "before:\n", list(r.before),
     "Look for a fault that came back, or that the user corrected. Then give one answer:\n",
-    answer('none "<why>"'), answer('test <file> "<fault>" --run "<command>"'), answer('propose "<fix>"'),
+    form('none "<why>"'), form('test <file> "<fault>" --run "<command>"'), form('propose "<fix>"'),
   ].join(""));
+  return 0;
+}
+
+const STEP = "the learn step";
+
+/** REQ-LEARN-007 the keys of the notes that the step shows. No other change asks for them after the answer (096/D7). */
+const shownNotes = (c: LearnCtx, change: string): string[] =>
+  experiencesNow(c.root, change, (l) => c.io.err(`warning: ${l}\n`)).flatMap((x) => (x.kind === "note" ? [x.key!] : [])).sort();
+
+/** REQ-LEARN-007 `learn none` and `learn propose`. Each writes one file that closes the learn step. */
+async function answer(c: LearnCtx, kind: "none" | "propose"): Promise<number> {
+  const text = c.p.positional.join(" ");
+  if (!text.trim()) throw new UsageExit("the text must not be empty");
+  const d = await decision(c);
+  if (d.action !== "learn" || d.change === null) return refuse(c, STEP, d);
+  const l = writeLesson(c.root, { kind, change: d.change, text, notes: shownNotes(c, d.change) });
+  print(c, { change: d.change, key: l.key, kind, path: l.path }, `learned: ${kind}${kind === "propose" ? ` ${l.key}` : ""}, for ${d.change}\n`);
   return 0;
 }
 
@@ -108,6 +125,10 @@ export async function runLearn(c: LearnCtx): Promise<number> {
       return ran(c);
     case "learn":
       return show(c);
+    case "learn none":
+      return answer(c, "none");
+    case "learn propose":
+      return answer(c, "propose");
     case "learn note":
       return noteOf(c);
     case "learn drop":
