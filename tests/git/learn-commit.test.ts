@@ -1,4 +1,4 @@
-// Covers: REQ-LEARN-012, SCN-LEARN-012-1, SCN-LEARN-012-2, SCN-LEARN-012-3, REQ-LOOP-020, REQ-TASK-013
+// Covers: REQ-LEARN-012, SCN-LEARN-012-1, SCN-LEARN-012-2, SCN-LEARN-012-3, SCN-LEARN-012-4, REQ-LOOP-020, REQ-TASK-013
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -104,6 +104,17 @@ describe("the records in the commits", () => {
     expect(names()).toContain(l.path);
     expect(c.out).toContain("left out: tests/other.test.ts\nleft out: tests/stray.test.ts\n");
     expect(git(p.root, "show", "HEAD:tests/slip.test.ts")).toBe("// slip");
+  });
+
+  test("SCN-LEARN-012-4 a task commit takes the test of a lesson of its change, and warns about no reopen", async () => {
+    for (const f of ["slip", "other"]) p.write(`tests/${f}.test.ts`, `// ${f}\n`);
+    const lesson = (change: string, f: string) => writeLesson(p.root, { kind: "test", change, text: "wrong path", file: `tests/${f}.test.ts`, run: `bun test tests/${f}.test.ts`, notes: [] });
+    lesson(C, "slip");
+    lesson("003-u", "other");
+    const r = await ok("task", "done", "002/2.1");
+    expect(names()).toContain("tests/slip.test.ts");
+    expect(r.err).not.toContain("tests/slip.test.ts");
+    expect(r.err).toContain("tests/other.test.ts");
   });
 
   test("with [loop] commit off nothing is committed", async () => {

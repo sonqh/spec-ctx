@@ -1,27 +1,35 @@
 {
-  "at": "2026-12-23T11:47:15.846Z",
-  "bundle_chars": 7922,
+  "at": "2026-12-23T12:02:47.488Z",
+  "bundle_chars": 7804,
   "diff": [
+    "openspec/changes/096-agents-learn/specs/learning/spec.md",
     "src/cli/workflow.ts",
     "src/git/commit.ts",
     "tests/git/learn-commit.test.ts"
   ],
   "files": {
+    "openspec/changes/096-agents-learn/specs/learning/spec.md": "f776a53978e2c577db6393206052042295c8dc45c7d53dbcaeec6aefe48ab888",
     "src/cli/workflow.ts": "caf9bd1103851ce485a42089e8be1c8c89831d425e15075583c94f039a227226",
-    "src/git/commit.ts": "d75270ff47caa92d9d7806846e3a8d25bb5adf7273dc7cb0972bdb3598877a7d",
-    "tests/git/learn-commit.test.ts": "7fca7c2fb4797b5b2e00b62d6080d6227f8ff591aabbddb44468671ac5bfaf71"
+    "src/git/commit.ts": "1bc2c93023ab2f85867669dafe768ebce2fff2a7c90a8f53c1becbffdb92dfb5",
+    "tests/git/learn-commit.test.ts": "5ba95d70400ffcf7fcba1ee44e0704a4e0f726966752fea0d5a82fecae1fa02c"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-23T12:01:55.167Z",
+      "reason": "review: after a rejected archive, the next task commit says to reopen the task for the test of a lesson"
+    }
+  ],
   "reqs": [
     "REQ-LEARN-012"
   ],
-  "started_at": "2026-12-23T11:45:18.890Z",
+  "started_at": "2026-12-23T12:01:55.639Z",
   "task": "096/4.2",
   "tool_version": "0.8.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/git tests/tasks",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 186 pass\n 1 skip\n 0 fail\n 1072 expect() calls\nRan 187 tests across 24 files. [29.12s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 187 pass\n 1 skip\n 0 fail\n 1076 expect() calls\nRan 188 tests across 24 files. [28.09s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

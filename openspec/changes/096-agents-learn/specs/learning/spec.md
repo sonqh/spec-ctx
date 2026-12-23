@@ -204,7 +204,7 @@ Refs: ADR-017, REQ-LEARN-010, REQ-LOOP-009, REQ-LOOP-034
 - **THEN** `next` returns `state: no_change` as before
 
 ### Requirement: REQ-LEARN-012 Records in the commits
-With `[loop] commit = "task"`, a task commit SHALL also take each changed file under `.ctx/lessons/` and `.ctx/questions/`. So a note or a question from a lane reaches the merge. `commit plan` SHALL take the changed files under `.ctx/ran/` and `.ctx/lessons/`. `commit archive` SHALL take the file of each `test` lesson of the change.
+With `[loop] commit = "task"`, a task commit SHALL also take each changed file under `.ctx/lessons/` and `.ctx/questions/`, so they reach the merge of a lane. `commit plan` SHALL take the changed files under `.ctx/ran/` and `.ctx/lessons/`. A task commit and `commit archive` SHALL take the file of each `test` lesson of the change.
 
 Refs: ADR-012, REQ-LOOP-020, REQ-TASK-013
 
@@ -219,3 +219,7 @@ Refs: ADR-012, REQ-LOOP-020, REQ-TASK-013
 #### Scenario: SCN-LEARN-012-3 The new test
 - **WHEN** the change has a `test` lesson and `commit archive` runs
 - **THEN** `HEAD` holds the test file
+
+#### Scenario: SCN-LEARN-012-4 A task after a rejected archive
+- **WHEN** a `test` lesson waits for its commit, and a task of the change closes
+- **THEN** `HEAD` holds the test file, and no warning names it
