@@ -158,4 +158,12 @@ Status: accepted on 2026-12-23. The owner approved it with the plan of change 09
 - The flag `--busy`. A pushed branch and a `git fetch` give the fact.
 - The flag `--ready`. The state is in each line of `lanes` and in `--json`.
 
+## Amendment of change 097
+
+Status: proposed on 2026-12-23. The owner decides it with the plan of change 097.
+
+- Decision 7 gets one exception. `next` stops an agent once before a new lane when another agent waits for the work that opens it. The stop names the merge.
+- The run journal tells `next` that an agent waits. This replaces the sentence in decision 1 of ADR-009 that only `report` reads the journal. Its privacy limits stay.
+- In the order of work, change 097 comes after 096 and before step 4. Design decision D12 of change 096 put the planner first after a missed target. This is one exception to it. A better plan cannot remove the fault.
+
 Refs: ADR-003, ADR-006, ADR-007, ADR-010, ADR-011, ADR-014, ADR-015
