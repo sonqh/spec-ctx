@@ -1,0 +1,7 @@
+{
+  "at": "2026-12-23T16:37:25.965Z",
+  "change": "098-plan-score",
+  "moment": "plan",
+  "name": "product-manager",
+  "result": "Send back, then fixed. 3 blockers: the question now says in plain words how the plan splits and the agent shows the lanes, the agent reads the score after tasks.md, and the target has no exception. 6 improvements: 5 taken, and the claim that the architect reviews the split is dropped. The files-only count of 14 plans is gone from the proposal."
+}
