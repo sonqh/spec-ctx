@@ -1,5 +1,5 @@
 // Covers: REQ-LOOP-036, REQ-LOOP-034, SCN-LOOP-036-1, SCN-LOOP-036-2, SCN-LOOP-036-3, SCN-LOOP-036-4, SCN-LOOP-036-5, SCN-LOOP-036-6, SCN-LOOP-036-7, SCN-LOOP-036-8, SCN-LOOP-034-10
-import { rmSync } from "node:fs";
+import { chmodSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { planFiles, Project } from "../helpers.ts";
@@ -197,6 +197,37 @@ describe("next asks for the merge before a new lane", () => {
       git(r.top, "checkout", "-q", "--detach");
       expect(String((await next(p, r.top)).reason)).toContain(` merge ${git(r.top, "rev-parse", "HEAD").slice(0, 7)}`);
     }
+  });
+
+  test("SCN-LOOP-036-8 work with no commit in the change that the lanes wait for", async () => {
+    const plan = [lane(1, "001/1", line("1.1", "src/b1.ts")), lane(2, "001/1", line("2.1", "src/b2.ts"))].join("\n");
+    const { r, p } = make({ commit: false, plan: lane(1, null, line("1.1", "src/one.ts")), setup: (root) => change(root, "002-b", plan) });
+    const before = await next(p, r.top, "--change", "002");
+    expect(before).toMatchObject({ ...MERGE, change: "002-b" });
+    expect(String(before.reason)).toMatch(/^Commit the work here first\./);
+    r.commit();
+    expect(String((await next(p, r.top, "--change", "002")).reason)).not.toContain("Commit");
+  });
+
+  test("SCN-LOOP-036-8 the printed merge passes when the agent there has a finished lane with no commit", async () => {
+    const { r, p, w } = make({ plan: `${PLAN}\n${lane(5, "none", line("5.1", "src/five.ts"))}` });
+    close(w, "5.1");
+    const reason = String((await next(p, r.top)).reason);
+    expect(reason).toContain(`Commit the work there first. Then run git -C ${w} merge main`);
+    r.commit(w);
+    expect(String((await next(p, r.top)).reason)).not.toContain("Commit");
+    git(w, "merge", "-q", "--no-edit", "main");
+    expect(await next(p, w)).toMatchObject(START);
+  });
+
+  // root can write each file, so this one runs only for a normal user
+  test.skipIf(process.getuid?.() === 0)("SCN-LOOP-036-7 a journal here that nobody can write gives no stop", async () => {
+    const { r, p } = make();
+    const file = join(r.top, ".ctx/local/runs.jsonl");
+    chmodSync(file, 0o444);
+    expect(await next(p, r.top)).toMatchObject(START);
+    chmodSync(file, 0o644);
+    expect(await next(p, r.top)).toMatchObject(MERGE);
   });
 
   test("SCN-LOOP-034-10 task next prints the pick behind the stop", async () => {

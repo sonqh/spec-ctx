@@ -146,7 +146,7 @@ describe("three worktrees and one word", () => {
     const last = signals(c).at(-1);
     expect(last).toEqual(["merge-first"]);
 
-    const merges = [...stop.reason!.matchAll(/git -C \S+ merge \S+(?=, then)/g)].map((m) => m[0]);
+    const merges = [...stop.reason!.matchAll(/git -C \S+ merge \S+(?=\. Then)/g)].map((m) => m[0]);
     expect(merges, stop.reason!).toEqual([`git -C ${a} merge w3`, `git -C ${b} merge w3`]);
     for (const m of merges) expect((await sh(c, m)).code).toBe(0);
     const taken = await Promise.all(trees.map(takeLane));

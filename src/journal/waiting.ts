@@ -1,5 +1,5 @@
 // REQ-JRN-005 REQ-LOOP-036 what the journal of one worktree says about its agent. `next` is the only user (097/D3).
-import { closeSync, fstatSync, openSync, readSync } from "node:fs";
+import { accessSync, closeSync, constants, fstatSync, openSync, readSync } from "node:fs";
 import { join } from "node:path";
 import { JOURNAL_DIR, JOURNAL_FILE } from "./journal.ts";
 import type { Signal } from "./note.ts";
@@ -55,4 +55,18 @@ export function loopSeen(root: string): LoopSeen | null {
     last = false;
   }
   return seen;
+}
+
+/**
+ * REQ-LOOP-036 true when `next` can stop here for a merge and has not done so since the last start (097/D4).
+ * With no journal that this process can write, the next `next` could not see this stop, so there is none (097/D5).
+ */
+export function canStop(root: string): boolean {
+  if (process.env.SPECCTX_JOURNAL === "0") return false;
+  try {
+    accessSync(join(root, JOURNAL_DIR, JOURNAL_FILE), constants.W_OK);
+  } catch {
+    return false;
+  }
+  return loopSeen(root)?.stopped === false;
 }

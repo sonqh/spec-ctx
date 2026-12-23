@@ -1,40 +1,50 @@
 {
-  "at": "2026-12-23T14:53:52.236Z",
+  "at": "2026-12-23T15:01:31.294Z",
   "bundle_chars": 8205,
   "diff": [
+    "openspec/changes/097-merge-first-f34f72/specs/loop/spec.md",
     "src/cli/commands.ts",
     "src/git/refs.ts",
+    "src/journal/waiting.ts",
     "src/lanes/state.ts",
     "src/loop/next.ts",
     "src/tasks/tasks.ts",
-    "tests/lanes/merge-first.test.ts"
+    "tests/lanes/merge-first.test.ts",
+    "tests/lanes/worktrees.test.ts"
   ],
   "files": {
+    "openspec/changes/097-merge-first-f34f72/specs/loop/spec.md": "4de7862be6b66bf505e951f423273d80b617727fea208c2a1dc6b6bf25b7dba3",
     "src/cli/commands.ts": "09c6bd7e20a91864b7e4efe054f5867404d9a215a9d145c6e1f07faa2744c9fd",
     "src/git/refs.ts": "7b1ce91eadeb167d376e1aa7843e16274e96ee32d634d28b56d67c57e3678e2e",
-    "src/lanes/state.ts": "5119bd8f275960f667141ed12149c047f771f5e0947afcf853c20ed55b6bb8ca",
-    "src/loop/next.ts": "ccaaf5a30eb1d0394774a9d65f0dc974d00f23e2ac92b91b7537e6a94fec9008",
+    "src/journal/waiting.ts": "80899257d5f5f12737157358eae9e691657761c55940706e4a571d123065bd6e",
+    "src/lanes/state.ts": "4e228793894df8e2d2c788f5073562df746847ceba9f22ec0c86ee3230e12cdc",
+    "src/loop/next.ts": "9c5a5d2f97d4fbc52515159b5d39d968cadf08692b77d9db0216356787f08c90",
     "src/tasks/tasks.ts": "3254504d6890408832c14b4042def9ea04f4942e346e47d7e1e8618f3dcbc512",
-    "tests/lanes/merge-first.test.ts": "4a4ea12a130bd950775c753e8b4cac1b0b92dcbf43b66073828a12fbcdbc1332"
+    "tests/lanes/merge-first.test.ts": "0a2e3d5404e703ad1548f42d8122a970a4d65c94a8e336b2f4ff0b23f718db3d",
+    "tests/lanes/worktrees.test.ts": "29f59407dc7eda314963f1bbfbf86e40ec203bc366f2ceef4000c2832517390b"
   },
   "kind": "command",
   "reopens": [
     {
       "at": "2026-12-23T14:50:42.043Z",
       "reason": "next takes 20 ms more with a waiting agent, and the plan allows 10 ms"
+    },
+    {
+      "at": "2026-12-23T14:59:33.973Z",
+      "reason": "review found: no commit hint for a lane that waits for another change, because git takes the paths literally"
     }
   ],
   "reqs": [
     "REQ-LOOP-036",
     "REQ-LOOP-034"
   ],
-  "started_at": "2026-12-23T14:50:42.611Z",
+  "started_at": "2026-12-23T14:59:34.530Z",
   "task": "097/1.2",
   "tool_version": "0.8.0",
   "verify": {
     "command": "bun run build && bun run typecheck && bun test tests/lanes tests/loop tests/journal",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 299 pass\n 0 fail\n 1875 expect() calls\nRan 299 tests across 39 files. [36.26s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 301 pass\n 1 skip\n 0 fail\n 1882 expect() calls\nRan 302 tests across 39 files. [33.13s]",
     "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
   }
 }

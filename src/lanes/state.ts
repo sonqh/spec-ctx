@@ -7,7 +7,7 @@ import { catObjects, clonePlaces, headHere, treeEntries, type Place } from "../g
 import { newestQuestion, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
 import { changeFolder } from "../index/changepath.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
-import { loopSeen } from "../journal/waiting.ts";
+import { canStop, loopSeen } from "../journal/waiting.ts";
 import { readRecord } from "../tasks/evidence.ts";
 import { cmpStr } from "../util/pystr.ts";
 import { overlapOf, parsePlan, waitsFor, type AfterItem, type Plan, type PlanTask } from "./plan.ts";
@@ -479,6 +479,8 @@ export interface Waiter {
   dir: string;
   /** the time of its last `next` */
   since: string;
+  /** true when it finished a lane with no commit, so a merge can fail there */
+  uncommitted: boolean;
 }
 
 export interface MergeFirst {
@@ -506,11 +508,9 @@ function itemDone(view: View, change: string, item: AfterItem): boolean {
  * and each lane that can start here needs work that only this worktree closed (097/D2, 097/D6). The stop comes once (097/D4).
  */
 export function mergeFirst(root: string, cfg: Config, facts: LaneFacts, lane: Lane): MergeFirst | null {
-  if (lane.tasks.some((t) => t.done) || process.env.SPECCTX_JOURNAL === "0") return null;
+  if (lane.tasks.some((t) => t.done)) return null;
   const lanes = startable(facts, facts.lanes.filter((l) => l.here && l.change === lane.change));
-  if (lanes.length < 2) return null;
-  // with no journal here, next cannot see that it stopped before (097/D5)
-  if (loopSeen(root)?.stopped !== false) return null;
+  if (lanes.length < 2 || !canStop(root)) return null;
   const pattern = cfg.ids.task_pattern;
   const plan = parsePlan(read(join(root, CHANGES, lane.change, "tasks.md")) ?? "", pattern);
   const items = lanes.map((l) => waitsFor(plan, plan.lanes.find((x) => x.group === l.group)!));
@@ -521,11 +521,16 @@ export function mergeFirst(root: string, cfg: Config, facts: LaneFacts, lane: La
     if (!since) continue;
     const view = diskView(t.dir, pattern, none);
     if (view.changes.get(lane.change)?.archived !== false) continue;
-    if (items.every((of) => of.some((i) => !itemDone(view, lane.change, i)))) waiters.push({ ...t, since });
+    if (items.every((of) => of.some((i) => !itemDone(view, lane.change, i)))) {
+      const uncommitted = facts.lanes.some((l) => l.holders.some((h) => h.label === t.label && h.uncommitted));
+      waiters.push({ ...t, since, uncommitted });
+    }
   }
   if (!waiters.length) return null;
-  // the box of a closed task is in tasks.md. An item of another change can be in any of them.
+  // the box of a closed task is in tasks.md. An item of another change can be in any of them. Git takes each path literally.
   const other = items.some((of) => of.some((i) => i.kind !== "group"));
-  const head = headHere(root, [other ? `:(glob)${CHANGES}/**/tasks.md` : `${CHANGES}/${lane.change}/tasks.md`]);
+  const head = headHere(root, other
+    ? [...folders(join(root, CHANGES)).map((c) => `${CHANGES}/${c}/tasks.md`), `${CHANGES}/archive`]
+    : [`${CHANGES}/${lane.change}/tasks.md`]);
   return head && { lanes, waiters, merge: head.merge, uncommitted: head.dirty };
 }

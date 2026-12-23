@@ -275,9 +275,9 @@ function mergeReason(cfg: Config, m: MergeFirst): string {
   return [
     ...(m.uncommitted ? ["Commit the work here first."] : []),
     `Lanes ${m.lanes.map((l) => l.id).join(", ")} can start, and another agent waits for them.`,
-    ...m.waiters.map((w) => `${w.label} waits since ${w.since}. Run git -C ${word(w.dir)} merge ${word(m.merge)}, then run the agent there again.`),
+    ...m.waiters.map((w) => `${w.label} waits since ${w.since}. ${w.uncommitted ? "Commit the work there first. Then run" : "Run"} git -C ${word(w.dir)} merge ${word(m.merge)}. Then run the agent there again.`),
     `Then run ${runCommand(cfg.cli.run, "next")} here again. It goes on, also with no merge.`,
-    "When nobody works in a worktree any more, git worktree remove ends this stop.",
+    "When nobody works in a worktree any more, the merge or git worktree remove ends this stop.",
   ].join(" ");
 }
 

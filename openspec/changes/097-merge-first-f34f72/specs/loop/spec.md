@@ -31,12 +31,13 @@ Refs: ADR-016, REQ-JRN-002, REQ-JRN-005
 - **THEN** plain `next` returns `merge_first`. An agent whose last command was `next --change 002` with `lanes_busy` does not wait for 001
 
 #### Scenario: SCN-LOOP-036-7 No journal
-- **WHEN** `SPECCTX_JOURNAL=0` is set here and an old journal file exists, or the journal there is off, damaged, or ends with a passed `task start` after the `next`
+- **WHEN** `SPECCTX_JOURNAL=0` is set here and an old journal file exists, or this process cannot write the journal here
+- **OR WHEN** the journal there is off, damaged, or ends with a passed `task start` after the `next`
 - **THEN** `next` returns `start`. A refused `task start` changes nothing
 
 #### Scenario: SCN-LOOP-036-8 Work with no commit
 - **WHEN** no commit here holds the closed lane, with any value of `[loop] commit`
-- **THEN** the reason first says to commit it. On a detached head the merge command takes the short commit
+- **THEN** the reason first says to commit it. When a waiting worktree finished a lane with no commit, the reason says to commit there before the merge. On a detached head the merge command takes the short commit
 
 ## MODIFIED Requirements
 
