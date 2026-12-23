@@ -21,7 +21,7 @@ function make(): Repo & { run: (...args: string[]) => ReturnType<Project["run"]>
   return { ...r, run: (...args) => p.runIn(r.top, ...args) };
 }
 
-const taken = (num: string, where: string, next: string): string => `new change: change number ${num} is taken by ${where}. The next free number is ${next}.\nNo files were changed.\n`;
+const taken = (num: string, where: string, next: string): string => `new change: ${where} has the change number ${num}. The next free number is ${next}.\nNo files were changed.\n`;
 
 describe("new change refuses a taken number", () => {
   test("SCN-CLI-019-1 taken in this worktree, active or archived", async () => {

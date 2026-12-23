@@ -60,7 +60,7 @@ function checkNumber(root: string, name: string, warn: (line: string) => void): 
   if (!held) return;
   const width = name.indexOf("-");
   const next = Math.max(...all.map((c) => numberOf(c.name) ?? 0)) + 1;
-  throw new NewChangeError(`change number ${name.slice(0, width)} is taken by ${held.dir} ${held.where}. The next free number is ${String(next).padStart(width, "0")}.`);
+  throw new NewChangeError(`${held.dir} ${held.where} has the change number ${name.slice(0, width)}. The next free number is ${String(next).padStart(width, "0")}.`);
 }
 
 export interface Ops {
