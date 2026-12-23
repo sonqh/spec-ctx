@@ -1,0 +1,20 @@
+{
+  "at": "2026-12-23T04:57:13.366Z",
+  "bundle_chars": 3960,
+  "diff": [],
+  "files": {},
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-022",
+    "REQ-TASK-023"
+  ],
+  "started_at": "2026-12-23T04:53:35.352Z",
+  "task": "093/3.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run ci:local",
+    "exit": 0,
+    "stderr_tail": "$ bash scripts/ci-local.sh",
+    "stdout_sha256": "4bcb906326ce94eeb1c4440a26faa7e8c5ae00080bd6933b77f1956f9466faa8"
+  }
+}
