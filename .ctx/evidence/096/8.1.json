@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-23T11:55:16.887Z",
+  "bundle_chars": 8140,
+  "diff": [
+    "tests/learn/loop.test.ts"
+  ],
+  "files": {
+    "tests/learn/loop.test.ts": "258a75cace1c7a88042e7a2b6fa6cd8037ea54b4f549c53f66fd6352b6fc6816"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LEARN-002",
+    "REQ-LEARN-006",
+    "REQ-LEARN-011"
+  ],
+  "started_at": "2026-12-23T11:53:03.495Z",
+  "task": "096/8.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/learn tests/loop",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 158 pass\n 0 fail\n 1281 expect() calls\nRan 158 tests across 26 files. [5.39s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}
