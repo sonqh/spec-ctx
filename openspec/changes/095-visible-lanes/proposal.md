@@ -17,11 +17,10 @@ The user opens a worktree for each agent and says "run".
 - `next` gives each worktree a free lane, or says what it waits for (REQ-LOOP-034, REQ-TASK-001, REQ-SKL-010). `task start` refuses a task that another worktree has (REQ-LOOP-033).
 - `check` finds a wrong `After:`, two free lanes with one file, and two changes that edit one requirement (REQ-CHK-027, REQ-CHK-028).
 - `task done` refuses a Verify that runs no test of the cited requirement (REQ-TASK-014).
-- `stats --change` lists why tasks opened again (REQ-STAT-021). For a fault that came twice, the archive question holds one proposed fix, a check before a rule (REQ-SKL-009).
 
 ## Job and measure
 
-Coordination, and Proof for the last two items.
+Coordination, and Proof for the last item.
 
 | Measure | Today | Target |
 | --- | --- | --- |
@@ -34,4 +33,4 @@ Coordination, and Proof for the last two items.
 
 - The labels `Files:` and `Needs:`, and the flags `--ready` and `--busy`. ADR-016 holds the proposed amendment.
 - The planner and its score (step 4). A worker mode and a lead mode (step 5).
-- A store of lessons (ADR-013 stays rejected).
+- Lessons and skills that `next` calls (ADR-017, change 096).

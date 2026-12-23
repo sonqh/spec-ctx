@@ -20,8 +20,6 @@ The same replay tested three ways to guess a missing file from the history. None
 | Files that past lanes changed and did not name | 0.06 to 0.30 | 0.02 to 0.05 |
 | The files that past changes missed most often | 0.12 to 0.14 | 0.09 to 0.18 |
 
-The reasons of the reopens are better data. The current evidence files hold 103 reopens with a reason. `stats` counts 284, because it adds the older copies. Two causes returned in a later change. A Verify ran no test of the cited requirement (077, 094). Changelog text broke a text rule (084, 087).
-
 ## Decisions
 
 - D1 A lane is one numbered group of a `tasks.md`. Its ID is `<change key>/<group>`, such as `095/2`. A lane waits for all earlier groups of its change. This is the order of today, so an old plan keeps its meaning (ADR-016).
@@ -34,8 +32,7 @@ The reasons of the reopens are better data. The current evidence files hold 103 
 - D8 A crashed agent can hold a lane for ever. A human takes the task over with `task start <task> --here`. The refusal first says to run `next` again, because an agent that lost a race must not take over (ADR-016).
 - D9 `next` keeps its ten keys and its ten actions. A plan with no `After:` line keeps the pick of today, and only the rule of D5 or an overlap with another lane can stop it. With no free lane, `next` returns `stop` with `state: lanes_busy`. The reason holds the exact `git merge` command for each finished branch. An installed skill already prints the reason and stops (REQ-LOOP-001).
 - D10 Plain `next` first takes the change of the current task. When the first change has no free lane, it returns the decision of the next approved change. That can be a question or a gate. So agents spread over changes with no flag (ADR-016).
-- D11 The learning loop has no store and no new command. The engine lists the reasons of this change and the 40 newest older ones. The fault of 077 is entry 25 when a reader looks from 094, so a list of 20 would hide it. For a fault that came twice, the agent proposes one fix at the archive stop. A check comes before a rule, because nothing fails when an agent skips a rule. This order comes from the skill `correct` of pstack. The human approves the fix with the archive. This changes ADR-016. ADR-013 stays rejected.
-- D12 The first use of this order is in this change. The fault of 077 and 094 already had a check, but `task done` closed the task and only warned. Now `task done` refuses before it runs the command. A planning rule for this fault is not needed. `next` keeps its repair step for a box that a hand ticked (ADR-016).
+- D11 The fault of 077 and 094 already had a check, but `task done` closed the task and only warned. Now `task done` refuses before it runs the command. `next` keeps its repair step for a box that a hand ticked. ADR-017 proposes a general way to learn, and change 096 would build it (ADR-016).
 
 The lanes of this change, with the new line in use:
 
@@ -44,8 +41,7 @@ The lanes of this change, with the new line in use:
 | 1 Model and command | nothing | `src/lanes/`, `src/git/refs.ts`, `src/cli/commands.ts`, `src/cli/args.ts`, `src/cli/help.ts` |
 | 2 Check | 1 | `src/check/`, `src/cli/commands.ts` |
 | 3 Next, start, and done | 1 | `src/loop/next.ts`, `src/tasks/tasks.ts`, `src/cli/workflow.ts` |
-| 4 Learn | nothing | `src/stats/stats.ts`, the archive step of the skill |
-| 5 Close | all | tests with real worktrees, skill, docs, CI |
+| 4 Close | all | tests with real worktrees, skill, docs, CI |
 
 ## Risks / Trade-offs
 
@@ -56,4 +52,3 @@ The lanes of this change, with the new line in use:
 - When one branch changes the number or the cited requirements of a task, its lane there holds nothing here. Two agents can then build it. The plan must be on the common base before the worktrees start.
 - After a squash merge, a reopen that another clone reads can still look held by the old branch. Delete the branch, or use `--here`.
 - A project on 0.8.0 that ignored the warning now sees a refusal from `task done`. The changelog names it. An older ticked task and a baselined finding stay as they are.
-- A bad rule makes each later plan worse. The human sees the exact text at the archive stop, and git can revert it.

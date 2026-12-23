@@ -162,6 +162,5 @@ Status: proposed on 2026-12-23. It holds when the owner approves the plan of cha
 | Free lanes, step 3 | `lanes --ready` | Not needed. The state is in each line and in `--json`. |
 | Who hands out lanes | The lead | `next` gives each worktree a free lane. |
 | The 1.0 condition | A promise for three labels | A promise for the `After:` line. |
-| Learning | None | For a fault that came twice, the agent proposes one fix at the archive stop, and the human approves it with the archive. A structure, a check, or a test comes before a planning rule. The skill `correct` of pstack has this order. A rule goes into `rules` of `openspec/config.yaml`. ADR-013 stays rejected. |
 
 Refs: ADR-003, ADR-006, ADR-007, ADR-010, ADR-011, ADR-014, ADR-015
