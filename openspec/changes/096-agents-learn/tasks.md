@@ -30,7 +30,7 @@ After: 1
 
 After: none
 
-- [ ] 5.1 Write `tests/skills/learn.test.ts` first with the scenarios of REQ-SKL-011. Then edit the bullets and the rules of `skills/specctx-run/SKILL.md`, under 60 lines, and add both actions to `tests/skills/lint.test.ts`. Refresh `src/assets.generated.ts`, `.claude/skills/specctx-run/SKILL.md`, and `.agents/skills/specctx-run/SKILL.md` with `bun run build && node dist/cli.js init --skills --force`. [REQ-SKL-011] [REQ-SKL-001] Verify: `bun run build && bun test tests/skills`
+- [x] 5.1 Write `tests/skills/learn.test.ts` first with the scenarios of REQ-SKL-011. Then edit the bullets and the rules of `skills/specctx-run/SKILL.md`, under 60 lines, and add both actions to `tests/skills/lint.test.ts`. Refresh `src/assets.generated.ts`, `.claude/skills/specctx-run/SKILL.md`, and `.agents/skills/specctx-run/SKILL.md` with `bun run build && node dist/cli.js init --skills --force`. [REQ-SKL-011] [REQ-SKL-001] Verify: `bun run build && bun test tests/skills`
 
 ## 6. Answers
 

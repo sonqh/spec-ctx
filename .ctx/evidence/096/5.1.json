@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-23T11:33:27.874Z",
+  "bundle_chars": 8142,
+  "diff": [
+    ".agents/skills/specctx-run/SKILL.md",
+    "skills/specctx-run/SKILL.md",
+    "src/assets.generated.ts",
+    "tests/skills/learn.test.ts",
+    "tests/skills/lint.test.ts"
+  ],
+  "files": {
+    ".agents/skills/specctx-run/SKILL.md": "7fa76cee606855517fd4ab0be6fae82fac779172f0e27a7d7c1f002c8a3acc37",
+    "skills/specctx-run/SKILL.md": "7fa76cee606855517fd4ab0be6fae82fac779172f0e27a7d7c1f002c8a3acc37",
+    "src/assets.generated.ts": "929fc993d12db5dff9fe78ef8e760097eff5b7d92101d3396c3d0ba276528dc7",
+    "tests/skills/learn.test.ts": "7230c062c1212460f53ed437c38485492abfe2e0bf31f7400a2e98bb9084ea2e",
+    "tests/skills/lint.test.ts": "8ddf64733d8f4332633577230f3008581d51d87ec6dfabd0db1343fae40da85b"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-SKL-011",
+    "REQ-SKL-001"
+  ],
+  "started_at": "2026-12-23T11:32:10.510Z",
+  "task": "096/5.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun test tests/skills",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 28 pass\n 0 fail\n 145 expect() calls\nRan 28 tests across 5 files. [257.00ms]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}
