@@ -442,7 +442,7 @@ Several agents can build one plan at the same time.
 1. Approve the plan and commit it. A new worktree has only committed files. With `[loop] commit = "task"` the agent makes each commit. With `"off"`, commit the work of each agent before you merge it.
 2. Open one worktree for each agent, for example `git worktree add ../work-2 -b work-2`.
 3. Say "run" to the agent in each worktree. Each one gets a different part of the plan.
-4. When an agent stops, run the `git merge` command that it shows. Then say "run" again, in the worktree that the reason names.
+4. When an agent stops, run each `git` command that the reason shows. Then say "run" to it again. With `merge_first`, also say "run" in each worktree that the reason names.
 
 A lane is one group of `tasks.md`. A group waits for all groups before it. One optional line under the heading, before the first task, changes that:
 
@@ -475,7 +475,7 @@ The files of a lane are the paths in the code spans of its task lines. Two lanes
 | `done` | This worktree has all of its tasks closed. |
 
 - `next` gives each worktree a free lane. With none, it returns `stop` with `state: lanes_busy`. The reason names each worktree, and each `git merge` command to run. This is no failure. When the change is only in another worktree, `next` says to commit it there.
-- `next` can also stop once with `state: merge_first`. It means that you can put another agent to work. Two or more lanes can start here, and an agent in another worktree asked for work and got none. The reason gives one `git -C <path> merge <branch>` for each such worktree. Run it and say "run" there. Then say "run" here. The agent here goes on, also when you merged nothing.
+- `next` can also stop once with `state: merge_first`. It means that you can put another agent to work. Two or more lanes can start here, and an agent in another worktree asked for work and got none. The reason gives one `git -C <path> merge <branch>` for each such worktree. When work has no commit yet, the reason says where to commit it first. Run the merge and say "run" there. Then say "run" here. The agent here goes on, also when you merged nothing.
 - `next` sees that an agent waits in the run journal of its worktree. With `SPECCTX_JOURNAL=0`, the stop `merge_first` never comes. A worktree that nobody uses any more can look like an agent that waits. Merge into it, or run `git worktree remove <path>`.
 - `task start` exits 1 when another place holds the lane, or when a running lane shares a file with it. Run `next` again. When two agents start at the same moment, at most one gets the lane.
 - An agent that stopped for good can hold a lane. Then a human merges its finished commits, or removes the worktree. When it was on its first task, `specctx task start <task> --here` in another worktree is enough.
