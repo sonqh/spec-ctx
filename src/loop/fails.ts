@@ -52,18 +52,10 @@ export function windowStart(root: string, task: string, questions?: Question[], 
     // no current task
   }
   if (start === null) return null;
-  for (const q of questions ?? safeQuestions(root)) {
+  for (const q of questions ?? readQuestions(root)) {
     if (q.task === task && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, start) > 0) start = q.resolved_at;
   }
   return start;
-}
-
-function safeQuestions(root: string): Question[] {
-  try {
-    return readQuestions(root);
-  } catch {
-    return [];
-  }
 }
 
 /** REQ-LOOP-018 the fail files of a task inside its window, in `at` order. None without a window. */
@@ -75,7 +67,7 @@ export function failsInWindow(root: string, task: string, questions?: Question[]
 
 /** The open question that names the task, if any. */
 export function openQuestionFor(root: string, task: string, questions?: Question[]): Question | undefined {
-  return (questions ?? safeQuestions(root)).find((q) => q.task === task && q.status === "open");
+  return (questions ?? readQuestions(root)).find((q) => q.task === task && q.status === "open");
 }
 
 /**
@@ -200,7 +192,7 @@ export function readReverifyFails(root: string, key: string): { rel: string; fil
  */
 export function reverifyWindowStart(root: string, key: string, folder: string, questions?: Question[]): string {
   let start = newestVerifiedAt(root, key);
-  for (const q of questions ?? safeQuestions(root)) {
+  for (const q of questions ?? readQuestions(root)) {
     if (q.task === folder && q.stage === "reverify" && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, start) > 0) start = q.resolved_at;
   }
   return start;

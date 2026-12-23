@@ -8,7 +8,7 @@ import { hintOf } from "../check/hints.ts";
 import { oracleFindings } from "../check/oracle.ts";
 import { staleOf } from "../check/evidence.ts";
 import type { Config } from "../config.ts";
-import { readQuestions, type Question } from "../handoff/questions.ts";
+import { readQuestions, type StoredQuestion } from "../handoff/questions.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
 import type { Entry, Index } from "../index/types.ts";
 import { newestVerifiedAt } from "../tasks/evidence.ts";
@@ -60,14 +60,6 @@ export function activeFolders(root: string): string[] {
     }
   }
   return out.sort(cmpStr);
-}
-
-function questions(root: string): Question[] {
-  try {
-    return readQuestions(root);
-  } catch {
-    return [];
-  }
 }
 
 /** REQ-LOOP-011 the last line of the gate log that is not a rerun line, or null. A line with steps exactly ["rerun"] never counts (041/D1). Only `ok` with `strict: true` passes (042/D2). */
@@ -138,7 +130,8 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   const key = changeKey(folder);
   const entries = data.entries;
   const ofChange = (t: Entry): boolean => t.change === folder && !t.file.includes("/archive/");
-  const qs = questions(root);
+  // REQ-HND-006 a damaged question file fails next, so no open question and no rejection is skipped
+  const qs = readQuestions(root);
 
   // step 2: an open question for the change blocks it
   const blocking = qs.find((q) => q.status === "open" && (q.task === folder || q.task === key || q.task.startsWith(`${key}/`)));
@@ -296,8 +289,8 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
 }
 
 /** The question with the highest n, or undefined (048/D4). */
-function newestOf(qs: Question[]): Question | undefined {
-  return qs.reduce<Question | undefined>((a, q) => (a === undefined || q.n > a.n ? q : a), undefined);
+function newestOf(qs: StoredQuestion[]): StoredQuestion | undefined {
+  return qs.reduce<StoredQuestion | undefined>((a, q) => (a === undefined || q.n > a.n ? q : a), undefined);
 }
 
 /** REQ-LOOP-001 REQ-CLI-007 the human form: action first, one line per key, next last (024/D1). Strict mode. */

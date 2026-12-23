@@ -161,6 +161,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
           throw new UsageExit(`task ${t.id}: the Verify command changed since task start. Run ${rc(c, `task start ${t.id}`)} again.`);
         }
       }
+      // REQ-HND-006 a damaged question file stops the command before it runs or writes anything
+      if (!dry) (await import("../handoff/questions.ts")).readQuestions(c.root);
       const { runVerify, tail } = await import("../verify/run.ts");
       const { resolve: resolvePath, relative, isAbsolute } = await import("node:path");
       let dir = c.root;
@@ -414,7 +416,7 @@ async function commitCommand(c: Ctx): Promise<number> {
     if (what === "plan") {
       const folder = dirOf("openspec/changes").find((f) => f !== "archive" && matchesChange(f, input));
       if (folder === undefined) throw new UsageExit(`no active change ${input}`);
-      const keep = (p: string): boolean => p.startsWith(`openspec/changes/${folder}/`) || p.startsWith("decisions/") || p === ".ctx/handoff.md" || p === ".ctx/questions.json";
+      const keep = (p: string): boolean => p.startsWith(`openspec/changes/${folder}/`) || p.startsWith("decisions/") || p === ".ctx/handoff.md" || p === ".ctx/questions.json" || p.startsWith(".ctx/questions/");
       paths = changed.filter(keep);
       // REQ-LOOP-020 the plan form names what it leaves out, like the archive form (086/D6)
       leftOut.push(...changed.filter((p) => !keep(p)));

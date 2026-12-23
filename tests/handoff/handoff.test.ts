@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { Project } from "../helpers.ts";
+import { asked } from "./asked.ts";
 
 let p: Project;
 afterEach(() => {
@@ -84,19 +85,19 @@ describe("handoff", () => {
     expect((await p.run("handoff", "ask")).code).toBe(2);
   });
 
-  test("SCN-HND-002-2 ask writes questions.json with n, task, status, and the time (022/D6)", async () => {
+  test("SCN-HND-002-2 ask writes a question with n, task, status, and the time (022/D6)", async () => {
     p = setup();
     process.env.SPECCTX_NOW = "2026-10-24T12:00:00.000Z";
     await p.run("task", "start", "002/3.1");
     const r = await p.run("handoff", "ask", "first?");
     expect(r.code).toBe(0);
     expect(r.out).toBe("open question 1 added\n");
-    expect(JSON.parse(p.read(".ctx/questions.json"))).toEqual([{ n: 1, asked_at: "2026-10-24T12:00:00.000Z", task: "002/3.1", text: "first?", status: "open" }]);
+    expect(asked(p)).toEqual([{ n: 1, asked_at: "2026-10-24T12:00:00.000Z", task: "002/3.1", text: "first?", status: "open" }]);
     // the n comes from the highest n in the file, not from the count of open questions
     await p.run("handoff", "ask", "second?");
     await p.run("handoff", "resolve", "1", "yes");
     expect((await p.run("handoff", "ask", "third?")).out).toBe("open question 3 added\n");
-    expect(JSON.parse(p.read(".ctx/questions.json")).map((q: { n: number }) => q.n)).toEqual([1, 2, 3]);
+    expect(asked(p).map((q: { n: number }) => q.n)).toEqual([1, 2, 3]);
     // the JSON output of ask carries the rendered list
     const j = JSON.parse((await p.run("handoff", "ask", "fourth?", "--json")).out);
     expect(j.open_questions).toEqual(["Q2 second? (task 002/3.1, 2026-10-24)", "Q3 third? (task 002/3.1, 2026-10-24)", "Q4 fourth? (task 002/3.1, 2026-10-24)"]);
@@ -111,7 +112,7 @@ describe("handoff", () => {
     const r = await p.run("handoff", "resolve", "1", "yes");
     expect(r.code).toBe(0);
     expect(r.out).toBe("resolved question 1\n");
-    const qs = JSON.parse(p.read(".ctx/questions.json"));
+    const qs = asked(p);
     expect(qs[0]).toEqual({ n: 1, asked_at: "2026-10-24T12:00:00.000Z", task: "none", text: "one?", status: "resolved", answer: "yes", resolved_at: "2026-10-24T13:00:00.000Z" });
     expect(qs[1].status).toBe("open");
     const h = p.read(".ctx/handoff.md");
@@ -135,8 +136,8 @@ describe("handoff", () => {
     const h = p.read(".ctx/handoff.md");
     expect(h).toContain("open_questions:\n- Q12 q12? (task none, 2026-10-24)\nresolved:\n- Q2 q2? (task none, 2026-10-24) answer: a2\n");
     expect(h).not.toContain("- Q1 q1?");
-    expect(h).toContain("- Q11 q11? (task none, 2026-10-24) answer: a11\n- and 1 more in .ctx/questions.json\nnext:");
-    expect(JSON.parse(p.read(".ctx/questions.json"))).toHaveLength(12);
+    expect(h).toContain("- Q11 q11? (task none, 2026-10-24) answer: a11\n- and 1 more under .ctx/\nnext:");
+    expect(asked(p)).toHaveLength(12);
   });
 
   test("SCN-HND-002-5 handoff ask before the first handoff write keeps the old questions", async () => {
@@ -153,7 +154,9 @@ describe("handoff", () => {
     const r = await p.run("handoff", "ask", "new?");
     expect(r.code, r.err).toBe(0);
     expect(r.out).toBe("migrated 3 question(s) to .ctx/questions.json\nopen question 4 added\n");
-    const qs = JSON.parse(p.read(".ctx/questions.json"));
+    // the migrated three stay in the old file, and the new question gets its own file
+    expect(JSON.parse(p.read(".ctx/questions.json"))).toHaveLength(3);
+    const qs = asked(p);
     expect(qs.map((q: { text: string; status: string }) => [q.text, q.status])).toEqual([["One?", "resolved"], ["Two?", "resolved"], ["Three?", "resolved"], ["new?", "open"]]);
     const w = await p.run("handoff", "write");
     expect(w.out).toBe("wrote .ctx/handoff.md\n");

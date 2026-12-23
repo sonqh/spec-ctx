@@ -115,6 +115,8 @@ function evidenceRows(root: string, active: string[]): EvidenceRow[] {
 }
 
 const AT = / \(at (\S+)\)$/;
+/** An item that `renderQuestions` wrote: a question, or the line that counts the rest. */
+const RENDERED = /^(?:Q\d+ |and \d+ more (?:in|under) )/;
 
 /**
  * REQ-HND-002 move the questions of an old handoff.md into questions.json once (022/D8).
@@ -122,13 +124,17 @@ const AT = / \(at (\S+)\)$/;
  */
 function migrateQuestions(root: string, prev: Handoff | null): number {
   if (!prev || hasQuestions(root)) return 0;
-  if (!prev.open_questions.length && !prev.resolved.length) return 0;
-  const qs = fromHandoffItems(prev.open_questions, prev.resolved);
+  // REQ-HND-002 git ignores handoff.md, so it stays on disk after a switch. Only a newer spec-ctx writes `Q<n>` items (094/D7).
+  const old = (items: string[]): string[] => items.filter((x) => !RENDERED.test(x));
+  const open = old(prev.open_questions);
+  const resolved = old(prev.resolved);
+  if (!open.length && !resolved.length) return 0;
+  const qs = fromHandoffItems(open, resolved);
   writeQuestions(root, qs);
   return qs.length;
 }
 
-/** REQ-HND-002 migrate before the first write of questions.json, from any command (069/D4). Returns the count. */
+/** REQ-HND-002 migrate before the first question, from any command (069/D4). Returns the count. */
 export function ensureMigrated(root: string): number {
   return hasQuestions(root) ? 0 : migrateQuestions(root, readHandoff(root));
 }
@@ -156,7 +162,7 @@ export function writeHandoff(root: string, entries: Entry[]): Handoff {
       const m = AT.exec(item.split("\n")[0]!);
       return !m || after(m[1]!);
     }),
-    // REQ-HND-001 both lists come from questions.json, never from the previous file (022/D7)
+    // REQ-HND-001 both lists come from the question files, never from the previous file (022/D7)
     open_questions: lists.open_questions,
     resolved: lists.resolved,
     next: next ? `${next.id}  ${next.text}` : "no open task",
@@ -167,7 +173,7 @@ export function writeHandoff(root: string, entries: Entry[]): Handoff {
   return h;
 }
 
-/** The handoff with its two question lists rendered again from questions.json. The other sections stay. */
+/** The handoff with its two question lists rendered again from the question files. The other sections stay. */
 function refresh(root: string, entries: Entry[]): Handoff {
   const h = readHandoff(root) ?? writeHandoff(root, entries);
   const lists = renderQuestions(readQuestions(root));
@@ -178,7 +184,7 @@ function refresh(root: string, entries: Entry[]): Handoff {
 }
 
 /**
- * REQ-HND-002 append an open question to questions.json and render the handoff again (022/D6).
+ * REQ-HND-002 write an open question and render the handoff again (022/D6).
  * REQ-LOOP-005 with a change, the question carries the active change folder, so next blocks the change (029/D1).
  */
 export function ask(root: string, entries: Entry[], text: string, change?: string, plan = false): Handoff {
@@ -206,7 +212,7 @@ export function stageOf(entries: Entry[], folder: string, plan = false): Questio
   return "design";
 }
 
-/** REQ-HND-002 resolve question n in questions.json and render the handoff again (022/D6). */
+/** REQ-HND-002 resolve question n and render the handoff again (022/D6). */
 export function resolve(root: string, entries: Entry[], n: number, answer: string, verdict?: Verdict | "both"): Handoff {
   ensureMigrated(root);
   resolveQuestion(root, n, answer, verdict);

@@ -5,6 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cleanEnv, COVERS, planFiles, Project } from "../helpers.ts";
+import { asked } from "../handoff/asked.ts";
 
 // The consumer shape of issue 74: 13 done tasks share one Verify script, and one edit of the script makes all of
 // them stale. The old route reopened and closed each task. `task reverify` runs the script once.
@@ -111,7 +112,7 @@ describe("the managed loop", () => {
       if (n.action === "archive" && n.human) break;
       if (n.action === "ask" && n.state === "plan_stop") {
         expect((await p.run("handoff", "ask", "--change", "002-ids", "--plan", "plan ready?")).code).toBe(0);
-        const q = JSON.parse(p.read(".ctx/questions.json")).at(-1).n;
+        const q = asked(p).at(-1)!.n;
         expect((await p.run("handoff", "resolve", String(q), "--approve", "yes")).code).toBe(0);
       } else if (n.action === "start") {
         expect((await p.run("task", "start", n.task!)).code).toBe(0);

@@ -1,10 +1,13 @@
-// REQ-HND-002 the open and resolved questions in .ctx/questions.json (022/D6, ADR-006 item 1).
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// REQ-HND-002 REQ-HND-006 the questions: one file each under .ctx/questions/, and the old .ctx/questions.json (094/D5, 094/D7).
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { UsageExit } from "../cli/errors.ts";
+import { sha256 } from "../util/hash.ts";
+import { cmpStr } from "../util/pystr.ts";
 import { isoNow } from "../util/time.ts";
 
 export const QUESTIONS_PATH = ".ctx/questions.json";
+export const QUESTIONS_DIR = ".ctx/questions";
 
 export interface Question {
   n: number;
@@ -28,28 +31,70 @@ export type Verdict = "approved" | "rejected";
 /** REQ-LOOP-014 cap marks the question that task done writes at the attempt cap (044/D3). */
 export type QuestionStage = "plan" | "archive" | "design" | "cap" | "reverify" | "drift";
 
-/** The questions sorted by n. An absent file is an empty list. A damaged file is a usage error, not a crash. */
-export function readQuestions(root: string): Question[] {
-  const p = join(root, QUESTIONS_PATH);
-  if (!existsSync(p)) return [];
-  let raw: unknown;
+/** A question as read. `key` and `file` say where it is. Neither goes into a file. */
+export interface StoredQuestion extends Question {
+  key: string;
+  file: string;
+}
+
+/** REQ-HND-002 the first 6 hex digits of the sha256 of the time, the task, and the text (094/D5). */
+export function questionKey(q: Pick<Question, "asked_at" | "task" | "text">): string {
+  return sha256(`${q.asked_at}\n${q.task}\n${q.text}`).slice(0, 6);
+}
+
+function isQuestion(v: unknown): v is Question {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+  const q = v as Record<string, unknown>;
+  return Number.isInteger(q.n) && [q.asked_at, q.task, q.text].every((x) => typeof x === "string") && (q.status === "open" || q.status === "resolved");
+}
+
+/** REQ-HND-006 a damaged file exits 2 and names the file. A skipped file could hide an open question or a rejection. */
+function readJsonFile(root: string, rel: string): unknown {
   try {
-    raw = JSON.parse(readFileSync(p, "utf8"));
+    return JSON.parse(readFileSync(join(root, rel), "utf8"));
   } catch {
-    throw new UsageExit(`${QUESTIONS_PATH} is not valid JSON`);
+    throw new UsageExit(`${rel} is not valid JSON`);
   }
+}
+
+/** The entries of the old file, in file order. An absent file is an empty list. */
+function readOld(root: string): Question[] {
+  if (!existsSync(join(root, QUESTIONS_PATH))) return [];
+  const raw = readJsonFile(root, QUESTIONS_PATH);
   if (!Array.isArray(raw)) throw new UsageExit(`${QUESTIONS_PATH} must hold a JSON list`);
-  return (raw as Question[]).slice().sort((a, b) => a.n - b.n);
+  if (!raw.every(isQuestion)) throw new UsageExit(`${QUESTIONS_PATH} holds an entry that is not a question`);
+  return raw as Question[];
+}
+
+function questionFiles(root: string): string[] {
+  const dir = join(root, QUESTIONS_DIR);
+  return existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(".json")).sort(cmpStr) : [];
+}
+
+/** REQ-HND-006 both forms together, sorted by n, then by the time, then by the key. */
+export function readQuestions(root: string): StoredQuestion[] {
+  const out: StoredQuestion[] = readOld(root).map((q) => ({ ...q, key: questionKey(q), file: QUESTIONS_PATH }));
+  for (const name of questionFiles(root)) {
+    const file = `${QUESTIONS_DIR}/${name}`;
+    const q = readJsonFile(root, file);
+    if (!isQuestion(q)) throw new UsageExit(`${file} does not hold a question`);
+    out.push({ ...q, key: /^\d+-([0-9a-f]{6})\.json$/.exec(name)?.[1] ?? questionKey(q), file });
+  }
+  return out.sort((a, b) => a.n - b.n || cmpStr(a.asked_at, b.asked_at) || cmpStr(a.key, b.key));
 }
 
 export function hasQuestions(root: string): boolean {
-  return existsSync(join(root, QUESTIONS_PATH));
+  return existsSync(join(root, QUESTIONS_PATH)) || questionFiles(root).length > 0;
 }
 
+function writeJson(root: string, rel: string, value: unknown): void {
+  mkdirSync(join(root, rel, ".."), { recursive: true });
+  writeFileSync(join(root, rel), JSON.stringify(value, null, 2) + "\n");
+}
+
+/** REQ-HND-002 write the old file. Only the migration of an old handoff.md calls this (094/D7). */
 export function writeQuestions(root: string, qs: Question[]): void {
-  mkdirSync(join(root, ".ctx"), { recursive: true });
-  const sorted = qs.slice().sort((a, b) => a.n - b.n);
-  writeFileSync(join(root, QUESTIONS_PATH), JSON.stringify(sorted, null, 2) + "\n");
+  writeJson(root, QUESTIONS_PATH, qs.slice().sort((a, b) => a.n - b.n));
 }
 
 /** One line of text. A question or an answer never spans lines in the file. */
@@ -57,40 +102,44 @@ export function oneLine(text: string): string {
   return text.replace(/\s*\n\s*/g, " ").trim();
 }
 
-/** REQ-HND-002 append an open question with the next n. Returns the new question. */
-export function addQuestion(root: string, task: string, text: string, stage?: QuestionStage, drift_key?: string): Question {
+/** REQ-HND-002 write an open question to a new file, with the next n. Returns the new question. */
+export function addQuestion(root: string, task: string, text: string, stage?: QuestionStage, drift_key?: string): StoredQuestion {
   const q = oneLine(text);
   if (!q) throw new UsageExit("handoff ask needs a question");
-  const qs = readQuestions(root);
-  const n = qs.reduce((m, x) => Math.max(m, x.n), 0) + 1;
+  const n = readQuestions(root).reduce((m, x) => Math.max(m, x.n), 0) + 1;
   const item: Question = { n, asked_at: isoNow(), task, text: q, status: "open" };
   if (stage !== undefined) item.stage = stage;
   if (drift_key !== undefined) item.drift_key = drift_key;
-  qs.push(item);
-  writeQuestions(root, qs);
-  return item;
+  const key = questionKey(item);
+  const file = `${QUESTIONS_DIR}/${n}-${key}.json`;
+  writeJson(root, file, item);
+  return { ...item, key, file };
 }
 
-/** REQ-HND-002 resolve the open question n with an answer. Exit 2 when n is not an open question. */
-export function resolveQuestion(root: string, n: number, answer: string, verdict?: Verdict | "both"): Question {
+/** REQ-HND-002 REQ-HND-006 resolve the open question n with an answer, in the file that holds it. Exit 2 when n is not an open question. */
+export function resolveQuestion(root: string, n: number, answer: string, verdict?: Verdict | "both"): StoredQuestion {
   const qs = readQuestions(root);
-  const item = qs.find((x) => x.n === n && x.status === "open");
-  if (!Number.isInteger(n) || !item) {
+  const found = qs.find((x) => x.n === n && x.status === "open");
+  if (!Number.isInteger(n) || !found) {
     const open = qs.filter((x) => x.status === "open").length;
-    throw new UsageExit(`no open question ${n}. The file has ${open} open question(s)`);
+    throw new UsageExit(`no open question ${n}. There are ${open} open question(s)`);
   }
   const a = oneLine(answer);
   if (!a) throw new UsageExit("handoff resolve needs an answer");
   // REQ-HND-004 a plan, archive, or drift question needs one verdict. Other stages take none (048/D3, 089/D13).
-  const needs = item.stage === "plan" || item.stage === "archive" || item.stage === "drift";
+  const needs = found.stage === "plan" || found.stage === "archive" || found.stage === "drift";
   if (needs && (verdict === undefined || verdict === "both")) throw new UsageExit("handoff resolve needs --approve or --reject for a plan, archive, or drift question");
   if (!needs && verdict !== undefined) throw new UsageExit("--approve and --reject apply to plan, archive, and drift questions");
-  if (needs) item.verdict = verdict as Verdict;
-  item.status = "resolved";
-  item.answer = a;
-  item.resolved_at = isoNow();
-  writeQuestions(root, qs);
-  return item;
+  const patch: Partial<Question> = { ...(needs ? { verdict: verdict as Verdict } : {}), status: "resolved", answer: a, resolved_at: isoNow() };
+  if (found.file === QUESTIONS_PATH) {
+    const list = readOld(root);
+    const item = list.find((x) => x.n === n && x.status === "open" && questionKey(x) === found.key)!;
+    Object.assign(item, patch);
+    writeJson(root, QUESTIONS_PATH, list);
+  } else {
+    writeJson(root, found.file, { ...(readJsonFile(root, found.file) as Question), ...patch });
+  }
+  return { ...found, ...patch };
 }
 
 const ITEM = /^(.*) \(task (\S+), (\d{4}-\d{2}-\d{2})\)(?: answer: (.*))?$/s;
@@ -125,6 +174,6 @@ export function renderQuestions(qs: Question[]): { open_questions: string[]; res
   const done = qs.filter((q) => q.status === "resolved");
   const shown = done.slice(-RESOLVED_SHOWN).map((q) => `${head(q)} answer: ${q.answer ?? ""}`);
   const more = done.length - Math.min(done.length, RESOLVED_SHOWN);
-  if (more > 0) shown.push(`and ${more} more in ${QUESTIONS_PATH}`);
+  if (more > 0) shown.push(`and ${more} more under .ctx/`);
   return { open_questions: open, resolved: shown };
 }
