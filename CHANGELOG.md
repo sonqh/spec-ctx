@@ -2,6 +2,10 @@
 
 This file lists the notable changes in each release of `spec-ctx`. Versions follow semver.
 
+## Unreleased
+
+Change 093-restart-keeps-base. A bug fix for the proof job (ADR-016, step 1), from GitHub issue #65. A second `task start` of the current task keeps the files that changed since the first one. So `task done` puts them in the evidence and in the task commit (REQ-TASK-022). A start of another task between the two still writes a fresh base. `task done` prints `warning: changed files left out of the commit` for each tracked file that still differs from HEAD, outside `.ctx/` and `.claude/` (REQ-TASK-023). It adds no such file and keeps the exit code. The `specctx-run` skill names the warning. No golden changed. The record is `docs/verification/093.md`.
+
 ## 0.8.0
 
 Change 091-id-kinds. Layer 1. A project declares its own ID grammar in `[[ids.kind]]` tables of `spec-ctx.toml` (REQ-IDX-016). The scan indexes each heading or title site of a declared kind (REQ-IDX-017). `Refs:` lines, `query`, `related`, `bundle`, and `context` resolve the IDs, and `query --kind` takes a declared kind (REQ-IDX-018). The port of change 078 fixes five review gaps (REQ-IDX-004). A kind edit now rebuilds the index. A pattern runs alone. A named group is a config error. A pattern never takes a task ID. A declared entry under `## REMOVED` gets the status removed. No declared kind defines an ID under `openspec/`. A `files` glob there is a config error, and the scan skips such files and symlinks to them (REQ-IDX-021, ADR-014). `check` gains the advisory `kind-without-entry` (REQ-CHK-024). It also gains the hard rule `duplicate-task-id` for every repository, with or without a kind (REQ-CHK-023). `baseline write` records an old duplicate as debt. With no kind declared, the index and every golden stay the same. `decisions/retired-ids.md` retires the 30 IDs of the 078 branch and of the parked change 079. The record is `docs/verification/091.md`.

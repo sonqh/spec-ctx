@@ -9,5 +9,5 @@
 
 ## 3. Close
 
-- [ ] 3.1 Add the entry for change 093 under `## Unreleased` in `CHANGELOG.md`. Write `docs/verification/093.md` with the steps of issue #65 before and after the fix. [REQ-TASK-022] [REQ-TASK-023] Verify: `node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/093.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/093.md && bun test tests/tasks/restart-base.test.ts tests/tasks/commit-left.test.ts`
+- [x] 3.1 Add the entry for change 093 under `## Unreleased` in `CHANGELOG.md`. Write `docs/verification/093.md` with the steps of issue #65 before and after the fix. [REQ-TASK-022] [REQ-TASK-023] Verify: `node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/093.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/093.md && bun test tests/tasks/restart-base.test.ts tests/tasks/commit-left.test.ts`
 - [ ] 3.2 Run the full CI steps on this machine and fix any failure that the change caused. [REQ-TASK-022] [REQ-TASK-023] Verify: `bun run ci:local`
