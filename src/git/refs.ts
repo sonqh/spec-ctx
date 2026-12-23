@@ -288,13 +288,19 @@ export function clonePlaces(root: string, warn: Warn): { places: Place[]; prefix
   return { places, prefix: c.prefix };
 }
 
-/** REQ-LOOP-036 the commit of this worktree and what `git merge` takes in another one. Null with no commit. */
-export function headHere(root: string): { sha: string; merge: string; prefix: string } | null {
-  const r = git(root, ["rev-parse", "--show-prefix", "HEAD"]);
+/**
+ * REQ-LOOP-036 what `git merge` takes in another worktree, and whether these files here differ from the commit.
+ * Null with no commit. One call of git gives both.
+ */
+export function headHere(root: string, files: string[]): { merge: string; dirty: boolean } | null {
+  const r = git(root, ["--no-optional-locks", "status", "--porcelain=v2", "--branch", "--no-ahead-behind", "--untracked-files=all", "--", ...files]);
   if (!ran(r)) return null;
-  const [prefix = "", sha = ""] = r.out.split("\n");
-  const branch = git(root, ["symbolic-ref", "-q", "--short", "HEAD"]);
-  return { sha, merge: branch.status === 0 ? branch.out.trim() : sha.slice(0, 7), prefix };
+  const lines = r.out.split("\n").filter(Boolean);
+  const value = (key: string): string => lines.find((l) => l.startsWith(`# ${key} `))?.slice(key.length + 3) ?? "";
+  const oid = value("branch.oid");
+  if (!/^[0-9a-f]+$/.test(oid)) return null;
+  const branch = value("branch.head");
+  return { merge: branch === "(detached)" ? oid.slice(0, 7) : branch, dirty: lines.some((l) => !l.startsWith("# ")) };
 }
 
 /**

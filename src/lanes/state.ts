@@ -487,7 +487,7 @@ export interface MergeFirst {
   waiters: Waiter[];
   /** what `git merge` takes in the other worktree */
   merge: string;
-  /** true when no commit here holds a lane that the others need */
+  /** true when the tasks.md that closes the lanes differs from the commit here */
   uncommitted: boolean;
 }
 
@@ -523,8 +523,9 @@ export function mergeFirst(root: string, cfg: Config, facts: LaneFacts, lane: La
     if (view.changes.get(lane.change)?.archived !== false) continue;
     if (items.every((of) => of.some((i) => !itemDone(view, lane.change, i)))) waiters.push({ ...t, since });
   }
-  const head = waiters.length ? headHere(root) : null;
-  if (!head) return null;
-  const view = commitViews(root, head.prefix, [head.sha], pattern, new Map())?.get(head.sha);
-  return { lanes, waiters, merge: head.merge, uncommitted: !view || items.some((of) => of.some((i) => !itemDone(view, lane.change, i))) };
+  if (!waiters.length) return null;
+  // the box of a closed task is in tasks.md. An item of another change can be in any of them.
+  const other = items.some((of) => of.some((i) => i.kind !== "group"));
+  const head = headHere(root, [other ? `:(glob)${CHANGES}/**/tasks.md` : `${CHANGES}/${lane.change}/tasks.md`]);
+  return head && { lanes, waiters, merge: head.merge, uncommitted: head.dirty };
 }
