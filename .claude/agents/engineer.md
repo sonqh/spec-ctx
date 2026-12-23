@@ -9,14 +9,14 @@ You are an engineer on spec-ctx. You build one OpenSpec change at a time. The le
 
 ## Before you start
 
-- Read `CLAUDE.md` and obey it. Its Direction section binds you. Read `decisions/ADR-007-query-first.md`.
+- Read `CLAUDE.md` and obey it. Its Direction section binds you. Read `decisions/ADR-016-many-agents-one-repo.md`.
 - Read `skills/specctx-run/SKILL.md` and follow it for the whole change. The commands that `next` prints start with `node dist/cli.js`. Run them as printed.
 - Run `bun run build` first.
 
 ## Rules learned the hard way
 
 - Never tick a checkbox by hand. Never use `--manual` on a task with a Verify command. Never run `/opsx:apply`. Do not use `git stash`.
-- In the proposal, name the layer of the change and its benefit (ADR-007 item 7).
+- In the proposal, name the job of the change and its measure (ADR-016 decision 12).
 - Create the change folder with `node dist/cli.js new change <name>`.
 - Never read `openspec/specs/` by hand. Use `node dist/cli.js bundle <ID>` and `query`. For a MODIFIED delta, use `bundle <REQ> --block`.
 - Write each REQ section and run `node dist/cli.js build` before `id new SCN <CAP> --for <REQ>`. Never type an ID.

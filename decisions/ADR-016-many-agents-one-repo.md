@@ -1,6 +1,6 @@
 # ADR-016 Many agents, one repository
 
-Status: proposed. Date: 2026-12-23. The lead drafted it at the owner's request. The owner decides. Once accepted, it is the only record of direction, order of work, and the 1.0 condition. It replaces those parts of ADR-006 to ADR-011 and ADR-014. The table under "What happens to each record" gives the detail.
+Status: accepted. Date: 2026-12-23. The owner accepted it in session on 2026-12-23. The lead drafted it at the owner's request. It is the only record of direction, order of work, and the 1.0 condition. It replaces those parts of ADR-006 to ADR-011 and ADR-014. The table under "What happens to each record" gives the detail.
 
 ## Context
 
@@ -22,7 +22,15 @@ A trial shows that git already holds the first answer. From one worktree, a shor
 
 Other tools start agents. One OpenSpec orchestrator, cflx, uses worktrees and asks a model which changes are independent. Claude Code has an experimental agent team mode with a shared task list. spec-ctx should not compete there. It can give these tools facts that they now guess.
 
-pstack by Lauren Tan is a set of agent skills under the MIT license. This record read it at commit `48669ee` of `cursor/plugins`. Its plan names the dependency graph and the files that each pull request may touch. One owner carries each pull request. A coordinator watches the agents. All of this is text that a model reads and follows. We found no tool in it that checks two scopes for a shared file. One of its own principles says "Instructions are not concurrency control". That gap is the place for spec-ctx.
+pstack by Lauren Tan is a set of agent skills under the MIT license. This record read it at commit `48669ee` of `cursor/plugins`. Its plan names the dependency graph and the files that each pull request may touch. One owner carries each pull request. A coordinator watches the agents. All of this is text that a model reads and follows. We found no tool in it that checks two scopes for a shared file. One of its own principles says "Instructions are not concurrency control".
+
+Spec Kitty 3.2.7 fills a part of this gap already. Each work package names its files. The tool computes lanes from them with no model, refuses packages whose files overlap, and guards each commit. This record read its package from PyPI. It works in its own spec format, and it also creates the worktrees and merges them. Its lanes come from the packages of one mission. We found no lane that spans two missions, and no mention of OpenSpec.
+
+So lanes from file scopes are not new. These parts are open for an OpenSpec project:
+
+- Overlap between changes, not only inside one.
+- Overlap on a requirement, through the IDs, before any code exists.
+- Facts that any orchestrator can read, with no move to another spec format.
 
 ## Decision
 
@@ -43,7 +51,7 @@ pstack by Lauren Tan is a set of agent skills under the MIT license. This record
 8. The state comes from facts, not from what an agent says. A lane counts as done when each of its tasks has evidence. For an agent on another machine, the facts arrive with a pushed branch and a `git fetch`. The caller can name such a lane with `--busy`.
 9. Each writer has its own file. Two branches with unrelated work merge with no hand edit under `.ctx/`, and no ID has two meanings. A question gets a file of its own. The handoff becomes a view that a command rebuilds. A test holds the rule.
 10. `CLAUDE.md` drops "one OpenSpec change at a time". Several changes can be active. The archive runs one change at a time, because it writes the main specs, the changelog, and the metrics.
-11. spec-ctx never starts, watches, or merges an agent. It holds no lock. The facts go out as `--json`, and any orchestrator can use them.
+11. spec-ctx never starts, watches, or merges an agent. It holds no lock. The lane code of Spec Kitty has about 6,900 lines, and much of it creates, rebases, recovers, and merges worktrees. That cost is the reason. The facts go out as `--json`, and any orchestrator can use them.
 12. A new feature must serve one of the three jobs, name its measure, and answer a problem that a project reported. This replaces the list "What stops" of ADR-014.
 
 ## What stays
@@ -110,6 +118,7 @@ Version 1.0 introduces parallel agents as the main feature. It ships when these 
 
 | Measure | Today | Target |
 | --- | --- | --- |
+| Overlap between two active changes that `check` finds before the build | None | Each shared requirement and each shared declared file |
 | Hand edits under `.ctx/` in one parallel merge | 1 to 2 files | 0 |
 | Task started twice by two agents | Allowed | Refused when git shows the first start |
 | Share of the task time in the longest lane | 63 percent | At most 45 percent for a plan with three lanes |

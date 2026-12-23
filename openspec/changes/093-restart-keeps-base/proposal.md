@@ -13,7 +13,7 @@ The cost grows with parallel work. An agent works in its own worktree. When some
 
 ## Layer and benefit
 
-Layer 2 bug fix, in scope under ADR-007. It is also step 1 of ADR-016, which the owner has not accepted yet. The fix does not depend on that record.
+Bug fix for the proof job, and step 1 of the order of work in ADR-016. Issue #65 reports the problem.
 
 The measure is the steps of issue #65. Today `git status` shows one left out file and stderr says nothing. After the change the commit holds the file.
 

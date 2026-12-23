@@ -1,6 +1,6 @@
 # ADR-006 One loop, one engine, upstream OpenSpec
 
-Status: accepted. Date: 2026-10-28.
+Status: accepted. Date: 2026-10-28. ADR-016 closes its goal and its phases. The rules stay in force.
 
 ## Context
 
