@@ -1,6 +1,6 @@
 ## 1. Lane A: call sites
 
-- [ ] 1.1 Add an optional `warn` callback to `newIds` in `src/ids/ids.ts` and `newChange` in `src/planning/newchange.ts`. Pass one that writes to stderr from `src/cli/workflow.ts` and `src/cli/commands.ts`. No output changes. [REQ-IDS-008] Verify: `bun run typecheck && bun test tests/ids tests/planning`
+- [x] 1.1 Add an optional `warn` callback to `newIds` in `src/ids/ids.ts` and `newChange` in `src/planning/newchange.ts`. Pass one that writes to stderr from `src/cli/workflow.ts` and `src/cli/commands.ts`. No output changes. [REQ-IDS-008] Verify: `bun run typecheck && bun test tests/ids tests/planning`
 
 ## 2. Lane B: numbers, after 1.1
 

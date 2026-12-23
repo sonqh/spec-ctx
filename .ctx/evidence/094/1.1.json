@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-23T07:21:38.873Z",
+  "bundle_chars": 7916,
+  "diff": [
+    "src/cli/commands.ts",
+    "src/cli/workflow.ts",
+    "src/ids/ids.ts",
+    "src/planning/newchange.ts"
+  ],
+  "files": {
+    "src/cli/commands.ts": "3c0e5b08024bdf2a9e37a7a4c5d83485606c40b862de0d51e91f3801019d54b5",
+    "src/cli/workflow.ts": "332d478405909c2dc8d24516bff621f7bac2000e089c15090f7d26dc1d16dd35",
+    "src/ids/ids.ts": "65bcbf8d6695fb7a415c2fe0c43be99ad1dd188a758ec98fbb16fd79aceaa6da",
+    "src/planning/newchange.ts": "a921c9772f516cef96b603e24f7d17caf0e18dd0a43f96c75544b9bc827b0c2d"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-IDS-008"
+  ],
+  "started_at": "2026-12-23T07:21:25.463Z",
+  "task": "094/1.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/ids tests/planning",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 61 pass\n 0 fail\n 216 expect() calls\nRan 61 tests across 5 files. [358.00ms]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

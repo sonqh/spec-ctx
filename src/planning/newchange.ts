@@ -33,8 +33,9 @@ const REAL: Ops = { mkdir: (p) => void mkdirSync(p, { recursive: true }), write:
 /**
  * Create openspec/changes/<name>/ with .openspec.yaml. It checks everything before the first write.
  * A failed write removes every file and folder that this run created, in reverse order, and rethrows.
+ * `warn` takes one line, with no line end, for each part of the clone that git could not read (REQ-IDS-008, 094/D3).
  */
-export function newChange(root: string, name: string, now: Date = new Date(), ops: Ops = REAL): { path: string; schema: string } {
+export function newChange(root: string, name: string, now: Date = new Date(), ops: Ops = REAL, _warn: (line: string) => void = () => {}): { path: string; schema: string } {
   const bad = nameError(name);
   if (bad !== null) throw new NewChangeError(bad);
   const schema = configSchema(root) ?? SCHEMA;

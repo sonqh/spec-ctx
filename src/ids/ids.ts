@@ -30,6 +30,8 @@ export interface NewOpts {
   cap?: string;
   forReq?: string;
   count: number;
+  /** REQ-IDS-008 takes one line, with no line end, for each part of the clone that git could not read (094/D3). */
+  warn?: (line: string) => void;
 }
 
 /** Next unused IDs. Next is one more than the highest number among all index entries and retired IDs. */

@@ -46,6 +46,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       noMore(c, 2);
       const ids = newIds(c.root, c.cfg, entries, {
         kind, cap: c.p.positional[1], forReq: f.for as string | undefined, count: (f.count as number | undefined) ?? 1,
+        warn: (line) => c.io.err(line + "\n"), // REQ-IDS-008
       });
       if (c.json) print(c, ids);
       else c.io.out(ids.map((i) => i + "\n").join(""));

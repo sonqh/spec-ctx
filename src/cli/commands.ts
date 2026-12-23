@@ -132,7 +132,7 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     if (p.positional.length !== 1) throw new UsageExit("new change needs one name");
     const { newChange, NewChangeError } = await import("../planning/newchange.ts");
     try {
-      const r = newChange(root, p.positional[0]!);
+      const r = newChange(root, p.positional[0]!, undefined, undefined, (line) => io.err(line + "\n"));
       io.out(`Created change '${p.positional[0]}' at ${r.path}/\nnext: ${runCommand(cfg.cli.run, "next")}\n`);
       return 0;
     } catch (e) {
