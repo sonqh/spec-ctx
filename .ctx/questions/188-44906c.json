@@ -3,6 +3,9 @@
   "asked_at": "2026-12-23T15:16:47.371Z",
   "task": "097-merge-first-f34f72",
   "text": "archive 097-merge-first-f34f72?",
-  "status": "open",
-  "stage": "archive"
+  "status": "resolved",
+  "stage": "archive",
+  "verdict": "approved",
+  "answer": "Duyệt",
+  "resolved_at": "2026-12-23T16:26:03.100Z"
 }

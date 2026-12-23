@@ -711,9 +711,9 @@ Refs: ADR-003, ADR-016, REQ-LOOP-031
 - **THEN** `task start` prints no line for it
 
 ### Requirement: REQ-LOOP-034 Next lane
-With no current task, `next` SHALL return the first open task of the first lane that is free here. No place holds it, and no order or overlap stops it. A lane with a task closed here comes first. With open tasks and no free lane, it SHALL return `stop`, `state: lanes_busy`. The change of the current task comes first. After a `lanes_busy` change, `next` SHALL decide the next approved change. With no change here, the reason SHALL name each worktree that has one.
+With no current task, the pick is the first open task of the first free lane here. `next` SHALL return it, unless REQ-LOOP-036 stops it. No place, order, or overlap holds it. A lane with a task closed here comes first. With open tasks and no free lane, it SHALL return `stop`, `state: lanes_busy`. The change of the current task comes first. After a `lanes_busy` change, `next` SHALL decide the next approved change. With no change here, the reason names each worktree with one.
 
-Refs: REQ-LOOP-001, REQ-LOOP-035
+Refs: REQ-LOOP-035
 
 #### Scenario: SCN-LOOP-034-1 Two worktrees
 - **WHEN** lanes 2 and 3 are free, and another worktree runs lane 2
@@ -750,3 +750,46 @@ Refs: REQ-LOOP-001, REQ-LOOP-035
 #### Scenario: SCN-LOOP-034-9 The shared path
 - **WHEN** lane 3 names a file of lane 2, which runs in another worktree, and no other lane is free
 - **THEN** the reason names the shared path and the worktree
+
+#### Scenario: SCN-LOOP-034-10 The pick behind the stop
+- **WHEN** `next` returns `merge_first`
+- **THEN** `task next` prints the first task of the first free lane, as before
+
+### Requirement: REQ-LOOP-036 Merge before a new lane
+Before a lane with no closed task, `next` SHALL return `stop`, `state: merge_first`, when two or more lanes can start here and another worktree waits for them. It waits when its last `next` was plain and found no free lane, and no `task start` passed after it. Each lane comes after one that is closed here and open there. The stop SHALL not come again before a `task start` passes here. With no journal, nothing stops.
+
+Refs: ADR-016, REQ-JRN-002, REQ-JRN-005
+
+#### Scenario: SCN-LOOP-036-1 The build of 096
+- **WHEN** worktrees a and b got `lanes_busy`, and worktree c closes lane 1, which opens lanes 2, 3, and 4
+- **THEN** `next` in c returns `merge_first`. After the merge in a and b, the three worktrees take the three lanes
+
+#### Scenario: SCN-LOOP-036-2 The reason
+- **WHEN** `next` returns `merge_first`
+- **THEN** the reason names the lanes that can start. For each waiting worktree it names the time of its `next` and `git -C <path> merge <branch>`, and says to run the agent there again. It says that a second `next` here goes on, and that `git worktree remove` ends the stop for an abandoned worktree
+
+#### Scenario: SCN-LOOP-036-3 One agent alone
+- **WHEN** no other worktree exists, or the main worktree has the plan and never ran `next`
+- **THEN** `next` returns `start`
+
+#### Scenario: SCN-LOOP-036-4 Run again
+- **WHEN** `next` returned `merge_first`, nobody merged, and `next` runs again
+- **THEN** it returns `start`, also after a refused `task start` and after `next --change`. When a `task start` passes, that lane closes, and two or more lanes can start again, `next` stops once more
+
+#### Scenario: SCN-LOOP-036-5 Nothing to share
+- **WHEN** only one lane can start, or two that name one file
+- **OR WHEN** the waiting worktree can start one of them itself or merged the lane, or the lane here has a closed task
+- **THEN** `next` returns `start`
+
+#### Scenario: SCN-LOOP-036-6 Several changes
+- **WHEN** change 001 gives `merge_first`, and change 002 has a free lane
+- **THEN** plain `next` returns `merge_first`. An agent whose last command was `next --change 002` with `lanes_busy` does not wait for 001
+
+#### Scenario: SCN-LOOP-036-7 No journal
+- **WHEN** `SPECCTX_JOURNAL=0` is set here and an old journal file exists, or this process cannot write the journal here
+- **OR WHEN** the journal there is off, damaged, or ends with a passed `task start` after the `next`
+- **THEN** `next` returns `start`. A refused `task start` changes nothing
+
+#### Scenario: SCN-LOOP-036-8 Work with no commit
+- **WHEN** no commit here holds the closed lane, with any value of `[loop] commit`
+- **THEN** the reason first says to commit it. When a waiting worktree finished a lane with no commit, the reason says to commit there before the merge. On a detached head the merge command takes the short commit

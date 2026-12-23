@@ -23,7 +23,7 @@ Refs: ADR-009, ADR-010, REQ-CLI-001, REQ-JRN-009
 - **THEN** no journal file appears, and an unknown command gives `cmd` of `?` only through the CLI entry
 
 ### Requirement: REQ-JRN-002 Signals
-`signals` SHALL hold only values of this set: `init-ok`, `context-has-code-or-test`, `empty-context`, `truncated-context`, `usage-error`, `internal-error`. A kept block of kind code or test in `context` output gives the first. `bundle` gives none of the three signals about blocks. Exit 2 gives `usage-error`. Exit 3 gives `internal-error` and an `err` object with `name`, `code`, and `frames`. A frame is a spec-ctx path and a line. It holds no message.
+`signals` SHALL hold only values of this set: `init-ok`, `context-has-code-or-test`, `empty-context`, `truncated-context`, `usage-error`, `internal-error`, `no-free-lane`, `merge-first`. A kept block of kind code or test in `context` output gives the first. `bundle` gives no signal about blocks. Exit 2 gives `usage-error`. Exit 3 gives `internal-error` and an `err` object with `name`, `code`, and `frames`. A frame is a spec-ctx path and a line. It holds no message.
 
 Refs: REQ-JRN-001, ADR-009
 
@@ -39,8 +39,12 @@ Refs: REQ-JRN-001, ADR-009
 - **WHEN** a command exits 3 on a damaged index
 - **THEN** the line has `internal-error` and `err` with `name`, `code`, and `frames`. No frame is outside the package. No text of the error message appears
 
+#### Scenario: SCN-JRN-002-4 The lane signals
+- **WHEN** plain `next` returns `lanes_busy`, then `next --change 002` returns `lanes_busy`, then `next` returns `merge_first` with and without `--change`, then `next` returns `start`
+- **THEN** the first line has `no-free-lane`, and each `merge_first` line has `merge-first`. The second line and the last line have no signal
+
 ### Requirement: REQ-JRN-003 Journal safety
-The journal SHALL create `.ctx/local` only when `<root>/openspec/` is a directory. It SHALL write `.ctx/local/.gitignore` with `*` when absent. Before an append it SHALL rename a file over 256 KB to `runs.1.jsonl`. Any failure SHALL stay silent. The journal SHALL NOT change the exit code, stdout, or stderr. `SPECCTX_JOURNAL=0` SHALL switch it off.
+The journal SHALL create `.ctx/local` only when `<root>/openspec/` is a directory. It SHALL write `.ctx/local/.gitignore` with `*` when absent. Before an append it SHALL rename a file over 256 KB to `runs.1.jsonl`. Any failure SHALL stay silent. The write SHALL NOT change the exit code, stdout, or stderr. `SPECCTX_JOURNAL=0` SHALL switch it off.
 
 Refs: REQ-JRN-001, ADR-009
 
@@ -66,9 +70,9 @@ Refs: REQ-JRN-001, REQ-JRN-002
 - **THEN** stdout names `bundle` and `budget` with no value, the p95 per `cmd`, the signal counts, and the last internal error. The last line names `gh issue create`
 
 ### Requirement: REQ-JRN-005 Report limits
-`report` SHALL exit 0 with a clear message when no journal exists. It SHALL skip a line that is not valid JSON. It SHALL never run `gh` and never use the network. No code outside `report` SHALL read `runs.jsonl`. The journal SHALL NOT feed any other command.
+`report` SHALL exit 0 with a clear message when no journal exists. It SHALL skip a line that is not valid JSON. It SHALL never run `gh` and never use the network. Only `report` and the decision of `next` (REQ-LOOP-036) SHALL read `runs.jsonl`. The journal SHALL NOT feed anything else.
 
-Refs: REQ-JRN-004, ADR-003
+Refs: REQ-JRN-004, ADR-003, ADR-016
 
 #### Scenario: SCN-JRN-005-1 No journal
 - **WHEN** `report` runs and no journal file exists
@@ -76,7 +80,11 @@ Refs: REQ-JRN-004, ADR-003
 
 #### Scenario: SCN-JRN-005-2 Read rule
 - **WHEN** a source test lists the files under `src/` that name `runs.jsonl`
-- **THEN** only the journal module and the report module appear, and no source file runs `gh` or opens a network socket for `report`
+- **THEN** only the journal module, the report module, and the one reader for `next` appear, and no source file runs `gh` or opens a network socket for `report`
+
+#### Scenario: SCN-JRN-005-3 What next reads
+- **WHEN** `next` reads the journal of another worktree
+- **THEN** it takes only `cmd`, `exit`, `at`, and `signals`, skips a damaged line, and writes nothing there
 
 ### Requirement: REQ-JRN-006 Internal error hint
 When a command exits 3, the stderr message SHALL end with one line. The line tells the user to run `report` and to file the output at the spec-ctx issues page. The command in that line SHALL use the run prefix.
