@@ -89,7 +89,7 @@ wrote .claude/skills/specctx-run/SKILL.md
 wrote openspec/specs/
 wrote openspec/changes/archive/
 wrote openspec/config.yaml (rules, operations)
-wrote .gitignore (4 lines)
+wrote .gitignore (5 lines)
 templates: openspec/templates/spec-driven-ids/ (spec.md, tasks.md hold the ID placeholders)
 next: specctx status
 ```
@@ -265,6 +265,6 @@ A repo that still holds `[gate] openspec` in `spec-ctx.toml` opts in again. The 
 - `handoff write` after the last archive prints `change: none` and `evidence: 0 task(s)`. It counts active changes only. The evidence files stay under `.ctx/evidence/<change>/`.
 - `specctx task next` exits 1 with `no open task` when no change is active. Exit 1 is the findings code, not a crash.
 - After archive the change sits under `openspec/changes/archive/`. `specctx check` catches the retitle case with `retitle-needs-renamed`.
-- Open questions live in `.ctx/questions.json`. `specctx handoff ask "<text>"` adds one and `specctx handoff resolve <n> "<answer>"` closes it. A plan or archive question needs `--approve` or `--reject`, and a rejection keeps the stop. `handoff.md` shows both lists.
+- Each question is one file under `.ctx/questions/`. A project from 0.8 or earlier keeps its old `.ctx/questions.json`, and spec-ctx reads both. `specctx handoff ask "<text>"` adds one and `specctx handoff resolve <n> "<answer>"` closes it. A plan or archive question needs `--approve` or `--reject`, and a rejection keeps the stop. `handoff.md` shows both lists.
 - `specctx handoff ask --change <c> "<text>"` gives the question to change `<c>`. `specctx next` then returns `ask` with `human: true` for that change until a human resolves the question. `--plan` marks the question as the plan approval. Only a `--plan` question ends the plan stop. A plain question during planning has `stage: design`. The `specctx-run` skill runs the plan stop command that `next` prints.
-- Commit `.ctx/evidence/`, `.ctx/handoff.md`, `.ctx/questions.json`, and `.ctx/baseline.json`. `init` puts the per session files in `.gitignore`.
+- Commit `.ctx/evidence/`, `.ctx/questions/`, `.ctx/baseline.json`, and an old `.ctx/questions.json`. Keep `.ctx/handoff.md` out of git. `handoff write` makes it again in each clone. `init` puts the per session files in `.gitignore`.

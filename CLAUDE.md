@@ -37,12 +37,12 @@ Tick no checkbox by hand. Allocate IDs with `node dist/cli.js id new`. Do not op
 
 ## Workflow
 
-- Several changes can be active (ADR-016). Until step 2 of its order of work ships, plan and archive one change at a time, because two branches can take the same ID. Create a change with `node dist/cli.js new change <name>` and plan it with the `specctx-run` skill. Read specs with `specctx bundle` or `specctx query`. Archive with the command that `specctx next` prints, the native `specctx archive`. spec-ctx works with or without the OpenSpec CLI, and OpenSpec is the authority on the grammar. Never run `/opsx:apply`. The `specctx-run` skill replaces it.
+- Several changes can be active (ADR-016). Use `next --change <c>` while more than one is active, because plain `next` takes the first. Archive one change at a time. Run `git fetch` before `id new` and `new change`. Create a change with `node dist/cli.js new change <name>` and plan it with the `specctx-run` skill. Read specs with `specctx bundle` or `specctx query`. Archive with the command that `specctx next` prints, the native `specctx archive`. spec-ctx works with or without the OpenSpec CLI, and OpenSpec is the authority on the grammar. Never run `/opsx:apply`. The `specctx-run` skill replaces it.
 - Tag code with its REQ: `// REQ-IDX-001`. Tag tests: `// Covers: REQ-IDX-001`.
 - A task closes when `task done` ran its `Verify:` command with exit 0 and wrote the evidence under `.ctx/evidence/`.
 - Before archive: `check --strict` must exit 0. It holds the native validate. Run it again after archive, before push.
 - Run `bun run ci:local` before every push. It runs the same steps as CI on this machine and saves GitHub Actions minutes. The `pre-push` hook runs it too. `SPECCTX_SKIP_PUSH_GATE=1` skips the hook and says so.
-- Run `node dist/cli.js handoff write` before you stop. Commit `.ctx/` with the work. Only `.ctx/index.json` stays out of git.
+- Run `node dist/cli.js handoff write` before you stop. Commit `.ctx/` with the work. Git ignores the handoff, the index, and the files of one session.
 
 ## Writing rules
 

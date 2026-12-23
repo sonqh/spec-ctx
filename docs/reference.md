@@ -25,7 +25,7 @@ Install the skill alone with `npx skills add sonqh/spec-ctx` or `specctx init --
 - It adds the spec-ctx `rules` and `operations` to `openspec/config.yaml`. Upstream OpenSpec injects the rules into every artifact instruction.
 - It installs the `specctx-run` skill and its three aliases into `.claude/skills/` and `.agents/skills/`.
 - It makes `openspec/specs/`, `openspec/changes/archive/`, and `openspec/config.yaml` when they are missing. It runs no OpenSpec program. spec-ctx works with or without the OpenSpec CLI, and OpenSpec stays the authority on the grammar.
-- It adds four lines to `.gitignore`: `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, and `.ctx/gate-log.jsonl`. The rest of `.ctx/` is meant for git, `questions.json` included. `.ctx/local/` holds the run journal and `verify.log`, and its own `.gitignore` keeps it out of git.
+- It adds five lines to `.gitignore`: `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, `.ctx/gate-log.jsonl`, and `.ctx/handoff.md`. The rest of `.ctx/` is meant for git, the question files included. `.ctx/local/` holds the run journal and `verify.log`, and its own `.gitignore` keeps it out of git.
 
 ## Two paths
 
@@ -202,7 +202,7 @@ A task reaches the same delta entries and the design decisions that its line nam
 | `id new`, `id retire` | Allocate and retire IDs. |
 | `task reverify <c>` | Run the `Verify:` command of each done task of change `<c>` whose recorded files changed. Tasks with the same command and cwd share one run. It first checks the evidence of every done task: `evidence-invalid` or `verify-drift` stops it before any run. It reads every recorded file before the runs and again after them. It writes `verify`, `files`, and `verified_at` only when every run passed and no file changed. `at` and `diff` keep the values of the close. It never reopens a task, ticks a box, or commits. A failed run writes `.ctx/evidence/<key>/reverify.fail-<n>.json`. At `[loop] max_attempts` it adds a question with `stage: reverify`. A drift adds a question with `stage: drift`. `--json` prints one summary. |
 | `task next`, `start`, `verify`, `done`, `reopen` | The task state machine. `task done` writes the full output of each Verify run to `.ctx/local/verify.log`. After a failure it prints the last 20 lines and `full output: .ctx/local/verify.log`. `task verify` writes no log. `task reopen` deletes the evidence file and keeps the reason, the time, and the old `diff` in `.ctx/local/reopen/`. The next close adds them to the `reopens` list of the new evidence. It writes no `reopened-<n>` copy. After a pass, `task done` prints `warning: verify-misses-req <task>: <hint>` on stderr when the Verify misses the cited REQ, and `--json` gains `warnings`. |
-| `handoff write`, `ask`, `resolve` | The session handoff and its open questions in `.ctx/questions.json`. A plan or archive question needs `--approve` or `--reject`, and a rejection keeps the stop. |
+| `handoff write`, `ask`, `resolve` | The session handoff and its open questions. Each question is one file under `.ctx/questions/`. A plan or archive question needs `--approve` or `--reject`, and a rejection keeps the stop. When two open questions have one number after a merge, `resolve` takes `<n>-<key>`, the name of the file. |
 | `init` | Config file, ID templates and rules, and skills. Flags: `--schema`, `--skills`, `--all`, `--force`. |
 | `adopt` | IDs for a project without them. `--dry-run` writes nothing. |
 | `baseline write`, `prune` | The debt ratchet in `.ctx/baseline.json`. |
@@ -353,12 +353,12 @@ With `[loop] commit = "task"` in `spec-ctx.toml`, the loop writes three kinds of
 
 | Commit | Who writes it | What it holds |
 | --- | --- | --- |
-| `plan: <change>` | `specctx commit plan <c>`, after the human approves the plan | The change folder, new or changed files under `decisions/`, `.ctx/handoff.md`, and `.ctx/questions.json`. |
+| `plan: <change>` | `specctx commit plan <c>`, after the human approves the plan | The change folder, new or changed files under `decisions/`, and the question files. |
 | `<task id>: <task text>` | `task done`, after a pass, a `--manual` close, or a repair run | The files of the evidence and its diff, the paths deleted since `HEAD`, the evidence files of the task. It also holds the changed skill copies under `.claude/skills/` and `.agents/skills/`, and the `tasks.md` of the change. A `tasks.md` at any other path counts as work. A path removed with `git rm` counts, like one removed with `rm`. After the commit, `task done` prints one warning on stderr that lists the untracked files that it left out. Name each in the task line, then run `task reopen <id>` and `task done <id>`. |
 | `archive: <change>` | `specctx commit archive <c>`, after the archive steps | The changes under `openspec/`, `decisions/`, `docs/`, and `.ctx/`, plus `CHANGELOG.md` and `README.md`. Each other changed path prints as `left out: <path>`. |
 
 - A task commit uses `git commit --only`, so work that you staged before the task stays staged.
-- A task commit never holds `.ctx/handoff.md` or `.ctx/questions.json`. So a revert of one task commit does not conflict on them.
+- A task commit never holds a question file. No commit holds a path that git ignores and does not track, such as `.ctx/handoff.md`. So a revert of one task commit does not conflict on them.
 - `git revert <sha>` of a task commit removes the code, the tests, the evidence, and the checkbox of that task. `next` then returns `start` for it.
 - The body of a task commit holds `Refs: <REQ IDs>` and `Verify: <command>`. `git log --grep REQ-TASK-013` lists the commits of one requirement.
 - A failed commit, for example from a `pre-commit` hook, keeps the task done. The error names `specctx commit task <id>` for the retry.
@@ -366,6 +366,26 @@ With `[loop] commit = "task"` in `spec-ctx.toml`, the loop writes three kinds of
 - spec-ctx never pushes, amends, or rebases.
 - With `"off"`, a reopen keeps only the time and the reason of the old evidence, in `reopens`. Commit before a reopen to keep the rest in git history.
 - The local record of a reopen lives on one machine. A close on another machine reads `reopens` from the evidence in `HEAD`, so only the last reason is lost.
+
+## Several branches
+
+Two branches or worktrees can each plan and build a change. Their state merges with no conflict under `.ctx/`.
+
+- `id new` counts the IDs of the other worktrees, also uncommitted ones, and of each branch that `HEAD` does not contain. `new change` refuses a number that one of them has.
+- Both read what git already has. They never fetch. Run `git fetch` first when another machine works on the project.
+- Two agents that call `id new` in the same moment can get one ID. `check` reports it after the merge.
+- Each question is one file, `.ctx/questions/<n>-<key>.json`. Two branches can both have a question 7. When both are open after a merge, `handoff resolve` takes `7-<key>`, and `next` prints that form.
+- A stop follows the newest question by time. So a later rejection wins over an older approval from another branch.
+- Archive one change at a time. The archive writes the main specs.
+
+### Move an existing project
+
+1. Upgrade spec-ctx everywhere at the same time: each clone, the CI, and a pinned `npx` version. Version 0.8.0 and older do not see the new question files. Their `next` can then pass an open question or a rejection.
+2. Run `specctx init`. It adds `.ctx/handoff.md` to `.gitignore` and keeps your other files.
+3. Run `git rm --cached .ctx/handoff.md` and commit. `status` prints a note until a commit holds this.
+4. Leave `.ctx/questions.json` as it is. spec-ctx reads it and adds no question to it.
+
+When `git pull` of that commit stops on local edits of the handoff, run `git checkout -- .ctx/handoff.md` and pull again. Then run `specctx handoff write`.
 
 ## Markdown linters
 

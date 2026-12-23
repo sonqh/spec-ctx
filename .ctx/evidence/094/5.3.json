@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-23T07:37:12.614Z",
+  "bundle_chars": 8107,
+  "diff": [
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "docs/getting-started.md",
+    "docs/reference.md",
+    "docs/verification/094.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "f5ef68e530fb05bf9c9843db43506fc7ce895e29039b1a366d5ed4d05b6e3c70",
+    "CLAUDE.md": "26a8db27160f49f59c3779ca07c70dfc08b15e40ef0cf68da20e98364f65abbc",
+    "docs/getting-started.md": "01a0911bf25deb310ba2433391b670fb4f9d2c89746af73f5358879988bf619b",
+    "docs/reference.md": "9e1aca2da59eb2d0ec8aea43a73a0ee2307f6b4b178fe8081a5e7e3e6672df1b",
+    "docs/verification/094.md": "499ab84f59a05772680411befb2e7b97bae7c6a3525b5f7220d76a2b6393d2c3"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-HND-006",
+    "REQ-HND-008"
+  ],
+  "started_at": "2026-12-23T07:36:47.198Z",
+  "task": "094/5.3",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md CLAUDE.md docs/verification/094.md docs/reference.md docs/getting-started.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation CLAUDE.md docs/verification/094.md && bun test tests/gov",
+    "exit": 0,
+    "stderr_tail": "\n 111 pass\n 0 fail\n 959 expect() calls\nRan 111 tests across 29 files. [24.64s]",
+    "stdout_sha256": "2ba18ad060a8fac05cc56b5b6f3824ebc81d3207873d59657741e1248459c932"
+  }
+}
