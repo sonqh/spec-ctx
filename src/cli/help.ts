@@ -129,6 +129,12 @@ export const TABLE: CommandHelp[] = [
     flags: [["--change <name>", "Show only this change."], ["--write", "Also write docs/metrics/<date>.md."]],
     exit: PLAIN, example: "specctx stats --write",
   },
+  // REQ-LEARN-005 the learn step (ADR-017)
+  {
+    name: "learn", group: "Read", args: "", summary: "Print what went wrong in the change and before, and the three answers that close the learn step. Write nothing.",
+    flags: [["--change <name>", "Read this change. The key or the full folder name works."]],
+    exit: PLAIN, example: "specctx learn --change 008",
+  },
   {
     name: "report", group: "Read", args: "", summary: "Print a bug report from the run journal in .ctx/local. Review it, then file it with `gh issue create`. Write nothing.",
     flags: [],
@@ -213,6 +219,16 @@ export const TABLE: CommandHelp[] = [
       ["--reject", "Reject a plan, archive, or drift question. The stop stays."],
     ],
     exit: PLAIN, example: "specctx handoff resolve 1 --approve \"yes, for one release\"",
+  },
+  // REQ-LEARN-004 a correction of the user, at any step
+  {
+    name: "learn note", group: "Write", args: "<text>", summary: "Write what the user corrected to a file in .ctx/lessons/. It works at each step. The next learn step shows it.",
+    flags: [], exit: PLAIN, example: "specctx learn note \"the owner wants short lines\"",
+  },
+  // REQ-LEARN-010 the end of a proposal that the owner does not want
+  {
+    name: "learn drop", group: "Write", args: "<key> <why>", summary: "Drop a proposal that the owner does not want. The file of the proposal stays.",
+    flags: [], exit: [OK, ["2", "A usage error, or no proposal has the key."], INTERNAL], example: "specctx learn drop a1b2c3 \"not worth it\"",
   },
   // Setup
   {

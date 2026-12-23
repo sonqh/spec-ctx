@@ -217,6 +217,11 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       },
     }, io);
   }
+  if (cmd === "learn" || cmd.startsWith("learn ")) {
+    // REQ-LEARN-004 REQ-LEARN-005 the records are plain files, so these commands need no index
+    const { runLearn } = await import("./learn.ts");
+    return runLearn({ root, cfg, p, io, json });
+  }
   const { loadIndex } = await import("../index/build.ts");
   const need = (n: number, what: string): void => {
     if (p.positional.length < n) throw new UsageExit(`${cmd} needs ${what}`);

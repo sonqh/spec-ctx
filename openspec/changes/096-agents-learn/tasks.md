@@ -16,7 +16,7 @@ After: 1
 
 After: 1
 
-- [ ] 3.1 Write `tests/cli/learn-note.test.ts` first with the scenarios of REQ-LEARN-004, the output of REQ-LEARN-005, and SCN-LEARN-010-3. Then add `learn`, `learn note`, and `learn drop` in `src/cli/learn.ts`, `src/cli/args.ts`, `src/cli/help.ts`, and `src/cli/commands.ts`. Record `tests/fixtures/help-golden/help.out` and `tests/fixtures/help-golden/pages.out` again. [REQ-LEARN-004] [REQ-LEARN-005] Verify: `bun run typecheck && bun test tests/cli/learn-note.test.ts tests/cli/help.test.ts`
+- [x] 3.1 Write `tests/cli/learn-note.test.ts` first with the scenarios of REQ-LEARN-004, the output of REQ-LEARN-005, and SCN-LEARN-010-3. Then add `learn`, `learn note`, and `learn drop` in `src/cli/learn.ts`, `src/cli/args.ts`, `src/cli/help.ts`, and `src/cli/commands.ts`. Record `tests/fixtures/help-golden/help.out` and `tests/fixtures/help-golden/pages.out` again. [REQ-LEARN-004] [REQ-LEARN-005] Verify: `bun run typecheck && bun test tests/cli/learn-note.test.ts tests/cli/help.test.ts`
 
 ## 4. Archive and proposals
 
