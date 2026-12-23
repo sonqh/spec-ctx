@@ -439,6 +439,8 @@ async function commitCommand(c: Ctx): Promise<number> {
     }
   }
   const r = g.commitPaths(c.root, paths, message);
+  // REQ-HND-008 a path that stays out of git is named like every other path that the commit does not hold
+  leftOut.push(...(r.left ?? []));
   const sha = r.kind === "committed" ? r.sha : null;
   if (c.json) print(c, { commit: sha, left_out: leftOut });
   else {

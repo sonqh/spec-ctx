@@ -22,11 +22,13 @@ function git(root: string, args: string[], input?: string): GitRun {
 
 const zlist = (s: string): string[] => s.split("\0").filter(Boolean);
 
-export type CommitResult =
+/** `left` are the paths that the commit does not hold, because git ignores them and the index does not hold them. */
+export type CommitResult = (
   | { kind: "committed"; sha: string }
   | { kind: "nothing" }
   | { kind: "no-git" }
-  | { kind: "failed"; error: string; lines: string[] };
+  | { kind: "failed"; error: string; lines: string[] }
+) & { left?: string[] };
 
 /** true when the root sits in a git work tree */
 export function inGitRepo(root: string): boolean {
@@ -44,11 +46,21 @@ export function deletedSinceHead(root: string): string[] {
 /**
  * 070/D3 commit these paths alone. Untracked paths that exist and that git does not ignore get `git add` first.
  * A path that is neither tracked, in HEAD, nor added drops. Other staged work stays staged, because of `--only`.
+ * REQ-HND-008 a path on disk that git ignores and the index does not hold stays out too. HEAD can still hold it after
+ * `git rm --cached`, and `--only` would add it back (094/D9).
  */
 export function commitPaths(root: string, paths: string[], message: string): CommitResult {
   if (!inGitRepo(root)) return { kind: "no-git" };
-  const uniq = [...new Set(paths.map((p) => p.replace(/^(\.\/)+/, "")).filter((p) => p && !p.startsWith("../")))].sort(cmpStr);
-  if (uniq.length === 0) return { kind: "nothing" };
+  const all = [...new Set(paths.map((p) => p.replace(/^(\.\/)+/, "")).filter((p) => p && !p.startsWith("../")))].sort(cmpStr);
+  if (all.length === 0) return { kind: "nothing" };
+  // `-o -i` lists the untracked paths on disk that git ignores
+  const left = zlist(git(root, ["ls-files", "-z", "-o", "-i", "--exclude-standard", "--", ...all]).out).sort(cmpStr);
+  const uniq = all.filter((p) => !left.includes(p));
+  const r: CommitResult = uniq.length ? commitKept(root, uniq, message) : { kind: "nothing" };
+  return left.length ? { ...r, left } : r;
+}
+
+function commitKept(root: string, uniq: string[], message: string): CommitResult {
   const untracked = zlist(git(root, ["ls-files", "-z", "-o", "--exclude-standard", "--", ...uniq]).out).filter((p) => existsSync(join(root, p)));
   if (untracked.length) {
     const a = git(root, ["add", "--", ...untracked]);
