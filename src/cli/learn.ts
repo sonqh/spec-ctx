@@ -108,6 +108,7 @@ async function testFault(c: LearnCtx, file: string, command: string): Promise<st
   const { verifyTokens } = await import("../check/oracle.ts");
   const { isWeakVerify } = await import("../verify/parse.ts");
   const { headHolds, inGitRepo } = await import("../git/commit.ts");
+  const { evidenceFiles, listEvidence } = await import("../tasks/evidence.ts");
   // nobody reads the archive question then, so a test needs the owner first
   if (c.cfg.loop.archive === "auto") return '[loop] archive is "auto", so nobody reads the lesson. Use learn none or learn propose.';
   if (file === ".." || file.startsWith("../") || file.startsWith("/")) return `${file} is outside the project.`;
@@ -117,6 +118,11 @@ async function testFault(c: LearnCtx, file: string, command: string): Promise<st
   if (isWeakVerify(command)) return "the command runs no test.";
   if (!inGitRepo(c.root)) return "there is no git repository, so nothing shows that the file is new.";
   if (headHolds(c.root, file)) return `HEAD holds ${file}. The lesson must be a new file.`;
+  // with [loop] commit off, HEAD does not hold the tests of this change yet
+  for (const rel of listEvidence(c.root)) {
+    const files = evidenceFiles(c.root, rel);
+    if (files.includes(file)) return `the evidence ${rel} already holds ${file}. The lesson must be a new file.`;
+  }
   return null;
 }
 

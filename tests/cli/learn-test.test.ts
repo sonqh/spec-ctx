@@ -49,6 +49,17 @@ describe("learn test", () => {
     expect((await next()).state).toBe("gate_due");
   });
 
+  test("a file in the evidence of a task is no lesson, also when no commit holds it", async () => {
+    await ok("task", "reopen", "001/1.1", "wrong path");
+    await ok("task", "start", "001/1.1");
+    p.write(NEW, `${PASS}# more\n`);
+    await ok("task", "done", "001/1.1");
+    const r = await learn();
+    expect(r.code).toBe(1);
+    expect(r.err).toContain(`the evidence .ctx/evidence/001/1.1.json already holds ${NEW}. The lesson must be a new file. The command did not run.`);
+    expect(runs()).toBe(0);
+  });
+
   test("a staged file that HEAD does not hold is new", async () => {
     git(p.root, "add", NEW);
     expect((await learn()).code).toBe(0);

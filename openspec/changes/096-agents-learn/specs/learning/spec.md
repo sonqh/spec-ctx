@@ -136,7 +136,7 @@ Refs: ADR-017, REQ-LEARN-006
 - **THEN** git reports no conflict, and both proposals are open
 
 ### Requirement: REQ-LEARN-008 A test as the lesson
-`learn test` SHALL run the command of `--run` once, with the timeout of `[verify]`, and write the lesson only on exit 0. The file SHALL match `[scan] tests`, the command SHALL name it, and `HEAD` SHALL not hold it. Else it SHALL exit 1 and run nothing. With `[loop] archive = "auto"`, or with no git, it SHALL exit 1.
+`learn test` SHALL run the command of `--run` once, with the timeout of `[verify]`, and write the lesson only on exit 0. The file SHALL match `[scan] tests`, the command SHALL name it, and neither `HEAD` nor the evidence of a task SHALL hold it. Else it SHALL exit 1 and run nothing. With `[loop] archive = "auto"`, or with no git, it SHALL exit 1.
 
 Refs: ADR-017, REQ-LEARN-007
 
@@ -145,7 +145,7 @@ Refs: ADR-017, REQ-LEARN-007
 - **THEN** the lesson holds the file and the command
 
 #### Scenario: SCN-LEARN-008-2 Refused before the run
-- **WHEN** `HEAD` holds the file, or it is `src/a.ts`, or the command does not name it, or `archive` is `auto`
+- **WHEN** `HEAD` or the evidence of a task holds the file, or it is `src/a.ts`, or the command does not name it, or `archive` is `auto`
 - **THEN** it exits 1, the command does not run, and the message names the reason
 
 #### Scenario: SCN-LEARN-008-3 A test that fails
