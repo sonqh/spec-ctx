@@ -6,13 +6,13 @@ The closed loop of ADR-006. One read command names the next action from the file
 ## Requirements
 
 ### Requirement: REQ-LOOP-001 Next command
-`specctx next [--json] [--change <c>]` SHALL read the files and write none. `--json` prints one object with the sorted keys `action`, `attempt`, `change`, `command`, `human`, `max_attempts`, `reason`, `state`, `task`, `tasks`. `action` SHALL be one of `plan`, `cite`, `start`, `work`, `fix`, `repair`, `gate`, `archive`, `ask`, `stop`. The human form prints `action:` first and ends with `next: <command>`.
+`specctx next [--json] [--change <c>]` SHALL read the files and write none. `--json` prints one object with the sorted keys `action`, `attempt`, `change`, `command`, `human`, `max_attempts`, `reason`, `state`, `task`, `tasks`. `action` SHALL be one of `plan`, `cite`, `start`, `work`, `fix`, `repair`, `gate`, `archive`, `ask`, `stop`, `skill`, `learn`. The human form prints `action:` first and ends with `next: <command>`.
 
-Refs: ADR-006, REQ-CLI-007, REQ-LOOP-002, REQ-LOOP-023
+Refs: ADR-017, REQ-CLI-007, REQ-LOOP-002, REQ-LOOP-023
 
 #### Scenario: SCN-LOOP-001-1 Closed enum
 - **WHEN** `next --json` runs on a project in every state of the decision order
-- **THEN** every `action` is in the list of ten and every object has the ten keys in sorted order. No file under `.ctx/` changes except the index cache
+- **THEN** every `action` is in the list of twelve and every object has the ten keys in sorted order. No file under `.ctx/` changes except the index cache
 
 #### Scenario: SCN-LOOP-001-2 Plan states
 - **WHEN** no folder exists under `openspec/changes/` except `archive`, or the change files leave an artifact undone, or `.openspec.yaml` names a schema other than `spec-driven`
@@ -124,7 +124,7 @@ Refs: REQ-LOOP-001, REQ-LOOP-002
 - **THEN** the reason ends with `: fail: three`
 
 ### Requirement: REQ-LOOP-007 Archive stop in the engine
-`handoff ask --change <c>` SHALL store `stage: plan` with `--plan`, whatever the task state. Else it SHALL store `stage: archive` when every task is `[x]`, or `stage: design`. At the archive stop `next` SHALL return the command `specctx handoff ask --change <c> "archive <c>?"`. The newest archive question, resolved with `--approve` after the newest evidence, SHALL turn the stop into `archive` with `human: false`.
+`handoff ask --change <c>` SHALL store `stage: plan` with `--plan`, whatever the task state. Else it SHALL store `stage: archive` when `next` returns `archive` for the change, or `stage: design`. At the archive stop `next` SHALL return the command `specctx handoff ask --change <c> "archive <c>?"`. The newest archive question, approved after the newest evidence, SHALL give `archive` with `human: false`.
 
 Refs: REQ-LOOP-001, REQ-LOOP-005, REQ-HND-002, REQ-HND-004, ADR-006
 
@@ -144,6 +144,10 @@ Refs: REQ-LOOP-001, REQ-LOOP-005, REQ-HND-002, REQ-HND-004, ADR-006
 - **WHEN** `002-ids` has an open task and `handoff ask --change 002 "q"` runs, then `handoff ask --change 002 --plan "p"` runs
 - **THEN** the first question has `stage: design` and the second has `stage: plan`
 
+#### Scenario: SCN-LOOP-007-5 Another question before the archive stop
+- **WHEN** every task is `[x]`, `next` returns `skill`, `learn`, or `gate`, also after a rejected archive, and `handoff ask --change 002 "May I rename a file later?"` gets the answer "yes"
+- **THEN** the question has `stage: design` and refuses `--approve`, the same step comes back, and after the gate `next` returns `archive` with `human: true`
+
 ### Requirement: REQ-LOOP-008 Stale evidence in next
 `next` SHALL return `repair` with state `evidence_stale` when a `[x]` task with `kind: command` has a stale path. The rule comes after the open task rule, REQ-LOOP-021, and REQ-LOOP-019, and before the gate. `task` SHALL be the earliest stale task and `tasks` SHALL list all of them. `reason` SHALL join `stale-evidence <t> <file>` per task with `, `. `command` SHALL be `specctx task reverify <c>`.
 
@@ -162,7 +166,7 @@ Refs: REQ-LOOP-001, REQ-CHK-003, REQ-TASK-020, ADR-015
 - **THEN** `next --json` prints `task: 002/1.2`, `tasks: ["002/1.2"]`, the reason `stale-evidence 002/1.2 src/a.ts`, and the command `specctx task reverify 002-ids`
 
 ### Requirement: REQ-LOOP-009 Plan stop in next
-Take a change with planning complete, no `[x]` task, and no current task. It has no `stage: plan` question, or its newest (REQ-LOOP-015) is neither open nor approved. `next` SHALL return `ask` with `human: true`, state `plan_stop`, and the command `specctx handoff ask --change <c> --plan "plan ready for <c>. Approve to start the tasks?"`. A question without `--plan` SHALL not end the stop. `<c>` is the folder name. No config switch.
+Take a change with planning complete, no `[x]` task, and no current task. It has no `stage: plan` question, or its newest (REQ-LOOP-015) is neither open nor approved. After REQ-LEARN-002, `next` SHALL return `ask`, `human: true`, state `plan_stop`, and `specctx handoff ask --change <c> --plan "plan ready for <c>. Approve to start the tasks?"`. A question without `--plan` SHALL not end the stop. `<c>` is the folder name. No config switch.
 
 Refs: REQ-LOOP-005, REQ-LOOP-007, REQ-LOOP-015, ADR-006
 
@@ -247,12 +251,12 @@ Refs: REQ-LOOP-002, REQ-HND-002
 - **THEN** every one of these questions stays open
 
 ### Requirement: REQ-LOOP-015 Rejection holds the stop
-A plan or archive question resolved with `--reject` SHALL keep `next` at that stop. The newest question decides: latest `asked_at`, then highest `n`, then a rejection. `next` SHALL return `ask` at the plan stop and `archive` with `human: true` at the archive stop. The reason names the rejection, `n`, and the answer. A rejected newest plan question SHALL hold after a task started. An open one SHALL print `--approve` and `--reject` in its command.
+A plan or archive question resolved with `--reject` SHALL keep `next` at that stop. The newest question decides: latest `asked_at`, then highest `n`, then a rejection. After REQ-LEARN-002 and REQ-LEARN-006, `next` SHALL return `ask` or `archive` with `human: true`. The reason names the rejection, `n`, and the answer. A rejected newest plan question SHALL hold after a task started. An open one SHALL print `--approve` and `--reject` in its command.
 
-Refs: REQ-HND-004, REQ-LOOP-007, REQ-LOOP-009
+Refs: REQ-LOOP-007, REQ-LOOP-009
 
 #### Scenario: SCN-LOOP-015-1 Rejected archive
-- **WHEN** every task of `002-ids` has evidence and the gate passed, and a human resolves the archive question with `--reject "Not yet, review the notes"`
+- **WHEN** every task of `002-ids` has evidence and the gate passed, and a human resolves the archive question with `--reject "Not yet, review the notes"`. Then the learn step gets its answer and the gate passes again
 - **THEN** `next --json` prints `action: archive`, `human: true`, a reason that holds `archive rejected in question <n>` and the answer, and the command that asks a new archive question
 
 #### Scenario: SCN-LOOP-015-2 Rejected plan
@@ -496,9 +500,9 @@ Refs: REQ-LOOP-027, REQ-HND-002, ADR-015
 - **THEN** `next --json` prints `state: verify_drift` with `specctx task reverify 002-ids`, and `task reverify` adds a new drift question
 
 ### Requirement: REQ-LOOP-026 Newest verification time
-Where `next` compares a time with the newest evidence of a change, it SHALL use, for each evidence file, `verified_at`, or `at` when absent. The gate SHALL be due unless its time is after the newest of them. An archive question SHALL approve only when resolved after it. An equal time SHALL count as before.
+Where `next` compares a time with the newest evidence of a change, it SHALL use, for each evidence file, `verified_at`, or `at` when absent. A record of a skill and a learn answer of the change count too, and a note does not. The gate SHALL be due unless its time is after the newest of them. An archive question SHALL approve only when resolved after it. An equal time SHALL count as before.
 
-Refs: REQ-LOOP-007, REQ-TASK-021, ADR-015
+Refs: REQ-LOOP-007, REQ-TASK-021, ADR-015, REQ-LEARN-003, REQ-LEARN-007
 
 #### Scenario: SCN-LOOP-026-1 Edit after approval
 - **WHEN** the gate passed, the archive question was approved, then a recorded file changed and `task reverify` passed
@@ -511,6 +515,10 @@ Refs: REQ-LOOP-007, REQ-TASK-021, ADR-015
 #### Scenario: SCN-LOOP-026-3 Old evidence
 - **WHEN** no evidence of the change has `verified_at`
 - **THEN** `next` compares with the newest `at`, as before
+
+#### Scenario: SCN-LOOP-026-4 A record after the gate
+- **WHEN** the gate passed and then a file under `.ctx/ran/` or a learn answer of the change is newer
+- **THEN** `next` returns `gate` with `state: gate_due`
 
 ### Requirement: REQ-LOOP-029 Lanes and their order
 A lane SHALL be the tasks of an active change that share one group number, with the ID `<change key>/<group>`. They run in order. A lane SHALL wait for all groups before it in the file. One line `After: <list>` between the group heading and its first task SHALL replace this default. An item is a group number, `<change>/<group>`, a change key, or `none`. An item of an archived change counts as done. A closed task in this worktree is a task with a tick.

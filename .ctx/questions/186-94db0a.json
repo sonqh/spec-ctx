@@ -3,6 +3,9 @@
   "asked_at": "2026-12-23T12:15:30.009Z",
   "task": "096-agents-learn",
   "text": "archive 096-agents-learn? | learned: propose f34f72 \"When a lane closes and two or more waiting lanes need only that lane, next stops the agent and asks for the merge first. The reason names the merge command and the lanes that open. So a free agent can take a lane in place of one agent that builds them in a row\"",
-  "status": "open",
-  "stage": "archive"
+  "status": "resolved",
+  "stage": "archive",
+  "verdict": "approved",
+  "answer": "The owner approved the archive in session on 2026-12-23, with the repair of REQ-LOOP-007 that is not in the plan.",
+  "resolved_at": "2026-12-23T12:33:24.718Z"
 }
