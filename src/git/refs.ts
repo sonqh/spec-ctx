@@ -288,6 +288,15 @@ export function clonePlaces(root: string, warn: Warn): { places: Place[]; prefix
   return { places, prefix: c.prefix };
 }
 
+/** REQ-LOOP-036 the commit of this worktree and what `git merge` takes in another one. Null with no commit. */
+export function headHere(root: string): { sha: string; merge: string; prefix: string } | null {
+  const r = git(root, ["rev-parse", "--show-prefix", "HEAD"]);
+  if (!ran(r)) return null;
+  const [prefix = "", sha = ""] = r.out.split("\n");
+  const branch = git(root, ["symbolic-ref", "-q", "--short", "HEAD"]);
+  return { sha, merge: branch.status === 0 ? branch.out.trim() : sha.slice(0, 7), prefix };
+}
+
 /**
  * One `git cat-file --batch` call for all these objects (095/D6). A missing object is null.
  * The whole result is null when git failed.

@@ -100,8 +100,8 @@ export function nextTask(root: string, entries: Entry[], change?: string): Task 
   return null;
 }
 
-/** What `next` may start in one change: a task, or the reason why each lane with open tasks is busy. */
-export type Pick = { task: Task } | { busy: string };
+/** What `next` may start in one change: a task, or the reason why each lane with open tasks is busy. `free` is there when several lanes had a chance. */
+export type Pick = { task: Task; free?: { lane: Lane; facts: LaneFacts } } | { busy: string };
 
 function currentTask(root: string): string | null {
   try {
@@ -172,7 +172,7 @@ export function pickTask(root: string, cfg: Config, entries: Entry[], folder: st
   if (plain) return { task: first };
   const lane = free.find((l) => l.tasks.some((t) => t.done)) ?? free[0];
   if (!lane) return { busy: busyReason(cfg, facts, folder, lanes) };
-  return { task: findTask(root, entries, `${changeKey(folder)}/${lane.open[0]!.num}`) };
+  return { task: findTask(root, entries, `${changeKey(folder)}/${lane.open[0]!.num}`), free: { lane, facts } };
 }
 
 /** Flip only the box characters on the task line. Every other byte of tasks.md stays. */

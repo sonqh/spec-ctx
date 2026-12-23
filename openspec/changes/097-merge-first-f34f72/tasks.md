@@ -3,7 +3,7 @@
 ## 1. Merge first
 
 - [x] 1.1 Write `tests/journal/waiting.test.ts` first with SCN-JRN-002-4 and SCN-JRN-005-3, and extend `tests/journal/read-rule.test.ts`. Then add the signals `no-free-lane` and `merge-first` in `src/journal/note.ts`, fill them from `next` in `src/cli/commands.ts`, and add the reader `src/journal/waiting.ts`. [REQ-JRN-002] [REQ-JRN-003] [REQ-JRN-005] Verify: `bun run build && bun run typecheck && bun test tests/journal`
-- [ ] 1.2 Write `tests/lanes/merge-first.test.ts` first with the scenarios of REQ-LOOP-036 and SCN-LOOP-034-10. Then add the lanes that wait for a merge and the count of lanes that can start in `src/lanes/state.ts`, and use the count in `src/cli/commands.ts`. Give the branch of this worktree from `src/git/refs.ts`, and return `merge_first` from `src/loop/next.ts`. Change `src/tasks/tasks.ts` only as far as the pick must give its lane. [REQ-LOOP-036] [REQ-LOOP-034] Verify: `bun run build && bun run typecheck && bun test tests/lanes tests/loop tests/journal`
+- [x] 1.2 Write `tests/lanes/merge-first.test.ts` first with the scenarios of REQ-LOOP-036 and SCN-LOOP-034-10. Then add the lanes that wait for a merge and the count of lanes that can start in `src/lanes/state.ts`, and use the count in `src/cli/commands.ts`. Give the branch of this worktree from `src/git/refs.ts`, and return `merge_first` from `src/loop/next.ts`. Change `src/tasks/tasks.ts` only as far as the pick must give its lane. [REQ-LOOP-036] [REQ-LOOP-034] Verify: `bun run build && bun run typecheck && bun test tests/lanes tests/loop tests/journal`
 
 ## 2. Close
 

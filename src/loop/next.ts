@@ -18,7 +18,7 @@ import { integrityOf } from "../check/integrity.ts";
 import { evidenceRel, hasEvidence, pickTask, tasksOf } from "../tasks/tasks.ts";
 import { cmpStr, cmpTuple } from "../util/pystr.ts";
 import { capQuestion, failLine, failsInWindow, openQuestionFor, reverifyFailsInWindow } from "./fails.ts";
-import { readLanes } from "../lanes/state.ts";
+import { mergeFirst, readLanes, type MergeFirst } from "../lanes/state.ts";
 import { runCommand } from "../runcmd.ts";
 import { parseVerify } from "../verify/parse.ts";
 import { localChanges } from "../planning/newchange.ts";
@@ -269,6 +269,18 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
   return waiting.length ? { ...first, reason: `${first.reason} ${waiting.join(" ")}` } : first;
 }
 
+/** REQ-LOOP-036 the merge for each agent that waits, and the way out with no merge. */
+function mergeReason(cfg: Config, m: MergeFirst): string {
+  const word = (s: string): string => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);
+  return [
+    ...(m.uncommitted ? ["Commit the work here first."] : []),
+    `Lanes ${m.lanes.map((l) => l.id).join(", ")} can start, and another agent waits for them.`,
+    ...m.waiters.map((w) => `${w.label} waits since ${w.since}. Run git -C ${word(w.dir)} merge ${word(m.merge)}, then run the agent there again.`),
+    `Then run ${runCommand(cfg.cli.run, "next")} here again. It goes on, also with no merge.`,
+    "When nobody works in a worktree any more, git worktree remove ends this stop.",
+  ].join(" ");
+}
+
 function decideChange(root: string, cfg: Config, data: Index, want?: string): Decision {
   // REQ-CLI-010 every printed command goes through the run prefix (043/D1)
   const rc = (args: string): string => runCommand(cfg.cli.run, args);
@@ -377,6 +389,9 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   const unread: string[] = [];
   const open = pickTask(root, cfg, entries, folder, (line) => unread.push(line));
   if (open && "busy" in open) return done({ action: "stop", reason: [open.busy, ...unread].join(" "), state: "lanes_busy" });
+  // REQ-LOOP-036 step 7 with an agent that waits for this work: one stop before the new lane (097/D1)
+  const first = open?.free ? mergeFirst(root, cfg, open.free.facts, open.free.lane) : null;
+  if (first) return done({ action: "stop", reason: [mergeReason(cfg, first), ...unread].join(" "), state: "merge_first" });
   if (open) return done({ action: "start", command: rc(`task start ${open.task.id}`), reason: unread.join(" ") || null, state: "task_open", task: open.task.id });
 
   // REQ-LOOP-021 step 7a: a ticked task whose Verify runs no test of a cited REQ opens again before the gate (072/D6)

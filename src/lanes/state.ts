@@ -3,10 +3,11 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../config.ts";
-import { catObjects, clonePlaces, treeEntries, type Place } from "../git/refs.ts";
+import { catObjects, clonePlaces, headHere, treeEntries, type Place } from "../git/refs.ts";
 import { newestQuestion, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
 import { changeFolder } from "../index/changepath.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
+import { loopSeen } from "../journal/waiting.ts";
 import { readRecord } from "../tasks/evidence.ts";
 import { cmpStr } from "../util/pystr.ts";
 import { overlapOf, parsePlan, waitsFor, type AfterItem, type Plan, type PlanTask } from "./plan.ts";
@@ -78,6 +79,8 @@ export interface LaneFacts {
   stops: Map<Lane, Stop[]>;
   /** REQ-LOOP-034 the place of each change that is not here, also of one with no task yet */
   foreign: Map<string, string>;
+  /** the other worktrees of this clone */
+  trees: { label: string; dir: string }[];
 }
 
 /** The lane of a task ID such as `095/2.1` or `095/2.1.3` is `095/2`, the group of parsePlan. */
@@ -427,7 +430,8 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
     const order = plan.get(lane)!.map((i) => orderStop(lane.change, i)).filter((s): s is Stop => s !== null);
     return [lane, [...(approval ? [approval] : []), ...order, ...overlapStops(lane)]];
   }));
-  return { lanes, get, stops, foreign: new Map([...foreign].map(([name, f]) => [name, f.from])) };
+  return { lanes, get, stops, foreign: new Map([...foreign].map(([name, f]) => [name, f.from])),
+    trees: seen.flatMap((s) => (s.place.dir === null ? [] : [{ label: s.place.label, dir: s.place.dir }])) };
 }
 
 /** REQ-LOOP-031 the other places that hold the lane. `next`, `task start`, and `lanes` all ask this (095/D5). */
@@ -458,4 +462,69 @@ export function stateOf(facts: LaneFacts, of: Lane | string): StateOf {
   if (lane.only !== null) return is("waiting", [], `only in ${lane.only}`);
   const stop = facts.stops.get(lane)?.[0];
   return stop ? is("waiting", [], stop.why) : is("ready");
+}
+
+/** REQ-LOOP-032 REQ-LOOP-036 the ready lanes that can start at the same moment. Two lanes with one common file count once. */
+export function startable(facts: LaneFacts, lanes: Lane[]): Lane[] {
+  const free: Lane[] = [];
+  for (const l of lanes) if (stateOf(facts, l).state === "ready" && !free.some((other) => overlapOf(l.files, other.files))) free.push(l);
+  return free;
+}
+
+/** Another worktree whose agent waits for the work of this one. */
+export interface Waiter {
+  /** `worktree <path>` */
+  label: string;
+  /** the folder of the project there */
+  dir: string;
+  /** the time of its last `next` */
+  since: string;
+}
+
+export interface MergeFirst {
+  /** the lanes that can start here */
+  lanes: Lane[];
+  waiters: Waiter[];
+  /** what `git merge` takes in the other worktree */
+  merge: string;
+  /** true when no commit here holds a lane that the others need */
+  uncommitted: boolean;
+}
+
+/** true when one view closed what an item of an `After:` line names */
+function itemDone(view: View, change: string, item: AfterItem): boolean {
+  const name = item.kind === "group" ? change : [...view.changes.keys()].find((c) => matchesChange(c, item.change));
+  const c = name === undefined ? undefined : view.changes.get(name);
+  if (!c) return false;
+  if (c.archived) return true;
+  const lanes = item.kind === "change" ? c.plan.lanes : c.plan.lanes.filter((l) => l.group === item.group);
+  return lanes.length > 0 && lanes.every((l) => l.tasks.every((t) => t.done));
+}
+
+/**
+ * REQ-LOOP-036 the merge that must come before this lane, or null. An agent in another worktree found no free lane,
+ * and each lane that can start here needs work that only this worktree closed (097/D2, 097/D6). The stop comes once (097/D4).
+ */
+export function mergeFirst(root: string, cfg: Config, facts: LaneFacts, lane: Lane): MergeFirst | null {
+  if (lane.tasks.some((t) => t.done) || process.env.SPECCTX_JOURNAL === "0") return null;
+  const lanes = startable(facts, facts.lanes.filter((l) => l.here && l.change === lane.change));
+  if (lanes.length < 2) return null;
+  // with no journal here, next cannot see that it stopped before (097/D5)
+  if (loopSeen(root)?.stopped !== false) return null;
+  const pattern = cfg.ids.task_pattern;
+  const plan = parsePlan(read(join(root, CHANGES, lane.change, "tasks.md")) ?? "", pattern);
+  const items = lanes.map((l) => waitsFor(plan, plan.lanes.find((x) => x.group === l.group)!));
+  const none = new Set<string>();
+  const waiters: Waiter[] = [];
+  for (const t of facts.trees) {
+    const since = loopSeen(t.dir)?.waitsSince;
+    if (!since) continue;
+    const view = diskView(t.dir, pattern, none);
+    if (view.changes.get(lane.change)?.archived !== false) continue;
+    if (items.every((of) => of.some((i) => !itemDone(view, lane.change, i)))) waiters.push({ ...t, since });
+  }
+  const head = waiters.length ? headHere(root) : null;
+  if (!head) return null;
+  const view = commitViews(root, head.prefix, [head.sha], pattern, new Map())?.get(head.sha);
+  return { lanes, waiters, merge: head.merge, uncommitted: !view || items.some((of) => of.some((i) => !itemDone(view, lane.change, i))) };
 }
