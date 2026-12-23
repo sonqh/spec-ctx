@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-23T11:47:15.846Z",
+  "bundle_chars": 7922,
+  "diff": [
+    "src/cli/workflow.ts",
+    "src/git/commit.ts",
+    "tests/git/learn-commit.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "caf9bd1103851ce485a42089e8be1c8c89831d425e15075583c94f039a227226",
+    "src/git/commit.ts": "d75270ff47caa92d9d7806846e3a8d25bb5adf7273dc7cb0972bdb3598877a7d",
+    "tests/git/learn-commit.test.ts": "7fca7c2fb4797b5b2e00b62d6080d6227f8ff591aabbddb44468671ac5bfaf71"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LEARN-012"
+  ],
+  "started_at": "2026-12-23T11:45:18.890Z",
+  "task": "096/4.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/git tests/tasks",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 186 pass\n 1 skip\n 0 fail\n 1072 expect() calls\nRan 187 tests across 24 files. [29.12s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}
