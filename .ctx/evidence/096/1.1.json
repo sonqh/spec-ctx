@@ -1,26 +1,30 @@
 {
-  "at": "2026-12-23T11:32:52.418Z",
-  "bundle_chars": 7845,
+  "at": "2026-12-23T11:41:05.873Z",
   "diff": [
     "src/config.ts",
     "tests/cli/skills-config.test.ts"
   ],
   "files": {
-    "src/config.ts": "0fb1ccf273278168ad30d7818f33a93ae3ea79be8c1ccdec94b5eaf934fc4ea7",
+    "src/config.ts": "75c1a03e7c64adbf978bf632dc86847e02479bdaea11bdd90e40be6146b6f1e0",
     "tests/cli/skills-config.test.ts": "23f65ac480101dc1e3a50c82d30ef41c74159113258c75b963bdc59674f8c2d1",
     "tests/config.test.ts": "b65e60b10de1aba5f45f88354ee1627426b0d829eb2f19be06497d64864a4ab2"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-23T11:41:01.203Z",
+      "reason": "the init comment held a bare specctx command, found by the full test run"
+    }
+  ],
   "reqs": [
     "REQ-LEARN-001"
   ],
-  "started_at": "2026-12-23T11:32:06.507Z",
   "task": "096/1.1",
   "tool_version": "0.8.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/cli/skills-config.test.ts tests/config.test.ts tests/init",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 68 pass\n 0 fail\n 515 expect() calls\nRan 68 tests across 11 files. [528.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 68 pass\n 0 fail\n 515 expect() calls\nRan 68 tests across 11 files. [492.00ms]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

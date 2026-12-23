@@ -311,7 +311,7 @@ archive = "ask"
 # "task" makes task done write one git commit per task. "off" writes no commit.
 commit = "off"
 
-# Skills that specctx next asks the agent to run. A name is a skill, an agent type, or the path of a SKILL.md.
+# Skills that the next command asks the agent to run. A name is a skill, an agent type, or the path of a SKILL.md.
 # plan runs before the plan question. review runs after the last task, before the gate.
 # To turn it on, remove the comment signs of the next three lines and write your names.
 # [skills]
