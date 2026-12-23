@@ -74,7 +74,7 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
 | ADR-010 | Close | Its order of work is complete, and `body_recall` meets the target. |
 | ADR-011 | Close | Replace the 1.0 condition. Drop `split`, the file limit, and the bug and feedback records. No user asked for them. |
 | ADR-012 | Keep | A commit for each task makes a merge easy to read. |
-| ADR-013 | Reject | It needs the records that ADR-011 no longer plans. |
+| ADR-013 | Reject | It needs the records that ADR-011 no longer plans. ADR-017 holds the smaller answer. |
 | ADR-014 | Keep decisions 2 to 5, 8, and the contract | Replace the product line, the order of work, "What stops", and the 1.0 condition. |
 | ADR-015 | Keep | A merge of parallel work ends with `task reverify` and the gate. |
 
@@ -83,6 +83,7 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
 1. Issue #65, change 093. A second `task start` keeps the diff base. Without this, a worktree can lose work when someone removes it.
 2. State that is safe across branches: IDs, change numbers, questions, and the handoff. Issue #81 leaves this out today, and it must come first.
 3. Lanes that agents can see: the labels `Files:`, `After:`, and `Needs:`, the rules in `check`, `specctx lanes`, and the guard in `task start`. In issue #81 the command is `task ready`. Here it is the `--ready` filter of `lanes`, so users learn one command.
+   After step 3 comes change 096. `next` names the skills to run, and one step for each change learns from its faults (ADR-017).
 4. A planner that divides the work: the four questions in `specctx-run` and the templates, and the score of the plan.
 5. A worker mode and a lead mode in `specctx-run`. A worker runs one lane and leaves the handoff to the lead. `task done` warns about a file outside `Files:`. After a merge the lead runs `gate --rerun` and the full tests. Release 0.9.0 as a preview.
 6. A trial. Two agents build issues #61 and #80 at the same time. Then the two halves of change 092 (PR #79) run the same way.
@@ -148,11 +149,11 @@ Stop rule: the trial of step 6 must reach the 0.7 target. If it does not, steps 
 - The evidence comes from one owner and this repository. The trial on a consumer project is the first real test.
 - OpenSpec may add its own dependency labels. The labels stay a preview until 1.0, so they can change.
 
-## Proposed amendment of change 095
+## Amendment of change 095
 
-Status: proposed on 2026-12-23. It holds when the owner approves the plan of change 095. Until then the decisions above stay as they are.
+Status: accepted on 2026-12-23. The owner approved it with the plan of change 095, in question 183. It wins over the decisions above. Task 4.3 of change 095 folds it into them.
 
-| Part | Today | Proposed |
+| Part | Before | Now |
 | --- | --- | --- |
 | Order, decision 3 | `After:` on a task adds an order | `After:` is one line of a group. Without it, a group waits for all earlier groups. |
 | Files, step 3 | The label `Files:` | No label. The paths in the task lines decide. In a replay they found 9 of 15 real overlaps. A second list by the same author would miss the same files. |

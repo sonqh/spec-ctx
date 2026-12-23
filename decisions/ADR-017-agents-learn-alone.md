@@ -1,6 +1,6 @@
 # ADR-017 Agents that learn alone
 
-Status: proposed. Date: 2026-12-23. The lead drafted it at the owner's request. It holds when the owner accepts it. The lead then adds change 096 to the order of work in ADR-016, before step 4. Job: Proof.
+Status: accepted. Date: 2026-12-23. The owner accepted it in session on 2026-12-23. The lead drafted it at the owner's request. ADR-016 holds change 096 in its order of work. Job: Proof.
 
 ## Context
 
