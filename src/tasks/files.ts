@@ -1,4 +1,4 @@
-// REQ-TASK-009 REQ-TASK-015 REQ-TASK-010 REQ-TASK-004 the files that evidence records: named, Verify, and diff files.
+// REQ-TASK-009 REQ-TASK-015 REQ-TASK-010 REQ-TASK-004 REQ-TASK-022 the files that evidence records: named, Verify, and diff files.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -96,6 +96,14 @@ export function snapshotBase(root: string): Base | null {
   const list = changedSince(root, head);
   if (!list) return null;
   return { head, files: digests(root, keep(root, list)) };
+}
+
+/**
+ * REQ-TASK-022 the base of a second start of one task: the new HEAD, and only the files that did not change since the
+ * old base. `touchedSince` then still reports each uncommitted file that changed after the first start (093/D1, 093/D2).
+ */
+export function carryBase(old: Base, now: Base): Base {
+  return { head: now.head, files: Object.fromEntries(Object.entries(now.files).filter(([p, d]) => old.files[p] === d)) };
 }
 
 /** REQ-TASK-009 the files whose digest differs from the base or that the base lacks. Null means the base is lost. */

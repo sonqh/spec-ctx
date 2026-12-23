@@ -112,8 +112,11 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       // REQ-STAT-002 the bundle size goes next to the current task, so stats can compute the context ratio
       // REQ-TASK-002 the Verify command is frozen here, so task done can refuse a changed one (019/D3)
       // REQ-TASK-009 the diff base: the HEAD commit and the digest of each changed file. A project with no git has none.
-      const { snapshotBase } = await import("../tasks/files.ts");
-      const base = snapshotBase(c.root);
+      const { carryBase, snapshotBase } = await import("../tasks/files.ts");
+      const snap = snapshotBase(c.root);
+      // REQ-TASK-022 a second start of the current task keeps the files that changed since the first one (093/D3)
+      const prev = readCurrent(c.root);
+      const base = snap && prev?.task === t.id && prev.base?.files ? carryBase(prev.base, snap) : snap;
       writeFileSync(join(c.root, CURRENT_PATH), dumps({ ...(base ? { base } : {}), bundle_chars: cpLen(b.text), started_at: isoNow(), task: t.id, verify: t.verify.command }) + "\n");
       // REQ-TASK-002 a task that cites no REQ gets one hint line, so the agent knows what to add
       const hint = t.reqs.length ? null : `task ${t.id} cites no REQ. Run ${rc(c, `query --change ${t.change} --kind req`)} to list its requirements, then add [REQ-<CAP>-NNN] to the task line.`;

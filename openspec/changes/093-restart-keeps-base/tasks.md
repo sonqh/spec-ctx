@@ -1,6 +1,6 @@
 ## 1. Diff base
 
-- [ ] 1.1 Write `tests/tasks/restart-base.test.ts` first, with `// Covers: REQ-TASK-022` and its four scenarios, in temp git repos like `tests/tasks/reopen-base.test.ts`. Run it and see SCN-TASK-022-1 and SCN-TASK-022-3 fail. Then add `carryBase` to `src/tasks/files.ts` and call it from `task start` in `src/cli/workflow.ts` (design D1 to D3). [REQ-TASK-022] Verify: `bun run typecheck && bun test tests/tasks/restart-base.test.ts tests/tasks/reopen-base.test.ts tests/tasks/files.test.ts tests/tasks/start.test.ts`
+- [x] 1.1 Write `tests/tasks/restart-base.test.ts` first, with `// Covers: REQ-TASK-022` and its four scenarios, in temp git repos like `tests/tasks/reopen-base.test.ts`. Run it and see SCN-TASK-022-1 and SCN-TASK-022-3 fail. Then add `carryBase` to `src/tasks/files.ts` and call it from `task start` in `src/cli/workflow.ts` (design D1 to D3). [REQ-TASK-022] Verify: `bun run typecheck && bun test tests/tasks/restart-base.test.ts tests/tasks/reopen-base.test.ts tests/tasks/files.test.ts tests/tasks/start.test.ts`
 
 ## 2. Warning
 
