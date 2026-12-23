@@ -10,6 +10,7 @@ import { staleOf } from "../check/evidence.ts";
 import type { Config } from "../config.ts";
 import { newestQuestion, printName, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
+import { openProposals } from "../learn/proposals.ts";
 import { experiencesNow, type Lesson, type Moment, readLessons, readRan, type Stored } from "../learn/records.ts";
 import type { Entry, Index } from "../index/types.ts";
 import { newestVerifiedAt } from "../tasks/evidence.ts";
@@ -20,6 +21,7 @@ import { capQuestion, failLine, failsInWindow, openQuestionFor, reverifyFailsInW
 import { readLanes } from "../lanes/state.ts";
 import { runCommand } from "../runcmd.ts";
 import { parseVerify } from "../verify/parse.ts";
+import { localChanges } from "../planning/newchange.ts";
 import { planningState, stepText } from "../planning/state.ts";
 
 /** The closed action list. A skill stops on any value outside it. */
@@ -218,14 +220,34 @@ export function changeOrder(root: string, folders: string[] = activeFolders(root
 function elsewhere(root: string, cfg: Config, want?: string): string | null {
   const at = new Map<string, string>();
   try {
-    for (const l of readLanes(root, cfg, () => {}).lanes) {
-      if (l.only?.startsWith("worktree ") && (want === undefined || matchesChange(l.change, want))) at.set(l.change, l.only);
+    for (const [change, place] of readLanes(root, cfg, () => {}).foreign) {
+      if (place.startsWith("worktree ") && (want === undefined || matchesChange(change, want))) at.set(change, place);
     }
   } catch {
     // with no facts, the plain reason stays
   }
   if (!at.size) return null;
   return `${want === undefined ? "no active change" : `no change ${want}`} here. ${[...at].map(([c, w]) => `${w} has ${c}.`).join(" ")} To build it here, commit it there and merge that branch here.`;
+}
+
+/**
+ * REQ-LEARN-011 the decision with no change here, no `--change`, and no change in another worktree: the oldest open
+ * proposal of an archived change starts its own change (096/D11). With none, the plain `plan`.
+ */
+function proposalStep(root: string, cfg: Config): Partial<Decision> {
+  const damaged: string[] = [];
+  const open = openProposals(root, (line) => void damaged.push(` ${line.replace(/^specctx: /, "").replace(/\.$/, "")}.`));
+  const archived = new Set(localChanges(root).filter((c) => c.dir.startsWith("openspec/changes/archive/")).map((c) => c.name));
+  const p = open.find((x) => x.change !== null && archived.has(x.change));
+  if (!p) return { reason: `no active change${damaged.length ? "." : ""}${damaged.join("")}` };
+  // nobody reads an archive question with `auto`, so the owner must agree before the change starts
+  const auto = cfg.loop.archive === "auto";
+  return {
+    command: runCommand(cfg.cli.run, `new change <name>-${p.key}`),
+    human: auto,
+    reason: `A request of the user comes first. With no request, plan proposal ${p.key} of ${p.change}: ${p.text.replace(/\.$/, "")}. Put a short name for <name> in the command, and keep the key at its end.${auto ? " The owner must agree first, because [loop] archive is auto." : ""}${damaged.join("")}`,
+    state: "proposal_open",
+  };
 }
 
 /**
@@ -262,7 +284,10 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   const folder = want === undefined ? folders[0] : folders.find((f) => matchesChange(f, want));
   if (folder === undefined) {
     const name = want ?? "<name>";
-    return done({ action: "plan", change: want ?? null, command: rc(`new change ${name}`), human: true, reason: elsewhere(root, cfg, want) ?? (want === undefined ? "no active change" : `no change ${want}`), state: "no_change" });
+    const none: Partial<Decision> = { action: "plan", change: want ?? null, command: rc(`new change ${name}`), human: true, reason: `no change ${name}`, state: "no_change" };
+    const place = elsewhere(root, cfg, want);
+    if (place !== null) return done({ ...none, reason: place });
+    return done(want === undefined ? { ...none, ...proposalStep(root, cfg) } : none);
   }
   d.change = folder;
   const key = changeKey(folder);
