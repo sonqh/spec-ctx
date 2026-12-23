@@ -1,0 +1,34 @@
+{
+  "at": "2026-12-23T11:57:38.533Z",
+  "bundle_chars": 7963,
+  "diff": [
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "decisions/ADR-017-agents-learn-alone.md",
+    "docs/reference.md",
+    "docs/verification/096.md",
+    "spec-ctx.toml"
+  ],
+  "files": {
+    "CHANGELOG.md": "e2c06111effbf3cda6cdcddf0f3c0fb66db6b9c90b6626365fd6a8315a531771",
+    "CLAUDE.md": "6afdd059c15432f1e8694e846d87a825a8fd614b33a21d31cd263f556a8cfb15",
+    "decisions/ADR-017-agents-learn-alone.md": "41d52b469eea6835ab19f88805eacaebb7fff39f835d4af32d7a30f76e9f7b69",
+    "docs/reference.md": "36460547733d944346f59897225d1b13c4e638687e3467e6b956fd57d0084929",
+    "docs/verification/096.md": "6e3e645708530fbbf2a49696bb0e93b6e50a7789b1b8120cb4682c9dd9553569",
+    "spec-ctx.toml": "8799d590b272aa2c62b85aa9b01217cefae2317428cdad86b2fa62080b97d65c",
+    "tests/cli/skills-config.test.ts": "23f65ac480101dc1e3a50c82d30ef41c74159113258c75b963bdc59674f8c2d1"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LEARN-001"
+  ],
+  "started_at": "2026-12-23T11:55:21.404Z",
+  "task": "096/8.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md CLAUDE.md docs/reference.md docs/verification/096.md && bun test tests/gov tests/cli/skills-config.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 118 pass\n 0 fail\n 1028 expect() calls\nRan 118 tests across 31 files. [18.22s]",
+    "stdout_sha256": "e11598f5bb2eac8af3f80c546b193d9b5ef0a35850016652d8dc93282513655a"
+  }
+}

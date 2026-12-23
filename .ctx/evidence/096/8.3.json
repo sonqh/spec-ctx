@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-23T12:05:12.860Z",
+  "bundle_chars": 7189,
+  "diff": [
+    "docs/verification/096.md"
+  ],
+  "files": {
+    "docs/verification/096.md": "6e21ea3f9d9bf666efb39f5442594b1f21c0917c33a731375dedb7316f78b933"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LEARN-011"
+  ],
+  "started_at": "2026-12-23T11:57:44.959Z",
+  "task": "096/8.3",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run ci:local",
+    "exit": 0,
+    "stderr_tail": "$ bash scripts/ci-local.sh",
+    "stdout_sha256": "4bcb906326ce94eeb1c4440a26faa7e8c5ae00080bd6933b77f1956f9466faa8"
+  }
+}

@@ -37,3 +37,10 @@ run = "node dist/cli.js"
 [loop]
 # This repository writes one git commit per task (ADR-012). init writes "off" for a new project.
 commit = "task"
+
+[skills]
+# next names these agents of .claude/agents/ at their moment (ADR-017).
+# Before the plan question.
+plan = ["product-manager", "architect"]
+# After the last task, before the gate.
+review = ["architect"]

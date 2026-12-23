@@ -1,6 +1,6 @@
 # ADR-017 Agents that learn alone
 
-Status: accepted. Date: 2026-12-23. The owner accepted it in session on 2026-12-23. The lead drafted it at the owner's request. ADR-016 holds change 096 in its order of work. Job: Proof.
+Status: accepted. Date: 2026-12-23. The owner accepted it in session on 2026-12-23. The lead drafted it at the owner's request. ADR-016 holds change 096 in its order of work. Job: Proof. The owner approved an amendment on 2026-12-23 with the plan of change 096, in question 185. Decisions 3 and 4 now hold its three points.
 
 ## Context
 
@@ -44,10 +44,10 @@ review = ["architect"]
 | Answer | What happens |
 | --- | --- |
 | `specctx learn none "<why>"` | Nothing else. This is the normal answer. |
-| `specctx learn test <file> "<fault>"` | The agent adds one new test file that fails on the fault. |
+| `specctx learn test <file> "<fault>" --run "<command>"` | The agent adds one new test file that fails on the fault. |
 | `specctx learn propose "<fix>"` | The fix needs an edit of code, a skill, a check, or a rule. It becomes a change. |
 
-- `learn test` runs the new file once and accepts it only when it passes. The agent must first see it fail on the fault.
+- `learn test` runs the command of `--run` once and accepts the new file only when it passes. The engine does not know the test runner of a project, so the agent gives the command. The command must name the file. The agent must first see it fail on the fault.
 - The gate must be newer than each record of a skill and of a lesson. So neither skips the gate.
 
 ### 4. A proposal starts its own change
@@ -55,7 +55,9 @@ review = ["architect"]
 - The archive question lists the lessons, one line each. The owner sees them in the answer that the owner gives anyway.
 - After the approval, and with no active change, `next` returns `plan` with the proposal as its text. The agent writes the plan alone and stops at the plan stop.
 - A request of the user comes first. After that, the oldest proposal goes first.
+- A change names a proposal with its folder name, which ends with the key of the proposal.
 - A proposal ends when a change names it, in any worktree or branch of the clone, or when the owner drops it. So a rejected plan does not come back, and two agents do not plan one proposal.
+- The owner can say in plain words that a plan is not wanted at all. Then the agent runs `specctx learn drop <key> "<why>"`.
 - So skills, checks, and planning rules improve through the same loop as all other work, with a specification, a test, and evidence.
 
 ### 5. What the agent may do alone
@@ -101,13 +103,5 @@ The user says "run", as today, and corrects the agent in plain words. There is n
 | Corrections of the user that a later session can read | 0 | All that the agent noted |
 | Faults that return after a `test` or an archived proposal | No data | 0 in five changes |
 | New commands that the user must learn | 0 | 0 |
-
-## Amendment of change 096
-
-Status: accepted on 2026-12-23. The owner approved it with the plan of change 096, in question 185.
-
-- `specctx learn test <file> "<fault>"` also takes `--run "<command>"`. The engine does not know the test runner of a project, and the command must name the file.
-- A change names a proposal with its folder name, which ends with the key of the proposal.
-- A plan that the owner does not want at all ends with `specctx learn drop <key> "<why>"`. The agent runs it after the owner says so in plain words.
 
 Refs: ADR-003, ADR-006, ADR-012, ADR-013, ADR-016
