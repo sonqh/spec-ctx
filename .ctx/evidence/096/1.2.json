@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-23T11:34:58.452Z",
+  "bundle_chars": 7961,
+  "diff": [
+    "src/learn/records.ts",
+    "tests/learn/records.test.ts"
+  ],
+  "files": {
+    "src/learn/records.ts": "a1cca4168881ab465b4485b6edad086dc816fb1e79d33122faec0a4e0df2baba",
+    "tests/learn/records.test.ts": "ae8f59b25e25723f496cfa2c41f0e71ccbed801796c24c7a2163b70120847c9a"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LEARN-005"
+  ],
+  "started_at": "2026-12-23T11:33:01.023Z",
+  "task": "096/1.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/learn/records.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 10 pass\n 0 fail\n 39 expect() calls\nRan 10 tests across 1 file. [40.00ms]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}
