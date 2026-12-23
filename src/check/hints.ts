@@ -42,6 +42,12 @@ export const RULES: Record<string, { level: "hard" | "advisory"; hint: string }>
   "invalid-spec": { level: "hard", hint: "Edit the file as the detail says. The rule follows the validate rules of OpenSpec 2.2.0." },
   "placeholder-purpose": { level: "advisory", hint: "Replace the placeholder under ## Purpose in the main spec with one sentence." },
   "manual-evidence": { level: "advisory", hint: "Give the task a Verify command and run {run} task done again." },
+  // REQ-CHK-027 the order of the lanes (095/D2)
+  "bad-after": { level: "hard", hint: "Write After: under the group heading, before the first task. Name group numbers, change/group, a change, or none, with no cycle." },
+  "unseen-after": { level: "advisory", hint: "This worktree does not have that change. Run git fetch and check the key. The lane waits until the change is here." },
+  // REQ-CHK-028 overlap before the build
+  "lane-overlap": { level: "advisory", hint: "Add an After: line to one of the two lanes, or name the path in one lane only." },
+  "shared-req": { level: "advisory", hint: "Add After: <first change> under each group heading of the later change." },
   // REQ-CHK-001 the hint is the block to paste. The finding line carries the ID and both titles (021/D3).
   // REQ-ADOPT-010 FROM copies the main header and TO copies the delta header, each in its own form (027/D4).
   "retitle-needs-renamed": {
