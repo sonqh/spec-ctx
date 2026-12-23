@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-23T09:57:30.939Z",
+  "bundle_chars": 7595,
+  "diff": [
+    "src/cli/workflow.ts",
+    "tests/lanes/start.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "3f99829f2e67c87ba780014ff8921fcc843b283144676f33afd9d22864516825",
+    "tests/lanes/start.test.ts": "e5f188701d6b912c492b9ce5c371e39ec37875634e8cf01de066480abf254d9f"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-033"
+  ],
+  "started_at": "2026-12-23T09:53:27.849Z",
+  "task": "095/3.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/lanes/start.test.ts tests/tasks",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 169 pass\n 0 fail\n 1109 expect() calls\nRan 169 tests across 22 files. [36.03s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

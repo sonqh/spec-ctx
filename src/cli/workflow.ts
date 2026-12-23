@@ -1,5 +1,5 @@
 // REQ-IDS-001 REQ-TASK-001 REQ-TASK-002 REQ-TASK-007 REQ-TASK-003 REQ-TASK-005 REQ-VER-002 REQ-HND-001 REQ-LOOP-002 write commands.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../config.ts";
 import type { Index } from "../index/types.ts";
@@ -63,15 +63,34 @@ export async function runWorkflow(c: Ctx): Promise<number> {
     }
     case "task next": {
       noMore(c, 0);
-      const { nextTask } = await import("../tasks/tasks.ts");
-      const t = nextTask(c.root, entries, f.change as string | undefined);
+      const { activeChanges, pickTask } = await import("../tasks/tasks.ts");
+      const { approved, changeOrder, decideNext } = await import("../loop/next.ts");
+      const { matchesChange } = await import("../index/scan.ts");
+      const want = f.change as string | undefined;
+      // REQ-TASK-001 the pick of next. A change with no free lane gives way to a later one with an approved plan.
+      const withTasks = new Set(activeChanges(entries).filter((x) => !want || matchesChange(x, want)));
+      let t: import("../tasks/tasks.ts").Task | null = null;
+      let busy: string | null = null;
+      for (const folder of changeOrder(c.root, [...withTasks])) {
+        if (busy !== null && !approved(c.root, c.data, folder)) continue;
+        const pick = pickTask(c.root, c.cfg, entries, folder, (line) => c.io.err(line + "\n"));
+        if (!pick) continue;
+        if ("task" in pick) {
+          t = pick.task;
+          break;
+        }
+        busy ??= pick.busy;
+      }
+      if (!t && busy !== null) {
+        const d = decideNext(c.root, c.cfg, c.data, want);
+        if (c.json) print(c, null);
+        else c.io.out(`${d.state === "lanes_busy" ? d.reason : busy}\n`);
+        return 1;
+      }
       if (!t) {
         if (c.json) print(c, null);
         else {
           // REQ-TASK-001 name the next step. The exit code stays 1.
-          const { activeChanges } = await import("../tasks/tasks.ts");
-          const { matchesChange } = await import("../index/scan.ts");
-          const want = f.change as string | undefined;
           const ready = activeChanges(entries).filter((x) => !want || matchesChange(x, want));
           c.io.out(ready.length
             ? `no open task. Every task in the active changes is done. Next: archive ${ready.join(", ")}.\n`
@@ -101,11 +120,6 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       for (const r of t.reqs.filter((x) => !ids.has(x))) c.io.err(`warning: task ${t.id} cites ${r}, which the index does not hold\n`);
       // 047/D5 the entry that findTask found goes in, so an active task wins over an archived one with its number
       const b = bundle(c.root, entries, [t.id], c.cfg.bundle.budget, c.cfg.bundle.depth, { task: t.entry, rules: changeRules(c.cfg.scan.changes) });
-      // REQ-JRN-009 REQ-JRN-015 task start prints context <task>, so it records the same q
-      if (c.io.journal) {
-        const { buildQuery, safeNote } = await import("../journal/query.ts");
-        safeNote(c.io, () => buildQuery(ids, [t.id], b));
-      }
       const { isoNow } = await import("../util/time.ts");
       const { CURRENT_PATH } = await import("../handoff/handoff.ts");
       mkdirSync(join(c.root, ".ctx"), { recursive: true });
@@ -118,7 +132,20 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       // REQ-TASK-022 a second start of the current task keeps the files that changed since the first one (093/D3)
       const prev = readCurrent(c.root);
       const base = snap && prev?.task === t.id && prev.base?.files ? carryBase(prev.base, snap) : snap;
-      writeFileSync(join(c.root, CURRENT_PATH), dumps({ ...(base ? { base } : {}), bundle_chars: cpLen(b.text), started_at: isoNow(), task: t.id, verify: t.verify.command }) + "\n");
+      // REQ-LOOP-033 write current.json first, then read the other places. Of two starts, the later write sees the earlier one (095/D7).
+      const before = readText(join(c.root, CURRENT_PATH));
+      await replaceFile(c.root, CURRENT_PATH, dumps({ ...(base ? { base } : {}), bundle_chars: cpLen(b.text), started_at: isoNow(), task: t.id, verify: t.verify.command }) + "\n");
+      // REQ-LOOP-033 a second start of the current task here passes, as before. --here takes a lane over (095/D8).
+      if (await refuseStart(c, t.id, f.here === true || prev?.task === t.id)) {
+        if (before === null) rmSync(join(c.root, CURRENT_PATH), { force: true });
+        else await replaceFile(c.root, CURRENT_PATH, before);
+        return 1;
+      }
+      // REQ-JRN-009 REQ-JRN-015 task start prints context <task>, so it records the same q
+      if (c.io.journal) {
+        const { buildQuery, safeNote } = await import("../journal/query.ts");
+        safeNote(c.io, () => buildQuery(ids, [t.id], b));
+      }
       // REQ-TASK-002 a task that cites no REQ gets one hint line, so the agent knows what to add
       const hint = t.reqs.length ? null : `task ${t.id} cites no REQ. Run ${rc(c, `query --change ${t.change} --kind req`)} to list its requirements, then add [REQ-<CAP>-NNN] to the task line.`;
       if (c.json) print(c, { bundle: b, hint, task: t.id });
@@ -373,6 +400,58 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       return commitCommand(c);
   }
   throw new UsageExit(`unknown command: ${c.p.command}`);
+}
+
+const readText = (path: string): string | null => {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return null;
+  }
+};
+
+/** Replace one file by a rename, so no reader in another worktree sees half of it (095/D7). */
+async function replaceFile(root: string, rel: string, text: string): Promise<void> {
+  const { ensureLocalDir } = await import("../journal/journal.ts");
+  let tmp = join(root, `${rel}.${process.pid}.tmp`);
+  try {
+    tmp = join(ensureLocalDir(root), `current.${process.pid}.tmp`);
+  } catch {
+    // with no local folder the temp file sits next to the file
+  }
+  writeFileSync(tmp, text);
+  renameSync(tmp, join(root, rel));
+}
+
+/**
+ * REQ-LOOP-033 true when another place holds the lane of the task, or an overlap stops it. It prints why.
+ * A start that passes prints one line for each other running lane. The order and the approval refuse nothing.
+ */
+async function refuseStart(c: Ctx, task: string, pass: boolean): Promise<boolean> {
+  const { holdersOf, laneIdOf, readLanes, stateOf, stopsOf } = await import("../lanes/state.ts");
+  try {
+    const facts = readLanes(c.root, c.cfg, (line) => c.io.err(line + "\n"));
+    const id = laneIdOf(task);
+    const own = facts.get(id);
+    if (!pass) {
+      const places = (lane: string): string => holdersOf(facts, lane).map((h) => h.label).join(", ");
+      const why = places(id)
+        ? [`Lane ${id} has another holder: ${places(id)}.`]
+        : stopsOf(facts, id).filter((s) => s.kind === "overlap").map((s) => `Lane ${id} ${s.why}. Lane ${s.lane} has this holder: ${places(s.lane!)}.`);
+      if (why.length) {
+        c.io.err(`specctx: task ${task} does not start. ${why.join(" ")}\nRun ${rc(c, "next")} for a free lane. If the agent in that place stopped for good, run ${rc(c, `task start ${task} --here`)}.\n`);
+        return true;
+      }
+    }
+    for (const lane of facts.lanes) {
+      const s = lane === own ? null : stateOf(facts, lane);
+      if (s?.state === "running") c.io.err(`specctx: lane ${lane.id} runs in ${s.where.join(", ")}. Files: ${lane.files.join(", ") || "none named"}.\n`);
+    }
+  } catch (e) {
+    // the start goes on as before, and it says what it did not check
+    c.io.err(`specctx: cannot read the lanes: ${(e as Error).message}. task start did not check the other places.\n`);
+  }
+  return false;
 }
 
 /**

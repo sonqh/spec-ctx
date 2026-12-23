@@ -14,8 +14,8 @@ After: 1
 
 After: 1
 
-- [ ] 3.1 Write `tests/lanes/start.test.ts` first with the scenarios of REQ-LOOP-033. Two processes start at the same moment, as SCN-LOOP-033-2 says. Then add the guard and `--here` to `src/cli/workflow.ts` (design D7 and D8). [REQ-LOOP-033] Verify: `bun run typecheck && bun test tests/lanes/start.test.ts tests/tasks`
-- [ ] 3.2 Write `tests/lanes/next.test.ts` first with the scenarios of REQ-LOOP-034 and SCN-TASK-001-4. Then pick the lane in `src/loop/next.ts` and `src/tasks/tasks.ts`, and use the same pick for `task next` in `src/cli/workflow.ts` (design D9 and D10). [REQ-LOOP-034] [REQ-TASK-001] Verify: `bun run typecheck && bun test tests/lanes/next.test.ts tests/loop tests/tasks`
+- [x] 3.1 Write `tests/lanes/start.test.ts` first with the scenarios of REQ-LOOP-033. Two processes start at the same moment, as SCN-LOOP-033-2 says. Then add the guard and `--here` to `src/cli/workflow.ts` (design D7 and D8). [REQ-LOOP-033] Verify: `bun run typecheck && bun test tests/lanes/start.test.ts tests/tasks`
+- [x] 3.2 Write `tests/lanes/next.test.ts` first with the scenarios of REQ-LOOP-034 and SCN-TASK-001-4. Then pick the lane in `src/loop/next.ts` and `src/tasks/tasks.ts`, and use the same pick for `task next` in `src/cli/workflow.ts` (design D9 and D10). [REQ-LOOP-034] [REQ-TASK-001] Verify: `bun run typecheck && bun test tests/lanes/next.test.ts tests/loop tests/tasks`
 - [x] 3.3 Change `tests/tasks/oracle-warn.test.ts` first to the scenarios of REQ-TASK-014. Then move the check in `task done` before the command, apply the baseline, and let it refuse, in `src/cli/workflow.ts` (design D11). The setup of `tests/loop/oracle-next.test.ts` closes such a task, so it ticks the box itself. [REQ-TASK-014] Verify: `bun run typecheck && bun test tests/tasks/oracle-warn.test.ts tests/loop/oracle-next.test.ts`
 
 ## 4. Close
