@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-23T07:31:02.067Z",
+  "bundle_chars": 8493,
+  "diff": [],
+  "files": {
+    "src/cli/help.ts": "6f1cff2f82e72d914d7f6f5fc7d702b6af3de0bda5ad83492ebeada65e28c146",
+    "src/cli/workflow.ts": "552540534cb8adae9c9de2a3609d851ddc691a0abc0e3055156a2df83f6ecc95",
+    "src/loop/fails.ts": "ebbd3edad0b949ea6a88454b726337f6b43b86d541f305f15b7401e90cb8f66a",
+    "src/loop/next.ts": "14744d6332647cd0056132e691d66cfe6eb6c799dee7a3baad9ded91f3df113e",
+    "src/tasks/reverify.ts": "014f8be03e3333d8b4712e6ce0c9f02ddf3f63c7c896a208017098b403eaf7f3",
+    "tests/cli/cli.test.ts": "b536a9274c5e14b92257a5f69e201cfa96097bbdc6c537a9ef070690ade8cc09",
+    "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
+    "tests/handoff/question-numbers.test.ts": "d402ef9796a76cf85471bfb9e073d06aa9667b2df8e57cc3696f8594d8461bd7"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-HND-005",
+    "REQ-LOOP-015",
+    "REQ-LOOP-009"
+  ],
+  "started_at": "2026-12-23T07:30:26.214Z",
+  "task": "094/3.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/handoff tests/loop tests/tasks tests/cli/help.test.ts tests/cli/cli.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 334 pass\n 0 fail\n 2299 expect() calls\nRan 334 tests across 46 files. [31.27s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}
