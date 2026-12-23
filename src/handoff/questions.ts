@@ -42,6 +42,16 @@ export function questionKey(q: Pick<Question, "asked_at" | "task" | "text">): st
   return sha256(`${q.asked_at}\n${q.task}\n${q.text}`).slice(0, 6);
 }
 
+/** REQ-HND-005 the name that a printed command uses: `n`, or `<n>-<key>` when two open questions have that n (094/D6). */
+export function printName(q: StoredQuestion, all: StoredQuestion[]): string {
+  return all.some((x) => x.status === "open" && x.n === q.n && x.key !== q.key) ? fullName(q) : String(q.n);
+}
+
+/** REQ-HND-005 `<n>-<key>`. Engine code resolves by this name, so it changes only the question it means. */
+export function fullName(q: StoredQuestion): string {
+  return `${q.n}-${q.key}`;
+}
+
 function isQuestion(v: unknown): v is Question {
   if (!v || typeof v !== "object" || Array.isArray(v)) return false;
   const q = v as Record<string, unknown>;
@@ -116,13 +126,19 @@ export function addQuestion(root: string, task: string, text: string, stage?: Qu
   return { ...item, key, file };
 }
 
-/** REQ-HND-002 REQ-HND-006 resolve the open question n with an answer, in the file that holds it. Exit 2 when n is not an open question. */
-export function resolveQuestion(root: string, n: number, answer: string, verdict?: Verdict | "both"): StoredQuestion {
+/** REQ-HND-002 REQ-HND-005 REQ-HND-006 resolve the open question `<n>` or `<n>-<key>` in the file that holds it. Exit 2 when none or two are open. */
+export function resolveQuestion(root: string, name: string, answer: string, verdict?: Verdict | "both"): StoredQuestion {
   const qs = readQuestions(root);
-  const found = qs.find((x) => x.n === n && x.status === "open");
-  if (!Number.isInteger(n) || !found) {
+  const m = /^(\d+)(?:-([0-9a-f]{6}))?$/.exec(name);
+  const hits = m ? qs.filter((x) => x.status === "open" && x.n === Number(m[1]) && (m[2] === undefined || x.key === m[2])) : [];
+  const found = hits[0];
+  if (!found) {
     const open = qs.filter((x) => x.status === "open").length;
-    throw new UsageExit(`no open question ${n}. There are ${open} open question(s)`);
+    throw new UsageExit(`no open question ${name}. There are ${open} open question(s)`);
+  }
+  if (new Set(hits.map((x) => x.key)).size > 1) {
+    const names = hits.map((x) => `${fullName(x)} (task ${x.task})`).join(" or ");
+    throw new UsageExit(`${hits.length} open questions have the number ${found.n}. Use ${names}`);
   }
   const a = oneLine(answer);
   if (!a) throw new UsageExit("handoff resolve needs an answer");
@@ -133,7 +149,7 @@ export function resolveQuestion(root: string, n: number, answer: string, verdict
   const patch: Partial<Question> = { ...(needs ? { verdict: verdict as Verdict } : {}), status: "resolved", answer: a, resolved_at: isoNow() };
   if (found.file === QUESTIONS_PATH) {
     const list = readOld(root);
-    const item = list.find((x) => x.n === n && x.status === "open" && questionKey(x) === found.key)!;
+    const item = list.find((x) => x.n === found.n && x.status === "open" && questionKey(x) === found.key)!;
     Object.assign(item, patch);
     writeJson(root, QUESTIONS_PATH, list);
   } else {

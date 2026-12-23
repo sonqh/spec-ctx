@@ -212,10 +212,10 @@ export function stageOf(entries: Entry[], folder: string, plan = false): Questio
   return "design";
 }
 
-/** REQ-HND-002 resolve question n and render the handoff again (022/D6). */
-export function resolve(root: string, entries: Entry[], n: number, answer: string, verdict?: Verdict | "both"): Handoff {
+/** REQ-HND-002 REQ-HND-005 resolve question `<n>` or `<n>-<key>` and render the handoff again (022/D6). */
+export function resolve(root: string, entries: Entry[], name: string, answer: string, verdict?: Verdict | "both"): Handoff {
   ensureMigrated(root);
-  resolveQuestion(root, n, answer, verdict);
+  resolveQuestion(root, name, answer, verdict);
   return refresh(root, entries);
 }
 
