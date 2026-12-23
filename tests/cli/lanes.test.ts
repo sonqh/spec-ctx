@@ -1,4 +1,4 @@
-// Covers: REQ-LOOP-032, SCN-LOOP-032-1, SCN-LOOP-032-2, SCN-LOOP-032-3, SCN-LOOP-032-4, SCN-LOOP-032-5
+// Covers: REQ-LOOP-032, SCN-LOOP-032-1, SCN-LOOP-032-2, SCN-LOOP-032-3, SCN-LOOP-032-4, SCN-LOOP-032-5, SCN-LOOP-032-6
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { Project } from "../helpers.ts";
@@ -114,6 +114,19 @@ describe("lanes", () => {
     expect(res.code).toBe(0);
     expect(res.err).toBe("specctx: cannot read branch bad. The result does not include all of it.\n");
     expect(res.out.split("\n")).toHaveLength(7);
+  });
+
+  test("SCN-LOOP-032-6 a change that only old branches have gets one line", async () => {
+    const plan = (groups: number): string => Array.from({ length: groups }, (_, i) => lane(i + 1, null, line(`${i + 1}.1`, `src/${i}.ts`))).join("\n");
+    const { r, lanes } = make(plan(4));
+    // two branches with two different changes of one number
+    r.branch("old-a", { "openspec/changes/092-rows/tasks.md": plan(5) });
+    r.branch("old-b", { "openspec/changes/092-refs/tasks.md": plan(7) });
+    const out = (await lanes()).out.split("\n");
+    expect(out[0]).toBe("0 lanes can start now.");
+    expect(out.slice(1, 5).map((l) => l.split(/ +/)[0])).toEqual(["001/1", "001/2", "001/3", "001/4"]);
+    expect(out.slice(5)).toEqual(["092-refs  only in branch old-b  7 lanes", "092-rows  only in branch old-a  5 lanes", ""]);
+    expect(JSON.parse((await lanes("--json")).out)).toHaveLength(16);
   });
 
   test("SCN-LOOP-032-5 help lists the command and the flag", async () => {

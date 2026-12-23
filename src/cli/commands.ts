@@ -269,13 +269,23 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     // two ready lanes with one file cannot both start now
     const free: string[][] = [];
     for (const r of rows) if (r.state === "ready" && !free.some((other) => overlapOf(r.lane.files, other))) free.push(r.lane.files);
-    const width = Math.max(...rows.map((r) => r.lane.id.length));
+    // a change that only other places have gets one line, so old branches do not fill the list
+    const here = rows.filter((r) => r.lane.only === null);
+    const width = Math.max(...here.map((r) => r.lane.id.length));
     io.out(`${free.length} lane${free.length === 1 ? "" : "s"} can start now.\n`);
-    for (const { lane: l, state, where, why, closed } of rows) {
+    for (const { lane: l, state, where, why, closed } of here) {
       const what = state === "ready" ? runCommand(cfg.cli.run, `task start ${l.id.slice(0, l.id.lastIndexOf("/"))}/${l.open[0]!.num}`)
         : where.length ? where.join(", ") + (why ? ` (${why})` : "") : (why ?? "");
       io.out([l.id.padEnd(width), state.padEnd(7), `${closed}/${l.tasks.length}`, l.title, what].filter(Boolean).join("  ") + "\n");
     }
+    const elsewhere = new Map<string, { from: string; lanes: number }>();
+    for (const { lane: l } of rows) {
+      if (l.only === null) continue;
+      const c = elsewhere.get(l.change) ?? { from: l.only, lanes: 0 };
+      elsewhere.set(l.change, c);
+      c.lanes++;
+    }
+    for (const [change, c] of elsewhere) io.out(`${change}  only in ${c.from}  ${c.lanes} lane${c.lanes === 1 ? "" : "s"}\n`);
     return 0;
   }
   const { data, rebuilt } = loadIndex(root, cfg);
