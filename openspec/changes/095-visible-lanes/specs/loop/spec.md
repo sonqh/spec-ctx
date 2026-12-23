@@ -109,7 +109,7 @@ Refs: REQ-LOOP-030, REQ-LOOP-031
 - **THEN** lane 2 is `merge` with the commit
 
 ### Requirement: REQ-LOOP-032 Lanes command
-`specctx lanes [--change <c>] [--json]` SHALL print one line for each lane of the active changes. It holds the ID, the state, the task count, the title, and what holds or runs it. The first line SHALL say how many lanes can start now. A `ready` line ends with its `task start` command. `--json` prints the sorted keys `after`, `change`, `closed`, `files`, `id`, `state`, `title`, `total`, `where`, `why`. A place that git cannot read SHALL give one stderr line.
+`specctx lanes [--change <c>] [--json]` SHALL print one line for each lane of the active changes. It holds the ID, the state, the task count, the title, and what holds or runs it. The first line SHALL say how many lanes can start now. A `ready` line ends with its `task start` command. A change that only other places have gets one line. `--json` prints each lane with the sorted keys `after`, `change`, `closed`, `files`, `id`, `state`, `title`, `total`, `where`, `why`. A place that git cannot read SHALL give one stderr line.
 
 Refs: REQ-LOOP-035, REQ-CLI-007
 
@@ -132,6 +132,10 @@ Refs: REQ-LOOP-035, REQ-CLI-007
 #### Scenario: SCN-LOOP-032-5 Help
 - **WHEN** `specctx --help` runs
 - **THEN** `lanes` is under `Read`, and `task start` has the flag `--here`
+
+#### Scenario: SCN-LOOP-032-6 Old branches
+- **WHEN** this worktree has one change with four lanes, and two old branches hold two other changes with twelve lanes
+- **THEN** the human form has the first line, four lane lines, and two lines that name the change, its branch, and its count of lanes. `--json` holds all 16 lanes
 
 ### Requirement: REQ-LOOP-033 One place for a lane
 `task start <task>` SHALL exit 1 when another place holds the lane, or when an overlap of REQ-LOOP-035 stops it. It SHALL leave the current task as it was. The message SHALL name the place, then `next`, then `--here`. Two starts at the same moment SHALL never both pass. `--here` starts the task in spite of this. A start that passes SHALL print one stderr line for each other running lane, with its files. Stdout stays as in REQ-TASK-002.
