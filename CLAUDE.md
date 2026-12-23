@@ -16,7 +16,7 @@ Several agents work on one OpenSpec repository. spec-ctx has three jobs:
 - spec-ctx never starts, watches, or merges an agent. It holds no lock. Any orchestrator can read its `--json`.
 - Upstream OpenSpec is the authority on the grammar. No spec-ctx writer emits grammar that upstream rejects (ADR-014).
 - An answer never looks more complete or more current than it is (ADR-008 item 5).
-- Every proposal names its job, its measure, and the reported problem that it answers. The product manager and the architect agents in `.claude/agents/` review each plan stop against this section before the lead approves.
+- Every proposal names its job, its measure, and the reported problem that it answers. `next` names each review of a plan and of the finished work, from `[skills]` in `spec-ctx.toml`. The agents are in `.claude/agents/`, and they review against this section.
 - Do not advertise parallel agents in the README before the feature ships in 0.9.
 
 ## First thing in every session
