@@ -413,9 +413,11 @@ The files of a lane are the paths in the code spans of its task lines. Two lanes
 
 - `next` gives each worktree a free lane. With none, it returns `stop` with `state: lanes_busy`. The reason names each worktree, and each `git merge` command to run. This is no failure. When the change is only in another worktree, `next` says to commit it there.
 - `task start` exits 1 when another place holds the lane, or when a running lane shares a file with it. Run `next` again. When two agents start at the same moment, at most one gets the lane.
-- An agent that stopped for good can hold a lane. Then a human runs `specctx task start <task> --here` in another worktree.
+- An agent that stopped for good can hold a lane. Then a human merges its finished commits, or removes the worktree. When it was on its first task, `specctx task start <task> --here` in another worktree is enough.
+- After a reopen, an old branch can still look like the holder of the lane. Merge it, delete it, or use `--here`.
 - A lane has no holder until the first `task start` in it.
 - `task start` does not check the order of the lanes. Use `next`, which does.
+- `lanes` does not show an open question of a change. `next` stops for it.
 - The facts come from the worktrees and branches of this clone. The state of another machine is as old as the last `git fetch`.
 
 `check` reads the plan before the build:

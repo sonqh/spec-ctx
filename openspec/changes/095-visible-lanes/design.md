@@ -51,4 +51,6 @@ The lanes of this change, with the new line in use:
 - `next`, `status`, and `task start` now read git. `next` takes about 205 ms on this repository. The limit is 100 ms more with ten unmerged branches.
 - When one branch changes the number or the cited requirements of a task, its lane there holds nothing here. Two agents can then build it. The plan must be on the common base before the worktrees start.
 - After a squash merge, a reopen that another clone reads can still look held by the old branch. Delete the branch, or use `--here`.
+- The same can happen with no squash. A worktree has commits of its own, another place reopens a task of their common base, and a new worktree starts from there. The old worktree then looks like the holder until it merges.
+- A third worktree can start a lane in the short time in which a refused start puts its old task back. A check before the write makes this rare.
 - A project on 0.8.0 that ignored the warning now sees a refusal from `task done`. The changelog names it. An older ticked task and a baselined finding stay as they are.
