@@ -1,28 +1,36 @@
 {
-  "at": "2026-12-23T07:35:38.349Z",
+  "at": "2026-12-23T07:36:46.222Z",
   "bundle_chars": 8191,
   "diff": [
     ".agents/skills/specctx-run/SKILL.md",
     "skills/specctx-run/SKILL.md",
-    "src/assets.generated.ts"
+    "src/assets.generated.ts",
+    "tests/skills/overrides.test.ts"
   ],
   "files": {
     ".agents/skills/specctx-run/SKILL.md": "ffd02d3b0f0db752965827c2e25a76426a702bac190654c3bb50bb7b341a0292",
     "skills/specctx-run/SKILL.md": "ffd02d3b0f0db752965827c2e25a76426a702bac190654c3bb50bb7b341a0292",
-    "src/assets.generated.ts": "0413653fcd8dc2b86544d34228683fcd92a892e62ddeb2ab1358aa070f06a9ed"
+    "src/assets.generated.ts": "0413653fcd8dc2b86544d34228683fcd92a892e62ddeb2ab1358aa070f06a9ed",
+    "tests/skills/overrides.test.ts": "10c3895053784a33d3d4211f216fd391c14fdf5b31c1b7fd88d352a4b71462a5"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-23T07:36:42.593Z",
+      "reason": "Its Verify ran no test of a cited requirement"
+    }
+  ],
   "reqs": [
     "REQ-IDS-008",
     "REQ-HND-008"
   ],
-  "started_at": "2026-12-23T07:35:31.108Z",
+  "started_at": "2026-12-23T07:36:43.035Z",
   "task": "094/5.2",
   "tool_version": "0.8.0",
   "verify": {
     "command": "bun run build && bun test tests/skills",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 20 pass\n 0 fail\n 108 expect() calls\nRan 20 tests across 3 files. [244.00ms]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 22 pass\n 0 fail\n 114 expect() calls\nRan 22 tests across 3 files. [288.00ms]",
     "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
   }
 }

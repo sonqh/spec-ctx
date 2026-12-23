@@ -1,4 +1,4 @@
-// Covers: REQ-SKL-005, REQ-SKL-006, REQ-IDS-006, REQ-SKL-007
+// Covers: REQ-SKL-005, REQ-SKL-006, REQ-IDS-006, REQ-SKL-007, REQ-IDS-008, REQ-HND-008
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -22,6 +22,17 @@ describe("specctx-run overrides", () => {
   test("SCN-IDS-006-2 the plan item says a repeat call returns the same ID and names --count", () => {
     const plan = text.split("\n").find((l) => l.startsWith("- `plan`"))!;
     for (const s of ["A second call before `specctx build` returns the same ID", "specctx id new --count <n>"]) expect(plan, s).toContain(s);
+  });
+
+  test("the plan item says that id new reads the clone and needs a git fetch for another machine (094)", () => {
+    const plan = text.split("\n").find((l) => l.startsWith("- `plan`"))!;
+    for (const s of ["the IDs of the other worktrees and unmerged branches", "It never fetches", "`git fetch`"]) expect(plan, s).toContain(s);
+  });
+
+  test("no skill asks for a commit of the handoff (094)", () => {
+    const boot = readFileSync(join(REPO, ".claude/skills/bootstrap-context/SKILL.md"), "utf8");
+    expect(boot).toContain("Git ignores this file. Commit the rest of `.ctx/`");
+    for (const t of [text, boot]) expect(t).not.toMatch(/commit (it|the handoff|`\.ctx\/handoff\.md`)/i);
   });
 
   test("SCN-SKL-007-1 the skill commits at the two stops and runs no git commit", () => {
