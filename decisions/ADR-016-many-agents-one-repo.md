@@ -47,7 +47,7 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
    - Is one lane enough? If so, say why.
 5. The CLI scores the plan, and the model improves it. The score names the number of lanes that can start at once, the longest chain, and the files that force a wait. The changelog, the docs, and the full CI run go to one last lane. The human sees the lanes at the plan stop and approves the split with the plan.
 6. Overlap also has a check at the level of the spec. Two active changes that modify one requirement need an order between them. `check` reports the pair.
-7. Each agent sees the others with no message. One command, `specctx lanes`, derives the state of each lane from git and the files: waiting, ready, running, done on a branch, or merged. It reads the worktrees of the clone and the branches that git knows. `task start` prints the running lanes and their files. It refuses a task whose lane runs in another worktree or is done on another branch. `next` gives each worktree a free lane, so no lead has to hand them out.
+7. Each agent sees the others with no message. One command, `specctx lanes`, derives the state of each lane from git and the files: waiting, ready, running, done on a branch, or merged. It reads the worktrees of the clone and the branches that git knows. `task start` prints the running lanes and their files. It refuses a task whose lane runs in another worktree or is done on another branch. `next` gives each worktree a free lane, so no lead has to hand them out. It stops an agent once before a new lane when another agent waits for the work that opens it. The stop names the merge. The run journal tells `next` who waits.
 8. The state comes from facts, not from what an agent says. A lane counts as done when each of its tasks has evidence. For an agent on another machine, the facts arrive with a pushed branch and a `git fetch`.
 9. Each writer has its own file. Two branches with unrelated work merge with no hand edit under `.ctx/`, and no ID has two meanings. A question gets a file of its own. The handoff becomes a view that a command rebuilds. A test holds the rule.
 10. `CLAUDE.md` drops "one OpenSpec change at a time". Several changes can be active. The archive runs one change at a time, because it writes the main specs, the changelog, and the metrics.
@@ -70,7 +70,7 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
 | ADR-006 | Keep the rules, close the goal and the phases | The loop shipped. The three alias skills were due to go after one release and still ship. Remove them in 0.9. |
 | ADR-007 | Replace the two layers | Retrieval and workflow need each other. The links that retrieval follows come from the workflow. |
 | ADR-008 | Close | Its order of work is complete. Keep the trust rule of item 5. |
-| ADR-009 | Close | The journal shipped. Its privacy limits stay in force. |
+| ADR-009 | Close | The journal shipped. Its privacy limits stay in force. `next` reads it too, to see who waits. |
 | ADR-010 | Close | Its order of work is complete, and `body_recall` meets the target. |
 | ADR-011 | Close | Replace the 1.0 condition. Drop `split`, the file limit, and the bug and feedback records. No user asked for them. |
 | ADR-012 | Keep | A commit for each task makes a merge easy to read. |
@@ -83,7 +83,7 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
 1. Issue #65, change 093. A second `task start` keeps the diff base. Without this, a worktree can lose work when someone removes it.
 2. State that is safe across branches: IDs, change numbers, questions, and the handoff. Issue #81 leaves this out today, and it must come first.
 3. Lanes that agents can see: the line `After:`, the rules in `check`, `specctx lanes`, the free lane in `next`, and the guard in `task start`. In issue #81 the command is `task ready`. Here `lanes` shows the state in each line, so users learn one command.
-   After step 3 comes change 096. `next` names the skills to run, and one step for each change learns from its faults (ADR-017).
+   After step 3 comes change 096. `next` names the skills to run, and one step for each change learns from its faults (ADR-017). Then comes change 097, one stop for a merge before a new lane. It is an exception to design decision D12 of change 096, which put the planner first after a missed target. A better plan cannot remove that fault.
 4. A planner that divides the work: the four questions in `specctx-run` and the templates, and the score of the plan.
 5. A worker mode and a lead mode in `specctx-run`. A worker runs one lane and leaves the handoff to the lead. `task done` warns about a file that the task line does not name. After a merge the lead runs `gate --rerun` and the full tests. Release 0.9.0 as a preview.
 6. A trial. Two agents build issues #61 and #80 at the same time. Then the two halves of change 092 (PR #79) run the same way.
@@ -160,10 +160,6 @@ Status: accepted on 2026-12-23. The owner approved it with the plan of change 09
 
 ## Amendment of change 097
 
-Status: proposed on 2026-12-23. The owner decides it with the plan of change 097.
-
-- Decision 7 gets one exception. `next` stops an agent once before a new lane when another agent waits for the work that opens it. The stop names the merge.
-- The run journal tells `next` that an agent waits. This replaces the sentence in decision 1 of ADR-009 that only `report` reads the journal. Its privacy limits stay.
-- In the order of work, change 097 comes after 096 and before step 4. Design decision D12 of change 096 put the planner first after a missed target. This is one exception to it. A better plan cannot remove the fault.
+Status: accepted on 2026-12-23. The owner approved it with the plan of change 097, in question 187. The text above holds it. It replaces the sentence in decision 1 of ADR-009 that only `report` reads the journal.
 
 Refs: ADR-003, ADR-006, ADR-007, ADR-010, ADR-011, ADR-014, ADR-015
