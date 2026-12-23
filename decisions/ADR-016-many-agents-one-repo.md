@@ -12,11 +12,17 @@ What the data of this repository says:
 - Retrieval is weak on a repository without IDs. Recall without the delta cards is between 0.03 and 0.08 on three external repositories.
 - The most expensive problem that a project reported sat in the workflow. One consumer spent 42 runs and about 70 minutes on stale evidence (ADR-015). All consumer projects belong to the owner.
 - Build time is not the limit. The recorded tasks of change 091 took 18 minutes in total. About 18 hours passed between its first commit and its archive. Plans, reviews, and waits fill the rest.
-- Parallel tasks inside one change gain little. A replay of 15 archived changes with three agents gives at most 1.36 times the speed. It counts shared files and group order. It cannot see other dependencies, so the real gain is lower.
+- Old plans leave little to run in parallel. A replay of 15 archived changes with three agents gives at most 1.36 times the speed. It counts shared files and group order, and it cannot see other dependencies. In the changes with two or more groups, the longest group holds 63 percent of the task time. Nobody wrote these plans for several agents.
 - Parallel changes have room. Of 536 task pairs from neighbour changes, 34 share a file. That is 6.3 percent.
 - Parallel changes break today. PR #72 and PR #79 both took `REQ-QRY-037`. Two worktrees get the same ID from `id new`. Two branches that each ask a question conflict in `.ctx/questions.json`. Two branches that each write a handoff conflict in `.ctx/handoff.md`.
 
+The owner named two problems on 2026-12-23. An agent does not know what the others do, so their work overlaps. The plan does not divide the work, so few agents can run at once.
+
+A trial shows that git already holds the first answer. From one worktree, a short script found the task that runs in a second worktree. It also found the finished task on a branch that is not merged. No agent sent a message. Yet `task start` of 0.8.0 lets a second agent start a task that already runs.
+
 Other tools start agents. One OpenSpec orchestrator, cflx, uses worktrees and asks a model which changes are independent. Claude Code has an experimental agent team mode with a shared task list. spec-ctx should not compete there. It can give these tools facts that they now guess.
+
+pstack by Lauren Tan is a set of agent skills under the MIT license. This record read it at commit `48669ee` of `cursor/plugins`. Its plan names the dependency graph and the files that each pull request may touch. One owner carries each pull request. A coordinator watches the agents. All of this is text that a model reads and follows. We found no tool in it that checks two scopes for a shared file. One of its own principles says "Instructions are not concurrency control". That gap is the place for spec-ctx.
 
 ## Decision
 
@@ -25,20 +31,27 @@ Other tools start agents. One OpenSpec orchestrator, cflx, uses worktrees and as
    - Context. `context <task>` gives an agent with an empty window what the task needs. This stays the base, because each parallel agent starts with an empty window.
    - Coordination. The files declare order, file scope, and shared resources. The CLI checks them and lists the work that can start.
    - Proof. Verify, evidence, and the gate show that a task holds, also after a merge.
-3. Changes run in parallel first. Tasks inside one change come second.
-4. One rule guards the state files. Two branches with unrelated work merge with no hand edit under `.ctx/`, and no ID has two meanings. A test holds the rule.
-5. `CLAUDE.md` drops "one OpenSpec change at a time". Several changes can be active. The archive runs one change at a time, because it writes the main specs, the changelog, and the metrics.
-6. A group in `tasks.md` is a sequence. `After:` adds an order and removes none. This keeps the meaning that `next` has today.
-7. The CLI reads the other worktrees of the same clone through `git worktree list`. It finds their current tasks with no flag. `--busy` stays for agents on another machine.
-8. spec-ctx never starts, watches, or merges an agent. It holds no lock. The facts go out as `--json`, and any orchestrator can use them.
-9. A new feature must serve one of the three jobs, name its measure, and answer a problem that a project reported. This replaces the list "What stops" of ADR-014.
+3. The unit of work for one agent is a lane. A lane is one group in `tasks.md`, or a whole change. The tasks of a lane run in order. `After:` adds an order between lanes and removes none. This keeps the meaning that `next` has today and adds no grammar.
+4. The plan divides the work. The planning step reads the current lanes of all active changes before it writes a new spec. It then writes lanes that share no file. It answers four questions:
+   - What must finish before the lanes split, such as a shared interface?
+   - Which lanes are independent?
+   - Which shared file can one lane own, or can we split it?
+   - Is one lane enough? If so, say why.
+5. The CLI scores the plan, and the model improves it. The score names the number of lanes that can start at once, the longest chain, and the files that force a wait. The changelog, the docs, and the full CI run go to one last lane. The human sees the lanes at the plan stop and approves the split with the plan.
+6. Overlap also has a check at the level of the spec. Two active changes that modify one requirement need an order between them. `check` reports the pair.
+7. Each agent sees the others with no message. One command, `specctx lanes`, derives the state of each lane from git and the files: waiting, ready, running, done on a branch, or merged. It reads the worktrees of the clone and the branches that git knows. `task start` prints the running lanes and their files. It refuses a task that runs in another worktree or is done on another branch.
+8. The state comes from facts, not from what an agent says. A lane counts as done when each of its tasks has evidence. For an agent on another machine, the facts arrive with a pushed branch and a `git fetch`. The caller can name such a lane with `--busy`.
+9. Each writer has its own file. Two branches with unrelated work merge with no hand edit under `.ctx/`, and no ID has two meanings. A question gets a file of its own. The handoff becomes a view that a command rebuilds. A test holds the rule.
+10. `CLAUDE.md` drops "one OpenSpec change at a time". Several changes can be active. The archive runs one change at a time, because it writes the main specs, the changelog, and the metrics.
+11. spec-ctx never starts, watches, or merges an agent. It holds no lock. The facts go out as `--json`, and any orchestrator can use them.
+12. A new feature must serve one of the three jobs, name its measure, and answer a problem that a project reported. This replaces the list "What stops" of ADR-014.
 
 ## What stays
 
 - No LLM call, no server, no daemon, and no embeddings. The only runtime dependency is `smol-toml` (ADR-001, ADR-003).
 - Stable IDs, and evidence as the record (ADR-002, ADR-004, ADR-015).
 - Upstream OpenSpec is the authority on the grammar, with the contract C1 to C7 (ADR-014). The new labels are plain text in a task line.
-- A human approves each plan and each archive.
+- A human approves each plan and each archive. One approval can cover several lanes.
 - The engine commits only when a project opts in, and never pushes (ADR-012).
 
 ## What happens to each record
@@ -59,12 +72,31 @@ Other tools start agents. One OpenSpec orchestrator, cflx, uses worktrees and as
 
 ## Order of work
 
-1. Issue #65. A second `task start` keeps the diff base. Without this, a worktree can lose work when someone removes it.
-2. State that is safe across branches. It covers IDs, change numbers, questions, and the handoff. This is outside the scope of issue #81 today, and it must come first.
-3. The core of issue #81: the labels `Files:`, `After:`, and `Needs:`, the rules in `check`, and `task ready`.
-4. A worker mode and a lead mode in `specctx-run`. A worker runs one task or one change and leaves the handoff to the lead. `task done` warns about a file outside `Files:`. Release 0.9.0 as a preview.
-5. A trial. Two agents build issues #61 and #80 at the same time. Then the two halves of change 092 (PR #79) run the same way.
-6. Release 1.0.
+1. Issue #65, change 093. A second `task start` keeps the diff base. Without this, a worktree can lose work when someone removes it.
+2. State that is safe across branches: IDs, change numbers, questions, and the handoff. Issue #81 leaves this out today, and it must come first.
+3. Lanes that agents can see: the labels `Files:`, `After:`, and `Needs:`, the rules in `check`, `specctx lanes`, and the guard in `task start`. In issue #81 the command is `task ready`. Here it is the `--ready` filter of `lanes`, so users learn one command.
+4. A planner that divides the work: the four questions in `specctx-run` and the templates, and the score of the plan.
+5. A worker mode and a lead mode in `specctx-run`. A worker runs one lane and leaves the handoff to the lead. `task done` warns about a file outside `Files:`. After a merge the lead runs `gate --rerun` and the full tests. Release 0.9.0 as a preview.
+6. A trial. Two agents build issues #61 and #80 at the same time. Then the two halves of change 092 (PR #79) run the same way.
+7. Release 1.0.
+
+## What we take from pstack
+
+| Idea in pstack | Use here |
+| --- | --- |
+| Separate shared state before you serialize it | Decision 9. One file for each writer. |
+| The checkpoint before a fan-out | Decision 4. The four questions of the planner. |
+| One owner for coupled work | Decision 3. The lane, not the task, goes to an agent. |
+| Judge an agent by its side effects | Decision 8. Evidence and commits, not a status text. |
+| Somebody who did not write the code verifies it | Step 5. The lead checks the merged result. |
+
+We do not take these:
+
+- The choice of models, the care of pull requests, and the loops. They belong to the orchestrator.
+- "Never block on the human", as a rule for the plan and the archive. The two stops stay. Fewer and larger approvals cut the wait instead.
+- A dependency on pstack. It is one of the orchestrators that can read `specctx lanes --json`.
+
+For our own development, single skills such as `architect`, `interrogate`, and `blast-radius` fit the plan and archive reviews. Do not run `poteto-mode` and `specctx-run` on one change. Both want to own the loop, the commits, and the stops.
 
 ## The 1.0 condition
 
@@ -79,6 +111,8 @@ Version 1.0 introduces parallel agents as the main feature. It ships when these 
 | Measure | Today | Target |
 | --- | --- | --- |
 | Hand edits under `.ctx/` in one parallel merge | 1 to 2 files | 0 |
+| Task started twice by two agents | Allowed | Refused when git shows the first start |
+| Share of the task time in the longest lane | 63 percent | At most 45 percent for a plan with three lanes |
 | IDs with two meanings across open branches | 1, `REQ-QRY-037` | 0 |
 | Time from first commit to archive for two changes | The sum of both | At most 0.7 of the sum |
 | Task files outside the declared `Files:` | Not known | At most 10 percent |
@@ -86,17 +120,21 @@ Version 1.0 introduces parallel agents as the main feature. It ships when these 
 
 The review of ADR-014 on 2027-01-30 stays. On 2026-12-23 the repository has 3 stars, 1 fork, 23 unique visitors in 14 days, and no visit from openspec.dev. No issue comes from another person.
 
-Stop rule: the trial of step 5 must reach the 0.7 target. If it does not, steps 1 to 3 stay and the lead mode does not ship. Review time is then the limit. The next record must address it.
+Stop rule: the trial of step 6 must reach the 0.7 target. If it does not, steps 1 to 4 stay and the lead mode does not ship. Review time is then the limit. The next record must address it.
 
 ## Options
 
 - Keep ADR-014 and add an exception for issue #81. This is cheap. It leaves eight records to merge and no order of work.
 - Make spec-ctx an orchestrator that starts agents. This breaks ADR-003 and competes with tools that ship with the agents.
+- Let agents send messages to each other. This needs a server or a shared channel, and a message can be wrong. Git facts need neither.
 - Only improve retrieval. The targets are met here, and the weak case needs IDs that a stranger does not have yet.
 
 ## Consequences
 
 - The README headline and `CLAUDE.md` change after the owner accepts this record.
+- Git shows a lane on another machine only after a push and a fetch. Until then the plan is the protection, because its lanes share no file.
+- Two agents that start one task in the same moment can both pass the guard. The lead hands out the lanes, so this stays rare.
+- `task start` output now depends on the other worktrees. `context` does not change, so the same files still give the same bytes there.
 - Retrieval loses its fixed priority. The `body_recall` measure protects it.
 - The evidence comes from one owner and this repository. The trial on a consumer project is the first real test.
 - OpenSpec may add its own dependency labels. The labels stay a preview until 1.0, so they can change.
