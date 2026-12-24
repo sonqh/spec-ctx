@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-23T07:44:54.455Z",
+  "bundle_chars": 7458,
+  "diff": [
+    ".gitignore"
+  ],
+  "files": {
+    ".gitignore": "8192374bc0414295dc2fe0504ed16ab19ee6d5a7f1eb8d74a2c9c909ef805ae0"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-HND-008"
+  ],
+  "started_at": "2026-12-23T07:38:10.139Z",
+  "task": "094/5.4",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "! git ls-tree -r --name-only HEAD | grep -qx .ctx/handoff.md && bun run ci:local",
+    "exit": 0,
+    "stderr_tail": "$ bash scripts/ci-local.sh",
+    "stdout_sha256": "4bcb906326ce94eeb1c4440a26faa7e8c5ae00080bd6933b77f1956f9466faa8"
+  }
+}

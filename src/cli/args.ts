@@ -11,6 +11,7 @@ export const COMMAND_FLAGS: Record<string, FlagSpec> = {
   build: {},
   status: {},
   next: { change: "string" },
+  lanes: { change: "string" },
   query: { kind: "string", change: "string", all: "bool", limit: "int", exact: "bool" },
   related: { depth: "int", all: "bool" },
   impact: { archived: "bool", all: "bool" },
@@ -23,7 +24,7 @@ export const COMMAND_FLAGS: Record<string, FlagSpec> = {
   "id new": { for: "string", count: "int" },
   "id retire": {},
   "task next": { change: "string" },
-  "task start": {},
+  "task start": { here: "bool" },
   "task verify": {},
   "task done": { manual: "string" },
   "task reopen": {},
@@ -31,6 +32,14 @@ export const COMMAND_FLAGS: Record<string, FlagSpec> = {
   "handoff write": {},
   "handoff ask": { change: "string", plan: "bool" },
   "handoff resolve": { approve: "bool", reject: "bool" },
+  ran: { change: "string" },
+  // REQ-LEARN-004 REQ-LEARN-005 `learn` is a command and also the first word of its subcommands
+  learn: { change: "string" },
+  "learn none": { change: "string" },
+  "learn test": { change: "string", run: "string" },
+  "learn propose": { change: "string" },
+  "learn note": {},
+  "learn drop": {},
   adopt: { "dry-run": "bool" },
   "baseline write": {},
   "baseline prune": {},
@@ -62,7 +71,7 @@ export function parseArgs(argv: string[]): Parsed {
   let onlyPositional = false;
   const positional = (a: string): void => {
     if (out.command === null) out.command = a;
-    else if (GROUPS.includes(out.command) && !out.positional.length && !COMMAND_FLAGS[out.command]) out.command = `${out.command} ${a}`;
+    else if (!out.positional.length && ((GROUPS.includes(out.command) && !COMMAND_FLAGS[out.command]) || COMMAND_FLAGS[`${out.command} ${a}`])) out.command = `${out.command} ${a}`;
     else out.positional.push(a);
   };
   for (let i = 0; i < argv.length; i++) {

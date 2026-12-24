@@ -1,7 +1,8 @@
-// Covers: REQ-LOOP-005, REQ-LOOP-009, REQ-LOOP-015, REQ-LOOP-016, REQ-HND-002
+// Covers: REQ-LOOP-005, REQ-LOOP-009, REQ-LOOP-015, REQ-LOOP-016, REQ-HND-002, SCN-LOOP-009-5
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { chmodSync } from "node:fs";
+import { chmodSync, rmSync } from "node:fs";
 import { NO_ID_FIXTURE, Project } from "../helpers.ts";
+import { asked } from "../handoff/asked.ts";
 
 // The plan stop of 029/D1 on a copy of the no-ID fixture with planning complete and cited tasks.
 // SPECCTX_OPENSPEC points at a stub that prints a complete OpenSpec status, so nothing reaches the network.
@@ -45,7 +46,7 @@ describe("the plan stop lives in the engine", () => {
     const a = await p.run("handoff", "ask", "--change", CHANGE, "--plan", Q);
     expect(a.code, a.err).toBe(0);
     expect(a.out).toBe("open question 1 added\n");
-    const qs = JSON.parse(p.read(".ctx/questions.json")) as Record<string, unknown>[];
+    const qs = asked(p);
     expect(qs).toHaveLength(1);
     expect(qs[0]).toMatchObject({ n: 1, task: CHANGE, text: Q, status: "open", stage: "plan" });
     expect(await next()).toEqual({
@@ -60,7 +61,7 @@ describe("the plan stop lives in the engine", () => {
     const bad = await p.run("handoff", "ask", "--change", "999", "x");
     expect(bad.code).toBe(2);
     expect(bad.err).toContain("no active change 999");
-    expect(JSON.parse(p.read(".ctx/questions.json"))).toHaveLength(1);
+    expect(asked(p)).toHaveLength(1);
   });
 
   test("SCN-LOOP-005-1 the key works for --change and the question stores the full folder name", async () => {
@@ -68,10 +69,10 @@ describe("the plan stop lives in the engine", () => {
     try {
       const k = await q.run("handoff", "ask", "--change", "add-mfa", "first?");
       expect(k.code, k.err).toBe(0);
-      expect((JSON.parse(q.read(".ctx/questions.json")) as { task: string }[])[0]!.task).toBe(CHANGE);
+      expect(asked(q)[0]!.task).toBe(CHANGE);
       // without the flag the question keeps the current task, which is none here
       await q.run("handoff", "ask", "second?");
-      expect((JSON.parse(q.read(".ctx/questions.json")) as { task: string }[])[1]!.task).toBe("none");
+      expect(asked(q)[1]!.task).toBe("none");
     } finally {
       q.cleanup();
     }
@@ -81,6 +82,7 @@ describe("the plan stop lives in the engine", () => {
 describe("the plan stop rule", () => {
   test("SCN-LOOP-009-3 no plan stop after the plan question, a started task, or a done task", async () => {
     expect((await next()).state).toBe("task_open");
+    rmSync(p.path(".ctx/questions"), { recursive: true, force: true });
     p.write(".ctx/questions.json", "[]\n");
     expect((await next()).state).toBe("plan_stop");
     // a current task of the change
@@ -90,6 +92,43 @@ describe("the plan stop rule", () => {
     p.write(TASKS, p.read(TASKS).replace("- [ ]", "- [x]"));
     p.touchForward(TASKS);
     expect((await next()).state).not.toBe("plan_stop");
+  });
+});
+
+describe("SCN-LOOP-009-5 the split in the question", () => {
+  beforeEach(() => {
+    p.cleanup();
+    fresh();
+  });
+
+  const line = (num: string, path: string): string => `- [ ] ${num} Edit \`${path}\` [REQ-UA-001] Verify: \`node -e 0\``;
+  const plan = (...groups: [after: string | null, ...tasks: string[]][]): void => {
+    p.write(TASKS, `# Tasks\n\n${groups.map(([after, ...tasks], i) => [`## ${i + 1}. Lane ${i + 1}`, "", ...(after ? [`After: ${after}`, ""] : []), ...tasks, ""].join("\n")).join("\n")}`);
+    p.touchForward(TASKS);
+  };
+  const FIVE = (last: string | null): [string | null, ...string[]][] =>
+    [[null, line("1.1", "a.ts")], ["1", line("2.1", "b.ts")], ["1", line("3.1", "c.ts")], ["none", line("4.1", "d.ts")], [last, line("5.1", "e.ts"), line("5.2", "e.ts")]];
+  const text = (score: string): string => `plan ready for ${CHANGE}. ${score}Approve to start the tasks?`;
+  const stop = (q: string, reason = q): Record<string, unknown> => ({ action: "ask", human: true, state: "plan_stop", reason, command: `specctx handoff ask --change ${CHANGE} --plan "${q}"` });
+
+  test("five lanes, and a new score after a rejection", async () => {
+    plan(...FIVE(null));
+    const q = text("It has 5 lanes. At most 2 can run at the same time, and 4 of 6 tasks run one after the other. ");
+    expect(await next()).toMatchObject(stop(q));
+    expect((await p.run("handoff", "ask", "--change", CHANGE, "--plan", q)).code).toBe(0);
+    expect(asked(p)[0]!.text).toBe(q);
+    expect((await p.run("handoff", "resolve", "1", "--reject", "Split it")).code).toBe(0);
+    plan(...FIVE("none"));
+    const again = text("It has 5 lanes. At most 3 can run at the same time, and 2 of 6 tasks run one after the other. ");
+    expect(await next()).toMatchObject(stop(again, "plan rejected in question 1: Split it"));
+  });
+
+  test("one lane or no score keeps the short text", async () => {
+    plan([null, line("1.1", "a.ts"), line("1.2", "b.ts")]);
+    expect(await next()).toMatchObject(stop(Q));
+    // two lanes that wait for each other have no score
+    plan(["2", line("1.1", "a.ts")], ["1", line("2.1", "b.ts")]);
+    expect(await next()).toMatchObject(stop(Q));
   });
 });
 
@@ -123,6 +162,7 @@ describe("the verdict at the plan stop", () => {
     expect(open).toMatchObject({ action: "ask", state: "question_open" });
     expect(open.command).toContain("--approve");
     expect(open.command).toContain("--reject");
+    rmSync(p.path(".ctx/questions"), { recursive: true, force: true });
     p.write(".ctx/questions.json", "[]\n");
     expect((await p.run("handoff", "ask", "--change", CHANGE, "which cache?")).code).toBe(0);
     expect((await next()).command).toBe('specctx handoff resolve 1 "<answer>"');

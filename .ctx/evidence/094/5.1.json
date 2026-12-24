@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-23T07:35:25.010Z",
+  "bundle_chars": 7911,
+  "diff": [
+    "tests/handoff/merge.test.ts"
+  ],
+  "files": {
+    "tests/handoff/merge.test.ts": "de5403b28eaf5161d14be5a3778b21fb56fa9a3926fa4e9d2b44372a8509f3ff"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-HND-007",
+    "REQ-HND-008"
+  ],
+  "started_at": "2026-12-23T07:35:18.907Z",
+  "task": "094/5.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/handoff/merge.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 2 pass\n 0 fail\n 87 expect() calls\nRan 2 tests across 1 file. [994.00ms]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

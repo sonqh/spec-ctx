@@ -50,6 +50,12 @@ export const TABLE: CommandHelp[] = [
     flags: [["--change <name>", "Decide for this change. The key or the full folder name works."]],
     exit: PLAIN, example: "specctx next --json",
   },
+  // REQ-LOOP-032 the lanes of the active changes (095/D6)
+  {
+    name: "lanes", group: "Read", args: "", summary: "Show each lane of the active changes, its state, and who holds it. Write nothing.",
+    flags: [["--change <name>", "Show only this change. The key or the full folder name works."]],
+    exit: PLAIN, example: "specctx lanes --json",
+  },
   {
     name: "query", group: "Read", args: "[term...]", summary: "Rank the entries that contain all terms with BM25. When none do, rank the entries that contain some. With --change and no term, list every entry of that change.",
     flags: [
@@ -123,6 +129,12 @@ export const TABLE: CommandHelp[] = [
     flags: [["--change <name>", "Show only this change."], ["--write", "Also write docs/metrics/<date>.md."]],
     exit: PLAIN, example: "specctx stats --write",
   },
+  // REQ-LEARN-005 the learn step (ADR-017)
+  {
+    name: "learn", group: "Read", args: "", summary: "Print what went wrong in the change and before, and the three answers that close the learn step. Write nothing.",
+    flags: [["--change <name>", "Read this change. The key or the full folder name works."]],
+    exit: PLAIN, example: "specctx learn --change 008",
+  },
   {
     name: "report", group: "Read", args: "", summary: "Print a bug report from the run journal in .ctx/local. Review it, then file it with `gh issue create`. Write nothing.",
     flags: [],
@@ -149,12 +161,13 @@ export const TABLE: CommandHelp[] = [
   },
   {
     name: "task start", group: "Write", args: "<task>", summary: "Print the bundle of a task and set it as the current task.",
-    flags: [], exit: [OK, ["2", "A usage error, or the task is done or unknown."], INTERNAL], example: "specctx task start 008/1.1",
+    flags: [["--here", "Start the task although another place holds its lane. Use it to take over a lane."]],
+    exit: [OK, ["1", "Another place holds the lane, or a running lane shares a file with it."], ["2", "A usage error, or the task is done or unknown."], INTERNAL], example: "specctx task start 008/1.1",
   },
   {
     name: "task done", group: "Write", args: "<task>", summary: "Run the `Verify:` command. On success, write the evidence and set the checkbox.",
     flags: [["--manual <note>", "Record a manual note. A task with no `Verify:` command needs this flag."]],
-    exit: [OK, ["1", "The `Verify:` command failed. The task stays open."], USAGE, INTERNAL], example: "specctx task done 008/1.1",
+    exit: [OK, ["1", "The `Verify:` command failed, or its test files cover no cited requirement. The task stays open."], USAGE, INTERNAL], example: "specctx task done 008/1.1",
   },
   {
     name: "task reopen", group: "Write", args: "<task> <why>", summary: "Clear the checkbox and keep the reason. Git history keeps the old evidence.",
@@ -175,14 +188,14 @@ export const TABLE: CommandHelp[] = [
     flags: [], exit: [OK, ["1", "Git did not write the commit."], USAGE, INTERNAL], example: "specctx commit plan 008",
   },
   {
-    name: "commit archive", group: "Write", args: "<change>", summary: "Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.",
+    name: "commit archive", group: "Write", args: "<change>", summary: "Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, CHANGELOG.md, README.md, and the test of each lesson. Print each other changed path as `left out:`.",
     flags: [], exit: [OK, ["1", "Git did not write the commit."], USAGE, INTERNAL], example: "specctx commit archive 008",
   },
   {
     name: "new change", group: "Write", args: "<name>",
     summary: "Create openspec/changes/<name>/ with .openspec.yaml. Add openspec/specs/, openspec/changes/archive/, and a config when none exists. It has no --json. Write nothing when a check fails.",
     flags: [],
-    exit: [OK, ["1", "The name is bad, the change exists, or the schema is not spec-driven. No file changed."], USAGE, INTERNAL], example: "specctx new change 009-add-login",
+    exit: [OK, ["1", "The name is bad, the change exists, the number is taken, or the schema is not spec-driven. No file changed."], USAGE, INTERNAL], example: "specctx new change 009-add-login",
   },
   {
     name: "archive", group: "Write", args: "<change>",
@@ -200,12 +213,47 @@ export const TABLE: CommandHelp[] = [
     exit: PLAIN, example: "specctx handoff ask --change 008 --plan \"plan ready for 008-tasks. Approve to start the tasks?\"",
   },
   {
-    name: "handoff resolve", group: "Write", args: "<n> <answer>", summary: "Move open question n to the resolved list.",
+    name: "handoff resolve", group: "Write", args: "<n> <answer>", summary: "Move open question n to the resolved list. When two open questions have one n, give n and the key, as in 7-1a2b3c.",
     flags: [
       ["--approve", "Approve a plan, archive, or drift question. These questions need this or --reject."],
       ["--reject", "Reject a plan, archive, or drift question. The stop stays."],
     ],
     exit: PLAIN, example: "specctx handoff resolve 1 --approve \"yes, for one release\"",
+  },
+  // REQ-LEARN-003 the record of a skill of [skills] (ADR-017)
+  {
+    name: "ran", group: "Write", args: "<name> <result>", summary: "Record that a skill of [skills] ran. `next` must ask for this skill.",
+    flags: [["--change <name>", "Record it for this change. The key or the full folder name works."]],
+    exit: [OK, ["1", "`next` does not ask for this skill. No file changed."], USAGE, INTERNAL], example: "specctx ran architect \"2 faults, both fixed\" --change 008",
+  },
+  // REQ-LEARN-007 the answers of the learn step
+  {
+    name: "learn none", group: "Write", args: "<why>", summary: "Close the learn step with no lesson. `next` must ask for the learn step.",
+    flags: [["--change <name>", "Answer for this change. The key or the full folder name works."]],
+    exit: [OK, ["1", "`next` does not ask for the learn step. No file changed."], USAGE, INTERNAL], example: "specctx learn none \"one time slip\" --change 008",
+  },
+  {
+    name: "learn test", group: "Write", args: "<file> <fault>", summary: "Close the learn step with one new test file. Run the command of --run once, and write the lesson only when it passes. See the test fail on the fault first.",
+    flags: [
+      ["--change <name>", "Answer for this change. The key or the full folder name works."],
+      ["--run <command>", "The command that runs the new file. It must name the file."],
+    ],
+    exit: [OK, ["1", "The command failed, or the file or the command is not allowed. No lesson is written."], USAGE, INTERNAL], example: "specctx learn test tests/slip.test.ts \"wrong path\" --run \"bun test tests/slip.test.ts\" --change 008",
+  },
+  {
+    name: "learn propose", group: "Write", args: "<fix>", summary: "Close the learn step with a proposal for a later change. Print the key of the proposal. The archive question names it.",
+    flags: [["--change <name>", "Answer for this change. The key or the full folder name works."]],
+    exit: [OK, ["1", "`next` does not ask for the learn step. No file changed."], USAGE, INTERNAL], example: "specctx learn propose \"check the path before the write\" --change 008",
+  },
+  // REQ-LEARN-004 a correction of the user, at any step
+  {
+    name: "learn note", group: "Write", args: "<text>", summary: "Write what the user corrected to a file in .ctx/lessons/. It works at each step. The next learn step shows it.",
+    flags: [], exit: PLAIN, example: "specctx learn note \"the owner wants short lines\"",
+  },
+  // REQ-LEARN-010 the end of a proposal that the owner does not want
+  {
+    name: "learn drop", group: "Write", args: "<key> <why>", summary: "Drop a proposal that the owner does not want. The file of the proposal stays.",
+    flags: [], exit: [OK, ["2", "A usage error, or no proposal has the key."], INTERNAL], example: "specctx learn drop a1b2c3 \"not worth it\"",
   },
   // Setup
   {

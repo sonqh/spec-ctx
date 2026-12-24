@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-24T05:57:03.735Z",
+  "bundle_chars": 2969,
+  "diff": [
+    "src/gate/rerun.ts",
+    "src/loop/fails.ts",
+    "tests/gate/compare.test.ts"
+  ],
+  "files": {
+    "src/gate/rerun.ts": "2aa2e417c5a3c03cc5922adbdf04a7569a8a83762f471e0167a0a73fea7e813e",
+    "src/loop/fails.ts": "caa4bdd18ae1c4c14a50903db9a7b4b5e07dff9612083676e5d42b809792bf85",
+    "tests/gate/compare.test.ts": "1cbe53081a0ba1e883abc55bbda810a89d5f719043162c1ca60912045fb37941"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-VER-017"
+  ],
+  "started_at": "2026-12-24T05:56:20.619Z",
+  "task": "100/1.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/gate tests/loop",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 222 pass\n 0 fail\n 1337 expect() calls\nRan 222 tests across 33 files. [8.13s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

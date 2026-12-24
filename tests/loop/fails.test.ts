@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { existsSync, readdirSync, rmSync } from "node:fs";
 import { Project } from "../helpers.ts";
+import { asked } from "../handoff/asked.ts";
 
 let p: Project;
 afterEach(() => {
@@ -52,14 +53,14 @@ describe("fail files", () => {
     const r = await p.run("task", "done", "002/2.2");
     expect(r.code).toBe(1);
     expect(r.out).toBe(`first\nbad\nfull output: .ctx/local/verify.log\nVerify failed (exit 1). The task stays open.\n${BLOCKED(1)}\n`);
-    const qs = JSON.parse(p.read(".ctx/questions.json"));
+    const qs = asked(p);
     expect(qs).toHaveLength(1);
     expect(qs[0]).toMatchObject({ n: 1, task: "002/2.2", status: "open", text: "task 002/2.2 failed Verify 3 times. Last: bad. What should change?" });
     // a fourth run names the same question and adds no second one
     const again = await p.run("task", "done", "002/2.2", "--json");
     expect(again.code).toBe(1);
     expect(JSON.parse(again.out)).toMatchObject({ attempt: 4, question: 1 });
-    expect(JSON.parse(p.read(".ctx/questions.json"))).toHaveLength(1);
+    expect(asked(p)).toHaveLength(1);
     expect(fails(p)).toEqual(["2.2.fail-1.json", "2.2.fail-2.json", "2.2.fail-3.json", "2.2.fail-4.json"]);
     // a lower cap from the config
     p.write("spec-ctx.toml", "[loop]\nmax_attempts = 1\n");
@@ -67,7 +68,7 @@ describe("fail files", () => {
     p.touchForward(TASKS);
     const one = await p.run("task", "done", "002/2.1");
     expect(one.out.trimEnd().split("\n").pop()).toBe(BLOCKED(2));
-    expect(JSON.parse(p.read(".ctx/questions.json"))[1].text).toBe("task 002/2.1 failed Verify 1 times. Last: no output. What should change?");
+    expect(asked(p)[1].text).toBe("task 002/2.1 failed Verify 1 times. Last: no output. What should change?");
   });
 
   test("SCN-LOOP-002-5 the cap question quotes the failing line", async () => {
@@ -77,7 +78,7 @@ describe("fail files", () => {
     await p.run("task", "done", "002/2.2");
     await p.run("task", "done", "002/2.2");
     await p.run("task", "done", "002/2.2");
-    const qs = JSON.parse(p.read(".ctx/questions.json"));
+    const qs = asked(p);
     expect(qs[0].text).toBe("task 002/2.2 failed Verify 3 times. Last: FAIL two. What should change?");
   });
 
@@ -108,7 +109,7 @@ describe("fail files", () => {
     const after = JSON.parse((await p.run("task", "done", "002/2.2", "--json")).out);
     expect(after.attempt).toBe(1);
     expect(after.question).toBe(null);
-    expect(JSON.parse(p.read(".ctx/questions.json"))).toHaveLength(1);
+    expect(asked(p)).toHaveLength(1);
   });
 
   test("SCN-LOOP-002-4 a fail file is not evidence for check, stats, or handoff, and a pass keeps it", async () => {

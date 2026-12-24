@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-23T12:08:47.150Z",
+  "bundle_chars": 8620,
+  "diff": [
+    "openspec/changes/096-agents-learn/specs/learning/spec.md",
+    "openspec/changes/096-agents-learn/specs/loop/spec.md",
+    "src/cli/workflow.ts",
+    "src/handoff/handoff.ts",
+    "src/loop/next.ts",
+    "tests/cli/run-prefix.test.ts",
+    "tests/handoff/learned.test.ts",
+    "tests/loop/archive-stop.test.ts",
+    "tests/loop/learn-next.test.ts",
+    "tests/loop/next.test.ts",
+    "tests/loop/skill-next.test.ts"
+  ],
+  "files": {
+    "openspec/changes/096-agents-learn/specs/learning/spec.md": "033dae8e7f462c368560452f3470b18b6fb8f67fe6aca810f6ce998acbe59cce",
+    "openspec/changes/096-agents-learn/specs/loop/spec.md": "0c29f09912eddd56b4dc637c5889f40a37670310d8ed9332fa4027d59e5b4254",
+    "src/cli/workflow.ts": "69a849242f5b00cc6f59eaf23f76211b7867b108fa0e54f6935a072f1c80479a",
+    "src/handoff/handoff.ts": "1416b4f09be9314d36211db7cd2638a887b45c746f8cf02c5214b3faf26c2a7f",
+    "src/loop/next.ts": "c9df57e1fc49c11e58c6317b2712e267469ad56413ac90352e278a240e2e5e33",
+    "tests/cli/run-prefix.test.ts": "23ad3b17c8c2537b358d2486e5c122dea9387691975e589f67ad89d41d5a7858",
+    "tests/handoff/learned.test.ts": "1968eb7f8cadf280cc81ae2b32c5d17cf3f13635a4e39122fc8ee4f46119163b",
+    "tests/loop/archive-stop.test.ts": "0556dadb62b4f6b632506fbafac93cbc4e767479c7d88c5bbce9ede712bdb281",
+    "tests/loop/learn-next.test.ts": "18d895de7f0e25fc865d976a606017fc4f162ab552500086d9e4971336f7f55f",
+    "tests/loop/next.test.ts": "5c7a6b8c58b05e7142f0309d6750106d1c4606a5640ecf5e3132c9a1a60cc1c9",
+    "tests/loop/skill-next.test.ts": "458a89553d8133bc68274d5b3e038707a4695b185ecdf10a91d9289c52395e75"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-23T12:00:14.172Z",
+      "reason": "review: an answer to any question after the last task became the archive approval"
+    },
+    {
+      "at": "2026-12-23T12:07:36.439Z",
+      "reason": "review: after a rejected archive, an answer to any question still approved the archive"
+    }
+  ],
+  "reqs": [
+    "REQ-LOOP-007",
+    "REQ-LEARN-006",
+    "REQ-LOOP-015",
+    "REQ-LOOP-026"
+  ],
+  "started_at": "2026-12-23T12:07:36.897Z",
+  "task": "096/2.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/loop tests/lanes",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 202 pass\n 0 fail\n 1445 expect() calls\nRan 202 tests across 28 files. [15.45s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

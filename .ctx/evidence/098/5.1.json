@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-24T00:39:28.190Z",
+  "bundle_chars": 7780,
+  "diff": [
+    "docs/verification/098.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "79b711187f9e748754d2d3f3dc2b7995ce98b60ae06ec3e2bce1d9d8a0e490a5",
+    "docs/reference.md": "43dd11f1b21a3479564c21d5be242517a827885b427edf2ee74ca7bf918d3177",
+    "docs/verification/098.md": "ebb7c8a8e8ac2af320b47af172c3bc661add5e3c7b721da3be2f02638c467d85",
+    "tests/lanes/score.test.ts": "ffeea590a81f38d03d386da978d38044663db3b3a285cc5ce047bbc15da3d1b3"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-037"
+  ],
+  "started_at": "2026-12-24T00:39:26.889Z",
+  "task": "098/5.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/098.md && bun test tests/lanes/score.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 9 pass\n 0 fail\n 24 expect() calls\nRan 9 tests across 1 file. [23.00ms]",
+    "stdout_sha256": "e11598f5bb2eac8af3f80c546b193d9b5ef0a35850016652d8dc93282513655a"
+  }
+}

@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cleanEnv, planFiles, Project } from "../helpers.ts";
+import { asked } from "../handoff/asked.ts";
 
 let p: Project;
 let side: string;
@@ -58,7 +59,7 @@ describe("reverify attempts", () => {
     expect(p.read(".ctx/evidence/.gitignore")).toContain("*.fail-*.json");
     execFileSync("git", ["init", "-q"], { cwd: p.root, env: cleanEnv() });
     expect(execFileSync("git", ["check-ignore", ".ctx/evidence/002/reverify.fail-1.json"], { cwd: p.root, env: cleanEnv(), encoding: "utf8" }).trim()).toBe(".ctx/evidence/002/reverify.fail-1.json");
-    expect(existsSync(p.path(".ctx/questions.json")) ? p.read(".ctx/questions.json") : "").not.toContain("reverify");
+    expect(JSON.stringify(asked(p))).not.toContain("reverify");
     expect(r.out).not.toContain("blocked:");
   });
 
@@ -84,8 +85,7 @@ describe("reverify attempts", () => {
     expect(r.out).toContain("verify-mutated src/a.ts");
     expect(failFile(3)).toMatchObject({ attempt: 3, reason: "verify-mutated src/a.ts" });
     expect(r.out.trimEnd().split("\n").at(-1)).toMatch(/^blocked: question \d+ written\./);
-    const q = JSON.parse(p.read(".ctx/questions.json"));
-    const open = (Array.isArray(q) ? q : q.questions).filter((x: any) => x.status === "open");
+    const open = asked(p).filter((x) => x.status === "open");
     expect(open).toHaveLength(1);
     expect(open[0]).toMatchObject({ task: "002-ids", stage: "reverify" });
     const next = JSON.parse((await p.run("next", "--json", "--change", "002-ids")).out);
@@ -142,7 +142,7 @@ describe("reverify attempts", () => {
       expect(failFile(i)).toMatchObject({ attempt: i, reason: "input-unreadable src/a.ts" });
       rmSync(p.path("src/a.ts"), { recursive: true });
     }
-    const open = (JSON.parse(p.read(".ctx/questions.json")) as any[]).filter((x) => x.status === "open");
+    const open = asked(p).filter((x) => x.status === "open");
     expect(open).toMatchObject([{ task: "002-ids", stage: "reverify" }]);
     expect(JSON.parse((await p.run("next", "--json", "--change", "002-ids")).out)).toMatchObject({ action: "ask", human: true });
   });

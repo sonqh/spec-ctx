@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-23T07:37:50.699Z",
+  "bundle_chars": 8201,
+  "diff": [
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "docs/getting-started.md",
+    "docs/reference.md",
+    "docs/verification/094.md",
+    "tests/gov/branch-docs.test.ts"
+  ],
+  "files": {
+    "CHANGELOG.md": "f5ef68e530fb05bf9c9843db43506fc7ce895e29039b1a366d5ed4d05b6e3c70",
+    "CLAUDE.md": "26a8db27160f49f59c3779ca07c70dfc08b15e40ef0cf68da20e98364f65abbc",
+    "docs/getting-started.md": "01a0911bf25deb310ba2433391b670fb4f9d2c89746af73f5358879988bf619b",
+    "docs/reference.md": "9e1aca2da59eb2d0ec8aea43a73a0ee2307f6b4b178fe8081a5e7e3e6672df1b",
+    "docs/verification/094.md": "42773bf148e8e96a1bda40840f1c8a1cb30190bb3384ba514ca80321cdf4d157",
+    "tests/gov/branch-docs.test.ts": "79c91595cc45e3efd0f40dc7b0a34d151c5910ca570b56268bde66b6f0c3bf59"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-23T07:37:24.713Z",
+      "reason": "Its Verify ran no test of a cited requirement"
+    }
+  ],
+  "reqs": [
+    "REQ-HND-006",
+    "REQ-HND-008"
+  ],
+  "started_at": "2026-12-23T07:37:25.273Z",
+  "task": "094/5.3",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md CLAUDE.md docs/verification/094.md docs/reference.md docs/getting-started.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation CLAUDE.md docs/verification/094.md && bun test tests/gov",
+    "exit": 0,
+    "stderr_tail": "\n 114 pass\n 0 fail\n 970 expect() calls\nRan 114 tests across 30 files. [24.40s]",
+    "stdout_sha256": "f914a2145cd0395e0485bdf386ae4dc7b8d14e4c56cfb9ca7d469a1dfe9b22ab"
+  }
+}

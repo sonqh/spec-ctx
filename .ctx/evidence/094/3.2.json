@@ -1,0 +1,46 @@
+{
+  "at": "2026-12-23T07:31:53.271Z",
+  "bundle_chars": 8359,
+  "diff": [
+    "src/handoff/handoff.ts",
+    "src/handoff/questions.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out"
+  ],
+  "files": {
+    "src/cli/help.ts": "6f1cff2f82e72d914d7f6f5fc7d702b6af3de0bda5ad83492ebeada65e28c146",
+    "src/cli/workflow.ts": "6dbab096d8ec7653c8e824f488a5266723882193987c58ee8a888198e6ade4a1",
+    "src/handoff/handoff.ts": "d0b1660a7839943203d199310dcfd277cc782b82fd75d3405feb75ba5b6b3d87",
+    "src/handoff/questions.ts": "420dd542afa05abf1658452a654ec7e1e4c11ee9ce9f7ebc8c6213d232790059",
+    "src/loop/fails.ts": "ebbd3edad0b949ea6a88454b726337f6b43b86d541f305f15b7401e90cb8f66a",
+    "src/loop/next.ts": "14744d6332647cd0056132e691d66cfe6eb6c799dee7a3baad9ded91f3df113e",
+    "src/tasks/reverify.ts": "014f8be03e3333d8b4712e6ce0c9f02ddf3f63c7c896a208017098b403eaf7f3",
+    "tests/cli/cli.test.ts": "b536a9274c5e14b92257a5f69e201cfa96097bbdc6c537a9ef070690ade8cc09",
+    "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
+    "tests/fixtures/help-golden/help.out": "5f9f54db27ce9f81aadebb52ea9f6c96134043428a2605da089be746cebb7819",
+    "tests/fixtures/help-golden/pages.out": "86787d80fb106f328414452a755b862ae972f02a3afd370b521b41493a740682",
+    "tests/handoff/question-numbers.test.ts": "d402ef9796a76cf85471bfb9e073d06aa9667b2df8e57cc3696f8594d8461bd7"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-23T07:31:12.537Z",
+      "reason": "task start ran after the work, so the diff base hid four changed files"
+    }
+  ],
+  "reqs": [
+    "REQ-HND-005",
+    "REQ-LOOP-015",
+    "REQ-LOOP-009"
+  ],
+  "started_at": "2026-12-23T07:31:13.169Z",
+  "task": "094/3.2",
+  "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T07:46:39.701Z",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/handoff tests/loop tests/tasks tests/cli/help.test.ts tests/cli/cli.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 341 pass\n 0 fail\n 2421 expect() calls\nRan 341 tests across 48 files. [34.06s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

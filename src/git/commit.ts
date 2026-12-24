@@ -2,6 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { readLessons } from "../learn/records.ts";
 import { childEnv, GIT_REPO_VARS } from "../util/env.ts";
 import { cmpStr } from "../util/pystr.ts";
 
@@ -22,16 +23,23 @@ function git(root: string, args: string[], input?: string): GitRun {
 
 const zlist = (s: string): string[] => s.split("\0").filter(Boolean);
 
-export type CommitResult =
+/** `left` are the paths that the commit does not hold, because git ignores them and the index does not hold them. */
+export type CommitResult = (
   | { kind: "committed"; sha: string }
   | { kind: "nothing" }
   | { kind: "no-git" }
-  | { kind: "failed"; error: string; lines: string[] };
+  | { kind: "failed"; error: string; lines: string[] }
+) & { left?: string[] };
 
 /** true when the root sits in a git work tree */
 export function inGitRepo(root: string): boolean {
   const r = git(root, ["rev-parse", "--is-inside-work-tree"]);
   return r.status === 0 && r.out.trim() === "true";
+}
+
+/** REQ-LEARN-008 true when HEAD has this path. With no commit yet it has none. */
+export function headHolds(root: string, path: string): boolean {
+  return git(root, ["cat-file", "-e", `HEAD:./${path}`]).status === 0;
 }
 
 /** 070/D2 the tracked paths under the root that the work tree lost since HEAD. A rename gives its old side here. */
@@ -44,11 +52,21 @@ export function deletedSinceHead(root: string): string[] {
 /**
  * 070/D3 commit these paths alone. Untracked paths that exist and that git does not ignore get `git add` first.
  * A path that is neither tracked, in HEAD, nor added drops. Other staged work stays staged, because of `--only`.
+ * REQ-HND-008 a path on disk that git ignores and the index does not hold stays out too. HEAD can still hold it after
+ * `git rm --cached`, and `--only` would add it back (094/D9).
  */
 export function commitPaths(root: string, paths: string[], message: string): CommitResult {
   if (!inGitRepo(root)) return { kind: "no-git" };
-  const uniq = [...new Set(paths.map((p) => p.replace(/^(\.\/)+/, "")).filter((p) => p && !p.startsWith("../")))].sort(cmpStr);
-  if (uniq.length === 0) return { kind: "nothing" };
+  const all = [...new Set(paths.map((p) => p.replace(/^(\.\/)+/, "")).filter((p) => p && !p.startsWith("../")))].sort(cmpStr);
+  if (all.length === 0) return { kind: "nothing" };
+  // `-o -i` lists the untracked paths on disk that git ignores
+  const left = zlist(git(root, ["ls-files", "-z", "-o", "-i", "--exclude-standard", "--", ...all]).out).sort(cmpStr);
+  const uniq = all.filter((p) => !left.includes(p));
+  const r: CommitResult = uniq.length ? commitKept(root, uniq, message) : { kind: "nothing" };
+  return left.length ? { ...r, left } : r;
+}
+
+function commitKept(root: string, uniq: string[], message: string): CommitResult {
   const untracked = zlist(git(root, ["ls-files", "-z", "-o", "--exclude-standard", "--", ...uniq]).out).filter((p) => existsSync(join(root, p)));
   if (untracked.length) {
     const a = git(root, ["add", "--", ...untracked]);
@@ -122,9 +140,17 @@ export function untrackedLeft(root: string): string[] {
   return zlist(r.out).filter((p) => p !== ".ctx" && !p.startsWith(".ctx/")).sort(cmpStr);
 }
 
+/** REQ-TASK-023 the tracked paths that still differ from HEAD, under the root and outside `.ctx/` and `.claude/`, sorted (093/D5). */
+export function changedLeft(root: string): string[] {
+  const r = git(root, ["diff", "-z", "--name-only", "--no-renames", "--relative", "HEAD", "--", "."]);
+  if (r.status !== 0) return [];
+  return zlist(r.out).filter((p) => !p.startsWith(".ctx/") && !p.startsWith(".claude/")).sort(cmpStr);
+}
+
 /**
  * 070/D2 the paths of a task: the evidence files and diff, the deleted paths since HEAD, the evidence
  * file and the reopened copies of the task, and the tasks.md of the change. Fail files are gitignored.
+ * REQ-LEARN-012 also each changed lesson, the test of a lesson, and each question, so what an agent wrote in a lane reaches the merge.
  */
 export function taskCommitPaths(root: string, ev: { files?: Record<string, string>; diff?: string[] }, evidenceRel: string, tasksFile: string): string[] {
   const out = new Set<string>([...Object.keys(ev.files ?? {}), ...(ev.diff ?? []), ...deletedSinceHead(root), ...changedSkillCopies(root), evidenceRel, tasksFile]);
@@ -133,7 +159,10 @@ export function taskCommitPaths(root: string, ev: { files?: Record<string, strin
   if (existsSync(join(root, dir))) {
     for (const n of readdirSync(join(root, dir))) if (n.startsWith(`${base}.reopened-`)) out.add(`${dir}/${n}`);
   }
-  return [...out].filter((p) => p === evidenceRel || !(p === ".ctx" || p.startsWith(".ctx/")) || p.startsWith(`${dir}/${base}.`));
+  const own = [...out].filter((p) => p === evidenceRel || !(p === ".ctx" || p.startsWith(".ctx/")) || p.startsWith(`${dir}/${base}.`));
+  // a rejected archive opens a task again while the test of a lesson waits for the archive commit
+  const tests = new Set(readLessons(root, () => {}).flatMap((l) => (l.kind === "test" && tasksFile === `openspec/changes/${l.change}/tasks.md` ? [l.file] : [])));
+  return [...own, ...changedPaths(root).filter((p) => p.startsWith(".ctx/lessons/") || p.startsWith(".ctx/questions/") || tests.has(p))];
 }
 
 /** 070/D7 the changed and untracked paths, not ignored, under the root. */

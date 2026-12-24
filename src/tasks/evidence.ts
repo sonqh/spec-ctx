@@ -163,6 +163,15 @@ export function listEvidence(root: string): string[] {
   return out;
 }
 
+/** REQ-LEARN-008 the paths that one evidence file lists. A damaged file lists none, as check reports it. */
+export function evidenceFiles(root: string, rel: string): string[] {
+  try {
+    return Object.keys((JSON.parse(readFileSync(join(root, rel), "utf8")) as { files?: Record<string, string> }).files ?? {});
+  } catch {
+    return [];
+  }
+}
+
 /**
  * REQ-LOOP-026 the newest verification time of the evidence of a change key: `verified_at`, or `at` when absent.
  * An empty string when the key has no evidence. A damaged file counts for nothing, as check reports it.

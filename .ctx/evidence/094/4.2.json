@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-23T07:24:27.043Z",
+  "bundle_chars": 7990,
+  "diff": [
+    "src/cli/commands.ts",
+    "src/cli/status.ts",
+    "tests/cli/status-local.test.ts"
+  ],
+  "files": {
+    "src/cli/commands.ts": "ef55bdc6b8eae4060f3ecc74fb3e3f07c0a59d1115b23a1fa4f84c8cd02122a1",
+    "src/cli/status.ts": "f1431765de1bc59a4f0fd16ab28c1da8a75fb1f98c4d04580933e0212449b5a7",
+    "tests/cli/status-archived.test.ts": "d8ddef2f245c9cf59876b710f1ed182e515c3e8c315e26a3c6f216cd520511c0",
+    "tests/cli/status-local.test.ts": "daeb274667413943fb4de0a00e0a41f28b4fb492e563935c8c2f71338f0ff216",
+    "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-HND-003",
+    "REQ-HND-008"
+  ],
+  "started_at": "2026-12-23T07:23:02.003Z",
+  "task": "094/4.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun run build && bun test tests/cli/status-local.test.ts tests/cli/status-archived.test.ts && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 8 pass\n 0 fail\n 30 expect() calls\nRan 8 tests across 2 files. [261.00ms]",
+    "stdout_sha256": "f429f1d5758472151f05733182c332cab61fcf66cd72929bcda3fa4fb54d8993"
+  }
+}

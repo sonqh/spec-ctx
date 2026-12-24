@@ -55,7 +55,7 @@ describe("stop commits", () => {
     expect(r.out).toMatch(/^commit: [0-9a-f]{7}\nleft out: src\/b\.ts\n$/);
     expect(subject(p.root)).toBe("plan: 070-commit-per-task");
     const files = names(p.root);
-    expect(files).toEqual(expect.arrayContaining([`${CHANGE}/proposal.md`, `${CHANGE}/tasks.md`, "decisions/ADR-099-x.md", ".ctx/handoff.md", ".ctx/questions.json"]));
+    expect(files).toEqual(expect.arrayContaining([`${CHANGE}/proposal.md`, `${CHANGE}/tasks.md`, "decisions/ADR-099-x.md", ".ctx/handoff.md", expect.stringMatching(/^\.ctx\/questions\/1-[0-9a-f]{6}\.json$/)]));
     expect(files).not.toContain("src/b.ts");
   });
 

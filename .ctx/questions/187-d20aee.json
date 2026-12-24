@@ -1,0 +1,11 @@
+{
+  "n": 187,
+  "asked_at": "2026-12-23T12:45:14.982Z",
+  "task": "097-merge-first-f34f72",
+  "text": "plan ready for 097-merge-first-f34f72. Approve to start the tasks? It asks for two exceptions: next may read the run journal (ADR-009), and this change goes before the planner (D12 of 096).",
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "approved",
+  "answer": "Duyệt plan 097 kèm hai ngoại lệ, build bằng một agent",
+  "resolved_at": "2026-12-23T14:45:10.387Z"
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T04:53:34.584Z",
+  "bundle_chars": 4340,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/verification/093.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "97f35b88875b596bef004d84efff4b34ff4ec69dfc4538951455b8569e8f62b5",
+    "docs/verification/093.md": "200883c7464c961e5651d0737e7679faff0fdacd1f3c395087db9ef0e0d22297",
+    "tests/tasks/commit-left.test.ts": "4c81aea22268f20fa5c557d0ce821afbf3b3b518d6fbd14b0857165d63736e02",
+    "tests/tasks/restart-base.test.ts": "e8a4486337c2024b6e6ad76dcab1053c8471c716ad6585e07aeada93fe4b5d91"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-022",
+    "REQ-TASK-023"
+  ],
+  "started_at": "2026-12-23T04:53:27.368Z",
+  "task": "093/3.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/093.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/093.md && bun test tests/tasks/restart-base.test.ts tests/tasks/commit-left.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 21 pass\n 0 fail\n 74 expect() calls\nRan 21 tests across 2 files. [6.60s]",
+    "stdout_sha256": "178bfa98757c83ebbcd40e80895c81934a9ff5aef0d6d83412b1ad96dd50313f"
+  }
+}

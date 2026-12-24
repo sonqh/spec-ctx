@@ -1826,5 +1826,38 @@
     "verdict": "approved",
     "answer": "archive 091-id-kinds: approved by the owner",
     "resolved_at": "2026-12-17T03:15:39.719Z"
+  },
+  {
+    "n": 179,
+    "asked_at": "2026-12-23T04:38:55.021Z",
+    "task": "093-restart-keeps-base",
+    "text": "plan ready for 093-restart-keeps-base. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Owner approved the 093 plan in chat on 2026-12-23, together with ADR-016.",
+    "resolved_at": "2026-12-23T04:51:08.488Z"
+  },
+  {
+    "n": 180,
+    "asked_at": "2026-12-23T04:57:37.130Z",
+    "task": "093-restart-keeps-base",
+    "text": "archive 093-restart-keeps-base?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "Owner approved the archive of 093 in chat on 2026-12-23.",
+    "resolved_at": "2026-12-23T06:38:26.176Z"
+  },
+  {
+    "n": 181,
+    "asked_at": "2026-12-23T06:47:52.085Z",
+    "task": "094-state-across-branches",
+    "text": "plan ready for 094-state-across-branches. Approve to start the tasks?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "Owner approved plan 094 in chat on 2026-12-23, with the handoff leaving git, and asked for three agents on three worktrees.",
+    "resolved_at": "2026-12-23T07:21:24.712Z"
   }
 ]

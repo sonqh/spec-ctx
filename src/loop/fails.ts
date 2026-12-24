@@ -1,7 +1,7 @@
 // REQ-LOOP-002 REQ-LOOP-017 REQ-LOOP-018 fail files under .ctx/evidence/<change>/<task>.fail-<n>.json and the attempt window (024/D4, 024/D5).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { readQuestions, type Question } from "../handoff/questions.ts";
+import { readQuestions, type Question, type StoredQuestion } from "../handoff/questions.ts";
 import { isFailFile, newestVerifiedAt } from "../tasks/evidence.ts";
 import { evidenceRel } from "../tasks/tasks.ts";
 import { runCommand } from "../runcmd.ts";
@@ -52,18 +52,10 @@ export function windowStart(root: string, task: string, questions?: Question[], 
     // no current task
   }
   if (start === null) return null;
-  for (const q of questions ?? safeQuestions(root)) {
+  for (const q of questions ?? readQuestions(root)) {
     if (q.task === task && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, start) > 0) start = q.resolved_at;
   }
   return start;
-}
-
-function safeQuestions(root: string): Question[] {
-  try {
-    return readQuestions(root);
-  } catch {
-    return [];
-  }
 }
 
 /** REQ-LOOP-018 the fail files of a task inside its window, in `at` order. None without a window. */
@@ -74,8 +66,8 @@ export function failsInWindow(root: string, task: string, questions?: Question[]
 }
 
 /** The open question that names the task, if any. */
-export function openQuestionFor(root: string, task: string, questions?: Question[]): Question | undefined {
-  return (questions ?? safeQuestions(root)).find((q) => q.task === task && q.status === "open");
+export function openQuestionFor(root: string, task: string, questions?: StoredQuestion[]): StoredQuestion | undefined {
+  return (questions ?? readQuestions(root)).find((q) => q.task === task && q.status === "open");
 }
 
 /**
@@ -148,10 +140,13 @@ export function capQuestion(task: string, attempts: number, tail: string): strin
   return `task ${task} failed Verify ${attempts} times. Last: ${failLine(tail)}. What should change?`;
 }
 
-/** REQ-LOOP-002 the last line of a failed `task done` at the cap. Strict mode. */
-export function blockedLine(n: number, run = "specctx"): string {
-  return `blocked: question ${n} written. Run ${runCommand(run, `handoff resolve ${n} "<answer>"`)} to continue.`;
+/** REQ-LOOP-002 the last line of a failed `task done` at the cap. REQ-HND-005 the name is `n` or `<n>-<key>`. Strict mode. */
+export function blockedLine(name: number | string, run = "specctx"): string {
+  return `blocked: question ${name} written. Run ${runCommand(run, `handoff resolve ${name} "<answer>"`)} to continue.`;
 }
+
+/** REQ-LOOP-006 REQ-VER-017 a line that names a failed test (100/D3). */
+export const FAIL_MARK = /^\s*(?:fail:|FAIL|\(fail\))/;
 
 /**
  * REQ-LOOP-006 the reason line of a Verify tail (029/D3): the last line that starts with `fail:`, `FAIL`, or `(fail)`
@@ -159,7 +154,7 @@ export function blockedLine(n: number, run = "specctx"): string {
  */
 export function failLine(tail: string): string {
   const lines = tail.split("\n").map((l) => l.trimEnd());
-  const hit = lines.filter((l) => /^\s*(?:fail:|FAIL|\(fail\))/.test(l)).at(-1);
+  const hit = lines.filter((l) => FAIL_MARK.test(l)).at(-1);
   if (hit !== undefined) return hit.trim();
   return lines.filter((l) => l.trim()).at(-1)?.trim() ?? "no output";
 }
@@ -200,7 +195,7 @@ export function readReverifyFails(root: string, key: string): { rel: string; fil
  */
 export function reverifyWindowStart(root: string, key: string, folder: string, questions?: Question[]): string {
   let start = newestVerifiedAt(root, key);
-  for (const q of questions ?? safeQuestions(root)) {
+  for (const q of questions ?? readQuestions(root)) {
     if (q.task === folder && q.stage === "reverify" && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, start) > 0) start = q.resolved_at;
   }
   return start;

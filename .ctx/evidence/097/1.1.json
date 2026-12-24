@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-23T14:46:08.029Z",
+  "bundle_chars": 8032,
+  "diff": [
+    "openspec/changes/097-merge-first-f34f72/design.md",
+    "openspec/changes/097-merge-first-f34f72/specs/loop/spec.md",
+    "src/cli/commands.ts",
+    "src/journal/note.ts",
+    "src/journal/report.ts",
+    "src/journal/waiting.ts",
+    "tests/journal/read-rule.test.ts",
+    "tests/journal/waiting.test.ts"
+  ],
+  "files": {
+    "openspec/changes/097-merge-first-f34f72/design.md": "e5240d6d3251571fe2232cc29bde4a09b4c73771f6a6b1816640a556b22e61b7",
+    "openspec/changes/097-merge-first-f34f72/specs/loop/spec.md": "4de7862be6b66bf505e951f423273d80b617727fea208c2a1dc6b6bf25b7dba3",
+    "src/cli/commands.ts": "09c6bd7e20a91864b7e4efe054f5867404d9a215a9d145c6e1f07faa2744c9fd",
+    "src/journal/note.ts": "ece68a66e921eb2833154d4173fefe7476a32f0b70d904a9183161e8b3905ca2",
+    "src/journal/report.ts": "d37860151e08d3993b7f3ff34a332f0f2a182ec5008fcdc358899eb59078581a",
+    "src/journal/waiting.ts": "80899257d5f5f12737157358eae9e691657761c55940706e4a571d123065bd6e",
+    "tests/journal/read-rule.test.ts": "1a7a56c308b62748b3f3ef59c0de59d57f9105f0fb24feaa6c42a5c2138ce122",
+    "tests/journal/waiting.test.ts": "14fab81bbc6e67391b7c584878d6e683263b1ab4e41ea2442a1850ef938016c4"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-JRN-002",
+    "REQ-JRN-003",
+    "REQ-JRN-005"
+  ],
+  "started_at": "2026-12-23T14:45:12.499Z",
+  "task": "097/1.1",
+  "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T15:16:36.273Z",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/journal",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 85 pass\n 0 fail\n 295 expect() calls\nRan 85 tests across 10 files. [6.89s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}

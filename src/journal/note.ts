@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { Query } from "./query.ts";
 
 /** REQ-JRN-002 the closed set of signals. The line version `v` versions it. */
-export const SIGNALS = ["init-ok", "context-has-code-or-test", "empty-context", "truncated-context", "usage-error", "internal-error"] as const;
+export const SIGNALS = ["init-ok", "context-has-code-or-test", "empty-context", "truncated-context", "usage-error", "internal-error", "no-free-lane", "merge-first"] as const;
 export type Signal = (typeof SIGNALS)[number];
 
 export interface JournalErr {
@@ -30,6 +30,12 @@ export interface NotePatch {
   signal?: Signal;
   err?: JournalErr;
   query?: Query;
+}
+
+/** REQ-JRN-002 the signal of one `next`. With `--change` the agent may work on one change only, so it waits for no other (097/D2). */
+export function laneSignal(state: string, plain: boolean): Signal | undefined {
+  if (state === "merge_first") return "merge-first";
+  return state === "lanes_busy" && plain ? "no-free-lane" : undefined;
 }
 
 /** REQ-JRN-001 fill the sink. It does nothing when the caller passed no sink. */

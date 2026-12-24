@@ -5,6 +5,7 @@ Usage: specctx <command> [flags]
 Read:
   `status`                     Show the active changes, the current task, and the open questions.
   `next`                       Name the next action of the loop from the files on disk. Write nothing.
+  `lanes`                      Show each lane of the active changes, its state, and who holds it. Write nothing.
   `query [term...]`            Rank the entries that contain all terms with BM25. When none do, rank the entries that contain some. With --change and no term, list every entry of that change.
   `context <task|ID|path|change>`
                                Print what an agent needs before it edits a task, an ID, a file, or a change.
@@ -16,6 +17,7 @@ Read:
   `task next`                  Show the next open task.
   `task verify <task>`         Run the `Verify:` command of a task. Write nothing.
   `stats`                      Show five metrics for each change and the gate runs.
+  `learn`                      Print what went wrong in the change and before, and the three answers that close the learn step. Write nothing.
   `report`                     Print a bug report from the run journal in .ctx/local. Review it, then file it with `gh issue create`. Write nothing.
   `lint tells <file...>`       Find the AI writing tells in markdown files. Read stdin when no file is given.
   `lint ste <file...>`         Find the breaks of the structural STE rules in markdown files. Read stdin when no file is given.
@@ -30,13 +32,19 @@ Write:
   `task reverify <change>`     Run the `Verify:` command of each done task whose files changed. Run each command once. Write the evidence only when all runs pass.
   `commit task <task>`         Commit the files of a done task again from its evidence. Use it after a failed commit. It does nothing when [loop] commit is "off".
   `commit plan <change>`       Commit the change folder, the new or changed files under decisions/, and the session files. Run it after the human approves the plan.
-  `commit archive <change>`    Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, and CHANGELOG.md and README.md. Print each other changed path as `left out:`.
+  `commit archive <change>`    Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, CHANGELOG.md, README.md, and the test of each lesson. Print each other changed path as `left out:`.
   `new change <name>`          Create openspec/changes/<name>/ with .openspec.yaml. Add openspec/specs/, openspec/changes/archive/, and a config when none exists. It has no --json. Write nothing when a check fails.
   `archive <change>`           Merge the delta specs of a change into openspec/specs/, then move the change to openspec/changes/archive/ with the date. Write nothing when a check fails.
   `handoff write`              Write .ctx/handoff.md from the index and the evidence.
   `handoff ask <question>`     Add an open question to the handoff.
   `handoff resolve <n> <answer>`
-                               Move open question n to the resolved list.
+                               Move open question n to the resolved list. When two open questions have one n, give n and the key, as in 7-1a2b3c.
+  `ran <name> <result>`        Record that a skill of [skills] ran. `next` must ask for this skill.
+  `learn none <why>`           Close the learn step with no lesson. `next` must ask for the learn step.
+  `learn test <file> <fault>`  Close the learn step with one new test file. Run the command of --run once, and write the lesson only when it passes. See the test fail on the fault first.
+  `learn propose <fix>`        Close the learn step with a proposal for a later change. Print the key of the proposal. The archive question names it.
+  `learn note <text>`          Write what the user corrected to a file in .ctx/lessons/. It works at each step. The next learn step shows it.
+  `learn drop <key> <why>`     Drop a proposal that the owner does not want. The file of the proposal stays.
 
 Setup:
   `init`                       Write a default spec-ctx.toml file.
@@ -47,6 +55,7 @@ Setup:
 
 Command flags:
   `next --change <name>`       Decide for this change. The key or the full folder name works.
+  `lanes --change <name>`      Show only this change. The key or the full folder name works.
   `query --kind <kind>`        Show only entries of this kind. Any case works.
   `query --change <name>`      Show only entries of this change. The key or the full folder name works.
   `query --limit <n>`          Show n lines at most. The default is 20. Use 0 for no limit.
@@ -70,8 +79,10 @@ Command flags:
   `task next --change <name>`  Look only in this change. The key or the full folder name works.
   `stats --change <name>`      Show only this change.
   `stats --write`              Also write docs/metrics/<date>.md.
+  `learn --change <name>`      Read this change. The key or the full folder name works.
   `id new --for <REQ-ID>`      Give the requirement of a new scenario.
   `id new --count <n>`         Print n IDs in sequence. Use it to get several IDs before `build`.
+  `task start --here`          Start the task although another place holds its lane. Use it to take over a lane.
   `task done --manual <note>`  Record a manual note. A task with no `Verify:` command needs this flag.
   `archive -y, --yes`          Archive although a task is open. Without it an open task stops the archive.
   `handoff ask --change <name>`
@@ -79,6 +90,12 @@ Command flags:
   `handoff ask --plan`         Mark the question as the plan approval. Only this mark ends the plan stop. It needs --change.
   `handoff resolve --approve`  Approve a plan, archive, or drift question. These questions need this or --reject.
   `handoff resolve --reject`   Reject a plan, archive, or drift question. The stop stays.
+  `ran --change <name>`        Record it for this change. The key or the full folder name works.
+  `learn none --change <name>` Answer for this change. The key or the full folder name works.
+  `learn test --change <name>` Answer for this change. The key or the full folder name works.
+  `learn test --run <command>` The command that runs the new file. It must name the file.
+  `learn propose --change <name>`
+                               Answer for this change. The key or the full folder name works.
   `init --schema`              Also install the ID templates and add the spec-ctx rules to openspec/config.yaml.
   `init --skills`              Also install the specctx-run skill and its aliases in .claude/skills and .agents/skills.
   `init --all`                 Do all three.

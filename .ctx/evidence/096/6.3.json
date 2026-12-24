@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-23T12:03:23.102Z",
+  "bundle_chars": 7658,
+  "diff": [
+    "openspec/changes/096-agents-learn/specs/learning/spec.md",
+    "src/cli/args.ts",
+    "src/cli/help.ts",
+    "src/cli/learn.ts",
+    "src/git/commit.ts",
+    "src/tasks/evidence.ts",
+    "tests/cli/learn-answer.test.ts",
+    "tests/cli/learn-note.test.ts",
+    "tests/cli/learn-test.test.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out"
+  ],
+  "files": {
+    "openspec/changes/096-agents-learn/specs/learning/spec.md": "033dae8e7f462c368560452f3470b18b6fb8f67fe6aca810f6ce998acbe59cce",
+    "src/cli/args.ts": "3aebf57a32bf8ace23305f1ab92d987d99b0df609ce39d99ce9071ca1230ce08",
+    "src/cli/help.ts": "3361d25b0cbce891ef9c1a65d019133911e66d078f98eae28a2c9f8c76191607",
+    "src/cli/learn.ts": "3622fb2ad91b408eff0968d6d1f55d9d9a1f8a17ceae4aca892810b431926153",
+    "src/git/commit.ts": "1bc2c93023ab2f85867669dafe768ebce2fff2a7c90a8f53c1becbffdb92dfb5",
+    "src/tasks/evidence.ts": "5fdcf3980e49b6a363642bd4fe327edc1e4c95b7620e07be1ed7d36494518548",
+    "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
+    "tests/cli/learn-answer.test.ts": "06c16899ec6d94a38c43120d0dd5d54988bb85ebcbb73f62b6585b021b5bceaf",
+    "tests/cli/learn-note.test.ts": "cdb9cf604509e3d19f7c3c4794d3933b93a36ee9201055a10271bc7133d615a3",
+    "tests/cli/learn-test.test.ts": "0915dd96daf6d4e21041670f57342b721ac86e6f5ba778cf2a1a4492a8c6ab70",
+    "tests/fixtures/help-golden/help.out": "ef69624a4df0cb13eb4cd5278c2151da1f4ac9477f888ce50f3f1ac55c958198",
+    "tests/fixtures/help-golden/pages.out": "340bc400c45e8909b1072e59661799750a33748c265753dee8f3b8d336e2ee2b"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-23T12:02:48.168Z",
+      "reason": "review: with commit off, learn test took the test file that a task of the change wrote"
+    }
+  ],
+  "reqs": [
+    "REQ-LEARN-008"
+  ],
+  "started_at": "2026-12-23T12:02:48.644Z",
+  "task": "096/6.3",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/cli/learn-test.test.ts tests/cli/help.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 19 pass\n 0 fail\n 280 expect() calls\nRan 19 tests across 2 files. [798.00ms]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

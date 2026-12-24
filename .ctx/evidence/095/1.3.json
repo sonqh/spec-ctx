@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-23T09:56:11.897Z",
+  "bundle_chars": 7493,
+  "diff": [
+    "src/cli/args.ts",
+    "src/cli/commands.ts",
+    "src/cli/help.ts",
+    "tests/cli/lanes.test.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out"
+  ],
+  "files": {
+    "src/cli/args.ts": "c8441bccd63992dd2d99831de579d8d13d462c46d00d5b17e8566d9f9765296e",
+    "src/cli/commands.ts": "359ee539aa0f79c58e0c111b05cda194894a763b1ccd01b0248afcf7454dd648",
+    "src/cli/help.ts": "8d2a566f4e67a50042bae4330f6d8604960610ed73e4b5d5336fa5e2afd33bad",
+    "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
+    "tests/cli/lanes.test.ts": "ad4e86b34504905e5030120645b04c7a739a0d2f5a470cc8e699d002289ceb11",
+    "tests/fixtures/help-golden/help.out": "af01f453903bc4874981e80a228baddabdeb061a8f903d672528272da9af5407",
+    "tests/fixtures/help-golden/pages.out": "31e48032ff137c4d7bb821f7a85424791ec37e9b8740b1eb1f0768af2c4cbc90"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-23T09:50:58.858Z",
+      "reason": "lanes must pass the lane, not its ID, to stateOf"
+    },
+    {
+      "at": "2026-12-23T09:55:31.366Z",
+      "reason": "lanes lists each lane of old branches"
+    }
+  ],
+  "reqs": [
+    "REQ-LOOP-032"
+  ],
+  "started_at": "2026-12-23T09:55:31.815Z",
+  "task": "095/1.3",
+  "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T10:23:58.696Z",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/cli/lanes.test.ts tests/cli/help.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 20 pass\n 0 fail\n 178 expect() calls\nRan 20 tests across 2 files. [539.00ms]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

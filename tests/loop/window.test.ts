@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { existsSync } from "node:fs";
 import { OPENSPEC_STUB, planFiles, Project } from "../helpers.ts";
+import { asked } from "../handoff/asked.ts";
 
 // The attempt window without a current task (056/D3, 056/D4). Fail files from another clone never count.
 
@@ -46,7 +47,7 @@ describe("attempt window without a current task", () => {
     expect(r.attempt).toBe(1);
     expect(r.question).toBe(null);
     expect(r.fail).toBe(".ctx/evidence/002/2.2.fail-3.json");
-    expect(existsSync(p.path(".ctx/questions.json"))).toBe(false);
+    expect(asked(p)).toEqual([]);
     expect(JSON.parse(p.read(".ctx/current.json")).task).toBe("002/2.2");
     expect(await next()).toMatchObject({ action: "fix", attempt: 1, task: "002/2.2" });
   });
@@ -59,7 +60,7 @@ describe("attempt window without a current task", () => {
     expect(await done("002/2.2")).toMatchObject({ attempt: 2, question: null });
     process.env.SPECCTX_NOW = "2026-11-05T10:02:00.000Z";
     expect(await done("002/2.2")).toMatchObject({ attempt: 3, question: 1 });
-    const qs = JSON.parse(p.read(".ctx/questions.json"));
+    const qs = asked(p);
     expect(qs).toHaveLength(1);
     expect(qs[0]).toMatchObject({ task: "002/2.2", stage: "cap", status: "open" });
   });

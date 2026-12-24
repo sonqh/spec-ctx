@@ -2,6 +2,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { chmodSync } from "node:fs";
 import { NO_ID_FIXTURE, Project } from "../helpers.ts";
+import { asked } from "../handoff/asked.ts";
 
 // A design question during planning does not end the plan stop. Only --plan does.
 let p: Project;
@@ -9,7 +10,7 @@ const CHANGE = "add-mfa";
 const TASKS = `openspec/changes/${CHANGE}/tasks.md`;
 const SPEC = `openspec/changes/${CHANGE}/specs/user-auth/spec.md`;
 const Q = `plan ready for ${CHANGE}. Approve to start the tasks?`;
-const questions = (): Record<string, unknown>[] => JSON.parse(p.read(".ctx/questions.json")) as Record<string, unknown>[];
+const questions = (): Record<string, unknown>[] => asked(p);
 
 async function next(): Promise<Record<string, unknown>> {
   const r = await p.run("next", "--json");

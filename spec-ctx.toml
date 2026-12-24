@@ -16,7 +16,7 @@ ignore = ["tests/fixtures/**"]
 
 [ids]
 # Capability codes from ADR-002.
-caps = ["IDX", "QRY", "CHK", "IDS", "TASK", "VER", "HND", "CLI", "SCH", "SKL", "DIST", "GOV", "ADOPT", "STAT", "LINT", "LOOP", "JRN"]
+caps = ["IDX", "QRY", "CHK", "IDS", "TASK", "VER", "HND", "CLI", "SCH", "SKL", "DIST", "GOV", "ADOPT", "STAT", "LINT", "LOOP", "JRN", "LEARN"]
 # Pattern of the task number in a tasks.md checkbox.
 task_pattern = '\d+\.\d+'
 
@@ -37,3 +37,10 @@ run = "node dist/cli.js"
 [loop]
 # This repository writes one git commit per task (ADR-012). init writes "off" for a new project.
 commit = "task"
+
+[skills]
+# next names these agents of .claude/agents/ at their moment (ADR-017).
+# Before the plan question.
+plan = ["product-manager", "architect"]
+# After the last task, before the gate.
+review = ["architect"]

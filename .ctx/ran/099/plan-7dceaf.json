@@ -1,0 +1,7 @@
+{
+  "at": "2026-12-24T04:30:32.239Z",
+  "change": "099-lead-mode",
+  "moment": "plan",
+  "name": "product-manager",
+  "result": "Send back for 3 text edits, all made: the lead takes the last lane, the worktrees are ready to work, and the text covers two changes with the 0.7 target. 5 improvements: the count now follows the rule of the warning, the plan question shows the words, the lead reads lanes only, permission prompts are counted, and ADR-016 gets an amendment. One proposed cut was not made: the warning also works with commit off."
+}

@@ -1,6 +1,6 @@
 # ADR-007 Query first, then the skills
 
-Status: accepted. Date: 2026-10-30. It replaces the goal and the order of work of ADR-006.
+Status: accepted. Date: 2026-10-30. It replaces the goal and the order of work of ADR-006. ADR-016 replaces its two layers and its order of work on 2026-12-23.
 
 ## Context
 

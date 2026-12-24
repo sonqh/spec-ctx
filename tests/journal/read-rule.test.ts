@@ -20,9 +20,9 @@ describe("the journal read rule", () => {
     expect(names).toEqual(["src/journal/journal.ts"]);
   });
 
-  test("SCN-JRN-005-2 only the report module reads the constants, and no source runs gh or opens a socket", () => {
+  test("SCN-JRN-005-2 only the report module and the reader for next use the constants, and no source runs gh or opens a socket", () => {
     const readers = sources(join(REPO, "src"), "src").filter((f) => /JOURNAL_FILE|ROTATED_FILE/.test(readFileSync(join(REPO, f), "utf8")));
-    expect(readers).toEqual(["src/journal/journal.ts", "src/journal/report.ts"]);
+    expect(readers).toEqual(["src/journal/journal.ts", "src/journal/report.ts", "src/journal/waiting.ts"]);
     const report = readFileSync(join(REPO, "src/journal/report.ts"), "utf8");
     expect(report).not.toMatch(/child_process|node:net|node:http|node:https|fetch\(|\bgh\b\s*\(/);
     const cli = readFileSync(join(REPO, "src/cli.ts"), "utf8");

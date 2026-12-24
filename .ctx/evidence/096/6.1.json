@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-23T11:48:43.231Z",
+  "bundle_chars": 7752,
+  "diff": [
+    "src/cli/args.ts",
+    "src/cli/commands.ts",
+    "src/cli/help.ts",
+    "src/cli/learn.ts",
+    "tests/cli/ran.test.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out"
+  ],
+  "files": {
+    "src/cli/args.ts": "3aebf57a32bf8ace23305f1ab92d987d99b0df609ce39d99ce9071ca1230ce08",
+    "src/cli/commands.ts": "e4ca7bf0ec93f5bbfde51505b903f69be53a37c6990e7783ff5abba665c4190b",
+    "src/cli/help.ts": "3361d25b0cbce891ef9c1a65d019133911e66d078f98eae28a2c9f8c76191607",
+    "src/cli/learn.ts": "3622fb2ad91b408eff0968d6d1f55d9d9a1f8a17ceae4aca892810b431926153",
+    "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
+    "tests/cli/ran.test.ts": "17ea1928d72de789fc298161688de5f4a93e89de1ed492007910aefbaf5a61c8",
+    "tests/fixtures/help-golden/help.out": "ef69624a4df0cb13eb4cd5278c2151da1f4ac9477f888ce50f3f1ac55c958198",
+    "tests/fixtures/help-golden/pages.out": "340bc400c45e8909b1072e59661799750a33748c265753dee8f3b8d336e2ee2b"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LEARN-003"
+  ],
+  "started_at": "2026-12-23T11:48:01.238Z",
+  "task": "096/6.1",
+  "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T12:15:18.721Z",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/cli/ran.test.ts tests/cli/help.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 15 pass\n 0 fail\n 236 expect() calls\nRan 15 tests across 2 files. [180.00ms]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

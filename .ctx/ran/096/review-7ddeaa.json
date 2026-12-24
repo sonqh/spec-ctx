@@ -1,0 +1,7 @@
+{
+  "at": "2026-12-23T12:10:11.273Z",
+  "change": "096-agents-learn",
+  "moment": "review",
+  "name": "architect",
+  "result": "Three looks. First: 2 blockers and 5 improvements. Second, on the repairs and lane 8: 1 blocker and 3 improvements. Third: the code holds. All repaired with tests, except two that docs/verification/096.md lists as limits: clocks that differ between machines, and 20 ms more in next with an open proposal."
+}

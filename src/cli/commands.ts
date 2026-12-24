@@ -1,5 +1,6 @@
 // REQ-CLI-001 REQ-CLI-002 REQ-QRY-034 REQ-QRY-035 command actions.
-import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import type { Io } from "../main.ts";
 import type { Parsed } from "./args.ts";
 import { UsageExit } from "./errors.ts";
@@ -8,7 +9,7 @@ import { defaults } from "../config.ts";
 import { hintOf } from "../check/hints.ts";
 import { paint } from "./color.ts";
 import { runCommand } from "../runcmd.ts";
-import { note } from "../journal/note.ts";
+import { laneSignal, note } from "../journal/note.ts";
 
 /** check with warnings and the baseline filter. Strict mode adds the strict rules and the warnings. */
 async function runCheck(root: string, cfg: import("../config.ts").Config, data: import("../index/types.ts").Index, strict: boolean) {
@@ -33,6 +34,9 @@ async function runCheck(root: string, cfg: import("../config.ts").Config, data: 
   const { placeholderPurposeWarnings } = await import("../check/purpose.ts");
   // REQ-CHK-011 strict mode reports it as a hard finding from check(), so the warning stays in plain mode only
   if (!strict) warnings = [...warnings, ...placeholderPurposeWarnings(root)];
+  // REQ-CHK-027 REQ-CHK-028 the advisory lines of the lanes
+  const { laneWarnings } = await import("../check/lanes.ts");
+  warnings = [...warnings, ...laneWarnings(root, cfg, data.entries, strict)];
   // REQ-CHK-024 a declared kind with no entry is an advisory line in both modes
   const { kindWarnings } = await import("../check/sites.ts");
   warnings = [...warnings, ...kindWarnings(cfg, data.entries)];
@@ -60,7 +64,8 @@ export function checkText(r: { findings: { file: string; line: number; rule: str
     count.set(rule!, (count.get(rule!) ?? 0) + 1);
     // REQ-CHK-005 a weak-verify warning ends with <file>:<line> of the task line (028/D4)
     // REQ-CHK-013 a verify-misses-req warning has the same shape (072/D3)
-    if ((rule === "weak-verify" || rule === "verify-misses-req") && at) files.add(at.replace(/:\d+$/, ""));
+    // REQ-CHK-027 REQ-CHK-028 the warnings of the lanes have the same shape
+    if (["weak-verify", "verify-misses-req", "unseen-after", "lane-overlap", "shared-req"].includes(rule!) && at) files.add(at.replace(/:\d+$/, ""));
     // a manual-evidence warning names a task. Its file is the evidence file of the task.
     else if (task?.includes("/")) files.add(`.ctx/evidence/${task}.json`);
   }
@@ -132,7 +137,7 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     if (p.positional.length !== 1) throw new UsageExit("new change needs one name");
     const { newChange, NewChangeError } = await import("../planning/newchange.ts");
     try {
-      const r = newChange(root, p.positional[0]!);
+      const r = newChange(root, p.positional[0]!, undefined, undefined, (line) => io.err(line + "\n"));
       io.out(`Created change '${p.positional[0]}' at ${r.path}/\nnext: ${runCommand(cfg.cli.run, "next")}\n`);
       return 0;
     } catch (e) {
@@ -213,6 +218,11 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       },
     }, io);
   }
+  if (cmd === "ran" || cmd === "learn" || cmd.startsWith("learn ")) {
+    // REQ-LEARN-003 REQ-LEARN-004 REQ-LEARN-005 the records are plain files. Only a command that asks for the decision loads the index.
+    const { runLearn } = await import("./learn.ts");
+    return runLearn({ root, cfg, p, io, json });
+  }
   const { loadIndex } = await import("../index/build.ts");
   const need = (n: number, what: string): void => {
     if (p.positional.length < n) throw new UsageExit(`${cmd} needs ${what}`);
@@ -240,6 +250,59 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     }
   }
   if ((cmd === "status" || cmd === "check" || cmd === "next") && p.positional.length) throw new UsageExit(`${cmd} takes no arguments`);
+  if (cmd === "lanes") {
+    // REQ-LOOP-032 it reads the files and git, and no index. It writes nothing (095/D6).
+    if (p.positional.length) throw new UsageExit("lanes takes no arguments");
+    const { matchesChange } = await import("../index/scan.ts");
+    const { readLanes, startable, stateOf } = await import("../lanes/state.ts");
+    const facts = readLanes(root, cfg, (line) => io.err(line + "\n"));
+    const want = f.change as string | undefined;
+    const lanes = facts.lanes.filter((l) => want === undefined || matchesChange(l.change, want));
+    const { activeFolders } = await import("../loop/next.ts");
+    // a change with no task yet has no lane, and it is still a change
+    const active = activeFolders(root).filter((c) => want === undefined || matchesChange(c, want));
+    if (want !== undefined && !lanes.length && !active.length) throw new UsageExit(`no change ${want}`);
+    const rows = lanes.map((l) => ({ lane: l, ...stateOf(facts, l), closed: l.here ? l.tasks.length - l.open.length : 0 }));
+    if (json) {
+      print(rows.map(({ lane: l, state, where, why, closed }) => ({ after: l.after, change: l.change, closed, files: l.files, id: l.id, state, title: l.title, total: l.tasks.length, where, why })));
+      return 0;
+    }
+    if (!rows.length && !active.length) {
+      io.out("no active change\n");
+      return 0;
+    }
+    const free = startable(facts, lanes);
+    // a change that only other places have gets one line, so old branches do not fill the list
+    const here = rows.filter((r) => r.lane.only === null);
+    const width = Math.max(...here.map((r) => r.lane.id.length));
+    io.out(`${free.length} lane${free.length === 1 ? "" : "s"} can start now.\n`);
+    // REQ-LOOP-032 the score of a plan here with no closed task, here or in another place. After the start, the states say more (098/D6).
+    const { linkText, scorePlan, scoreText } = await import("../lanes/score.ts");
+    const { parsePlan } = await import("../lanes/plan.ts");
+    const scoreLines = (change: string): string[] => {
+      const own = here.filter((r) => r.lane.change === change);
+      if (own.length < 2 || own.some((r) => r.closed > 0 || r.lane.holders.some((h) => h.closed.length > 0))) return [];
+      const text = readFileSync(join(root, "openspec/changes", change, "tasks.md"), "utf8");
+      const score = scorePlan(parsePlan(text, cfg.ids.task_pattern), change);
+      if (!score) return [];
+      return [`Plan ${change}. ${scoreText(score)}`, ...score.chain.map((c) => `  lane ${c.group}  ${linkText(c) ?? "starts the longest chain"}`)];
+    };
+    for (const [i, { lane: l, state, where, why, closed }] of here.entries()) {
+      const what = state === "ready" ? runCommand(cfg.cli.run, `task start ${l.id.slice(0, l.id.lastIndexOf("/"))}/${l.open[0]!.num}`)
+        : where.length ? where.join(", ") + (why ? ` (${why})` : "") : (why ?? "");
+      io.out([l.id.padEnd(width), state.padEnd(7), `${closed}/${l.tasks.length}`, l.title, what].filter(Boolean).join("  ") + "\n");
+      if (here[i + 1]?.lane.change !== l.change) for (const line of scoreLines(l.change)) io.out(line + "\n");
+    }
+    const elsewhere = new Map<string, { from: string; lanes: number }>();
+    for (const { lane: l } of rows) {
+      if (l.only === null) continue;
+      const c = elsewhere.get(l.change) ?? { from: l.only, lanes: 0 };
+      elsewhere.set(l.change, c);
+      c.lanes++;
+    }
+    for (const [change, c] of elsewhere) io.out(`${change}  only in ${c.from}  ${c.lanes} lane${c.lanes === 1 ? "" : "s"}\n`);
+    return 0;
+  }
   const { data, rebuilt } = loadIndex(root, cfg);
   if (rebuilt) io.err("index rebuilt\n");
   const entries = data.entries;
@@ -250,13 +313,16 @@ export async function run(p: Parsed, io: Io): Promise<number> {
   const all = !!f.all;
   switch (cmd) {
     case "status": {
-      const { statusReport, statusLines } = await import("./status.ts");
+      const { statusReport, statusLines, trackedHandoffNote } = await import("./status.ts");
       const r = statusReport(root, entries);
       if (json) print(r);
       else {
         // REQ-CLI-007 the next: line is the command of the decision of specctx next, so the two never disagree (030/D1)
         const { decideNext } = await import("../loop/next.ts");
         const d = decideNext(root, cfg, data);
+        // REQ-HND-008 stderr only, so stdout and the exit code stay
+        const tracked = trackedHandoffNote(root);
+        if (tracked) io.err(`${tracked}\n`);
         // REQ-CLI-008 the next: line is dim
         io.out(statusLines(r, d.command).map((l) => (l.startsWith("next: ") ? paint("dim", l, io.tty) : l) + "\n").join(""));
       }
@@ -266,6 +332,7 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       // REQ-LOOP-001 the decision is a pure function of the files. --json prints the object, else the lines with next: last (024/D1).
       const { decideNext, renderNext } = await import("../loop/next.ts");
       const d = decideNext(root, cfg, data, f.change as string | undefined);
+      note(io, { signal: laneSignal(d.state, f.change === undefined) });
       if (json) print(d);
       else io.out(renderNext(d).split("\n").map((l) => (l.startsWith("next: ") ? paint("dim", l, io.tty) : l)).join("\n"));
       return 0;

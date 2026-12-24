@@ -4,18 +4,20 @@ spec-ctx is a light ID retrieval script for OpenSpec repositories, plus prebuilt
 
 ## Direction
 
-The owner set this direction in `decisions/ADR-007-query-first.md`. It binds every agent. Two layers, in this order:
+The owner accepted the direction in `decisions/ADR-016-many-agents-one-repo.md` on 2026-12-23. It binds every agent. It is the only record of direction, order of work, and the 1.0 condition. Older records keep their rules only where its table says so.
 
-1. Layer 1, retrieval. An agent asks what relates to a task, requirement, file, or change. spec-ctx returns only the linked specs, decisions, code, and tests, through the IDs. Commands: `query`, `related`, `bundle`, and the planned `context`. Layer 1 has priority.
-2. Layer 2, the skills. `specctx-run`, `next`, `task start`, and `task done` automate programming on top of layer 1. A layer 2 change is in scope when it makes the skills use layer 1 better, or fixes a bug.
+Several agents work on one OpenSpec repository. spec-ctx has three jobs:
+
+1. Context. `context <task>` gives an agent only the linked specs, decisions, code, and tests, through the IDs. `query`, `related`, and `bundle` answer the rest.
+2. Coordination. The plan divides the work into lanes that share no file. The CLI checks the lanes and shows each agent what the others do. The facts come from git and the files.
+3. Proof. Verify, evidence, `check`, and the gate show that a task holds, also after a merge.
 
 - A CLI that reads files. No MCP server, no server of any kind, no LLM call, no embeddings.
-- Tasks, Verify, evidence, `check`, the gate, and the Action keep the links true. They are not the headline.
-- Every proposal names its layer and its benefit. The product manager and the architect agents in `.claude/agents/` review each plan stop against this section before the lead approves.
-- Adjust existing work to serve the two layers. Do not remove it.
-- `decisions/ADR-008-stranger-first.md` sets the order of work for 30 days from 2026-11-03. A stranger gets a useful `context <task>` on their own repo within 5 minutes. `decisions/ADR-009-run-journal.md` lifted the freeze of item 4 on 2026-11-05. Gate, lint, Action, and loop features are in scope again. The 5-minute stranger goal stays. The scope rules of ADR-007 and the priority of layer 1 still apply.
-- `decisions/ADR-010-after-the-stranger.md` sets the next order of work, accepted on 2026-11-07. The agent acts on what `context` prints and reads less by hand. The measures are `body_recall`, with a target of 0.8 on this repo, and the number of `bundle <ID>` calls after one `context`.
-- `decisions/ADR-014-openspec-companion.md` sets the product line, accepted on 2026-12-01. spec-ctx is a companion for OpenSpec. Upstream OpenSpec is the authority on the grammar. No spec-ctx writer emits grammar that upstream rejects. The README leads with the context for one task. The loop is an optional skill.
+- spec-ctx never starts, watches, or merges an agent. It holds no lock. Any orchestrator can read its `--json`.
+- Upstream OpenSpec is the authority on the grammar. No spec-ctx writer emits grammar that upstream rejects (ADR-014).
+- An answer never looks more complete or more current than it is (ADR-008 item 5).
+- Every proposal names its job, its measure, and the reported problem that it answers. `next` names each review of a plan and of the finished work, from `[skills]` in `spec-ctx.toml`. The agents are in `.claude/agents/`, and they review against this section.
+- Do not advertise parallel agents in the README before the feature ships in 0.9.
 
 ## First thing in every session
 
@@ -35,12 +37,12 @@ Tick no checkbox by hand. Allocate IDs with `node dist/cli.js id new`. Do not op
 
 ## Workflow
 
-- One OpenSpec change at a time, in order: 001, 002, 003. Create a change with `node dist/cli.js new change <name>` and plan it with the `specctx-run` skill. Read specs with `specctx bundle` or `specctx query`. Archive with the command that `specctx next` prints, the native `specctx archive`. spec-ctx works with or without the OpenSpec CLI, and OpenSpec is the authority on the grammar. Never run `/opsx:apply`. The `specctx-run` skill replaces it.
+- Several changes can be active (ADR-016). Plain `next` takes a free lane of an approved change. `lanes` shows who works on what. Archive one change at a time. Run `git fetch` before `id new` and `new change`. Create a change with `node dist/cli.js new change <name>` and plan it with the `specctx-run` skill. Read specs with `specctx bundle` or `specctx query`. Archive with the command that `specctx next` prints, the native `specctx archive`. spec-ctx works with or without the OpenSpec CLI, and OpenSpec is the authority on the grammar. Never run `/opsx:apply`. The `specctx-run` skill replaces it.
 - Tag code with its REQ: `// REQ-IDX-001`. Tag tests: `// Covers: REQ-IDX-001`.
 - A task closes when `task done` ran its `Verify:` command with exit 0 and wrote the evidence under `.ctx/evidence/`.
 - Before archive: `check --strict` must exit 0. It holds the native validate. Run it again after archive, before push.
 - Run `bun run ci:local` before every push. It runs the same steps as CI on this machine and saves GitHub Actions minutes. The `pre-push` hook runs it too. `SPECCTX_SKIP_PUSH_GATE=1` skips the hook and says so.
-- Run `node dist/cli.js handoff write` before you stop. Commit `.ctx/` with the work. Only `.ctx/index.json` stays out of git.
+- Run `node dist/cli.js handoff write` before you stop. Commit `.ctx/` with the work. Git ignores the handoff, the index, and the files of one session.
 
 ## Writing rules
 

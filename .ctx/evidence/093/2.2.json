@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T04:53:00.058Z",
+  "bundle_chars": 3785,
+  "diff": [
+    ".agents/skills/specctx-run/SKILL.md",
+    "skills/specctx-run/SKILL.md",
+    "src/assets.generated.ts"
+  ],
+  "files": {
+    ".agents/skills/specctx-run/SKILL.md": "f94f285046671d58ad74e494d6af08174b9101c0b3ac7deb0cdcd6cc83884a4b",
+    "skills/specctx-run/SKILL.md": "f94f285046671d58ad74e494d6af08174b9101c0b3ac7deb0cdcd6cc83884a4b",
+    "src/assets.generated.ts": "26629348fa19a433188c779b976d4c58bf168404d4f9d4b81f64dba5a8661aa5",
+    "tests/tasks/commit-left.test.ts": "4c81aea22268f20fa5c557d0ce821afbf3b3b518d6fbd14b0857165d63736e02"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-023"
+  ],
+  "started_at": "2026-12-23T04:52:48.449Z",
+  "task": "093/2.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun test tests/skills tests/tasks/commit-left.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 35 pass\n 0 fail\n 154 expect() calls\nRan 35 tests across 4 files. [5.20s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}

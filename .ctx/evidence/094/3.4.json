@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T07:33:48.780Z",
+  "bundle_chars": 7969,
+  "diff": [
+    "src/cli/workflow.ts",
+    "src/git/commit.ts",
+    "tests/git/ignored-path.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "6dbab096d8ec7653c8e824f488a5266723882193987c58ee8a888198e6ade4a1",
+    "src/git/commit.ts": "0d47f807bba35d625310704de2fbb7808ca9a3e9d10c18075e819d2bb26e41c5",
+    "tests/git/ignored-path.test.ts": "fa6a8bbcebab0353a40fb2a2cca6513fa8a9dc6f5b16faaf8a91d7f5d42e7b09",
+    "tests/loop/commit-stop.test.ts": "49cf7b655aad6dccdeaef2e9cb989f619d0c9fe8037782addc231de3e7a91189",
+    "tests/tasks/commit-git-rm.test.ts": "c98f33cea8bcb3cf02b7a42b77a80fc452605f969457fe871682e3ff40f36452",
+    "tests/tasks/commit-left.test.ts": "4c81aea22268f20fa5c557d0ce821afbf3b3b518d6fbd14b0857165d63736e02",
+    "tests/tasks/commit.test.ts": "5bc3751a398a576a05f5baddbca0e37f9bfe79a44e368e7c14f5c2c2cb7c61b1"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-HND-008"
+  ],
+  "started_at": "2026-12-23T07:33:08.771Z",
+  "task": "094/3.4",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/git/ignored-path.test.ts tests/tasks/commit.test.ts tests/tasks/commit-left.test.ts tests/tasks/commit-git-rm.test.ts tests/loop/commit-stop.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 45 pass\n 0 fail\n 173 expect() calls\nRan 45 tests across 5 files. [13.68s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

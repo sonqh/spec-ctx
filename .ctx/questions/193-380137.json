@@ -1,0 +1,11 @@
+{
+  "n": 193,
+  "asked_at": "2026-12-24T06:04:01.347Z",
+  "task": "100-first-failure",
+  "text": "archive 100-first-failure?",
+  "status": "resolved",
+  "stage": "archive",
+  "verdict": "approved",
+  "answer": "Duyệt archive change 100, và soạn rồi build luôn change nhỏ sửa cách thử lại của test SCN-LOOP-037-6 trước khi merge PR #84",
+  "resolved_at": "2026-12-24T06:27:03.233Z"
+}

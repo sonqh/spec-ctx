@@ -1,0 +1,42 @@
+{
+  "at": "2026-12-23T10:18:31.573Z",
+  "bundle_chars": 7973,
+  "diff": [
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "decisions/ADR-016-many-agents-one-repo.md",
+    "docs/reference.md",
+    "docs/verification/095.md",
+    "openspec/changes/095-visible-lanes/design.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "2c3f73f95a5f6d2d69fd07cd2f90b804c64524f606e85f4e2de784fb910c8f68",
+    "CLAUDE.md": "ecac9144810c29c9154d84120cb42e6d2d26c55cc1f151a5cba0654ec2985eae",
+    "decisions/ADR-016-many-agents-one-repo.md": "fe0d530c95937bb53a0af7a968a6d17f546a78c44b21f240b98f5a15c5f30f2d",
+    "docs/reference.md": "7d0a3c6c28ba20b2eb60a44c9cd187fd3cdb9f5389837e34d9ec87f15cc51772",
+    "docs/verification/095.md": "5eebb1ed19e4c328ca5a8a6acd687afde73269e93faa5863d5ceb5e442633b8a",
+    "openspec/changes/095-visible-lanes/design.md": "0e232a45f677a527894570fc8265185dd5b1569c07c59ced8fe5b03586aef5c4",
+    "tests/cli/lanes.test.ts": "ad4e86b34504905e5030120645b04c7a739a0d2f5a470cc8e699d002289ceb11",
+    "tests/lanes/next.test.ts": "11b398d2f76ccab46216996693bf25e24047d0c9e7679ac08b6f135d70f25e2f"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-23T10:18:09.480Z",
+      "reason": "archive review: findings 3, 8, 9, and 10 in the docs"
+    }
+  ],
+  "reqs": [
+    "REQ-LOOP-032",
+    "REQ-LOOP-034"
+  ],
+  "started_at": "2026-12-23T10:18:09.963Z",
+  "task": "095/4.3",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md CLAUDE.md docs/reference.md docs/verification/095.md && bun test tests/gov tests/cli/lanes.test.ts tests/lanes/next.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 136 pass\n 0 fail\n 1074 expect() calls\nRan 136 tests across 32 files. [20.03s]",
+    "stdout_sha256": "e11598f5bb2eac8af3f80c546b193d9b5ef0a35850016652d8dc93282513655a"
+  }
+}

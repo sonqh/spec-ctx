@@ -1,8 +1,9 @@
-// REQ-IDS-001 REQ-IDS-002 REQ-IDS-003 REQ-IDS-004 ID allocation and retirement.
+// REQ-IDS-001 REQ-IDS-002 REQ-IDS-003 REQ-IDS-004 REQ-IDS-008 ID allocation and retirement.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { UsageExit } from "../cli/errors.ts";
 import type { Config } from "../config.ts";
+import { cloneIds } from "../git/refs.ts";
 import { canon } from "../index/canonical.ts";
 import { changeKey, resolveChange } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
@@ -30,16 +31,20 @@ export interface NewOpts {
   cap?: string;
   forReq?: string;
   count: number;
+  /** REQ-IDS-008 takes one line, with no line end, for each part of the clone that git could not read (094/D3). */
+  warn?: (line: string) => void;
 }
 
-/** Next unused IDs. Next is one more than the highest number among all index entries and retired IDs. */
+/** Next unused IDs. Next is one more than the highest number among all index entries, retired IDs, and the IDs of the clone. */
 export function newIds(root: string, cfg: Config, entries: Entry[], o: NewOpts): string[] {
   const kind = o.kind.toUpperCase();
   if (!Number.isInteger(o.count) || o.count < 1) throw new UsageExit("--count needs an integer of 1 or more");
   const known = [...entries.map((e) => e.id), ...retiredAll(root)];
   const next = (re: RegExp): number => {
+    // REQ-IDS-008 REQ, SCN, and ADR also count the rest of the clone. A DEC number belongs to one change.
+    const elsewhere = kind === "DEC" ? [] : cloneIds(root, cfg, o.warn ?? (() => {}));
     let max = 0;
-    for (const id of known) {
+    for (const id of [...known, ...elsewhere]) {
       const m = re.exec(id);
       if (m) max = Math.max(max, Number(m[1]));
     }

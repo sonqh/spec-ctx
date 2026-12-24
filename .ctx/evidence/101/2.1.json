@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-24T06:35:25.375Z",
+  "bundle_chars": 1792,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/verification/101.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "a031d087a137a29da1dec7760ab149c1fafccb0005620a7917879aa290e184f7",
+    "docs/verification/101.md": "b9e49b144c924a8c75ef91fc5c35722afafbc5c096399b71f737a1e5696206f1",
+    "tests/lanes/worker.test.ts": "db26a25535eeecaadb916c1a5a5d66052680c9ec640eb282075175aa81bc3a69"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-032"
+  ],
+  "started_at": "2026-12-24T06:35:24.388Z",
+  "task": "101/2.1",
+  "tool_version": "0.8.0",
+  "verified_at": "2026-12-24T06:41:22.709Z",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/101.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/101.md && bun test tests/lanes/worker.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 4 pass\n 0 fail\n 12 expect() calls\nRan 4 tests across 1 file. [15.00ms]",
+    "stdout_sha256": "b80c2fdeeadf79ef79c925184f01fd81c1671923bb240b43b49645c017a2aefe"
+  }
+}

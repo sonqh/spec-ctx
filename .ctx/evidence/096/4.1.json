@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T11:45:18.121Z",
+  "bundle_chars": 7957,
+  "diff": [
+    "src/cli/workflow.ts",
+    "src/handoff/handoff.ts",
+    "tests/handoff/learned.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "69a849242f5b00cc6f59eaf23f76211b7867b108fa0e54f6935a072f1c80479a",
+    "src/handoff/handoff.ts": "1416b4f09be9314d36211db7cd2638a887b45c746f8cf02c5214b3faf26c2a7f",
+    "tests/handoff/learned.test.ts": "1968eb7f8cadf280cc81ae2b32c5d17cf3f13635a4e39122fc8ee4f46119163b"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LEARN-009"
+  ],
+  "started_at": "2026-12-23T11:44:33.426Z",
+  "task": "096/4.1",
+  "tool_version": "0.8.0",
+  "verified_at": "2026-12-23T12:15:18.721Z",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/handoff",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 48 pass\n 0 fail\n 406 expect() calls\nRan 48 tests across 6 files. [1.83s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

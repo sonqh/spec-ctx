@@ -4,7 +4,7 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import type { Config } from "../config.ts";
 import type { Entry } from "../index/types.ts";
 import { integrityOf, type Integrity } from "../check/integrity.ts";
-import { addQuestion, readQuestions } from "../handoff/questions.ts";
+import { addQuestion, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
 import { staleAgainst } from "../check/evidence.ts";
 import { groupRuns } from "../gate/rerun.ts";
 import { resolveChange } from "../index/scan.ts";
@@ -189,23 +189,23 @@ export function summary(r: ReverifyResult): Record<string, unknown> {
 
 /**
  * REQ-LOOP-028 a drift, or invalid evidence with no Verify command, needs a human. One open `stage: drift` question per
- * task. The evidence stays. Returns the numbers of the questions that block, new or open.
+ * task. The evidence stays. Returns the questions that block, new or open.
  */
-export function driftQuestions(root: string, r: ReverifyResult): number[] {
+export function driftQuestions(root: string, r: ReverifyResult): StoredQuestion[] {
   const qs = readQuestions(root);
-  const out: number[] = [];
+  const out: StoredQuestion[] = [];
   for (const i of r.integrity) {
     if (i.finding.rule === "evidence-invalid" && i.runs) continue;
     const open = qs.find((q) => q.status === "open" && q.task === i.task && q.stage === "drift");
     if (open) {
-      out.push(open.n);
+      out.push(open);
       continue;
     }
     const text =
       i.finding.rule === "verify-drift"
         ? `The Verify of ${i.task} changed: ${i.finding.detail.slice(i.task.length + 1)}. Approve to accept the new Verify, or reject and restore the task line.`
         : `The evidence of ${i.task} is not valid, and the task has no Verify command. Approve to reopen the task.`;
-    out.push(addQuestion(root, i.task, text, "drift", i.finding.drift_key).n);
+    out.push(addQuestion(root, i.task, text, "drift", i.finding.drift_key));
   }
   return out;
 }

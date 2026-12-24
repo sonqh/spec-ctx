@@ -6,7 +6,9 @@ Three commands own the task checkbox and the evidence behind it.
 ## Requirements
 
 ### Requirement: REQ-TASK-001 Next task
-`specctx task next [--change <name>]` SHALL pick the lowest numbered active change. In it, it SHALL pick the first open task whose earlier tasks in the same group are done. It SHALL print `<id>  <text>`, then the REQ IDs the task cites, then its Verify command. With no open task it SHALL print `no open task. Every task in the active changes is done. Next: archive <change>.` and exit 1. `--json` SHALL include `id`, `text`, `reqs`, `verify`, `bundle_command`.
+`specctx task next [--change <name>]` SHALL print the open task that REQ-LOOP-034 picks. It SHALL print `<id>  <text>`, then the REQ IDs the task cites, then its Verify command. With no open task it SHALL print `no open task. Every task in the active changes is done. Next: archive <change>.` and exit 1. With no free lane it SHALL print the reason of `next` and exit 1. `--json` SHALL include `id`, `text`, `reqs`, `verify`, `bundle_command`.
+
+Refs: REQ-LOOP-034
 
 #### Scenario: SCN-TASK-001-1 Order within a group
 - **WHEN** tasks 2.1 is open and 2.2 is open
@@ -19,6 +21,10 @@ Three commands own the task checkbox and the evidence behind it.
 #### Scenario: SCN-TASK-001-3 Nothing open
 - **WHEN** every task in the active change `009-x` is done
 - **THEN** it prints `no open task. Every task in the active changes is done. Next: archive 009-x.` and exits 1
+
+#### Scenario: SCN-TASK-001-4 Busy lanes
+- **WHEN** the only open lane runs in another worktree
+- **THEN** `task next` prints the reason that `next` gives and exits 1
 
 ### Requirement: REQ-TASK-002 Start
 `specctx task start <id>` SHALL print what `specctx context <id>` prints for the task. A task with no REQ gets one hint line that names `specctx query --change --kind req`. Then one footer `-- bundle <n> chars, <p>% of <m> chars of spec text`. `<m>` counts canonical REQ, SCN, and decision text. It SHALL write `.ctx/current.json` with the task id, start time, and Verify command. A done or missing task exits 2. `bundle` prints no footer.
@@ -88,7 +94,7 @@ Refs: ADR-004, ADR-006, REQ-VER-001
 
 #### Scenario: SCN-TASK-003-9 Question at the cap
 - **WHEN** the failure count reaches `[loop] max_attempts`
-- **THEN** `.ctx/questions.json` has an open question with the task ID, the output ends with `blocked: question <k> written. Run specctx handoff resolve <k> "<answer>" to continue.`, `--json` prints `question: <k>`, and the exit code is 1
+- **THEN** `.ctx/questions/` has one open question file with the task ID, the output ends with `blocked: question <k> written. Run specctx handoff resolve <k> "<answer>" to continue.`, `--json` prints `question: <k>`, and the exit code is 1
 
 ### Requirement: REQ-TASK-004 Evidence shape
 Each evidence file SHALL be JSON with sorted keys: `task`, `reqs`, `kind`, `verify`, `files`, `diff`, `at`, `tool_version`, and optional `verified_at`. `at` and `diff` SHALL record the completion. `verify` SHALL hold the newest pass. `files` SHALL map each file the task line or Verify names, and each REQ-TASK-009 file, to its sha256 then, or `null` if absent. `verified_at` falls back to `at`. A tag alone SHALL not add a file. Equal inputs differ only in times.
@@ -239,18 +245,34 @@ Refs: ADR-012, REQ-TASK-003, REQ-TASK-009
 - **WHEN** the task removes the tracked `src/old.ts` with `git rm`, `notes.md` is staged, and `task done 002/2.1` passes
 - **THEN** the task commit deletes `src/old.ts`, `notes.md` stays staged and out of the commit, and `git status` lists no change for `src/old.ts`
 
-### Requirement: REQ-TASK-014 Task done names a weak oracle
-After a passing `task done`, the command SHALL run the rule `verify-misses-req` for the closed task. It SHALL print a finding on stderr as `warning: verify-misses-req <task>: <hint>`. `--json` SHALL gain `warnings` with `rule` and `hint` only when a finding exists. Stdout and the exit code SHALL stay the same.
+### Requirement: REQ-TASK-014 Task done refuses a weak oracle
+Before it runs the Verify command, `task done` SHALL run the rule `verify-misses-req` for the task on a fresh index, with the baseline applied. With a finding it SHALL exit 1, print the rule, the task, the REQs, and the hint, and leave the box as it was. It SHALL write no evidence and no fail file, and it SHALL not run the command. `--manual` SHALL stay as it was.
 
 Refs: REQ-TASK-002, REQ-CHK-013
 
 #### Scenario: SCN-TASK-014-1 Warning on close
-- **WHEN** `task done` passes for a task that cites REQ-AAA-001 with Verify: `bun test tests/b.test.ts`, and `tests/b.test.ts` covers only REQ-BBB-001
-- **THEN** stderr holds `warning: verify-misses-req <task>:` and the hint, stdout is the usual done line, and the exit code is 0
+- **WHEN** `task done` runs for a task that cites REQ-AAA-001 with Verify: `bun test tests/b.test.ts`, and `tests/b.test.ts` covers only REQ-BBB-001
+- **THEN** it exits 1, stderr names `verify-misses-req`, the task, REQ-AAA-001, and the hint. The box stays `[ ]`, and no evidence and no fail file exist. `--json` prints the rule and the hint
 
 #### Scenario: SCN-TASK-014-2 JSON and a clean close
-- **WHEN** the same close runs with `--json`, and then a second task closes with a Verify that runs a test covering its REQ
-- **THEN** the first JSON holds `warnings` with the rule and the hint, and the second JSON has no `warnings` key and stderr holds no warning
+- **WHEN** the test file gains `// Covers: REQ-AAA-001`, or the Verify line names a test that covers it, and `task done` runs again
+- **THEN** it runs the command and closes the task
+
+#### Scenario: SCN-TASK-014-3 No test file named
+- **WHEN** the Verify is `npm test` or names no indexed test file
+- **THEN** `task done` works as before
+
+#### Scenario: SCN-TASK-014-4 Baselined finding
+- **WHEN** the finding is in `.ctx/baseline.json`, and `next` returns `repair` with `task done` for the task
+- **THEN** `task done` closes the task as before
+
+#### Scenario: SCN-TASK-014-5 Hand tick with a weak oracle
+- **WHEN** a hand ticked a task with no evidence, its Verify runs no test of the cited REQ, and no baseline holds the finding
+- **THEN** `next` returns `repair` with `state: oracle_missing` and the reopen command, not `task done`, also while other tasks are open
+
+#### Scenario: SCN-TASK-014-6 The current task has a weak oracle
+- **WHEN** the Verify of the current task runs no test of the cited REQ
+- **THEN** the reason of `next` says that `task done` refuses, and names the requirement to cover
 
 ### Requirement: REQ-TASK-015 Change tasks.md rule
 The evidence rule of REQ-TASK-009 SHALL skip only `openspec/changes/<name>/tasks.md` and `openspec/changes/archive/<name>/tasks.md`, relative to the project root. A file named `tasks.md` at any other path SHALL count as a named, Verify, or diff file. The task commit SHALL add the `tasks.md` of its own change.
@@ -378,3 +400,41 @@ Refs: ADR-015, REQ-TASK-004, REQ-TASK-020
 #### Scenario: SCN-TASK-021-8 Resume after a partial write
 - **WHEN** a run stopped after it wrote the evidence of 1.1 and before 1.2
 - **THEN** the next run selects only 1.2
+
+### Requirement: REQ-TASK-022 Restart keeps the diff
+When `.ctx/current.json` names the same task and holds a `base`, `task start` SHALL write a `base` with the current HEAD. Its `files` SHALL hold only the changed or untracked files whose sha256 equals the one in the old `base`. So `task done` still reports each uncommitted file that changed since the first start. In every other case `task start` writes the `base` of REQ-TASK-009.
+
+Refs: REQ-TASK-009, REQ-TASK-002
+
+#### Scenario: SCN-TASK-022-1 Verify changed after an edit
+- **WHEN** `task start` runs, a tracked file that the task line does not name changes, the Verify command of the task changes, `task start` runs again, and `task done` passes
+- **THEN** the evidence `diff` holds that file, and the task commit holds it
+
+#### Scenario: SCN-TASK-022-2 Edit from before the first start
+- **WHEN** a tracked file already differs from HEAD at the first `task start` and does not change after it, and `task start` runs twice
+- **THEN** the evidence `diff` does not hold that file
+
+#### Scenario: SCN-TASK-022-3 HEAD moved between the starts
+- **WHEN** a commit adds `src/other.ts` between two starts of one task, and `src/a.ts` holds an uncommitted edit from after the first start
+- **THEN** the evidence `diff` holds `src/a.ts` and does not hold `src/other.ts`
+
+#### Scenario: SCN-TASK-022-4 Another task started between
+- **WHEN** `task start` runs for task 1.1, then for task 1.2, then for task 1.1 again
+- **THEN** the `base` equals the one that a first `task start` writes on the same tree
+
+### Requirement: REQ-TASK-023 Warn on changed files left out
+After a task commit, `task done` SHALL print one stderr line that lists the tracked files that still differ from HEAD, outside `.ctx/` and `.claude/`. The line SHALL name the fix of REQ-TASK-016. It SHALL be a line of its own, after the line for untracked files. The command SHALL add no such file, and the exit code SHALL stay 0. `--json` SHALL print no such line. A `--manual` close SHALL print it too.
+
+Refs: REQ-TASK-013, REQ-TASK-016
+
+#### Scenario: SCN-TASK-023-1 Tracked file left
+- **WHEN** a task closes with no `task start` or with `--manual`, and a changed tracked file is named by no task line
+- **THEN** the commit lacks that file, stderr holds one line that names it and the fix, and the exit code is 0
+
+#### Scenario: SCN-TASK-023-2 Nothing left
+- **WHEN** the task commit holds each changed tracked file
+- **THEN** stderr holds no such line
+
+#### Scenario: SCN-TASK-023-3 Commit off
+- **WHEN** `[loop] commit` is `"off"` and `task done` passes
+- **THEN** stderr holds no such line

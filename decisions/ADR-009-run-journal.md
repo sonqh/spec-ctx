@@ -1,6 +1,6 @@
 # ADR-009 A local run journal and a bug report
 
-Status: accepted. Date: 2026-11-05. The owner accepted it on 2026-11-05. It replaces item 4 of ADR-008. The rest of ADR-008 stays in force.
+Status: closed by ADR-016 on 2026-12-23. The privacy limits of the journal stay in force. Date: 2026-11-05. The owner accepted it on 2026-11-05. It replaces item 4 of ADR-008. The rest of ADR-008 stays in force.
 
 ## Context
 

@@ -1,4 +1,4 @@
-// Covers: REQ-VER-006, REQ-VER-007
+// Covers: REQ-VER-006, REQ-VER-007, REQ-VER-017
 import { describe, expect, test } from "vitest";
 import { cmpTaskId, compare, formatMismatch, groupRuns, judge, type EvidenceView } from "../../src/gate/rerun.ts";
 import { isWeakVerify } from "../../src/verify/parse.ts";
@@ -84,5 +84,53 @@ describe("groups and report", () => {
   test("a timeout reads as a timeout", () => {
     const text = formatMismatch({ id: "a/1.1", file: "f", line: 1, evidence: "e", expected: 0, outcome: { exit: null, timedOut: true, output: "" }, command: "x", cwd: ".", timeoutS: 5 });
     expect(text).toContain("  actual timed out after 5s\n");
+  });
+});
+
+describe("the first failure of a mismatch", () => {
+  const many = (n: number, set: Record<number, string> = {}): string[] => Array.from({ length: n }, (_, i) => set[i + 1] ?? `line ${i + 1}`);
+  const report = (output: string[]): string[] =>
+    formatMismatch({ id: "a/1.1", file: "f", line: 1, evidence: "e", expected: 0, outcome: { exit: 1, timedOut: false, output: output.join("\n") + "\n" }, command: "x", cwd: ".", timeoutS: 5 }).split("\n");
+  /** the report with no block: 5 facts, the header of the tail, the tail, the line to reproduce, and the end */
+  const plain = (output: string[]): string[] => ["a/1.1: mismatch", "  at f:1", "  evidence e", "  expected exit 0", "  actual exit 1", "  output (last 20 lines):", ...output.slice(-20).map((l) => `    ${l}`), "  reproduce: cd '.' && env CI=1 SPECCTX_RERUN=1 sh -c 'x'", ""];
+  const withBlock = (output: string[], from: number, to: number): string[] => {
+    const p = plain(output);
+    return [...p.slice(0, 5), `  first failure (lines ${from} to ${to} of ${output.length}):`, ...output.slice(from - 1, to).map((l, i) => `    ${from + i} | ${l}`), ...p.slice(5)];
+  };
+
+  test("SCN-VER-017-1 the lines around the first failure stand above the last 20 lines", () => {
+    // bun prints the error above the first mark, and repeats the mark at the end with no error
+    const out = many(100, { 40: "error: no lane: {}", 45: "(fail) a [0.47ms]", 60: "(fail) b [0.14ms]", 95: "(fail) a [0.47ms]" });
+    expect(report(out)).toEqual(withBlock(out, 5, 65));
+    expect(report(out)).toContain("    40 | error: no lane: {}");
+  });
+
+  test("SCN-VER-017-1 a failure at the start of the output", () => {
+    const out = many(100, { 3: "fail: x" });
+    expect(report(out)).toEqual(withBlock(out, 1, 23));
+  });
+
+  test("SCN-VER-017-2 no line prints twice", () => {
+    const late = many(100, { 90: "(fail) a" });
+    expect(report(late)).toEqual(withBlock(late, 50, 80));
+    const near = many(100, { 78: "(fail) a" });
+    expect(report(near)).toEqual(withBlock(near, 38, 80));
+  });
+
+  test("SCN-VER-017-3 with nothing to add the report keeps its bytes", () => {
+    for (const out of [many(100), many(20, { 1: "(fail) a" }), many(3, { 2: "FAIL b" }), many(100, { 40: "2 tests failed" })]) expect(report(out)).toEqual(plain(out));
+  });
+
+  test("SCN-VER-017-4 color codes before the mark", () => {
+    // vitest prints the error below the mark, with color under CI=1
+    const mark = "\x1b[41m\x1b[1m FAIL \x1b[22m\x1b[49m a.test.ts\x1b[2m > \x1b[22ma";
+    const out = many(100, { 30: mark, 31: "\x1b[31m\x1b[1mError\x1b[22m: no lane: {}\x1b[39m" });
+    expect(report(out)).toEqual(withBlock(out, 1, 50));
+    expect(report(out)).toContain(`    30 | ${mark}`);
+  });
+
+  test("a group line of bun does not start a line of the block", () => {
+    const out = many(100, { 30: "::group::a.test.ts:", 45: "(fail) a" });
+    expect(report(out)).toContain("    30 | ::group::a.test.ts:");
   });
 });

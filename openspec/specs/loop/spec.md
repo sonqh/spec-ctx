@@ -6,13 +6,13 @@ The closed loop of ADR-006. One read command names the next action from the file
 ## Requirements
 
 ### Requirement: REQ-LOOP-001 Next command
-`specctx next [--json] [--change <c>]` SHALL read the files and write none. `--json` prints one object with the sorted keys `action`, `attempt`, `change`, `command`, `human`, `max_attempts`, `reason`, `state`, `task`, `tasks`. `action` SHALL be one of `plan`, `cite`, `start`, `work`, `fix`, `repair`, `gate`, `archive`, `ask`, `stop`. The human form prints `action:` first and ends with `next: <command>`.
+`specctx next [--json] [--change <c>]` SHALL read the files and write none. `--json` prints one object with the sorted keys `action`, `attempt`, `change`, `command`, `human`, `max_attempts`, `reason`, `state`, `task`, `tasks`. `action` SHALL be one of `plan`, `cite`, `start`, `work`, `fix`, `repair`, `gate`, `archive`, `ask`, `stop`, `skill`, `learn`. The human form prints `action:` first and ends with `next: <command>`.
 
-Refs: ADR-006, REQ-CLI-007, REQ-LOOP-002, REQ-LOOP-023
+Refs: ADR-017, REQ-CLI-007, REQ-LOOP-002, REQ-LOOP-023
 
 #### Scenario: SCN-LOOP-001-1 Closed enum
 - **WHEN** `next --json` runs on a project in every state of the decision order
-- **THEN** every `action` is in the list of ten and every object has the ten keys in sorted order. No file under `.ctx/` changes except the index cache
+- **THEN** every `action` is in the list of twelve and every object has the ten keys in sorted order. No file under `.ctx/` changes except the index cache
 
 #### Scenario: SCN-LOOP-001-2 Plan states
 - **WHEN** no folder exists under `openspec/changes/` except `archive`, or the change files leave an artifact undone, or `.openspec.yaml` names a schema other than `spec-driven`
@@ -37,7 +37,7 @@ Refs: ADR-006, REQ-TASK-003, REQ-HND-002
 
 #### Scenario: SCN-LOOP-002-2 Cap reached
 - **WHEN** `[loop] max_attempts = 3` and the third `task done 002/2.2` since `task start` fails
-- **THEN** `.ctx/questions.json` gains an open question with `task: 002/2.2` and the text `task 002/2.2 failed Verify 3 times. Last: <the failing line of the tail>. What should change?`, the last line is `blocked: question <k> written. Run specctx handoff resolve <k> "<answer>" to continue.`. A fourth run adds no second question. The exit code is 1
+- **THEN** `.ctx/questions/` gains one open question file with `task: 002/2.2` and the text `task 002/2.2 failed Verify 3 times. Last: <the failing line of the tail>. What should change?`, the last line is `blocked: question <k> written. Run specctx handoff resolve <k> "<answer>" to continue.`. A fourth run adds no second question. The exit code is 1
 
 #### Scenario: SCN-LOOP-002-3 Attempt window
 - **WHEN** two fail files of `002/2.2` exist from before `current.json.started_at`, or `handoff resolve` closed the question of the cap
@@ -92,7 +92,7 @@ Refs: REQ-HND-002, REQ-LOOP-001, ADR-006
 
 #### Scenario: SCN-LOOP-005-1 Plan stop blocks the change
 - **WHEN** planning of `002-ids` is complete and `handoff ask --change 002 "plan ready for 002-ids. Approve to start the tasks?"` runs
-- **THEN** `questions.json` gains an open question with `task: 002-ids`, and `next --json` prints `action: ask`, `human: true`, `task: null`, the question text as the reason, and the command `specctx handoff resolve <n> "<answer>"`
+- **THEN** `.ctx/questions/` gains one open question file with `task: 002-ids`, and `next --json` prints `action: ask`, `human: true`, `task: null`, the question text as the reason, and the command `specctx handoff resolve <n> "<answer>"`
 
 #### Scenario: SCN-LOOP-005-2 Resolve ends the stop
 - **WHEN** the question of SCN-LOOP-005-1 is open and `handoff resolve <n> "yes"` runs, or `handoff ask --change 999 "x"` runs with no active change `999`
@@ -124,7 +124,7 @@ Refs: REQ-LOOP-001, REQ-LOOP-002
 - **THEN** the reason ends with `: fail: three`
 
 ### Requirement: REQ-LOOP-007 Archive stop in the engine
-`handoff ask --change <c>` SHALL store `stage: plan` with `--plan`, whatever the task state. Else it SHALL store `stage: archive` when every task is `[x]`, or `stage: design`. At the archive stop `next` SHALL return the command `specctx handoff ask --change <c> "archive <c>?"`. The newest archive question, resolved with `--approve` after the newest evidence, SHALL turn the stop into `archive` with `human: false`.
+`handoff ask --change <c>` SHALL store `stage: plan` with `--plan`, whatever the task state. Else it SHALL store `stage: archive` when `next` returns `archive` for the change, or `stage: design`. At the archive stop `next` SHALL return the command `specctx handoff ask --change <c> "archive <c>?"`. The newest archive question, approved after the newest evidence, SHALL give `archive` with `human: false`.
 
 Refs: REQ-LOOP-001, REQ-LOOP-005, REQ-HND-002, REQ-HND-004, ADR-006
 
@@ -134,7 +134,7 @@ Refs: REQ-LOOP-001, REQ-LOOP-005, REQ-HND-002, REQ-HND-004, ADR-006
 
 #### Scenario: SCN-LOOP-007-2 Open archive question
 - **WHEN** the state of SCN-LOOP-007-1 holds and `handoff ask --change 002 "archive 002-ids?"` runs
-- **THEN** `questions.json` gains an open question with `task: 002-ids` and `stage: archive`, and `next --json` prints `action: ask` with `human: true`
+- **THEN** `.ctx/questions/` gains one open question file with `task: 002-ids` and `stage: archive`, and `next --json` prints `action: ask` with `human: true`
 
 #### Scenario: SCN-LOOP-007-3 Resolve approves the archive
 - **WHEN** a human resolves the question of SCN-LOOP-007-2 with `handoff resolve <n> --approve "yes"`. Then a second project has only a resolved question with `stage: plan` for the change
@@ -143,6 +143,10 @@ Refs: REQ-LOOP-001, REQ-LOOP-005, REQ-HND-002, REQ-HND-004, ADR-006
 #### Scenario: SCN-LOOP-007-4 Stage by flag
 - **WHEN** `002-ids` has an open task and `handoff ask --change 002 "q"` runs, then `handoff ask --change 002 --plan "p"` runs
 - **THEN** the first question has `stage: design` and the second has `stage: plan`
+
+#### Scenario: SCN-LOOP-007-5 Another question before the archive stop
+- **WHEN** every task is `[x]`, `next` returns `skill`, `learn`, or `gate`, also after a rejected archive, and `handoff ask --change 002 "May I rename a file later?"` gets the answer "yes"
+- **THEN** the question has `stage: design` and refuses `--approve`, the same step comes back, and after the gate `next` returns `archive` with `human: true`
 
 ### Requirement: REQ-LOOP-008 Stale evidence in next
 `next` SHALL return `repair` with state `evidence_stale` when a `[x]` task with `kind: command` has a stale path. The rule comes after the open task rule, REQ-LOOP-021, and REQ-LOOP-019, and before the gate. `task` SHALL be the earliest stale task and `tasks` SHALL list all of them. `reason` SHALL join `stale-evidence <t> <file>` per task with `, `. `command` SHALL be `specctx task reverify <c>`.
@@ -162,9 +166,9 @@ Refs: REQ-LOOP-001, REQ-CHK-003, REQ-TASK-020, ADR-015
 - **THEN** `next --json` prints `task: 002/1.2`, `tasks: ["002/1.2"]`, the reason `stale-evidence 002/1.2 src/a.ts`, and the command `specctx task reverify 002-ids`
 
 ### Requirement: REQ-LOOP-009 Plan stop in next
-Take a change with planning complete, no `[x]` task, and no current task. It has no `stage: plan` question, or its newest (highest `n`) is neither open nor approved. `next` SHALL return `ask` with `human: true`, state `plan_stop`, and the command `specctx handoff ask --change <c> --plan "plan ready for <c>. Approve to start the tasks?"`. A question without `--plan` SHALL not end the stop. `<c>` is the folder name. No config switch.
+Take a change with planning complete, no `[x]` task, no current task, and no open or approved newest `stage: plan` question (REQ-LOOP-015). After REQ-LEARN-002, `next` SHALL return `ask`, `human: true`, state `plan_stop`, and `specctx handoff ask --change <c> --plan "plan ready for <c>. Approve to start the tasks?"`. With two or more lanes, the text SHALL hold the score (REQ-LOOP-037). A question without `--plan` does not end the stop. No config switch.
 
-Refs: REQ-LOOP-005, REQ-LOOP-007, REQ-LOOP-015, ADR-006
+Refs: REQ-LOOP-005, REQ-LOOP-015, ADR-006
 
 #### Scenario: SCN-LOOP-009-1 Plan question due
 - **WHEN** planning of `002-ids` is complete, every task has a citation, and the change has no question
@@ -181,6 +185,10 @@ Refs: REQ-LOOP-005, REQ-LOOP-007, REQ-LOOP-015, ADR-006
 #### Scenario: SCN-LOOP-009-4 Design question keeps the stop
 - **WHEN** `handoff ask --change 002-ids "which cache?"` runs during planning, then `handoff resolve <n> "redis"` runs
 - **THEN** `next --json` prints `state: plan_stop` with the `--plan` command
+
+#### Scenario: SCN-LOOP-009-5 The split in the question
+- **WHEN** the plan of `002-ids` has five lanes, at most 2 run at the same time, and the longest chain has 4 of 6 tasks
+- **THEN** the question is `plan ready for 002-ids. It has 5 lanes. At most 2 can run at the same time, and 4 of 6 tasks run one after the other. Approve to start the tasks?`. With one lane, or with no score, it has the text of SCN-LOOP-009-1. After a rejection, the new question has the new score
 
 ### Requirement: REQ-LOOP-011 Rerun line is not the gate
 `next` SHALL judge the gate from the last line of `.ctx/gate-log.jsonl` whose `steps` is not exactly `["rerun"]`. The line counts only when `ok` is true and `strict` is true. A line without a `strict` key SHALL not count. A line from `gate --rerun` SHALL never count as a passing gate.
@@ -247,12 +255,12 @@ Refs: REQ-LOOP-002, REQ-HND-002
 - **THEN** every one of these questions stays open
 
 ### Requirement: REQ-LOOP-015 Rejection holds the stop
-A plan or archive question resolved with `--reject` SHALL keep `next` at that stop. The newest question of the stage decides, the one with the highest `n`. `next` SHALL return `ask` at the plan stop and `archive` with `human: true` at the archive stop. The reason names the rejection, the number, and the answer. A rejected newest plan question SHALL hold the stop after a task started. An open one SHALL print `--approve` and `--reject` in its command.
+A plan or archive question resolved with `--reject` SHALL keep `next` at that stop. The newest question decides: latest `asked_at`, then highest `n`, then a rejection. After REQ-LEARN-002 and REQ-LEARN-006, `next` SHALL return `ask` or `archive` with `human: true`. The reason names the rejection, `n`, and the answer. A rejected newest plan question SHALL hold after a task started. An open one SHALL print `--approve` and `--reject` in its command.
 
-Refs: REQ-HND-004, REQ-LOOP-007, REQ-LOOP-009
+Refs: REQ-LOOP-007, REQ-LOOP-009
 
 #### Scenario: SCN-LOOP-015-1 Rejected archive
-- **WHEN** every task of `002-ids` has evidence and the gate passed, and a human resolves the archive question with `--reject "Not yet, review the notes"`
+- **WHEN** every task of `002-ids` has evidence and the gate passed, and a human resolves the archive question with `--reject "Not yet, review the notes"`. Then the learn step gets its answer and the gate passes again
 - **THEN** `next --json` prints `action: archive`, `human: true`, a reason that holds `archive rejected in question <n>` and the answer, and the command that asks a new archive question
 
 #### Scenario: SCN-LOOP-015-2 Rejected plan
@@ -270,6 +278,10 @@ Refs: REQ-HND-004, REQ-LOOP-007, REQ-LOOP-009
 #### Scenario: SCN-LOOP-015-5 The highest number decides
 - **WHEN** a human approves plan question 1, rejects plan question 2, and later approves plan question 3. The archive stop has the same order
 - **THEN** `next --json` holds the stop after question 2, and ends it after question 3
+
+#### Scenario: SCN-LOOP-015-6 Two branches decide one stop
+- **WHEN** a merge brings two plan questions of one change with the same `n`, one approved and one asked and rejected later
+- **THEN** `next` returns `ask` with state `plan_stop` and the answer of the rejection, whatever the order of the files
 
 ### Requirement: REQ-LOOP-016 No verdict is no approval
 A resolved plan or archive question with no `verdict` SHALL count as not approved at both stops. The human asks again. At the plan stop, a newest question with no verdict SHALL NOT override the started guard. A change with a `[x]` or current task does not stop again.
@@ -492,9 +504,9 @@ Refs: REQ-LOOP-027, REQ-HND-002, ADR-015
 - **THEN** `next --json` prints `state: verify_drift` with `specctx task reverify 002-ids`, and `task reverify` adds a new drift question
 
 ### Requirement: REQ-LOOP-026 Newest verification time
-Where `next` compares a time with the newest evidence of a change, it SHALL use, for each evidence file, `verified_at`, or `at` when absent. The gate SHALL be due unless its time is after the newest of them. An archive question SHALL approve only when resolved after it. An equal time SHALL count as before.
+Where `next` compares a time with the newest evidence of a change, it SHALL use, for each evidence file, `verified_at`, or `at` when absent. A record of a skill and a learn answer of the change count too, and a note does not. The gate SHALL be due unless its time is after the newest of them. An archive question SHALL approve only when resolved after it. An equal time SHALL count as before.
 
-Refs: REQ-LOOP-007, REQ-TASK-021, ADR-015
+Refs: REQ-LOOP-007, REQ-TASK-021, ADR-015, REQ-LEARN-003, REQ-LEARN-007
 
 #### Scenario: SCN-LOOP-026-1 Edit after approval
 - **WHEN** the gate passed, the archive question was approved, then a recorded file changed and `task reverify` passed
@@ -507,3 +519,318 @@ Refs: REQ-LOOP-007, REQ-TASK-021, ADR-015
 #### Scenario: SCN-LOOP-026-3 Old evidence
 - **WHEN** no evidence of the change has `verified_at`
 - **THEN** `next` compares with the newest `at`, as before
+
+#### Scenario: SCN-LOOP-026-4 A record after the gate
+- **WHEN** the gate passed and then a file under `.ctx/ran/` or a learn answer of the change is newer
+- **THEN** `next` returns `gate` with `state: gate_due`
+
+### Requirement: REQ-LOOP-029 Lanes and their order
+A lane SHALL be the tasks of an active change that share one group number, with the ID `<change key>/<group>`. They run in order. A lane SHALL wait for all groups before it in the file. One line `After: <list>` between the group heading and its first task SHALL replace this default. An item is a group number, `<change>/<group>`, a change key, or `none`. An item of an archived change counts as done. A closed task in this worktree is a task with a tick.
+
+Refs: ADR-016, REQ-TASK-001
+
+#### Scenario: SCN-LOOP-029-1 No label
+- **WHEN** a plan has three groups and no `After:` line
+- **THEN** group 2 waits for 1, and group 3 waits for 1 and 2
+
+#### Scenario: SCN-LOOP-029-2 Two free lanes
+- **WHEN** groups 2 and 3 hold `After: 1`, and group 4 holds no such line
+- **THEN** 2 and 3 wait for 1 only, and 4 waits for 1, 2, and 3
+
+#### Scenario: SCN-LOOP-029-3 None and another change
+- **WHEN** group 2 holds `After: none`, and group 3 holds `After: 1, 007/2, 006`, and change 006 is in the archive
+- **THEN** 2 waits for nothing, and 3 waits for 1 and `007/2`
+
+#### Scenario: SCN-LOOP-029-4 Text in a task line
+- **WHEN** a task line holds the text `After: 1`
+- **THEN** the order of the lane does not change
+
+#### Scenario: SCN-LOOP-029-5 No heading
+- **WHEN** a `tasks.md` holds tasks 1.1 and 2.1 and no numbered heading
+- **THEN** it has the lanes 1 and 2, and 2 waits for 1
+
+### Requirement: REQ-LOOP-030 Files of a lane
+The files of a lane SHALL be the paths that its task lines name in code spans, without the Verify command. A version number is no path. A span with `*` SHALL count as the folder before the first `*`, and as the whole project when no folder comes before it. Two lanes overlap when a path of one equals a path of the other or is a folder above it. A lane that names no path SHALL overlap with every lane.
+
+Refs: REQ-IDX-009, ADR-016
+
+#### Scenario: SCN-LOOP-030-1 Equal path and folder
+- **WHEN** one lane names `src/a.ts`, one names `src/**`, and one names `docs/a.md`
+- **THEN** the first two overlap, and the third overlaps with none
+
+#### Scenario: SCN-LOOP-030-2 Similar names
+- **WHEN** one lane names `src/git` and one names `src/github.ts`
+- **THEN** they do not overlap
+
+#### Scenario: SCN-LOOP-030-3 No path
+- **WHEN** a lane names a path in its Verify command only, or names only `0.8.0`
+- **THEN** it overlaps with every other lane
+
+#### Scenario: SCN-LOOP-030-4 The whole project
+- **WHEN** a lane names `*.md` or `**/x.ts`
+- **THEN** it overlaps with every other lane
+
+### Requirement: REQ-LOOP-031 Who holds a lane
+Another place SHALL hold a lane when it runs or closed a task of the lane that is open here. A place is another worktree, or a branch that `HEAD` does not contain. A task closed there has a tick and evidence. It has the change folder, the number, and the cited requirements of the task here. Evidence older than the last reopen here SHALL not count. `next`, `task start`, and `lanes` SHALL use this one rule. It fetches and writes nothing.
+
+Refs: ADR-004, ADR-016, REQ-IDS-008
+
+#### Scenario: SCN-LOOP-031-1 A current task elsewhere
+- **WHEN** a second worktree has 2.1 as its current task, not committed, and 2.1 is open here
+- **THEN** that worktree holds lane 2
+
+#### Scenario: SCN-LOOP-031-2 Progress from the base
+- **WHEN** 1.1 is closed and committed, and three worktrees start from that commit
+- **THEN** no place holds lane 1 for the others
+
+#### Scenario: SCN-LOOP-031-3 A take-over that ended
+- **WHEN** a crashed worktree still has 2.1 as its current task, and this worktree closed 2.1
+- **THEN** no place holds lane 2, and 2.2 can start here
+
+#### Scenario: SCN-LOOP-031-4 A reopen after the merge
+- **WHEN** a branch closed 1.1, this worktree merged or squash merged it, and 1.1 opened again here
+- **THEN** no place holds lane 1. After a true merge, this also holds in a new worktree from the commit with the open task
+
+#### Scenario: SCN-LOOP-031-5 A tick with no evidence
+- **WHEN** a branch holds a tick for 2.1 with no evidence file, and 2.1 is open here
+- **THEN** that branch does not hold lane 2
+
+#### Scenario: SCN-LOOP-031-6 Another plan with the same number
+- **WHEN** an old branch closed a task 3.1 that cites other requirements
+- **THEN** that branch does not hold lane 3. A branch that only added a file name to the line of 3.1 holds it
+
+#### Scenario: SCN-LOOP-031-7 Archived elsewhere
+- **WHEN** another branch archived the change, and this worktree still has it as active
+- **THEN** that branch closed each task, so it holds each lane that is open here
+
+### Requirement: REQ-LOOP-035 State of a lane
+Each lane SHALL have one state. `done`: this worktree closed each task. `merge`: another place holds it and committed all its open tasks. `running`: a place holds it, or it has the current task here. `waiting`: the order, a missing approval, or an overlap. `ready`: the rest. An overlap counts with a `running` or `merge` lane of a change that is active here, and with a current task in any worktree. A change on another branch only SHALL hold nothing back.
+
+Refs: REQ-LOOP-030, REQ-LOOP-031
+
+#### Scenario: SCN-LOOP-035-1 From running to done
+- **WHEN** a worktree starts the only task of lane 2, closes it with no commit, commits it, and this branch merges it
+- **THEN** lane 2 here is `running`, then `running` with the reason `finished, not committed`, then `merge` with the branch, then `done`
+
+#### Scenario: SCN-LOOP-035-2 Overlap between changes
+- **WHEN** a lane of change 002 runs, and a lane of change 003 names the same file
+- **THEN** the lane of 003 is `waiting` and names the other lane
+
+#### Scenario: SCN-LOOP-035-3 An abandoned branch
+- **WHEN** an old branch closed lane 2 of change 079, this worktree does not have 079, and lane 095/2 names the same file
+- **THEN** 079 is in the list with its branch, and 095/2 is `ready`
+
+#### Scenario: SCN-LOOP-035-4 No approval
+- **WHEN** the plan of a change has no approval and no task of it started
+- **THEN** each of its lanes is `waiting` for the plan approval
+
+#### Scenario: SCN-LOOP-035-5 No path
+- **WHEN** another lane runs, and a free lane names no path
+- **THEN** it is `waiting`, and the reason says that its tasks name no file
+
+#### Scenario: SCN-LOOP-035-6 Detached head
+- **WHEN** a worktree on a detached `HEAD` committed all tasks of lane 2
+- **THEN** lane 2 is `merge` with the commit
+
+#### Scenario: SCN-LOOP-035-7 A change in planning
+- **WHEN** a lane has `After: 006`, and change 006 has a proposal and no task
+- **THEN** the lane is `waiting`
+
+### Requirement: REQ-LOOP-032 Lanes command
+`specctx lanes [--change <c>] [--json]` SHALL print one line for each lane of the active changes: ID, state, task count, title, and what holds it. The first line says how many can start. A `ready` line ends with its start command. A change of other places only gets one line. `--json` has keys `after`, `change`, `closed`, `files`, `id`, `state`, `title`, `total`, `where`, `why`. A plan here with no closed task gets its score (REQ-LOOP-037). An unread place gives a stderr line.
+
+Refs: REQ-LOOP-035
+
+#### Scenario: SCN-LOOP-032-1 Human form
+- **WHEN** one lane is done, one runs in a worktree, two are ready, and one waits
+- **THEN** the first line says that 2 lanes can start now, and five lines follow in plan order. Two ready lanes with one common file count as 1
+
+#### Scenario: SCN-LOOP-032-2 JSON
+- **WHEN** `lanes --json` runs twice on the same files
+- **THEN** both outputs are equal, and each object has the ten keys in sorted order
+
+#### Scenario: SCN-LOOP-032-3 Nothing active
+- **WHEN** no change is active in any place
+- **THEN** it prints `no active change` and exits 0
+
+#### Scenario: SCN-LOOP-032-4 Unread place
+- **WHEN** git cannot read one branch
+- **THEN** stderr names the branch, and the other lanes print
+
+#### Scenario: SCN-LOOP-032-5 Help
+- **WHEN** `specctx --help` runs
+- **THEN** `lanes` is under `Read`, and `task start` has the flag `--here`
+
+#### Scenario: SCN-LOOP-032-6 Old branches
+- **WHEN** this worktree has one change with four lanes and a closed task, and two old branches hold two other changes with twelve lanes
+- **THEN** the human form has the first line, four lane lines, and two lines that name the change, its branch, and its count of lanes. `--json` holds all 16 lanes
+
+#### Scenario: SCN-LOOP-032-7 The score
+- **WHEN** the plan of 001-a has five lanes and no closed task. Its longest chain is lane 1, lane 2, and lane 5, and only lanes 1 and 2 share a file
+- **THEN** one line after the lanes of 001-a gives both numbers. The next lines name the shared file for lane 2, and no common file for lane 5
+
+#### Scenario: SCN-LOOP-032-8 No score
+- **WHEN** a plan has one lane, or a task that is closed here or in another place, or `lanes --json` runs
+- **THEN** the output has no score
+
+### Requirement: REQ-LOOP-033 One place for a lane
+`task start <task>` SHALL exit 1 when another place holds the lane, or when an overlap of REQ-LOOP-035 stops it. It SHALL leave the current task as it was. The message SHALL name the place, then `next`, then `--here`. Two starts at the same moment SHALL never both pass. `--here` starts the task in spite of this. A start that passes SHALL print one stderr line for each other running lane that holds files (REQ-LOOP-035). Stdout stays as in REQ-TASK-002.
+
+Refs: ADR-003, ADR-016, REQ-LOOP-031
+
+#### Scenario: SCN-LOOP-033-1 Held elsewhere
+- **WHEN** a second worktree has the current task 095/2.1, and `task start 095/2.2` runs here
+- **THEN** it exits 1, says to run `next` again, and names the worktree and `--here`. The current task here does not change
+
+#### Scenario: SCN-LOOP-033-2 The same moment
+- **WHEN** two worktrees run `task start 095/2.1` at the same moment, 20 times, and then start two lanes with one common file, 20 times
+- **THEN** no round ends with two current tasks
+
+#### Scenario: SCN-LOOP-033-3 Take over
+- **WHEN** `task start 095/2.1 --here` runs while a crashed worktree has the task
+- **THEN** it exits 0. After `task done`, `next` returns 2.2, and `task start 095/2.2` passes with no flag
+
+#### Scenario: SCN-LOOP-033-4 A second start here
+- **WHEN** this worktree has the current task and `task start` runs on it again
+- **THEN** it exits 0 as before
+
+#### Scenario: SCN-LOOP-033-5 The others
+- **WHEN** lane 3 runs in another worktree, and `task start` of a task in lane 2 passes
+- **THEN** stderr names lane 3, its place, and its files
+
+#### Scenario: SCN-LOOP-033-6 Half a lane
+- **WHEN** lanes 2 and 3 name one file, and another worktree closed 2.1 of lane 2 and has no current task
+- **THEN** `task start` of 3.1 exits 1 and names lane 2
+
+#### Scenario: SCN-LOOP-033-7 A damaged file
+- **WHEN** the `.ctx/current.json` of another worktree is not valid JSON
+- **THEN** it counts as no current task
+
+#### Scenario: SCN-LOOP-033-9 A task number with three levels
+- **WHEN** `task_pattern` allows 2.1.1, another worktree has that current task, and `task start` runs on it here
+- **THEN** it exits 1
+
+#### Scenario: SCN-LOOP-033-10 A refusal writes nothing
+- **WHEN** this worktree holds lane 2, and `task start` of lane 3 is refused
+- **THEN** `.ctx/current.json` is the same file as before, so lane 2 stays held for each other worktree
+
+#### Scenario: SCN-LOOP-033-11 A damaged question file
+- **WHEN** a question file here is not valid JSON, and `task start` runs
+- **THEN** it exits 2 as `next` does, and names the file
+
+#### Scenario: SCN-LOOP-033-8 An old branch
+- **WHEN** a branch has a half done change that this worktree does not have, and no worktree runs it
+- **THEN** `task start` prints no line for it
+
+### Requirement: REQ-LOOP-034 Next lane
+With no current task, the pick is the first open task of the first free lane here. `next` SHALL return it, unless REQ-LOOP-036 stops it. No place, order, or overlap holds it. A lane with a task closed here comes first. With open tasks and no free lane, it SHALL return `stop`, `state: lanes_busy`. The change of the current task comes first. After a `lanes_busy` change, `next` SHALL decide the next approved change. With no change here, the reason names each worktree with one.
+
+Refs: REQ-LOOP-035
+
+#### Scenario: SCN-LOOP-034-1 Two worktrees
+- **WHEN** lanes 2 and 3 are free, and another worktree runs lane 2
+- **THEN** `next` returns `start` with the first task of lane 3
+
+#### Scenario: SCN-LOOP-034-2 The same lane goes on
+- **WHEN** this worktree closed 3.1, and lanes 2 and 3 have open tasks and may run
+- **THEN** `next` returns 3.2
+
+#### Scenario: SCN-LOOP-034-3 Nothing free
+- **WHEN** lane 4 waits for lane 2, which runs in a worktree, and for lane 3, which a branch closed
+- **THEN** `next` returns `stop` with `state: lanes_busy`. The reason names the worktree, `git merge <branch>`, and `next` as the step after it
+
+#### Scenario: SCN-LOOP-034-4 The next change
+- **WHEN** change 002 is busy, change 003 has no approved plan, and change 004 has a ready lane
+- **THEN** plain `next` returns a task of 004, also when the current task file names a closed task of 002. `next --change 002` returns `lanes_busy`. With no change 004, the reason says that 003 waits for its approval
+
+#### Scenario: SCN-LOOP-034-5 One worktree and no label
+- **WHEN** one change is active, its plan has no `After:` line, and no other worktree or branch has a part of it
+- **THEN** `next` returns the task that 0.8.0 returns. The test covers a reopen in lane 1 while lane 2 is half done, tasks with no heading, and a baselined tick with no evidence
+
+#### Scenario: SCN-LOOP-034-6 Next and start agree
+- **WHEN** `next` returns `start` for a task in any state of these scenarios, and nothing changes after it
+- **THEN** `task start` of that task passes
+
+#### Scenario: SCN-LOOP-034-7 Human stops
+- **WHEN** the change has an open question, a rejected plan, or no approval
+- **THEN** `next` returns the same stop as before, also when another place holds a lane
+
+#### Scenario: SCN-LOOP-034-8 A plan that nobody committed
+- **WHEN** a new worktree has no change, and another worktree has 001-a with no commit
+- **THEN** `next` returns `plan` as before. The reason names 001-a and that worktree, and says to commit the plan there and merge it here
+
+#### Scenario: SCN-LOOP-034-9 The shared path
+- **WHEN** lane 3 names a file of lane 2, which runs in another worktree, and no other lane is free
+- **THEN** the reason names the shared path and the worktree
+
+#### Scenario: SCN-LOOP-034-10 The pick behind the stop
+- **WHEN** `next` returns `merge_first`
+- **THEN** `task next` prints the first task of the first free lane, as before
+
+### Requirement: REQ-LOOP-036 Merge before a new lane
+Before a lane with no closed task, `next` SHALL return `stop`, `state: merge_first`, when two or more lanes can start here and another worktree waits for them. It waits when its last `next` was plain and found no free lane, and no `task start` passed after it. Each lane comes after one that is closed here and open there. The stop SHALL not come again before a `task start` passes here. With no journal, nothing stops.
+
+Refs: ADR-016, REQ-JRN-002, REQ-JRN-005
+
+#### Scenario: SCN-LOOP-036-1 The build of 096
+- **WHEN** worktrees a and b got `lanes_busy`, and worktree c closes lane 1, which opens lanes 2, 3, and 4
+- **THEN** `next` in c returns `merge_first`. After the merge in a and b, the three worktrees take the three lanes
+
+#### Scenario: SCN-LOOP-036-2 The reason
+- **WHEN** `next` returns `merge_first`
+- **THEN** the reason names the lanes that can start. For each waiting worktree it names the time of its `next` and `git -C <path> merge <branch>`, and says to run the agent there again. It says that a second `next` here goes on, and that `git worktree remove` ends the stop for an abandoned worktree
+
+#### Scenario: SCN-LOOP-036-3 One agent alone
+- **WHEN** no other worktree exists, or the main worktree has the plan and never ran `next`
+- **THEN** `next` returns `start`
+
+#### Scenario: SCN-LOOP-036-4 Run again
+- **WHEN** `next` returned `merge_first`, nobody merged, and `next` runs again
+- **THEN** it returns `start`, also after a refused `task start` and after `next --change`. When a `task start` passes, that lane closes, and two or more lanes can start again, `next` stops once more
+
+#### Scenario: SCN-LOOP-036-5 Nothing to share
+- **WHEN** only one lane can start, or two that name one file
+- **OR WHEN** the waiting worktree can start one of them itself or merged the lane, or the lane here has a closed task
+- **THEN** `next` returns `start`
+
+#### Scenario: SCN-LOOP-036-6 Several changes
+- **WHEN** change 001 gives `merge_first`, and change 002 has a free lane
+- **THEN** plain `next` returns `merge_first`. An agent whose last command was `next --change 002` with `lanes_busy` does not wait for 001
+
+#### Scenario: SCN-LOOP-036-7 No journal
+- **WHEN** `SPECCTX_JOURNAL=0` is set here and an old journal file exists, or this process cannot write the journal here
+- **OR WHEN** the journal there is off, damaged, or ends with a passed `task start` after the `next`
+- **THEN** `next` returns `start`. A refused `task start` changes nothing
+
+#### Scenario: SCN-LOOP-036-8 Work with no commit
+- **WHEN** no commit here holds the closed lane, with any value of `[loop] commit`
+- **THEN** the reason first says to commit it. When a waiting worktree finished a lane with no commit, the reason says to commit there before the merge. On a detached head the merge command takes the short commit
+
+### Requirement: REQ-LOOP-037 Score of a plan
+The score of a plan SHALL give the largest number of lanes that run at the same time, and the tasks of the longest chain. It assumes enough agents, and one step for each task. A lane starts when its order allows it and no running lane shares a file with it. An item of another change counts as done. The chain SHALL name each lane, and a file that it shares with the lane before it. An order that never ends SHALL give no score.
+
+Refs: ADR-016, REQ-LOOP-029, REQ-LOOP-030
+
+#### Scenario: SCN-LOOP-037-1 The plan of 096
+- **WHEN** the score reads the archived plan of change 096
+- **THEN** at most 2 lanes run at the same time, and the longest chain has 11 of 16 tasks
+
+#### Scenario: SCN-LOOP-037-2 No After line
+- **WHEN** a plan has three groups with two tasks each and no `After:` line
+- **THEN** at most 1 lane runs at the same time, and the chain has 6 of 6 tasks and names the three lanes
+
+#### Scenario: SCN-LOOP-037-3 A shared file
+- **WHEN** lanes 2 and 3 wait for lane 1 only, and both name one file
+- **THEN** they run one after the other, and the chain names the file. When two lanes held it back, the chain takes the one with the common file
+
+#### Scenario: SCN-LOOP-037-4 A lane with no file
+- **WHEN** one of two lanes with `After: none` names no file
+- **THEN** at most 1 lane runs at the same time, and the chain says that the lane names no file
+
+#### Scenario: SCN-LOOP-037-5 Another change and a circle
+- **WHEN** a lane of change 001 has `After: 006`, a lane of it has `After: 001/1`, and in another plan two lanes wait for each other
+- **THEN** the item 006 counts as done, 001/1 counts as group 1, and the second plan gets no score
+
+#### Scenario: SCN-LOOP-037-6 The same as next
+- **WHEN** three real worktrees run only `next` on a plan where lanes 2, 3, and 4 wait for lane 1
+- **THEN** three lanes run at the same time, `next` in the main worktree returns `lanes_busy`, and the score is 3

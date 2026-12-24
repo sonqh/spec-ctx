@@ -1,10 +1,12 @@
 // Covers: REQ-LOOP-001, REQ-LOOP-003, REQ-CLI-007, REQ-LOOP-004, REQ-DIST-016, SCN-DIST-016-3
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
-import { chmodSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { chmodSync, existsSync, readdirSync, readFileSync, rmSync, statSync, renameSync } from "node:fs";
 import { join } from "node:path";
+import { writeLesson } from "../../src/learn/records.ts";
 import { ACTIONS, KEYS } from "../../src/loop/next.ts";
 import { lintSte } from "../../src/lint/ste.ts";
 import { NO_ID_FIXTURE, Project } from "../helpers.ts";
+import { asked } from "../handoff/asked.ts";
 
 // The walk goes through every state of 024/D2 in order on one copy of the no-ID fixture.
 // The planning state comes from the files of the change, so no OpenSpec process starts (075).
@@ -142,13 +144,17 @@ describe("specctx next walks the decision order", () => {
     p.touchForward(TASKS, 6000);
     // REQ-LOOP-009 SCN-LOOP-009-1 the plan stop comes first. SCN-LOOP-009-2 the printed command with a resolve ends it.
     const text = `plan ready for ${CHANGE}. Approve to start the tasks?`;
+    // REQ-LEARN-002 a plan skill comes before the plan question
+    p.write("spec-ctx.toml", '[skills]\nplan = ["architect"]\n');
+    expect(await next()).toMatchObject({ action: "skill", command: `specctx ran architect "<result>" --change ${CHANGE}`, human: false, state: "skill_plan", task: null });
+    rmSync(p.path("spec-ctx.toml"));
     expect(await next()).toEqual(base({
       action: "ask", command: `specctx handoff ask --change ${CHANGE} --plan "${text}"`, human: true, reason: text, state: "plan_stop",
     }));
     expect((await p.run("handoff", "ask", "--change", CHANGE, "--plan", text)).code).toBe(0);
     expect((await p.run("handoff", "resolve", "1", "--approve", "yes")).code).toBe(0);
     expect(await next()).toEqual(base({ action: "start", command: `specctx task start ${CHANGE}/1.1`, state: "task_open", task: `${CHANGE}/1.1` }));
-    rmSync(p.path(".ctx/questions.json"));
+    rmSync(p.path(".ctx/questions"), { recursive: true, force: true });
     rmSync(p.path(".ctx/handoff.md"), { force: true }); // no old handoff to migrate (069/D4)
     p.write(TASKS, "# Tasks\n\n## 1. Second factor\n\n- [x] 1.1 Add the TOTP secret store [REQ-UA-001] Verify: `node -e 0`\n- [x] 1.2 Shorten the session timeout [REQ-UA-001] Verify: `node -e 0`\n- [ ] 1.3 Add the TOTP prompt to the login form [REQ-UA-001] Verify: `echo boom && exit 1`\n");
     p.touchForward(TASKS);
@@ -183,14 +189,13 @@ describe("specctx next walks the decision order", () => {
       reason: `task ${CHANGE}/1.3 failed Verify 3 times. Last: boom. What should change?`, state: "question_open", task: `${CHANGE}/1.3`,
     }));
     // without the question file the cap still stops the loop, and next names the question to ask
-    const saved = p.read(".ctx/questions.json");
-    rmSync(p.path(".ctx/questions.json"));
+    renameSync(p.path(".ctx/questions"), p.path(".ctx/saved"));
     rmSync(p.path(".ctx/handoff.md"), { force: true }); // no old handoff to migrate (069/D4)
     expect(await next()).toEqual(base({
       action: "ask", attempt: 3, command: `specctx handoff ask "task ${CHANGE}/1.3 failed Verify 3 times. Last: boom. What should change?"`, human: true,
       reason: "Verify failed (exit 1): boom", state: "attempts_exhausted", task: `${CHANGE}/1.3`,
     }));
-    p.write(".ctx/questions.json", saved);
+    renameSync(p.path(".ctx/saved"), p.path(".ctx/questions"));
     // a resolve resets the window, so the loop goes back to work
     process.env.SPECCTX_NOW = "2026-10-28T10:14:00.000Z";
     expect((await p.run("handoff", "resolve", "1", "mock the clock")).code).toBe(0);
@@ -205,6 +210,9 @@ describe("specctx next walks the decision order", () => {
     p.touchForward(TASKS);
     process.env.SPECCTX_NOW = "2026-10-28T10:20:00.000Z";
     expect((await p.run("task", "done", `${CHANGE}/1.3`)).code).toBe(0);
+    // REQ-LEARN-006 the cap question is an experience, so the learn step comes before the gate
+    expect(await next()).toMatchObject({ action: "learn", command: `specctx learn --change ${CHANGE}`, human: false, state: "learn_due", task: null });
+    writeLesson(p.root, { kind: "none", change: CHANGE, text: "one slip", notes: [] });
     expect(await next()).toEqual(base({ action: "gate", command: "specctx gate --strict", state: "gate_due" }));
     // a pass before the newest evidence does not count, and a failed run does not count
     p.write(".ctx/gate-log.jsonl", JSON.stringify({ at: "2026-10-28T10:15:00.000Z", duration_s: 1, failed_step: null, ok: true, steps: [], strict: true }) + "\n");
