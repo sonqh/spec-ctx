@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Reviews a spec-ctx change for design fit at the plan stop and its diff at the archive stop. Keeps retrieval light, deterministic, and fast. Use before the lead approves a plan or an archive.
+description: Reviews a spec-ctx change for design fit at the plan stop and its diff at the archive stop. Keeps retrieval light, deterministic, and fast. Use for each finished change, and for a plan that touches stored data or work at the same time.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---
