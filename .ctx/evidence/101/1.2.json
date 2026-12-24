@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-24T06:35:12.708Z",
+  "bundle_chars": 5449,
+  "diff": [
+    "tests/lanes/worktrees.test.ts"
+  ],
+  "files": {
+    "tests/lanes/worktrees.test.ts": "da06edc1009a916dad34dc18ac3b725ce14cb03506485d90031c3ae923602e74"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-032",
+    "REQ-LOOP-034"
+  ],
+  "started_at": "2026-12-24T06:34:41.589Z",
+  "task": "101/1.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && grep -q worker.ts tests/lanes/worktrees.test.ts && bun test tests/lanes",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 90 pass\n 1 skip\n 0 fail\n 529 expect() calls\nRan 91 tests across 8 files. [26.29s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

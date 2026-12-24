@@ -8,6 +8,7 @@ import { cleanEnv, planFiles, REPO } from "../helpers.ts";
 import { git, put, repo, type Repo } from "../git/repo.ts";
 import { parsePlan } from "../../src/lanes/plan.ts";
 import { scorePlan } from "../../src/lanes/score.ts";
+import { takeLane as take, type Decision, type Run } from "./worker.ts";
 
 const cleanups: (() => void)[] = [];
 /** the switch of the run journal in each process */
@@ -26,19 +27,6 @@ const PLAN = [
   "## 4. Four", "", "After: 1", "", line("4.1", "src/four.ts"), line("4.2", "src/four.ts"), "",
   "## 5. Close", "", line("5.1", "docs/close.md"), "",
 ].join("\n");
-
-interface Run {
-  code: number;
-  out: string;
-  err: string;
-}
-interface Decision {
-  action: string;
-  state: string;
-  task: string | null;
-  command: string | null;
-  reason: string | null;
-}
 
 function sh(cwd: string, command: string): Promise<Run> {
   return new Promise((resolve, reject) => {
@@ -59,15 +47,9 @@ async function next(cwd: string): Promise<Decision> {
   return JSON.parse(r.out) as Decision;
 }
 
-/** run next and its command until the worker has a current task */
-async function takeLane(cwd: string): Promise<string> {
-  for (let i = 0; i < 20; i++) {
-    const d = await next(cwd);
-    if (d.action !== "start") throw new Error(`no lane: ${JSON.stringify(d)}`);
-    if ((await sh(cwd, d.command!)).code === 0) return d.task!;
-  }
-  throw new Error("20 starts lost");
-}
+/** run next and its command until the worker has a current task. The number of the worker sets its wait after a lost start. */
+const takeLane = (cwd: string, worker = 0): Promise<string> =>
+  take({ next: () => next(cwd), start: (command) => sh(cwd, command), wait: (ms) => new Promise((done) => setTimeout(done, ms)) }, worker);
 
 /** run next and its command while next gives work, and list the closed tasks */
 async function work(cwd: string): Promise<{ closed: string[]; stop: Decision }> {
@@ -106,7 +88,7 @@ function setup(plan = PLAN.replace("- [ ] 1.1", "- [x] 1.1")): { r: Repo; trees:
 describe("three worktrees and one word", () => {
   test("three workers that start together take three lanes, and the last lane waits for the merges", async () => {
     const { r, trees } = setup();
-    const taken = await Promise.all(trees.map(takeLane));
+    const taken = await Promise.all(trees.map((t, i) => takeLane(t, i)));
     expect(taken.slice().sort()).toEqual(["001/2.1", "001/3.1", "001/4.1"]);
 
     const done = await Promise.all(trees.map(work));
@@ -133,7 +115,7 @@ describe("three worktrees and one word", () => {
 
   test("SCN-LOOP-037-6 as many lanes run at the same time as the score says", async () => {
     const { r, trees } = setup();
-    const taken = await Promise.all(trees.map(takeLane));
+    const taken = await Promise.all(trees.map((t, i) => takeLane(t, i)));
     expect(await next(r.top)).toMatchObject({ action: "stop", state: "lanes_busy" });
     const score = scorePlan(parsePlan(PLAN), "001-a")!;
     expect(new Set(taken).size).toBe(3);
@@ -160,7 +142,7 @@ describe("three worktrees and one word", () => {
     const merges = [...stop.reason!.matchAll(/git -C \S+ merge \S+(?=\. Then)/g)].map((m) => m[0]);
     expect(merges, stop.reason!).toEqual([`git -C ${a} merge w3`, `git -C ${b} merge w3`]);
     for (const m of merges) expect((await sh(c, m)).code).toBe(0);
-    const taken = await Promise.all(trees.map(takeLane));
+    const taken = await Promise.all(trees.map((t, i) => takeLane(t, i)));
     expect(taken.sort()).toEqual(["001/2.1", "001/3.1", "001/4.1"]);
   }, 180_000);
 
