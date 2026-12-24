@@ -3,6 +3,9 @@
   "asked_at": "2026-12-24T14:26:39.642Z",
   "task": "104-ask-early",
   "text": "Approve the one-page proposal of 104-ask-early? The spec, the design, and the tasks follow with no second stop.",
-  "status": "open",
-  "stage": "plan"
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "approved",
+  "answer": "ok đồng ý",
+  "resolved_at": "2026-12-24T14:33:54.225Z"
 }
