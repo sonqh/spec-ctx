@@ -3,6 +3,9 @@
   "asked_at": "2026-12-24T13:18:34.973Z",
   "task": "102-fewer-pushes",
   "text": "archive 102-fewer-pushes?",
-  "status": "open",
-  "stage": "archive"
+  "status": "resolved",
+  "stage": "archive",
+  "verdict": "approved",
+  "answer": "Ok đồng ý (archive 102 và 103 rồi merge PR #85, bỏ phép thử so sánh cùng plan 099, soạn plan một trang cho change cắt bớt)",
+  "resolved_at": "2026-12-24T14:13:19.643Z"
 }
