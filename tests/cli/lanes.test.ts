@@ -1,4 +1,4 @@
-// Covers: REQ-LOOP-032, SCN-LOOP-032-1, SCN-LOOP-032-2, SCN-LOOP-032-3, SCN-LOOP-032-4, SCN-LOOP-032-5, SCN-LOOP-032-6
+// Covers: REQ-LOOP-032, SCN-LOOP-032-1, SCN-LOOP-032-2, SCN-LOOP-032-3, SCN-LOOP-032-4, SCN-LOOP-032-5, SCN-LOOP-032-6, SCN-LOOP-032-7, SCN-LOOP-032-8
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { Project } from "../helpers.ts";
@@ -118,15 +118,60 @@ describe("lanes", () => {
 
   test("SCN-LOOP-032-6 a change that only old branches have gets one line", async () => {
     const plan = (groups: number): string => Array.from({ length: groups }, (_, i) => lane(i + 1, null, line(`${i + 1}.1`, `src/${i}.ts`))).join("\n");
-    const { r, lanes } = make(plan(4));
+    // a closed task here, so the plan of this worktree has no score
+    const { r, lanes } = make(plan(4).replace("- [ ] 1.1", "- [x] 1.1"));
     // two branches with two different changes of one number
     r.branch("old-a", { "openspec/changes/092-rows/tasks.md": plan(5) });
     r.branch("old-b", { "openspec/changes/092-refs/tasks.md": plan(7) });
     const out = (await lanes()).out.split("\n");
-    expect(out[0]).toBe("0 lanes can start now.");
+    expect(out[0]).toBe("1 lane can start now.");
     expect(out.slice(1, 5).map((l) => l.split(/ +/)[0])).toEqual(["001/1", "001/2", "001/3", "001/4"]);
     expect(out.slice(5)).toEqual(["092-refs  only in branch old-b  7 lanes", "092-rows  only in branch old-a  5 lanes", ""]);
     expect(JSON.parse((await lanes("--json")).out)).toHaveLength(16);
+  });
+
+  /** the longest chain is lane 1, lane 2, and lane 5, and only lanes 1 and 2 share a file */
+  const FRESH = [
+    lane(1, null, line("1.1", "src/one.ts")),
+    lane(2, "1", line("2.1", "src/one.ts"), line("2.2", "src/two.ts")),
+    lane(3, "1", line("3.1", "src/three.ts")),
+    lane(4, "none", line("4.1", "src/four.ts")),
+    lane(5, null, line("5.1", "src/five.ts")),
+  ].join("\n");
+
+  test("SCN-LOOP-032-7 a plan that did not start gets its score and its longest chain", async () => {
+    const { r, lanes } = make(FRESH);
+    put(r.top, "openspec/changes/002-b/tasks.md", lane(1, null, line("1.1", "src/b.ts")));
+    const out = (await lanes()).out.split("\n");
+    expect(out.slice(0, 6).map((l) => l.split(/ +/)[0])).toEqual(["0", "001/1", "001/2", "001/3", "001/4", "001/5"]);
+    // the score comes after the lanes of its own change, and before the next change
+    expect(out.slice(6, 10)).toEqual([
+      "Plan 001-a. It has 5 lanes. At most 2 can run at the same time, and 4 of 6 tasks run one after the other.",
+      "  lane 1  starts the longest chain",
+      "  lane 2  shares src/one.ts with lane 1",
+      "  lane 5  waits for lane 2, and they share no file",
+    ]);
+    expect(out[10]).toMatch(/^002\/1 /);
+    expect(out).toHaveLength(12);
+    expect((await lanes("--change", "001")).out).toContain("Plan 001-a. It has 5 lanes.");
+  });
+
+  test("SCN-LOOP-032-8 no score for one lane, a closed task, a circle, another place, or JSON", async () => {
+    const { r, lanes } = make(FRESH);
+    const human = async (plan: string): Promise<string> => {
+      put(r.top, `${A}/tasks.md`, plan);
+      return (await lanes()).out;
+    };
+    expect(await human(FRESH)).toContain("Plan 001-a.");
+    expect((await lanes("--json")).out).not.toContain("at the same time");
+    expect(JSON.parse((await lanes("--json")).out)).toHaveLength(5);
+    expect(await human(FRESH.replace("- [ ] 1.1", "- [x] 1.1"))).not.toContain("Plan ");
+    expect(await human(lane(1, null, line("1.1", "src/one.ts")))).not.toContain("Plan ");
+    expect(await human([lane(1, "2", line("1.1", "src/a.ts")), lane(2, "1", line("2.1", "src/b.ts"))].join("\n"))).not.toContain("Plan ");
+    r.branch("old", { "openspec/changes/092-rows/tasks.md": FRESH });
+    const old = await human(FRESH.replace("- [ ] 1.1", "- [x] 1.1"));
+    expect(old).toContain("092-rows  only in branch old  5 lanes\n");
+    expect(old).not.toContain("Plan ");
   });
 
   test("SCN-LOOP-032-5 help lists the command and the flag", async () => {

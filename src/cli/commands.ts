@@ -1,5 +1,6 @@
 // REQ-CLI-001 REQ-CLI-002 REQ-QRY-034 REQ-QRY-035 command actions.
-import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import type { Io } from "../main.ts";
 import type { Parsed } from "./args.ts";
 import { UsageExit } from "./errors.ts";
@@ -275,10 +276,22 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     const here = rows.filter((r) => r.lane.only === null);
     const width = Math.max(...here.map((r) => r.lane.id.length));
     io.out(`${free.length} lane${free.length === 1 ? "" : "s"} can start now.\n`);
-    for (const { lane: l, state, where, why, closed } of here) {
+    // REQ-LOOP-032 the score of a plan here with no closed task. After the start, the states say more (098/D6).
+    const { linkText, scorePlan, scoreText } = await import("../lanes/score.ts");
+    const { parsePlan } = await import("../lanes/plan.ts");
+    const scoreLines = (change: string): string[] => {
+      const own = here.filter((r) => r.lane.change === change);
+      if (own.length < 2 || own.some((r) => r.closed > 0)) return [];
+      const text = readFileSync(join(root, "openspec/changes", change, "tasks.md"), "utf8");
+      const score = scorePlan(parsePlan(text, cfg.ids.task_pattern), change);
+      if (!score) return [];
+      return [`Plan ${change}. ${scoreText(score)}`, ...score.chain.map((c) => `  lane ${c.group}  ${linkText(c) ?? "starts the longest chain"}`)];
+    };
+    for (const [i, { lane: l, state, where, why, closed }] of here.entries()) {
       const what = state === "ready" ? runCommand(cfg.cli.run, `task start ${l.id.slice(0, l.id.lastIndexOf("/"))}/${l.open[0]!.num}`)
         : where.length ? where.join(", ") + (why ? ` (${why})` : "") : (why ?? "");
       io.out([l.id.padEnd(width), state.padEnd(7), `${closed}/${l.tasks.length}`, l.title, what].filter(Boolean).join("  ") + "\n");
+      if (here[i + 1]?.lane.change !== l.change) for (const line of scoreLines(l.change)) io.out(line + "\n");
     }
     const elsewhere = new Map<string, { from: string; lanes: number }>();
     for (const { lane: l } of rows) {
