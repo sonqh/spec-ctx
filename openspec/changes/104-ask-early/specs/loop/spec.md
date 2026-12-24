@@ -114,7 +114,7 @@ Refs: REQ-LOOP-007, REQ-TASK-021, ADR-015, REQ-LEARN-003
 - **THEN** `next` returns `gate` with `state: gate_due`
 
 ### Requirement: REQ-LOOP-034 Next lane
-With no current task, the pick is the first open task of the first free lane here. `next` SHALL return it, unless REQ-LOOP-036 stops it. No place, order, or overlap holds it. A lane with a task closed here comes first. With open tasks and no free lane, it SHALL return `stop`, `state: lanes_busy`. The change of the current task comes first. After a `lanes_busy` change or a question, `next` SHALL decide the next approved change. With no change here, the reason names each worktree with one.
+With no current task, the pick is the first open task of the first free lane here. `next` SHALL return it, unless REQ-LOOP-036 stops it. Nothing holds it. A lane with a task closed here comes first. With open tasks and no free lane, it SHALL return `stop`, `state: lanes_busy`. The change of the current task comes first. After a `lanes_busy` change or a question, `next` SHALL decide the next approved change. With no change here, the reason names each worktree with one.
 
 Refs: REQ-LOOP-035
 
