@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-24T05:57:45.634Z",
+  "bundle_chars": 2482,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/reference.md",
+    "docs/verification/100.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "7e25e99a1b2e52fc289239ac4f187f66c84ab2a0d53274fd7e61f9f44e1355d5",
+    "docs/reference.md": "cefa1f70c57adde27224ccff98ff8802dd2614ed29ff354ae8138112fda7528b",
+    "docs/verification/100.md": "e79b782c1f91fd874024323464b6e5340485c10369d2f3de4ac903afe332a298",
+    "tests/gate/compare.test.ts": "1cbe53081a0ba1e883abc55bbda810a89d5f719043162c1ca60912045fb37941"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-VER-017"
+  ],
+  "started_at": "2026-12-24T05:57:45.026Z",
+  "task": "100/2.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/100.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/100.md && bun test tests/gate/compare.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 18 pass\n 0 fail\n 36 expect() calls\nRan 18 tests across 1 file. [26.00ms]",
+    "stdout_sha256": "f9b7035e29f2f262692cda9326ee3c8d385940a74f6f6c4d37e322a091771885"
+  }
+}

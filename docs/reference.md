@@ -562,6 +562,7 @@ jobs:
 
 With `rerun: true` the action runs `specctx gate --rerun` and no other step. It runs the Verify command of each task that the pull request closed and compares the exit code with the evidence. `base` is the ref for the merge base. Without `rerun`, the action ignores `base`.
 
+- A mismatch prints the last 20 lines of the output. When they do not hold the first failure, the report also prints the lines around it, at most 40 before and 20 after. Each of these lines starts with its number. A failure line starts with `fail:`, `FAIL`, or `(fail)`.
 - On `push`, the default base gives a merge base equal to HEAD, so the rerun compares nothing. It prints one line and passes. Pass `base: ${{ github.event.before }}` on push.
 - A push that creates a branch gives forty zeros. The rerun prints `rerun: base is the zero commit (a new branch), nothing to compare` and passes.
 - After a force push the old commit may be missing from the clone. The rerun then prints `rerun: base <ref> is not in this clone. Fetch it or use fetch-depth: 0` and exits 1.
