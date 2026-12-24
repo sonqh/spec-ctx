@@ -3,6 +3,9 @@
   "asked_at": "2026-12-23T16:37:30.488Z",
   "task": "098-plan-score",
   "text": "plan ready for 098-plan-score. It has 5 lanes. At most 2 can run at the same time, and 4 of 6 tasks run one after the other. Approve to start the tasks?",
-  "status": "open",
-  "stage": "plan"
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "approved",
+  "answer": "Duyệt",
+  "resolved_at": "2026-12-24T00:31:41.887Z"
 }
