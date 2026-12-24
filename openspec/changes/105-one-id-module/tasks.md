@@ -4,4 +4,4 @@
 
 ## 2. Record
 
-- [ ] 2.1 Add the entry under `## Unreleased` in `CHANGELOG.md`. Write `docs/verification/105.md`. Correct the count of files in `openspec/changes/105-one-id-module/proposal.md`, and name the known miss of the test in `openspec/changes/105-one-id-module/design.md`. Run the full CI steps and fix each failure. [REQ-IDX-025] Verify: `node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/105.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/105.md && bun run ci:local`
+- [x] 2.1 Add the entry under `## Unreleased` in `CHANGELOG.md`. Write `docs/verification/105.md`. Correct the count of files in `openspec/changes/105-one-id-module/proposal.md`, and name the known miss of the test in `openspec/changes/105-one-id-module/design.md`. Run the full CI steps and fix each failure. [REQ-IDX-025] Verify: `node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/105.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/105.md && bun run ci:local`
