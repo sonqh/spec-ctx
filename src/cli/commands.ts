@@ -457,7 +457,7 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       const task = taskId === undefined ? undefined : (await import("../tasks/tasks.ts")).findTask(root, entries, taskId).entry;
       const { changeRules } = await import("../index/changepath.ts");
       const b = bundle(root, entries, wanted, (f.budget as number | undefined) ?? cfg.bundle.budget,
-        (f.depth as number | undefined) ?? cfg.bundle.depth, { all, task, rules: changeRules(cfg.scan.changes), directOnly });
+        (f.depth as number | undefined) ?? cfg.bundle.depth, { all, task, rules: changeRules(cfg.scan.changes), directOnly, run: cfg.cli.run });
       // REQ-JRN-002 only context emits the block signals. The sink is set only for the bin entry.
       if (cmd === "context" && io.journal) {
         const { contextSignals } = await import("../journal/signals.ts");

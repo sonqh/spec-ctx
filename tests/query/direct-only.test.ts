@@ -29,6 +29,8 @@ function demo(line = "Check B in `src/b.ts`. [REQ-DEM-002]"): Project {
 
 const ids = (out: string): string[] => out.split("\n").filter((l) => l.startsWith("-- ")).map((l) => l.split(" | ")[0]!.slice(3));
 
+const notes = (out: string): string[] => out.split("\n").filter((l) => l.startsWith("note:"));
+
 async function json(q: Project, ...args: string[]) {
   const r = await q.run("context", ...args, "--json");
   expect(r.code, r.err).toBe(0);
@@ -74,18 +76,70 @@ describe("context --direct-only", () => {
     p = demo("Check `src/b.ts`.");
     const j = await json(p, "001/1.1", "--direct-only");
     expect(j.blocks.map((b: { id: string }) => b.id)).toEqual(["001/1.1"]);
-    expect(j.text).toContain("note: 001/1.1 cites no requirement that the index holds.");
+    expect(notes(j.text)).toEqual(["note: 001/1.1 cites no requirement that the index holds. With --direct-only, only the task prints. Add a [REQ-...] citation."]);
     expect([j.complete, j.omitted]).toEqual([true, []]);
-    // the delta fallback of the default output is off
-    expect((await p.run("context", "001/1.1")).out).toContain("REQ-DEM-001");
+    // with no flag the old note and the delta fallback stay
+    const whole = (await p.run("context", "001/1.1")).out;
+    expect(notes(whole)).toEqual(["note: 001/1.1 cites no requirement that the index holds. The blocks come from its change and the paths it names. Add a [REQ-...] citation."]);
+    expect(whole).toContain("REQ-DEM-001");
   });
 
-  test("an ID that the index lacks gives no block and no omission", async () => {
-    p = demo("Check B. [REQ-DEM-002, REQ-DEM-009]");
+  test("SCN-QRY-041-7 one line names each cited ID that the index lacks", async () => {
+    p = demo("Check B. [REQ-DEM-002, REQ-DEM-099]");
+    const some = await json(p, "001/1.1", "--direct-only");
+    expect(some.blocks.map((b: { id: string }) => b.id)).toEqual(["001/1.1", "REQ-DEM-002"]);
+    expect([some.complete, some.omitted]).toEqual([true, []]);
+    expect(notes(some.text)).toEqual(["note: 001/1.1 cites REQ-DEM-099, which the index does not hold. Run specctx check --strict."]);
+    // the line follows the pinned task block
+    expect(some.text.indexOf("note:")).toBeLessThan(some.text.indexOf("-- REQ-DEM-002"));
+    p.write("openspec/changes/001-demo/tasks.md", task("1.1", "Check. [REQ-DEM-099, REQ-DEM-098, REQ-DEM-099]"));
+    p.write("spec-ctx.toml", '[cli]\nrun = "node x.js"\n');
+    const none = await json(p, "001/1.1", "--direct-only");
+    expect(notes(none.text)).toEqual(["note: 001/1.1 cites REQ-DEM-098 and REQ-DEM-099, which the index does not hold. Run node x.js check --strict."]);
+    p.write("openspec/changes/001-demo/tasks.md", task("1.1", "Check. [REQ-DEM-097, REQ-DEM-098, REQ-DEM-099]"));
+    expect(notes((await json(p, "001/1.1", "--direct-only")).text)[0]).toContain("cites REQ-DEM-097, REQ-DEM-098, and REQ-DEM-099, which");
+  });
+
+  test("an ID that the task cites twice prints once", async () => {
+    p = demo("Check B. [REQ-DEM-002, REQ-DEM-002]");
     const j = await json(p, "001/1.1", "--direct-only");
     expect(j.blocks.map((b: { id: string }) => b.id)).toEqual(["001/1.1", "REQ-DEM-002"]);
-    expect([j.complete, j.omitted]).toEqual([true, []]);
-    expect(j.text).not.toContain("note:");
+  });
+
+  test("two active changes that modify one requirement each print their own", async () => {
+    p = new Project(null);
+    const C = req("REQ-DEM-003", "C", "C SHALL wait.", "SCN-DEM-003-1");
+    p.write("openspec/specs/demo/spec.md", C);
+    for (const [name, word] of [["001-one", "one"], ["002-two", "two"]]) {
+      p.write(`openspec/changes/${name}/tasks.md`, task("1.1", "Check C. [REQ-DEM-003]"));
+      p.write(`openspec/changes/${name}/specs/demo/spec.md`, `## MODIFIED Requirements\n\n${C.replace("C SHALL wait.", `C SHALL wait for ${word}.`)}`);
+    }
+    for (const [id, word] of [["001/1.1", "one"], ["002/1.1", "two"]]) {
+      const r = await p.run("context", id!, "--direct-only");
+      expect(ids(r.out), id).toEqual([id, "REQ-DEM-003"]);
+      expect(r.out, id).toContain(`C SHALL wait for ${word}.`);
+    }
+  });
+
+  test("a custom [scan] changes glob names the folder of the task", async () => {
+    p = new Project(null);
+    const C = req("REQ-DEM-003", "C", "C SHALL wait.", "SCN-DEM-003-1");
+    p.write("spec-ctx.toml", '[scan]\nchanges = ["work/changes/**/*.md"]\n');
+    p.write("openspec/specs/demo/spec.md", C);
+    p.write("work/changes/002-two/tasks.md", task("1.1", "Check C. [REQ-DEM-003]"));
+    p.write("work/changes/002-two/specs/demo/spec.md", `## MODIFIED Requirements\n\n${C.replace("C SHALL wait.", "C SHALL go.")}`);
+    const r = await p.run("context", "002/1.1", "--direct-only");
+    expect(r.code, r.err).toBe(0);
+    expect(r.out).toContain("C SHALL go.");
+  });
+
+  test("a requirement that the change removes prints as the main text", async () => {
+    p = demo();
+    p.write("openspec/specs/demo/spec.md", B.replace("B SHALL stop.", "B SHALL run."));
+    p.write("openspec/changes/001-demo/specs/demo/spec.md", "## REMOVED Requirements\n\n### Requirement: REQ-DEM-002 B\n\n**Reason**: gone.\n");
+    const r = await p.run("context", "001/1.1", "--direct-only");
+    expect(ids(r.out)).toEqual(["001/1.1", "REQ-DEM-002"]);
+    expect(r.out).toContain("B SHALL run.");
   });
 
   test("a cited requirement of the main spec alone prints, and a config depth of 0 changes nothing", async () => {
@@ -133,11 +187,16 @@ describe("context --direct-only", () => {
 
   test("SCN-QRY-041-6 another input and --depth exit 2", async () => {
     p = demo();
-    const runs = [["REQ-DEM-002"], ["src/b.ts"], ["001-demo"], ["001/1.1", "--depth", "0"]];
-    for (const args of runs) {
+    const runs: [string[], string][] = [
+      [["REQ-DEM-002"], "--direct-only needs a task ID"],
+      [["src/b.ts"], "--direct-only needs a task ID"],
+      [["001-demo"], "--direct-only needs a task ID"],
+      [["001/1.1", "--depth", "0"], "--direct-only takes no --depth"],
+    ];
+    for (const [args, message] of runs) {
       const r = await p.run("context", ...args, "--direct-only");
       expect([r.code, r.out], args.join(" ")).toEqual([2, ""]);
-      expect(r.err, args.join(" ")).toContain("--direct-only");
+      expect(r.err, args.join(" ")).toContain(message);
     }
     const other = await p.run("bundle", "001/1.1", "--direct-only");
     expect(other.code).toBe(2);

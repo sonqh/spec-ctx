@@ -9,6 +9,7 @@ import { cmpStr, cmpTuple, cpLen, pyStrip, splitLines } from "../util/pystr.ts";
 import type { ChangeRules } from "../index/changepath.ts";
 import { deltaReqs, mainIndex, type MainIndex } from "./deltas.ts";
 import { folderOf } from "./links.ts";
+import { runCommand } from "../runcmd.ts";
 import { KIND_RANK, mainVersion, walkFound, type Hit } from "./related.ts";
 
 export class Lines {
@@ -110,6 +111,8 @@ export interface BundleOpts {
   rules?: ChangeRules;
   /** REQ-QRY-041 the requested task and the requirements that its line cites, with no walk (106/D1) */
   directOnly?: boolean;
+  /** REQ-CLI-010 the prefix of the command that a note names. The default is `specctx`. */
+  run?: string;
 }
 
 /**
@@ -120,6 +123,17 @@ function oneVersion(entries: Entry[], ids: Map<string, Entry>, id: string, task:
   const folder = task.file.includes("/archive/") ? undefined : folderOf(task.file, rules);
   const copies = entries.filter((e) => e.kind === "req" && e.id === id && e.status !== "removed");
   return copies.find((e) => folder && e.file.startsWith(`${folder}/`)) ?? copies.find((e) => e.change === "main") ?? ids.get(id)!;
+}
+
+/** REQ-QRY-041 the note of a direct only run, or an empty string. It names the cited IDs that the index lacks (106/D4). */
+function directNote(ids: Map<string, Entry>, task: Entry, run: string): string {
+  const missing = [...new Set(task.refs)].filter((r) => ids.get(r)?.kind !== "req").sort(cmpStr);
+  if (missing.length) {
+    const head = missing.slice(0, -1).join(", ");
+    const names = head ? `${head}${missing.length > 2 ? "," : ""} and ${missing.at(-1)}` : missing[0];
+    return `note: ${task.id} cites ${names}, which the index does not hold. Run ${runCommand(run, "check --strict")}.\n`;
+  }
+  return task.refs.length ? "" : `note: ${task.id} cites no requirement that the index holds. With --direct-only, only the task prints. Add a [REQ-...] citation.\n`;
 }
 
 /** REQ-QRY-041 the blocks of the cited requirements of one task, in ID order, all in class 0. */
@@ -343,7 +357,8 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
   const bodyOmitted = blk.filter((b) => b.st === 1).map((b) => b.id);
   // REQ-QRY-022 the note of the first requested task with no requirement that the index holds. It prints after the pinned blocks.
   let note = "";
-  if (depth >= 1 || opts.directOnly) {
+  if (opts.directOnly) note = directNote(ids, ids.get(wanted[0]!)!, opts.run ?? "specctx");
+  else if (depth >= 1) {
     const t = wanted.find((w) => {
       const te = ids.get(w);
       return te?.kind === "task" && !te.refs.some((x) => ids.get(x)?.kind === "req");
