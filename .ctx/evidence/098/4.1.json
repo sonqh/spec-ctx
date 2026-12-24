@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-24T00:32:58.946Z",
+  "bundle_chars": 7125,
+  "diff": [
+    ".agents/skills/specctx-run/SKILL.md",
+    "schemas/spec-driven-ids/templates/design.md",
+    "skills/specctx-run/SKILL.md",
+    "src/assets.generated.ts",
+    "tests/skills/plan-lanes.test.ts"
+  ],
+  "files": {
+    ".agents/skills/specctx-run/SKILL.md": "70fb67e928680e0e0d8d0142da124eaf20859c18e6a96bcaacd09aa62817577e",
+    "schemas/spec-driven-ids/templates/design.md": "8d5f3cec6a36f5196500c958f772965cbadc5027d45ad743319f0a267912540d",
+    "skills/specctx-run/SKILL.md": "70fb67e928680e0e0d8d0142da124eaf20859c18e6a96bcaacd09aa62817577e",
+    "src/assets.generated.ts": "d68b412fe475e73064ec66f4269d86adf6546a9fd914e6755ae22a3c0e063e8a",
+    "tests/paths/fresh.sh": "25fb89f1a07c04503c4edb1ce5b2290dd3aad89c7048f50924f6be9744e5423b",
+    "tests/skills/plan-lanes.test.ts": "d29ba3a9b33394bfd8094331d631dc8311a02594a21257d28e467403cc940f47"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-SKL-012"
+  ],
+  "started_at": "2026-12-24T00:32:13.207Z",
+  "task": "098/4.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun test tests/skills tests/schema tests/init && bash tests/paths/fresh.sh",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 89 pass\n 0 fail\n 577 expect() calls\nRan 89 tests across 17 files. [772.00ms]\nindex rebuilt\nnote: no diff base for add-greeting/1.1 (no git repo). Evidence files hold the named and Verify files only.\nindex rebuilt\nnote: no diff base for add-greeting/1.2 (no git repo). Evidence files hold the named and Verify files only.\nindex rebuilt",
+    "stdout_sha256": "68bf8f98e663655e7574ed2ba0479b659b18ed56d143214eb66146270241e353"
+  }
+}
