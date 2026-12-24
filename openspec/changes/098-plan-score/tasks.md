@@ -20,7 +20,7 @@ After: 1
 
 After: none
 
-- [ ] 4.1 Write `tests/skills/plan-lanes.test.ts` first with the scenarios of REQ-SKL-012. Then change the planning part and the `ask` bullet of `skills/specctx-run/SKILL.md`, and add `## Lanes` to `schemas/spec-driven-ids/templates/design.md`. Refresh `src/assets.generated.ts`, `.claude/skills/specctx-run/SKILL.md`, and `.agents/skills/specctx-run/SKILL.md` with `bun run build && node dist/cli.js init --skills --force`. [REQ-SKL-012] Verify: `bun run build && bun test tests/skills tests/schema tests/init && bash tests/paths/fresh.sh`
+- [x] 4.1 Write `tests/skills/plan-lanes.test.ts` first with the scenarios of REQ-SKL-012. Then change the planning part and the `ask` bullet of `skills/specctx-run/SKILL.md`, and add `## Lanes` to `schemas/spec-driven-ids/templates/design.md`. Refresh `src/assets.generated.ts`, `.claude/skills/specctx-run/SKILL.md`, and `.agents/skills/specctx-run/SKILL.md` with `bun run build && node dist/cli.js init --skills --force`. [REQ-SKL-012] Verify: `bun run build && bun test tests/skills tests/schema tests/init && bash tests/paths/fresh.sh`
 
 ## 5. Close
 
