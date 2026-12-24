@@ -4,6 +4,8 @@ This file lists the notable changes in each release of `spec-ctx`. Versions foll
 
 ## Unreleased
 
+Change 103-lane-faults. Coordination (ADR-016), from an independent review on pull request #85. It repairs three faults of the lanes that no release has yet. First, a place now holds the files that its own plan names, and also those of the plan here (REQ-LOOP-038). Before, two worktrees with different plans could work on one file. Second, `task done` exits 1 for a task that another place runs or closed, unless it is the current task here (REQ-LOOP-039). Third, an `After:` item of another change needs valid evidence, not only a tick (REQ-LOOP-040). `next` now repairs broken evidence before it gives a new lane (REQ-LOOP-027). ADR-016 gets an amendment: a trial with a control run comes before the lead mode and release 0.9.0.
+
 Change 102-fewer-pushes. Proof (ADR-016, job 3), from a correction of the owner. Only `CLAUDE.md` and a test change. With an open pull request, an agent pushes at a stop for the owner and not while CI runs (REQ-GOV-034). A plan for a shorter `rerun` is gone. It gave a false green when an archive broke the cwd of an old Verify.
 
 Change 101-lane-retry. Proof (ADR-016, job 3), from the same red CI run as change 100. Only tests change. After a lost start, each worker of the lane tests waits a different time (REQ-GOV-032). Before, two workers could refuse each other several times in a row. In 42 measured rounds with the wait, no worker lost more than 2 starts. A worker that gives up names the reasons of its lost starts. The record is `docs/verification/101.md`.
