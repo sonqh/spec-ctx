@@ -349,7 +349,7 @@ A question to you is a decision that the agent must not make. It holds only the 
 - Files changed since the start of the task that has the question. So ask before the edit.
 - The archive of the change waits for your answer. New edits make its evidence stale.
 
-A question that an agent asked in another worktree holds its task here too.
+A question that an agent asked in another worktree holds its work here too. After the last task, `next` returns `stop` with `state: lanes_busy` until somebody answers it there. `git worktree remove` ends it when nobody works there any more.
 
 With `[loop] archive = "auto"`, `next` does not ask before the archive. Use it when you review each change in a pull request.
 

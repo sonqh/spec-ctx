@@ -1,4 +1,4 @@
-// Covers: REQ-LOOP-041, REQ-HND-009, REQ-LOOP-034, REQ-LOOP-035, SCN-LOOP-041-1, SCN-LOOP-041-2, SCN-LOOP-041-3, SCN-LOOP-041-4, SCN-LOOP-041-5, SCN-LOOP-041-6, SCN-LOOP-041-7, SCN-LOOP-041-8, SCN-LOOP-041-9, SCN-HND-009-1, SCN-HND-009-2
+// Covers: REQ-LOOP-041, REQ-HND-009, REQ-LOOP-034, REQ-LOOP-035, SCN-LOOP-041-1, SCN-LOOP-041-2, SCN-LOOP-041-3, SCN-LOOP-041-4, SCN-LOOP-041-5, SCN-LOOP-041-6, SCN-LOOP-041-7, SCN-LOOP-041-8, SCN-LOOP-041-9, SCN-LOOP-041-10, SCN-HND-009-1, SCN-HND-009-2
 import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -250,6 +250,60 @@ describe("an open question holds only what waits for it", () => {
     // a damaged file there gives a warning, and next goes on
     put(w, ".ctx/questions/9-bbbbbb.json", "{");
     expect((await m.next()).reason).toContain("cannot read the questions of worktree");
+  });
+});
+
+describe("a question of another worktree", () => {
+  const closed = (): Made => make((root) => {
+    plan(root, "001-a", lane(1, null, line("1.1", "src/one.ts", "x")));
+    put(root, ".ctx/evidence/001/1.1.json", proof("001/1.1"));
+    put(root, "spec-ctx.toml", '[loop]\narchive = "auto"\n');
+  });
+  const tree = (m: Made, name: string): string => {
+    const w = join(m.r.tmp, name);
+    git(m.r.top, "worktree", "add", "-q", "-b", name, w);
+    return w;
+  };
+  const q = (task: string, over: object = {}): string => JSON.stringify({ n: 7, asked_at: "2026-02-01T00:00:00Z", task, text: "Is it wrong?", status: "open", ...over });
+
+  test("SCN-LOOP-041-10 it comes before the gate and the archive", async () => {
+    for (const task of ["001-a", "001/1.1"]) {
+      const m = closed();
+      const w = tree(m, "w");
+      expect((await m.next()).action).toBe("gate");
+      put(w, ".ctx/questions/7-aaaaaa.json", q(task));
+      const d = await m.next();
+      expect(d).toMatchObject({ action: "stop", state: "lanes_busy", change: "001-a" });
+      expect(d.reason).toBe(`Question 7 is open in worktree ${w}: Is it wrong? Answer it there and merge that work here. When nobody works there any more, git worktree remove ends this stop.`);
+      // the answer ends it, also in a third worktree that merged the question
+      put(tree(m, "w3"), ".ctx/questions/7-aaaaaa.json", q(task, { status: "resolved", answer: "no", resolved_at: "2026-02-02T00:00:00Z" }));
+      expect((await m.next()).action).toBe("gate");
+    }
+  });
+
+  test("SCN-LOOP-041-9 a question there on the change holds each lane here", async () => {
+    const m = make((root) => plan(root, "001-a", TWO));
+    put(tree(m, "w"), ".ctx/questions/7-aaaaaa.json", q("001-a"));
+    expect(await m.next()).toMatchObject({ action: "stop", state: "lanes_busy" });
+    expect((await lanes(m))["001/2"]!.why).toMatch(/^waits for the answer to question 7 in worktree /);
+  });
+
+  test("two open questions with one number print their full names", async () => {
+    const m = make((root) => plan(root, "001-a", TWO + lane(3, "none", line("3.1", "src/three.ts"))));
+    put(m.r.top, ".ctx/questions/7-aaaaaa.json", q("001/1.1"));
+    put(m.r.top, ".ctx/questions/7-bbbbbb.json", q("001/2.1"));
+    const d = await m.next();
+    expect(d.task).toBe("001/3.1");
+    expect(d.reason).toBe("Question 7-aaaaaa on 001/1.1 is open: Is it wrong? Question 7-bbbbbb on 001/2.1 is open: Is it wrong?");
+  });
+
+  test("a plan that waits for its own question gets a mention", async () => {
+    const m = make((root) => {
+      plan(root, "001-a", TWO, "open");
+      plan(root, "002-b", TWO);
+      rmSync(join(root, ".ctx/questions/102-abcdef.json"));
+    });
+    expect(await m.next()).toMatchObject({ ...ASK, change: "001-a", reason: "plan 001-a? 002 waits for its plan approval." });
   });
 });
 

@@ -19,7 +19,7 @@ import { cmpStr, cmpTuple } from "../util/pystr.ts";
 import { capQuestion, failLine, failsInWindow, reverifyFailsInWindow } from "./fails.ts";
 import { parsePlan } from "../lanes/plan.ts";
 import { scorePlan, scoreText } from "../lanes/score.ts";
-import { mergeFirst, readLanes, type MergeFirst } from "../lanes/state.ts";
+import { mergeFirst, questionElsewhere, readLanes, type MergeFirst } from "../lanes/state.ts";
 import { runCommand } from "../runcmd.ts";
 import { parseVerify } from "../verify/parse.ts";
 import { planningState, stepText } from "../planning/state.ts";
@@ -192,6 +192,15 @@ export function changeOrder(root: string, folders: string[] = activeFolders(root
   return folders.sort((a, b) => Number(changeKey(b) === key) - Number(changeKey(a) === key) || cmpStr(a, b));
 }
 
+/** REQ-LOOP-041 the open question of another worktree on this change. Null with none, or when git gives no facts. */
+function askedElsewhere(root: string, cfg: Config, folder: string): ReturnType<typeof questionElsewhere> {
+  try {
+    return questionElsewhere(readLanes(root, cfg, () => {}), folder);
+  } catch {
+    return null;
+  }
+}
+
 /** REQ-LOOP-034 the worktrees that have a change which is not here, so no agent plans it again. Null with none. */
 function elsewhere(root: string, cfg: Config, want?: string): string | null {
   const at = new Map<string, string>();
@@ -218,7 +227,7 @@ function withQuestions(root: string, d: Decision): Decision {
   const folders = activeFolders(root);
   const open = readQuestions(root).filter((q) => q.status === "open" && folders.some((f) => q.task === f || q.task.split("/")[0] === changeKey(f)));
   if (!open.length) return d;
-  const lines = open.map((q) => `Question ${q.n} on ${q.task} is open: ${q.text}`);
+  const lines = open.map((q) => `Question ${printName(q, open)} on ${q.task} is open: ${q.text}`);
   return { ...d, reason: [...(d.reason ? [d.reason] : []), ...lines].join(" ") };
 }
 
@@ -244,8 +253,8 @@ export function decideNext(root: string, cfg: Config, data: Index, want?: string
     if (d.state === "question_open" && !staysWith(root, data, folder)) question ??= d;
     else if (d.state !== "lanes_busy") return d.state === "question_open" ? d : withQuestions(root, d);
   }
-  if (question) return question;
-  return waiting.length ? { ...first, reason: `${first.reason} ${waiting.join(" ")}` } : first;
+  const last = question ?? first;
+  return waiting.length ? { ...last, reason: `${last.reason} ${waiting.join(" ")}` } : last;
 }
 
 /** REQ-LOOP-036 the merge for each agent that waits, and the way out with no merge. */
@@ -401,6 +410,10 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   const first = open?.free ? mergeFirst(root, cfg, open.free.facts, open.free.lane) : null;
   if (first) return done({ action: "stop", reason: [mergeReason(cfg, first), ...unread].join(" "), state: "merge_first" });
   if (open) return done({ action: "start", command: rc(`task start ${open.task.id}`), reason: unread.join(" ") || null, state: "task_open", task: open.task.id });
+
+  // REQ-LOOP-041 a question of another worktree can open this work again, so it comes before the review, the gate, and the archive
+  const there = askedElsewhere(root, cfg, folder);
+  if (there) return done({ action: "stop", reason: `Question ${there.n} is open in ${there.label}: ${there.text} Answer it there and merge that work here. When nobody works there any more, git worktree remove ends this stop.`, state: "lanes_busy" });
 
   // REQ-LOOP-021 step 7a: a ticked task whose Verify runs no test of a cited REQ opens again before the gate (072/D6)
   const miss = applyBaseline(root, oracleFindings(entries, folder), []).findings[0];

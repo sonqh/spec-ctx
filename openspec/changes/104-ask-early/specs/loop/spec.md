@@ -232,7 +232,11 @@ Refs: ADR-016, REQ-LOOP-034, REQ-LOOP-035
 
 #### Scenario: SCN-LOOP-041-9 Another worktree
 - **WHEN** worktree w asked a question on 1.1 and went on with lane 2, and lane 3 is free
-- **THEN** `next` here returns 3.1. `lanes` shows lane 1 as `waiting` and names w. A question with its answer here holds nothing
+- **THEN** `next` here returns 3.1. `lanes` shows lane 1 as `waiting` and names w. A question with an answer in any worktree holds nothing
+
+#### Scenario: SCN-LOOP-041-10 Another worktree asks at the end
+- **WHEN** every task of 001 is closed here, and worktree w has an open question on 001 or on a task of it
+- **THEN** `next` returns `stop` with `state: lanes_busy` before the review, the gate, and the archive. The reason holds the question, names w, and says how the stop ends
 
 ### Requirement: REQ-LOOP-042 Approval of the proposal
 When a change has a proposal, a later artifact is missing, and its newest resolved plan question is no approval, `next` SHALL return `ask`, `human: true`, `state: plan_stop`, and `specctx handoff ask --change <c> --plan "proposal ready for <c>. Approve to write the spec and the tasks, and to build?"`. The plan skills come first. After the approval, REQ-LOOP-009 SHALL not stop again. A started change gets the stop only after a rejection.
