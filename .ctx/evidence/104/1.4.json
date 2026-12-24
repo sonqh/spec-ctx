@@ -17,19 +17,19 @@
     "tests/skills/ask-early.test.ts"
   ],
   "files": {
-    ".agents/skills/specctx-run/SKILL.md": "330dd3ddde465973935520bee4052c7ed5f5c545fd891d1025e4616ad40fc09b",
+    ".agents/skills/specctx-run/SKILL.md": "8138fe0f403ec79f0b3687e5298716dbbbcaa19abc140d6f503564a1264fcf68",
     "CHANGELOG.md": "facffee23892981736569b58f4ba514561545176316c1a2b44b499330e81228b",
     "CLAUDE.md": "951df9232105d68a09d9ba2a1981f3226ea37b641fd98f0d1eaab2f673c077a0",
-    "README.md": "5cf40da33d58ba8864a419653438861003c9163492adbce3528ecabd07a8cf5d",
+    "README.md": "010e7e62b4d8cd43f260efd8594290cf37a45fae10149e47d746e70dfd03d61c",
     "decisions/ADR-016-many-agents-one-repo.md": "59ab557bbefcadd780ca90e4d95ab334d993bee0ce563911b1514471dd8b9525",
     "decisions/ADR-017-agents-learn-alone.md": "8e294a0e2e8446876de203e3908a9451b1290f505d043fd842a1ef6260f67df7",
     "docs/getting-started.md": "a7f34cd2b8d41d4e1d93b876f71026286f779246be7d49e9a9402e683672a651",
     "docs/learning-design.md": "c9cbbedacedf75c24b27c8907dd21fe8ccc4d198792692c6eeda024687d71892",
-    "docs/reference.md": "1dba8b6a6ce4233fb35823bd3534116dd9d65032ea14cacdccb6d1d79de2ff1f",
-    "docs/verification/104.md": "cd80e40ae6db4c631d8f7b341de5178dfc1a7061c1d37a0ace02bdd8361ea04c",
-    "skills/specctx-run/SKILL.md": "330dd3ddde465973935520bee4052c7ed5f5c545fd891d1025e4616ad40fc09b",
+    "docs/reference.md": "4954607aef1a3de53331ff9089ec94b31b907c0b356224e0bbe83fee632027fc",
+    "docs/verification/104.md": "1b24a288d8a31b063b470768c369ea9e2319849b2c21a3bdcecfbf19e1585bc1",
+    "skills/specctx-run/SKILL.md": "8138fe0f403ec79f0b3687e5298716dbbbcaa19abc140d6f503564a1264fcf68",
     "spec-ctx.toml": "887619e87005e8a8e92b4527861fdb45f42e2020dd550a2d733381b2f0832c29",
-    "src/assets.generated.ts": "1712cbb6cdceae101a348d9489d725c470b5afe55be03c817c90739f049187ec",
+    "src/assets.generated.ts": "b2f0a5cbcb862559c81dd2f7cbd8e36b3d493275d629a6dd17aab2b90ac881d5",
     "tests/skills/ask-early.test.ts": "dd74fbadbf868ea138ea3e52a2434cb5b81ba840ff2299083afe7e1f5c939c78"
   },
   "kind": "command",
@@ -41,10 +41,11 @@
   "started_at": "2026-12-24T14:50:39.169Z",
   "task": "104/1.4",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-24T15:17:59.312Z",
   "verify": {
     "command": "bun run build && node dist/cli.js lint tells --baseline 0 CLAUDE.md CHANGELOG.md README.md docs/reference.md docs/verification/104.md decisions/ADR-016-many-agents-one-repo.md decisions/ADR-017-agents-learn-alone.md && bun test tests/skills tests/gov",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 149 pass\n 0 fail\n 1139 expect() calls\nRan 149 tests across 36 files. [26.96s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 149 pass\n 0 fail\n 1139 expect() calls\nRan 149 tests across 36 files. [32.21s]",
     "stdout_sha256": "d21bbcf8272fb400e75e89bc1a422a313f6e561873dc337ff7665ffa729a983f"
   }
 }

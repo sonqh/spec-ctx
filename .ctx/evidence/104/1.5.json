@@ -15,7 +15,7 @@
   "files": {
     ".agents/skills/specctx-run/SKILL.md": "8138fe0f403ec79f0b3687e5298716dbbbcaa19abc140d6f503564a1264fcf68",
     "docs/reference.md": "4954607aef1a3de53331ff9089ec94b31b907c0b356224e0bbe83fee632027fc",
-    "docs/verification/104.md": "59075a40a52488a2935c4146f960835823c0211677fa0016f2e6a145576de946",
+    "docs/verification/104.md": "1b24a288d8a31b063b470768c369ea9e2319849b2c21a3bdcecfbf19e1585bc1",
     "openspec/changes/104-ask-early/specs/loop/spec.md": "e34bb4f83f199a046f3ae245667812e975c5ad6a9091471a275bba1ac648367b",
     "skills/specctx-run/SKILL.md": "8138fe0f403ec79f0b3687e5298716dbbbcaa19abc140d6f503564a1264fcf68",
     "src/assets.generated.ts": "b2f0a5cbcb862559c81dd2f7cbd8e36b3d493275d629a6dd17aab2b90ac881d5",
@@ -30,6 +30,7 @@
   "started_at": "2026-12-24T14:53:50.607Z",
   "task": "104/1.5",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-24T15:17:59.312Z",
   "verify": {
     "command": "bun run ci:local",
     "exit": 0,
