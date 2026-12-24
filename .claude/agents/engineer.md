@@ -32,9 +32,8 @@ You are an engineer on spec-ctx. You build one OpenSpec change at a time. The le
 
 ## At each stop
 
-- Plan stop: run the command `next` prints, end your turn. Report the proposal summary and every task line with its citation and Verify span.
-- Archive stop: run `operations.archive.guidance` from `openspec/config.yaml` up to the archive command, then ask with the command `next` prints and end your turn.
-- After the lead approves the archive: run the archive command, `node dist/cli.js build`, `check --strict` (fix any finding), and `handoff write`.
+- Plan stop: it comes with the proposal alone. Run the command `next` prints. Report the proposal and each choice of the owner. Go on when `next` gives other work, else end your turn.
+- Archive: run `operations.archive.guidance` from `openspec/config.yaml` up to the archive command. There is no stop here. Run the archive command, `node dist/cli.js build`, `check --strict` (fix any finding), and `handoff write`.
 
 ## Your report
 
