@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-24T06:41:10.682Z",
+  "bundle_chars": 1389,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/verification/101.md",
+    "tests/lanes/worker.test.ts"
+  ],
+  "files": {
+    "CHANGELOG.md": "a031d087a137a29da1dec7760ab149c1fafccb0005620a7917879aa290e184f7",
+    "docs/verification/101.md": "b9e49b144c924a8c75ef91fc5c35722afafbc5c096399b71f737a1e5696206f1",
+    "tests/lanes/worker.test.ts": "db26a25535eeecaadb916c1a5a5d66052680c9ec640eb282075175aa81bc3a69"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-032"
+  ],
+  "started_at": "2026-12-24T06:35:30.917Z",
+  "task": "101/2.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run ci:local",
+    "exit": 0,
+    "stderr_tail": "$ bash scripts/ci-local.sh",
+    "stdout_sha256": "4bcb906326ce94eeb1c4440a26faa7e8c5ae00080bd6933b77f1956f9466faa8"
+  }
+}

@@ -33,6 +33,17 @@ describe("a worker that takes a lane", () => {
     expect(f.starts()).toBe(20);
   });
 
+  test("SCN-GOV-032-1 the next try starts after the end of the wait", async () => {
+    const log: string[] = [];
+    const io: Io = {
+      next: async () => start,
+      start: async () => (log.push("start"), log.length === 1 ? refused("a") : ok),
+      wait: (ms) => new Promise((done) => setTimeout(() => done(void log.push(`waited ${ms}`)), 5)),
+    };
+    await takeLane(io, 2);
+    expect(log).toEqual(["start", "waited 200", "start"]);
+  });
+
   test("a stop of next is an error at once", async () => {
     const f = fake([], { ...start, action: "stop", state: "lanes_busy" });
     await expect(takeLane(f.io, 0)).rejects.toThrow("no lane: ");

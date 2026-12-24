@@ -4,7 +4,7 @@ This file lists the notable changes in each release of `spec-ctx`. Versions foll
 
 ## Unreleased
 
-Change 101-lane-retry. Proof (ADR-016, job 3), from the same red CI run as change 100. Only tests change. After a lost start, each worker of the lane tests waits a different time, so two workers no longer refuse each other again and again (REQ-GOV-032). A worker that gives up names the reasons of its lost starts. The record is `docs/verification/101.md`.
+Change 101-lane-retry. Proof (ADR-016, job 3), from the same red CI run as change 100. Only tests change. After a lost start, each worker of the lane tests waits a different time (REQ-GOV-032). Before, two workers could refuse each other several times in a row. In 42 measured rounds with the wait, no worker lost more than 2 starts. A worker that gives up names the reasons of its lost starts. The record is `docs/verification/101.md`.
 
 Change 100-first-failure. Proof (ADR-016, job 3), from a red CI run of pull request #84. The report of a rerun mismatch now also prints the lines around the first failure that the last 20 lines do not hold (REQ-VER-017). Bun prints the error above the `(fail)` line, so the old report could cut it. Each line of the new block starts with its number. A report with nothing to add keeps its bytes. No golden changed. The record is `docs/verification/100.md`.
 
