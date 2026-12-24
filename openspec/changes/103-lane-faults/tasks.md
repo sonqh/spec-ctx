@@ -5,7 +5,7 @@
 
 ## 2. The close
 
-- [ ] 2.1 Write the scenarios of REQ-LOOP-039 in `tests/lanes/done.test.ts` first and see the new behavior fail. Then add the check to `task done` in `src/cli/workflow.ts` (design D3 and D4). Name the new exit in `src/cli/help.ts`. [REQ-LOOP-039] Verify: `bun run build && bun run typecheck && bun test tests/lanes tests/tasks tests/cli`
+- [x] 2.1 Write the scenarios of REQ-LOOP-039 in `tests/lanes/done.test.ts` first and see the new behavior fail. Then add the check to `task done` in `src/cli/workflow.ts` (design D3 and D4). Name the new exit in `src/cli/help.ts` and `tests/fixtures/help-golden/pages.out`. Write valid evidence in `tests/cli/lanes.test.ts`, and set the time limit of `tests/tasks/reverify-bench.test.ts`. [REQ-LOOP-039] Verify: `bun run build && bun run typecheck && bun test tests/lanes tests/tasks tests/cli`
 
 ## 3. Records
 

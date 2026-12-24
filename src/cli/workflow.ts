@@ -161,12 +161,15 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       const t = findTask(c.root, entries, arg(c, 0, "a task ID"));
       noMore(c, 1);
       const dry = c.p.command === "task verify";
+      // REQ-LOOP-039 an open task that is not the current task here closes only when no other place has it (103/D3)
+      const elsewhere = async (): Promise<boolean> => !dry && !t.done && readCurrent(c.root)?.task !== t.id && await refuseDone(c, t.id);
       const manual = f.manual as string | undefined;
       if (!dry && manual !== undefined) {
         if (!manual.trim()) throw new UsageExit("--manual needs a note");
         // REQ-TASK-003 a task with a Verify command gets no manual note (019/D1, ADR-004)
         if (t.verify.command !== null) throw new UsageExit(`task ${t.id} has a Verify command. Run it with ${rc(c, `task done ${t.id}`)}.`);
         if (t.done && hasEvidence(c.root, t)) throw new UsageExit(`task ${t.id} is done`);
+        if (await elsewhere()) return 1;
         const { writeEvidence } = await import("../tasks/evidence.ts");
         const { taskFiles } = await import("../tasks/files.ts");
         const tf = taskFiles(c.root, t, c.root, readCurrent(c.root));
@@ -208,6 +211,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
           return 1;
         }
       }
+      if (await elsewhere()) return 1;
       const { runVerify, tail } = await import("../verify/run.ts");
       const { resolve: resolvePath, relative, isAbsolute } = await import("node:path");
       let dir = c.root;
@@ -264,6 +268,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         if (!c.json && asked !== null) c.io.out(blockedLine(printName(asked, readQuestions(c.root)), c.cfg.cli.run) + "\n");
         return 1;
       }
+      // REQ-LOOP-039 another worktree can start the task while Verify runs
+      if (await elsewhere()) return 1;
       const { sha256 } = await import("../util/hash.ts");
       const { writeEvidence } = await import("../tasks/evidence.ts");
       // REQ-TASK-004 the digests come from the tree after the run, because Verify can change files
@@ -461,6 +467,25 @@ async function refuseStart(c: Ctx, task: string, pass: boolean, report: boolean)
     if (report) c.io.err(`specctx: cannot read the lanes: ${(e as Error).message}. task start did not check the other places.\n`);
   }
   return false;
+}
+
+/**
+ * REQ-LOOP-039 true when another place runs the task or closed it. It prints why. An overlap stops nothing here, because
+ * the edits exist, and the repair of REQ-LOOP-027 opens the task and closes it in one command (103/D4).
+ */
+async function refuseDone(c: Ctx, task: string): Promise<boolean> {
+  const { holdersOf, laneIdOf, readLanes } = await import("../lanes/state.ts");
+  try {
+    const places = holdersOf(readLanes(c.root, c.cfg, (line) => c.io.err(line + "\n")), laneIdOf(task))
+      .filter((h) => h.running === task || h.closed.includes(task)).map((h) => h.label);
+    if (!places.length) return false;
+    c.io.err(`specctx: task ${task} does not close here. This place has it: ${places.join(", ")}.\nRun ${rc(c, "next")} for a free lane. If the agent in that place stopped for good, run ${rc(c, `task start ${task} --here`)}, then ${rc(c, `task done ${task}`)}.\n`);
+    return true;
+  } catch (e) {
+    if (e instanceof UsageExit) throw e;
+    c.io.err(`specctx: cannot read the lanes: ${(e as Error).message}. task done did not check the other places.\n`);
+    return false;
+  }
 }
 
 /**
