@@ -441,3 +441,12 @@ Refs: ADR-016, REQ-LOOP-033, REQ-VER-017
 #### Scenario: SCN-GOV-032-2 The worker gives up
 - **WHEN** a worker loses 20 starts, 12 for one reason and 8 for another
 - **THEN** it runs no more starts, and its error is one line with both reasons and the counts 12 and 8
+
+### Requirement: REQ-GOV-034 Fewer pushes
+For a branch with an open pull request, `CLAUDE.md` SHALL tell an agent to push at a stop for the owner and not after each task. It SHALL also tell the agent not to push while CI runs. A push that an agent on another machine waits for is allowed.
+
+Refs: REQ-GOV-005, REQ-VER-005, ADR-016
+
+#### Scenario: SCN-GOV-034-1 The rule
+- **WHEN** an agent reads the workflow section of `CLAUDE.md`
+- **THEN** it finds both rules

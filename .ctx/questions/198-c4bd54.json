@@ -1,0 +1,11 @@
+{
+  "n": 198,
+  "asked_at": "2026-12-24T09:13:32.827Z",
+  "task": "103-lane-faults",
+  "text": "plan ready for 103-lane-faults. It has 3 lanes. At most 1 can run at the same time, and 5 of 5 tasks run one after the other. The approval also accepts the amendment of ADR-016 in design D8. Approve to start the tasks?",
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "approved",
+  "answer": "Ok duyệt",
+  "resolved_at": "2026-12-24T12:45:44.717Z"
+}

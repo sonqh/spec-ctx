@@ -89,6 +89,8 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
 6. A trial. Two agents build issues #61 and #80 at the same time. Then the two halves of change 092 (PR #79) run the same way.
 7. Release 1.0.
 
+The trial of step 6 now comes before step 5. The amendment of change 103 holds its rules.
+
 ## What we take from pstack
 
 | Idea in pstack | Use here |
@@ -161,5 +163,25 @@ Status: accepted on 2026-12-23. The owner approved it with the plan of change 09
 ## Amendment of change 097
 
 Status: accepted on 2026-12-23. The owner approved it with the plan of change 097, in question 187. The text above holds it. It replaces the sentence in decision 1 of ADR-009 that only `report` reads the journal.
+
+## Amendment of change 103
+
+Status: accepted on 2026-12-24. The owner approved it with the plan of change 103, in question 198. An independent review found that no build had a control run, so the gain in time has no proof yet.
+
+**The order.** Change 103 repairs three faults of the lanes. Then comes the trial of step 6. Step 5, the lead mode of change 099, and release 0.9.0 wait for its result.
+
+**The trial.**
+
+- One agent builds issues #61 and #80, one after the other. Then two agents build them at the same time.
+- Each run has its own clone from one commit, new sessions, and no branch of the other run. Model, tests, and reviewers are the same.
+- The clock runs from the first commit to the last archive. It includes reviews, repairs, and CI.
+- The ratio is the time with two agents over the time with one agent. It leaves out the wait for the owner. The report shows the total time next to it. This narrows the measure "Time from first commit to archive for two changes".
+- The run with one agent comes first. When one issue takes more than 70 percent of its time, the trial stops, because no tool can reach 0.7 then. Another pair of issues takes their place.
+- From 0.6 to 0.8, a second pair runs in the other order. The ratio is then the sum of both parallel times over the sum of both serial times.
+
+**What the result decides.**
+
+- Above 0.7, change 099 stops under the stop rule.
+- At 0.7 or less, two changes at one time are worth keeping. Change 099 still needs a proof of its own, because the trial has no lead and no lanes inside one change.
 
 Refs: ADR-003, ADR-006, ADR-007, ADR-010, ADR-011, ADR-014, ADR-015

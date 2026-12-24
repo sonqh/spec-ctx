@@ -448,7 +448,7 @@ Flags:
 
 Exit codes:
   `0` Success.
-  `1` The `Verify:` command failed, or its test files cover no cited requirement. The task stays open.
+  `1` The `Verify:` command failed, or its test files cover no cited requirement, or another place has the task. The task stays open.
   `2` A usage error.
   `3` An internal error.
 

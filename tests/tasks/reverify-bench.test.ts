@@ -67,7 +67,8 @@ describe("reverify against the old route", () => {
     }
     expect(runs()).toBe(13);
     expect(Number(git("rev-list", "--count", "HEAD")) - Number(head)).toBe(13);
-  });
+    // 26 commands and 13 commits take about 5 s. The limit is the one of bunfig.toml, which bun does not apply.
+  }, 20_000);
 
   test("task reverify runs the script once and writes no commit", async () => {
     await consumer();

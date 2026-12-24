@@ -2,7 +2,7 @@
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { Project } from "../helpers.ts";
-import { breakBlob, git, put, repo, type Repo } from "../git/repo.ts";
+import { breakBlob, git, proof, put, repo, type Repo } from "../git/repo.ts";
 
 const cleanups: (() => void)[] = [];
 afterEach(() => {
@@ -71,7 +71,7 @@ describe("lanes", () => {
     const { r, lanes } = make();
     const w = runs(r, "001/3.1");
     put(w, `${A}/tasks.md`, PLAN.replace("- [ ] 3.1", "- [x] 3.1"));
-    put(w, ".ctx/evidence/001/3.1.json", JSON.stringify({ at: "2026-02-01T00:00:00Z" }));
+    put(w, ".ctx/evidence/001/3.1.json", proof("001/3.1"));
     expect((await lanes()).out).toContain(`001/3  running  0/1  Lane 3  worktree ${w} (finished, not committed)\n`);
     r.commit(w);
     expect((await lanes()).out).toContain("001/3  merge    0/1  Lane 3  branch w\n");
@@ -170,7 +170,7 @@ describe("lanes", () => {
     expect(await human([lane(1, "2", line("1.1", "src/a.ts")), lane(2, "1", line("2.1", "src/b.ts"))].join("\n"))).not.toContain("Plan ");
     // another place closed a task of the plan, and this worktree did not merge it yet
     await human(FRESH);
-    r.branch("work", { [`${A}/tasks.md`]: FRESH.replace("- [ ] 1.1", "- [x] 1.1"), ".ctx/evidence/001/1.1.json": JSON.stringify({ task: "001/1.1", at: "2026-01-01T00:00:00Z" }) });
+    r.branch("work", { [`${A}/tasks.md`]: FRESH.replace("- [ ] 1.1", "- [x] 1.1"), ".ctx/evidence/001/1.1.json": proof("001/1.1", { at: "2026-01-01T00:00:00Z" }) });
     expect(await human(FRESH)).not.toContain("Plan ");
     git(r.top, "branch", "-D", "work");
     expect(await human(FRESH)).toContain("Plan 001-a.");

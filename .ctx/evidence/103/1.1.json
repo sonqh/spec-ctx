@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-24T12:50:52.650Z",
+  "bundle_chars": 8072,
+  "diff": [
+    "src/lanes/state.ts",
+    "src/loop/next.ts",
+    "src/tasks/tasks.ts",
+    "tests/git/repo.ts",
+    "tests/lanes/merge-first.test.ts",
+    "tests/lanes/next.test.ts",
+    "tests/lanes/proof.test.ts",
+    "tests/lanes/start.test.ts",
+    "tests/lanes/state.test.ts",
+    "tests/lanes/worktrees.test.ts"
+  ],
+  "files": {
+    "src/lanes/state.ts": "3b8a681a774ba00e729651344d3835e7caed6a74fbf7d8cd71154ecb7f9e1e56",
+    "src/loop/next.ts": "d8e60196554c4c70cefb143e76449c7ff229925d7d9dece2e1b80cc5176a8b82",
+    "src/tasks/tasks.ts": "b4b1e840e56a3de23078b87abb7eac3f8c057f07e200932c696932ff6c983077",
+    "tests/git/repo.ts": "a5ccb73f3812a1735af6df7d9e0edbd421614f83eadd5e6b1261283509ecc748",
+    "tests/lanes/merge-first.test.ts": "bc8eeb857935a7c117333cb465decd7273fc0def2d8d54274c643ca5c6583646",
+    "tests/lanes/next.test.ts": "61661ff7da8eaa36125d1ba77faea8335b89d0d9e1db515ed9a8d5f71ca64f57",
+    "tests/lanes/proof.test.ts": "bd1319b63b10f55bf5aa346e70d099fb4302167ad9c57c794ba2be5ef43814a8",
+    "tests/lanes/start.test.ts": "6184209860c22ada82821b7ea99a3437facc1487dc3c533c65110415889ed8aa",
+    "tests/lanes/state.test.ts": "53b7a2f249991c620f44690642f419119ad479791ff1b342e6c59a744e3d02f2",
+    "tests/lanes/worktrees.test.ts": "3a63324114bfb32e89b119240a7da4ec66210c809ab19917c3a76931e87a2664"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-027",
+    "REQ-LOOP-029",
+    "REQ-LOOP-031",
+    "REQ-LOOP-040"
+  ],
+  "started_at": "2026-12-24T12:46:04.075Z",
+  "task": "103/1.1",
+  "tool_version": "0.8.0",
+  "verified_at": "2026-12-24T13:18:14.063Z",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/lanes tests/loop tests/check",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 400 pass\n 1 skip\n 0 fail\n 2246 expect() calls\nRan 401 tests across 53 files. [42.91s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}

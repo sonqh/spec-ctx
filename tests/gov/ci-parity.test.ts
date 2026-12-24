@@ -1,4 +1,4 @@
-// Covers: REQ-GOV-004, REQ-GOV-005
+// Covers: REQ-GOV-004, REQ-GOV-005, REQ-GOV-034, SCN-GOV-034-1
 import { afterEach, describe, expect, test } from "vitest";
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -85,5 +85,13 @@ describe("CI and the local gate", () => {
   test("package.json has ci:local and CLAUDE.md states the rule", () => {
     expect(JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")).scripts["ci:local"]).toBe("bash scripts/ci-local.sh");
     expect(readFileSync(join(REPO, "CLAUDE.md"), "utf8")).toContain("Run `bun run ci:local` before every push.");
+  });
+
+  test("SCN-GOV-034-1 the workflow section of CLAUDE.md says when to push", () => {
+    const workflow = readFileSync(join(REPO, "CLAUDE.md"), "utf8").split("\n## ").find((x) => x.startsWith("Workflow\n"))!;
+    const rule = workflow.split("\n").find((l) => l.startsWith("- With an open pull request"))!;
+    expect(rule).toContain("push at a stop for the owner, not after each task");
+    expect(rule).toContain("Do not push while CI runs");
+    expect(rule).toContain("agent on another machine waits");
   });
 });

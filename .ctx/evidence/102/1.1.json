@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-24T12:46:02.298Z",
+  "bundle_chars": 1324,
+  "diff": [
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "tests/gov/ci-parity.test.ts"
+  ],
+  "files": {
+    "CHANGELOG.md": "2f16d7e610021dfca92e7a820d866031a7e461f83bfa5df428145abfed677233",
+    "CLAUDE.md": "57e2528d69bfdb50dba65ba60e39f4d81eaedf6deb09e1b424e5516bb97bcc0a",
+    "tests/gov/ci-parity.test.ts": "a25d96be9af9c8a762c121c42a4435aa931e286a5c2706f923b6afd6d116b90a"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-034"
+  ],
+  "started_at": "2026-12-24T12:45:45.815Z",
+  "task": "102/1.1",
+  "tool_version": "0.8.0",
+  "verified_at": "2026-12-24T13:15:19.076Z",
+  "verify": {
+    "command": "grep -q \"^Change 102-fewer-pushes\" CHANGELOG.md && node dist/cli.js lint tells --baseline 0 CLAUDE.md CHANGELOG.md && bun test tests/gov/ci-parity.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 6 pass\n 0 fail\n 34 expect() calls\nRan 6 tests across 1 file. [578.00ms]",
+    "stdout_sha256": "e11598f5bb2eac8af3f80c546b193d9b5ef0a35850016652d8dc93282513655a"
+  }
+}

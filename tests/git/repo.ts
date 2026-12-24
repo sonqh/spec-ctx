@@ -19,6 +19,10 @@ export function put(root: string, rel: string, text: string): void {
   writeFileSync(p, text);
 }
 
+/** the text of the evidence that `task done` writes for a task with a Verify command, as far as REQ-CHK-026 reads it */
+export const proof = (task: string, over: Record<string, unknown> = {}): string =>
+  JSON.stringify({ task, kind: "command", verify: { command: "true", exit: 0 }, files: {}, at: "2026-02-01T00:00:00Z", ...over });
+
 export const reqHeader = (id: string): string => `### Requirement: ${id} Title\nText.\n`;
 
 export interface Repo {

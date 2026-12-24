@@ -1,0 +1,7 @@
+{
+  "at": "2026-12-24T09:13:28.538Z",
+  "change": "102-fewer-pushes",
+  "moment": "plan",
+  "name": "architect",
+  "result": "approve: no conflict with ADR-016 decision 8, because a push that another machine waits for is allowed"
+}

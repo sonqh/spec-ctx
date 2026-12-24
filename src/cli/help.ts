@@ -167,7 +167,7 @@ export const TABLE: CommandHelp[] = [
   {
     name: "task done", group: "Write", args: "<task>", summary: "Run the `Verify:` command. On success, write the evidence and set the checkbox.",
     flags: [["--manual <note>", "Record a manual note. A task with no `Verify:` command needs this flag."]],
-    exit: [OK, ["1", "The `Verify:` command failed, or its test files cover no cited requirement. The task stays open."], USAGE, INTERNAL], example: "specctx task done 008/1.1",
+    exit: [OK, ["1", "The `Verify:` command failed, or its test files cover no cited requirement, or another place has the task. The task stays open."], USAGE, INTERNAL], example: "specctx task done 008/1.1",
   },
   {
     name: "task reopen", group: "Write", args: "<task> <why>", summary: "Clear the checkbox and keep the reason. Git history keeps the old evidence.",

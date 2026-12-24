@@ -1,0 +1,7 @@
+{
+  "at": "2026-12-24T13:14:55.157Z",
+  "change": "103-lane-faults",
+  "moment": "review",
+  "name": "architect",
+  "result": "no blocker. Two faults, a false block after an edited task line and a wrong place in the refusal. Both are fixed with a test that failed first. The fixes are not read again"
+}

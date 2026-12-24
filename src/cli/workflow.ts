@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { join } from "node:path";
 import type { Config } from "../config.ts";
 import type { Index } from "../index/types.ts";
+import type { Stop } from "../lanes/state.ts";
 import type { Io } from "../main.ts";
 import { dumps } from "../util/json.ts";
 import type { Parsed } from "./args.ts";
@@ -161,12 +162,15 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       const t = findTask(c.root, entries, arg(c, 0, "a task ID"));
       noMore(c, 1);
       const dry = c.p.command === "task verify";
+      // REQ-LOOP-039 an open task that is not the current task here closes only when no other place has it (103/D3)
+      const elsewhere = async (): Promise<boolean> => !dry && !t.done && readCurrent(c.root)?.task !== t.id && await refuseDone(c, t.id);
       const manual = f.manual as string | undefined;
       if (!dry && manual !== undefined) {
         if (!manual.trim()) throw new UsageExit("--manual needs a note");
         // REQ-TASK-003 a task with a Verify command gets no manual note (019/D1, ADR-004)
         if (t.verify.command !== null) throw new UsageExit(`task ${t.id} has a Verify command. Run it with ${rc(c, `task done ${t.id}`)}.`);
         if (t.done && hasEvidence(c.root, t)) throw new UsageExit(`task ${t.id} is done`);
+        if (await elsewhere()) return 1;
         const { writeEvidence } = await import("../tasks/evidence.ts");
         const { taskFiles } = await import("../tasks/files.ts");
         const tf = taskFiles(c.root, t, c.root, readCurrent(c.root));
@@ -208,6 +212,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
           return 1;
         }
       }
+      if (await elsewhere()) return 1;
       const { runVerify, tail } = await import("../verify/run.ts");
       const { resolve: resolvePath, relative, isAbsolute } = await import("node:path");
       let dir = c.root;
@@ -264,6 +269,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         if (!c.json && asked !== null) c.io.out(blockedLine(printName(asked, readQuestions(c.root)), c.cfg.cli.run) + "\n");
         return 1;
       }
+      // REQ-LOOP-039 another worktree can start the task while Verify runs
+      if (await elsewhere()) return 1;
       const { sha256 } = await import("../util/hash.ts");
       const { writeEvidence } = await import("../tasks/evidence.ts");
       // REQ-TASK-004 the digests come from the tree after the run, because Verify can change files
@@ -431,26 +438,30 @@ async function replaceFile(root: string, rel: string, text: string): Promise<voi
  * With `report`, a start that passes prints one line for each other running lane. The order and the approval refuse nothing.
  */
 async function refuseStart(c: Ctx, task: string, pass: boolean, report: boolean): Promise<boolean> {
-  const { holdersOf, holdsFiles, laneIdOf, readLanes, stateOf, stopsOf } = await import("../lanes/state.ts");
+  const { heldBy, holdersOf, holdsFiles, laneIdOf, readLanes, stateOf, stopsOf } = await import("../lanes/state.ts");
   try {
     const facts = readLanes(c.root, c.cfg, (line) => report && c.io.err(line + "\n"));
     const id = laneIdOf(task);
     const own = facts.get(id);
     if (!pass) {
-      const places = (lane: string): string => holdersOf(facts, lane).map((h) => h.label).join(", ");
-      const why = places(id)
-        ? [`Lane ${id} has another holder: ${places(id)}.`]
-        : stopsOf(facts, id).filter((s) => s.kind === "overlap").map((s) => `Lane ${id} ${s.why}. Lane ${s.lane} has this holder: ${places(s.lane!)}.`);
+      const places = holdersOf(facts, id).map((h) => h.label).join(", ");
+      const holding = (s: Stop): string => heldBy(facts, id, s).flatMap((l) => [...l.holders.map((h) => h.label), ...(l.current === null ? [] : ["this worktree"])]).join(", ");
+      const why = places
+        ? [`Lane ${id} has another holder: ${places}.`]
+        : stopsOf(facts, id).filter((s) => s.kind === "overlap").map((s) => `Lane ${id} ${s.why}.${s.lane === null ? "" : ` Lane ${s.lane} has this holder: ${holding(s)}.`}`);
       if (why.length) {
         c.io.err(`specctx: task ${task} does not start. ${why.join(" ")}\nRun ${rc(c, "next")} for a free lane. If the agent in that place stopped for good, run ${rc(c, `task start ${task} --here`)}.\n`);
         return true;
       }
     }
     if (!report) return false;
+    const line = (lane: string, where: string, files: string[]): void => c.io.err(`specctx: lane ${lane} runs in ${where}. Files: ${[...new Set(files)].sort().join(", ") || "none named"}.\n`);
     for (const lane of facts.lanes) {
       const s = lane === own || !holdsFiles(lane) ? null : stateOf(facts, lane);
-      if (s?.state === "running") c.io.err(`specctx: lane ${lane.id} runs in ${s.where.join(", ")}. Files: ${lane.files.join(", ") || "none named"}.\n`);
+      // REQ-LOOP-038 the files of each plan of the lane
+      if (s?.state === "running") line(lane.id, s.where.join(", "), facts.holds.filter((h) => h.lane === lane).flatMap((h) => h.files));
     }
+    for (const h of facts.holds) if (h.lane === null) line(h.id, h.place!, h.files);
   } catch (e) {
     // REQ-HND-006 a damaged question file stops the start, as it stops next
     if (e instanceof UsageExit) throw e;
@@ -458,6 +469,25 @@ async function refuseStart(c: Ctx, task: string, pass: boolean, report: boolean)
     if (report) c.io.err(`specctx: cannot read the lanes: ${(e as Error).message}. task start did not check the other places.\n`);
   }
   return false;
+}
+
+/**
+ * REQ-LOOP-039 true when another place runs the task or closed it. It prints why. An overlap stops nothing here, because
+ * the edits exist, and the repair of REQ-LOOP-027 opens the task and closes it in one command (103/D4).
+ */
+async function refuseDone(c: Ctx, task: string): Promise<boolean> {
+  const { holdersOf, laneIdOf, readLanes } = await import("../lanes/state.ts");
+  try {
+    const places = holdersOf(readLanes(c.root, c.cfg, (line) => c.io.err(line + "\n")), laneIdOf(task))
+      .filter((h) => h.running === task || h.closed.includes(task)).map((h) => h.label);
+    if (!places.length) return false;
+    c.io.err(`specctx: task ${task} does not close here. This place has it: ${places.join(", ")}.\nRun ${rc(c, "next")} for a free lane. If the agent in that place stopped for good, run ${rc(c, `task start ${task} --here`)}, then ${rc(c, `task done ${task}`)}.\n`);
+    return true;
+  } catch (e) {
+    if (e instanceof UsageExit) throw e;
+    c.io.err(`specctx: cannot read the lanes: ${(e as Error).message}. task done did not check the other places.\n`);
+    return false;
+  }
 }
 
 /**

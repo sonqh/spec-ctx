@@ -394,6 +394,16 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
     return done({ action: "work", command: rc(`task done ${current.id}`), reason: why, state: "task_started", task: current.id });
   }
 
+  // REQ-LOOP-027 step 6a: broken evidence. It comes before a lane, because a lane of another change can wait for this proof,
+  // and after the current task, because a failed repair takes its place and its diff base (103/D7).
+  const broken = tasks.find((t) => t.status === "done" && parseVerify(t.title).command !== null && hasEvidence(root, t) && integrityOf(root, t, evidenceRel(t))?.rule === "evidence-invalid");
+  if (broken) {
+    // REQ-TASK-014 task done refuses a weak oracle, so its repair is the reopen alone
+    const weak = applyBaseline(root, oracleFindings(entries, folder), []).findings.find((f) => f.id === broken.id);
+    if (weak) return done(oracleRepair(cfg, weak));
+    return done({ action: "repair", command: `${rc(`task reopen ${broken.id} "evidence-invalid"`)} && ${rc(`task done ${broken.id}`)}`, reason: `evidence-invalid ${broken.id}`, state: "evidence_invalid", task: broken.id });
+  }
+
   // step 7: the first task of a free lane (095/D9). A warning about a place that git cannot read goes into the reason.
   const unread: string[] = [];
   const open = pickTask(root, cfg, entries, folder, (line) => unread.push(line));
@@ -418,16 +428,13 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
     });
   }
 
-  // REQ-LOOP-027 REQ-LOOP-028 the integrity step: a done task whose evidence is not valid, or whose Verify changed (089/D13)
+  // REQ-LOOP-028 the integrity step: a done task whose Verify changed, or whose evidence is not valid with no Verify command (089/D13)
   const newest = newestOf(root, folder);
   for (const t of tasks) {
     if (t.status !== "done" || !hasEvidence(root, t)) continue;
     const bad = integrityOf(root, t, evidenceRel(t));
     if (!bad) continue;
     const runs = parseVerify(t.title).command !== null;
-    if (bad.rule === "evidence-invalid" && runs) {
-      return done({ action: "repair", command: `${rc(`task reopen ${t.id} "evidence-invalid"`)} && ${rc(`task done ${t.id}`)}`, reason: `evidence-invalid ${bad.detail}`, state: "evidence_invalid", task: t.id });
-    }
     // REQ-LOOP-028 a drift goes to a human. The newest drift question resolved after the evidence of this task decides,
     // so the repair of one task does not void the verdict on another.
     const since = taskEvidenceAt(root, t);

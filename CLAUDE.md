@@ -42,6 +42,7 @@ Tick no checkbox by hand. Allocate IDs with `node dist/cli.js id new`. Do not op
 - A task closes when `task done` ran its `Verify:` command with exit 0 and wrote the evidence under `.ctx/evidence/`.
 - Before archive: `check --strict` must exit 0. It holds the native validate. Run it again after archive, before push.
 - Run `bun run ci:local` before every push. It runs the same steps as CI on this machine and saves GitHub Actions minutes. The `pre-push` hook runs it too. `SPECCTX_SKIP_PUSH_GATE=1` skips the hook and says so.
+- With an open pull request, push at a stop for the owner, not after each task. Do not push while CI runs, because each push starts all jobs again. Push earlier only when an agent on another machine waits for the work.
 - Run `node dist/cli.js handoff write` before you stop. Commit `.ctx/` with the work. Git ignores the handoff, the index, and the files of one session.
 
 ## Writing rules

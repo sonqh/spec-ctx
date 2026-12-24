@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-24T12:54:00.752Z",
+  "bundle_chars": 6988,
+  "diff": [
+    "src/cli/workflow.ts",
+    "src/lanes/state.ts",
+    "tests/lanes/drift.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "335768b76f62348d003b98cbd289e85c779e544da450d2362f59c503ccc0d817",
+    "src/lanes/state.ts": "3b8a681a774ba00e729651344d3835e7caed6a74fbf7d8cd71154ecb7f9e1e56",
+    "src/tasks/tasks.ts": "b4b1e840e56a3de23078b87abb7eac3f8c057f07e200932c696932ff6c983077",
+    "tests/lanes/drift.test.ts": "904336ea1d26a14219f7ac560c084b8e5e36aa752822fbe5023b470a72296c08"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-038"
+  ],
+  "started_at": "2026-12-24T12:50:53.707Z",
+  "task": "103/1.2",
+  "tool_version": "0.8.0",
+  "verified_at": "2026-12-24T13:18:14.063Z",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/lanes",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 125 pass\n 1 skip\n 0 fail\n 681 expect() calls\nRan 126 tests across 11 files. [29.59s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}
