@@ -34,10 +34,12 @@ describe("the division of a plan in specctx-run", () => {
     const last = tasks.split(". ").find((l) => l.includes("one last group")) ?? "";
     for (const part of ["changelog", "docs", "full CI run"]) expect(last, part).toContain(part);
     inOrder(tasks, ["After you write `tasks.md`, and after each new split, run `specctx lanes`", "two thirds", "split again", "`## Lanes`"]);
+    // a plan with an order that cannot work has no score
+    expect(tasks).toContain("`bad-after`");
   });
 
   test("SCN-SKL-012-1 the ask bullet shows the lanes with the plan question", () => {
-    inOrder(bullet("ask"), ["plan question", "`specctx lanes`"]);
+    inOrder(bullet("ask"), ["plan question", "`specctx lanes`", "plan changed after the question", "reject"]);
   });
 
   test("SCN-SKL-012-1 the skill stays under 60 lines", () => {

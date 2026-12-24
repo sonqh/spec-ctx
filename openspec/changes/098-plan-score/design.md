@@ -25,4 +25,5 @@ One lane is enough for this work, and it would need no merge. The split saves tw
 - A planner can shorten the chain with a missing `After:` line. Then two lanes build against an interface that is not there. The skill asks for this first, and the owner sees the split.
 - A planner can name fewer files than a lane changes. In 096, 5 of 14 tasks did. The score is then too good. Step 5 adds the warning.
 - The score rewards many small lanes, and each lane costs a merge. Change 097 found no gain at about two and a half minutes for each merge. So the last of the four questions asks whether one group is enough.
+- An open question keeps its text when somebody edits the plan. The skill then asks for a rejection, and `next` gives a new question with the new score.
 - One large task hides in a count of one. The closing lane of 096 took 12 of 35 minutes with 3 of 16 tasks.
