@@ -3,6 +3,9 @@
   "asked_at": "2026-12-24T06:41:27.402Z",
   "task": "101-lane-retry",
   "text": "archive 101-lane-retry?",
-  "status": "open",
-  "stage": "archive"
+  "status": "resolved",
+  "stage": "archive",
+  "verdict": "approved",
+  "answer": "tôi đã bấm Ready for review. Bạn hãy Archive change 101 và merge giúp tôi nhé",
+  "resolved_at": "2026-12-24T07:04:42.035Z"
 }
