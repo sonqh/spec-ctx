@@ -1,6 +1,0 @@
-{
-  "at": "2026-12-23T12:03:32.636Z",
-  "change": "096-agents-learn",
-  "kind": "note",
-  "text": "The owner saw that the build of 096 did not move as planned. Agent c built five lanes in a row while agents a and b had nothing to do. The lead waited for an agent to stop, not for a lane to finish, and next gave the open lanes to the agent that finished first."
-}
