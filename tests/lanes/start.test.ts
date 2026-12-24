@@ -4,7 +4,7 @@ import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { cleanEnv, planFiles, Project, REPO } from "../helpers.ts";
-import { git, put, repo, type Repo } from "../git/repo.ts";
+import { git, proof, put, repo, type Repo } from "../git/repo.ts";
 
 const cleanups: (() => void)[] = [];
 afterEach(() => {
@@ -30,7 +30,7 @@ function make(text = plan()): { r: Repo; p: Project; w: string } {
   put(r.top, ".gitignore", ".ctx/current.json\n.ctx/index.json\n.ctx/local/\n");
   planFiles({ write: (rel, t) => put(r.top, rel, t) }, "001-a");
   put(r.top, `${A}/tasks.md`, text);
-  put(r.top, ".ctx/evidence/001/1.1.json", JSON.stringify({ at: "2026-01-01T00:00:00Z", kind: "command" }));
+  put(r.top, ".ctx/evidence/001/1.1.json", proof("001/1.1", { at: "2026-01-01T00:00:00Z" }));
   r.commit();
   const w = join(r.tmp, "w");
   git(r.top, "worktree", "add", "-q", "-b", "w", w);
@@ -121,7 +121,7 @@ describe("task start and the other places", () => {
   test("SCN-LOOP-033-6 half a lane closed elsewhere stops an overlap", async () => {
     const { r, p, w } = make(plan("src/two.ts"));
     put(w, `${A}/tasks.md`, readFileSync(join(w, `${A}/tasks.md`), "utf8").replace("- [ ] 2.1", "- [x] 2.1"));
-    put(w, ".ctx/evidence/001/2.1.json", JSON.stringify({ at: "2026-02-01T00:00:00Z" }));
+    put(w, ".ctx/evidence/001/2.1.json", proof("001/2.1"));
     const res = await p.runIn(r.top, "task", "start", "001/3.1");
     expect(res.code).toBe(1);
     expect(res.err).toContain("001/2");
@@ -136,7 +136,7 @@ describe("task start and the other places", () => {
     const old = "openspec/changes/002-old";
     r.branch("old", {
       [`${old}/tasks.md`]: ["## 1. Old", "", line("1.1", "src/old.ts", "x"), line("1.2", "src/old.ts"), ""].join("\n"),
-      ".ctx/evidence/002/1.1.json": JSON.stringify({ at: "2026-01-01T00:00:00Z", kind: "command" }),
+      ".ctx/evidence/002/1.1.json": proof("002/1.1", { at: "2026-01-01T00:00:00Z" }),
     });
     const quiet = await p.runIn(r.top, "task", "start", "001/2.1");
     expect(quiet.code, quiet.err).toBe(0);

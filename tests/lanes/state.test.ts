@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { defaults } from "../../src/config.ts";
 import { holdersOf, laneIdOf, readLanes, stateOf, stopsOf, type LaneFacts } from "../../src/lanes/state.ts";
-import { breakBlob, git, put, repo, type Repo } from "../git/repo.ts";
+import { breakBlob, git, proof, put, repo, type Repo } from "../git/repo.ts";
 
 const repos: Repo[] = [];
 afterEach(() => {
@@ -39,7 +39,7 @@ function tree(r: Repo, name: string, ...args: string[]): string {
 const read = (root: string, rel: string): string => readFileSync(join(root, rel), "utf8");
 const tick = (root: string, num: string, change = A): void => put(root, `${change}/tasks.md`, read(root, `${change}/tasks.md`).replace(`- [ ] ${num} `, `- [x] ${num} `));
 const open = (root: string, num: string): void => put(root, `${A}/tasks.md`, read(root, `${A}/tasks.md`).replace(`- [x] ${num} `, `- [ ] ${num} `));
-const evidence = (root: string, num: string, at = "2026-02-01T00:00:00Z", key = "001"): void => put(root, `.ctx/evidence/${key}/${num}.json`, JSON.stringify({ at }));
+const evidence = (root: string, num: string, at = "2026-02-01T00:00:00Z", key = "001"): void => put(root, `.ctx/evidence/${key}/${num}.json`, proof(`${key}/${num}`, { at }));
 /** what task done leaves: the tick and the evidence */
 const close = (root: string, num: string, at?: string): void => {
   tick(root, num);
@@ -106,7 +106,7 @@ describe("who holds a lane", () => {
 
   test("a close after the reopen counts again", () => {
     const r = make();
-    r.branch("feat", { [`${A}/tasks.md`]: PLAN.replace("- [ ] 1.1", "- [x] 1.1"), ".ctx/evidence/001/1.1.json": JSON.stringify({ at: "2026-02-01T00:00:00Z", verified_at: "2026-04-01T00:00:00Z" }) });
+    r.branch("feat", { [`${A}/tasks.md`]: PLAN.replace("- [ ] 1.1", "- [x] 1.1"), ".ctx/evidence/001/1.1.json": proof("001/1.1", { verified_at: "2026-04-01T00:00:00Z" }) });
     put(r.top, ".ctx/local/reopen/001/1.1.json", JSON.stringify({ task: "001/1.1", at: "2026-03-01T00:00:00Z", reason: "x", reopens: [] }));
     expect(held(r.top, "001/1")).toEqual(["branch feat"]);
   });
@@ -119,7 +119,7 @@ describe("who holds a lane", () => {
 
   test("SCN-LOOP-031-6 another plan with the same number", () => {
     const r = make();
-    const done = (text: string): Record<string, string> => ({ [`${A}/tasks.md`]: text.replace("- [ ] 3.1", "- [x] 3.1"), ".ctx/evidence/001/3.1.json": JSON.stringify({ at: "2026-02-01T00:00:00Z" }) });
+    const done = (text: string): Record<string, string> => ({ [`${A}/tasks.md`]: text.replace("- [ ] 3.1", "- [x] 3.1"), ".ctx/evidence/001/3.1.json": proof("001/3.1") });
     r.branch("old", done(PLAN.replace(line("3.1"), line("3.1", "src/3.ts", "009"))));
     expect(held(r.top, "001/3")).toEqual([]);
     r.branch("more", done(PLAN.replace("`src/3.ts`", "`src/3.ts` and `src/3b.ts`")));
@@ -147,7 +147,7 @@ describe("who holds a lane", () => {
 
   test("a branch that git cannot read gives one line, and the others count", () => {
     const r = make();
-    const done = { [`${A}/tasks.md`]: PLAN.replace("- [ ] 1.1", "- [x] 1.1"), ".ctx/evidence/001/1.1.json": JSON.stringify({ at: "2026-02-01T00:00:00Z" }) };
+    const done = { [`${A}/tasks.md`]: PLAN.replace("- [ ] 1.1", "- [x] 1.1"), ".ctx/evidence/001/1.1.json": proof("001/1.1") };
     r.branch("good", done);
     r.branch("bad", { [`${A}/tasks.md`]: `${PLAN}\nbroken\n` });
     breakBlob(r.top, "bad", `${A}/tasks.md`);
@@ -237,7 +237,7 @@ describe("state of a lane", () => {
     const r = make(two);
     r.branch("old", {
       "openspec/changes/079-x/tasks.md": tasks([line("1.1")], [line("2.1").replace("[ ]", "[x]")]),
-      ".ctx/evidence/079/2.1.json": JSON.stringify({ at: "2026-02-01T00:00:00Z" }),
+      ".ctx/evidence/079/2.1.json": proof("079/2.1"),
     });
     const f = facts(r.top);
     expect(f.lanes.map((l) => l.id)).toEqual(["001/1", "001/2", "079/1", "079/2"]);
@@ -249,7 +249,7 @@ describe("state of a lane", () => {
   test("two changes on branches with one key keep their own state", () => {
     const r = make(two);
     r.branch("x", { "openspec/changes/092-x/tasks.md": tasks([line("1.1")]) });
-    r.branch("y", { "openspec/changes/092-y/tasks.md": tasks([line("1.1").replace("[ ]", "[x]")]), ".ctx/evidence/092/1.1.json": JSON.stringify({ at: "2026-02-01T00:00:00Z" }) });
+    r.branch("y", { "openspec/changes/092-y/tasks.md": tasks([line("1.1").replace("[ ]", "[x]")]), ".ctx/evidence/092/1.1.json": proof("092/1.1") });
     const f = facts(r.top);
     expect(f.lanes.filter((l) => l.id === "092/1").map((l) => [l.change, stateOf(f, l).state])).toEqual([["092-x", "waiting"], ["092-y", "merge"]]);
   });
@@ -281,6 +281,7 @@ describe("state of a lane", () => {
     put(r.top, "openspec/changes/006-b/tasks.md", "## 1. Later\n");
     expect(states(r.top)["001/1"]).toBe("waiting");
     put(r.top, "openspec/changes/006-b/tasks.md", tasks([line("1.1", "src/b.ts").replace("[ ]", "[x]")]));
+    evidence(r.top, "1.1", undefined, "006");
     expect(states(r.top)["001/1"]).toBe("ready");
   });
 

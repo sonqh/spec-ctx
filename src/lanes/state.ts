@@ -2,6 +2,7 @@
 // The facts come from the files here, the other worktrees, and the unmerged branches. It fetches and writes nothing.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { evidenceInvalid } from "../check/integrity.ts";
 import type { Config } from "../config.ts";
 import { catObjects, clonePlaces, headHere, treeEntries, type Place } from "../git/refs.ts";
 import { newestQuestion, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
@@ -9,8 +10,10 @@ import { changeFolder } from "../index/changepath.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
 import { canStop, loopSeen } from "../journal/waiting.ts";
 import { readRecord } from "../tasks/evidence.ts";
+import { runCommand } from "../runcmd.ts";
 import { cmpStr } from "../util/pystr.ts";
-import { overlapOf, parsePlan, waitsFor, type AfterItem, type Plan, type PlanTask } from "./plan.ts";
+import { parseVerify } from "../verify/parse.ts";
+import { overlapOf, parsePlan, waitsFor, type AfterItem, type Plan, type PlanLane, type PlanTask } from "./plan.ts";
 
 const CHANGES = "openspec/changes";
 
@@ -59,6 +62,8 @@ export interface Stop {
   /** the lane or the item that stops it, or null for the approval */
   lane: string | null;
   why: string;
+  /** true when `why` names the command that ends the wait (REQ-LOOP-040) */
+  repair?: boolean;
 }
 
 export type LaneState = "done" | "merge" | "running" | "waiting" | "ready";
@@ -97,20 +102,36 @@ interface ChangeView {
 /** The files of a worktree, or of one commit. */
 interface View {
   changes: Map<string, ChangeView>;
-  /** the time of the evidence of a task, or undefined when there is none */
+  /** the time of the evidence of a task, or undefined when there is no valid one (REQ-CHK-026) */
   evidence: (key: string, num: string) => string | undefined;
 }
 
 const NO_PLAN: Plan = { lanes: [], afterLines: [] };
 
-function evidenceAt(text: string): string {
+/** REQ-LOOP-031 REQ-LOOP-040 the time in the text of an evidence file, or undefined when it proves no pass of the task (103/D5) */
+function evidenceAt(text: string, id: string): string | undefined {
+  let ev: { at?: unknown; verified_at?: unknown };
   try {
-    const ev = JSON.parse(text) as { at?: unknown; verified_at?: unknown };
-    const at = typeof ev.verified_at === "string" ? ev.verified_at : ev.at;
-    return typeof at === "string" ? at : "";
+    ev = JSON.parse(text) as typeof ev;
   } catch {
-    return "";
+    return undefined;
   }
+  if (evidenceInvalid(ev, id)) return undefined;
+  const at = typeof ev.verified_at === "string" ? ev.verified_at : ev.at;
+  return typeof at === "string" ? at : "";
+}
+
+/** The evidence of a worktree on disk. */
+const diskEvidence = (dir: string): View["evidence"] => (key, num) => {
+  const text = read(join(dir, ".ctx/evidence", key, `${num}.json`));
+  return text === null ? undefined : evidenceAt(text, `${key}/${num}`);
+};
+
+/** REQ-LOOP-040 the first ticked task that has a Verify command and no valid evidence, or null */
+function unproven(evidence: View["evidence"], change: string, lanes: { tasks: PlanTask[] }[]): string | null {
+  const key = changeKey(change);
+  const t = lanes.flatMap((l) => l.tasks).find((x) => x.done && parseVerify(x.body).command !== null && evidence(key, x.num) === undefined);
+  return t ? `${key}/${t.num}` : null;
 }
 
 function read(path: string): string | null {
@@ -156,13 +177,7 @@ function diskView(dir: string, pattern: string, wanted: Set<string>): View {
     // an old archived plan matters only for a change that is active here
     if (!changes.has(name)) changes.set(name, { archived: true, plan: wanted.has(name) ? plan(`${CHANGES}/archive/${folder}`) : NO_PLAN });
   }
-  return {
-    changes,
-    evidence: (key, num) => {
-      const text = read(join(dir, ".ctx/evidence", key, `${num}.json`));
-      return text === null ? undefined : evidenceAt(text);
-    },
-  };
+  return { changes, evidence: diskEvidence(dir) };
 }
 
 /**
@@ -219,7 +234,12 @@ function commitViews(root: string, prefix: string, shas: string[], pattern: stri
     if (!tree) return;
     for (const e of treeEntries(tree, bytes(sha))) {
       const num = e.name.replace(/\.json$/, "");
-      if (!e.dir && (openNums.get(key)?.has(num) ?? true)) blobs.push({ sha, oid: e.oid, take: (text) => evidence.get(sha)!.set(`${key}/${num}`, evidenceAt(text)) });
+      if (!e.dir && (openNums.get(key)?.has(num) ?? true)) {
+        blobs.push({ sha, oid: e.oid, take: (text) => {
+          const at = evidenceAt(text, `${key}/${num}`);
+          if (at !== undefined) evidence.get(sha)!.set(`${key}/${num}`, at);
+        } });
+      }
     }
   });
   const oids = [...new Set(blobs.map((b) => b.oid))];
@@ -394,6 +414,7 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
   const questions = readQuestions(root);
   // REQ-LOOP-035 a lane holds its files back while it runs or waits for a merge. A change on a branch only holds nothing.
   const busy = lanes.filter(holdsFiles);
+  const evidenceHere = diskEvidence(root);
   // a change with no task is still in planning, so it is not finished
   const finished = (change: string): boolean => {
     const { lanes: ls } = plans.get(change)!;
@@ -407,6 +428,11 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
     if (name === undefined) {
       const done = item.kind !== "group" && archived.some((a) => matchesChange(a, item.change));
       return done ? null : { ...holds, why: `waits for ${label}, which this worktree does not have` };
+    }
+    // REQ-LOOP-040 a tick alone never frees another change. In one plan `next` repairs it first (103/D6).
+    if (item.kind !== "group") {
+      const id = unproven(evidenceHere, name, itemLanes(plans.get(name)!, item));
+      if (id) return { ...holds, repair: true, why: `waits for ${id}, which has no valid evidence here. Run ${runCommand(cfg.cli.run, `next --change ${changeKey(name)}`)}` };
     }
     if (item.kind === "change") return finished(name) ? null : holds;
     const lane = plans.get(name)!.lanes.find((l) => l.group === item.group);
@@ -493,13 +519,17 @@ export interface MergeFirst {
   uncommitted: boolean;
 }
 
+/** the lanes of a plan that an item of an `After:` line names */
+const itemLanes = (plan: Plan, item: AfterItem): PlanLane[] => (item.kind === "change" ? plan.lanes : plan.lanes.filter((l) => l.group === item.group));
+
 /** true when one view closed what an item of an `After:` line names */
 function itemDone(view: View, change: string, item: AfterItem): boolean {
   const name = item.kind === "group" ? change : [...view.changes.keys()].find((c) => matchesChange(c, item.change));
   const c = name === undefined ? undefined : view.changes.get(name);
   if (!c) return false;
   if (c.archived) return true;
-  const lanes = item.kind === "change" ? c.plan.lanes : c.plan.lanes.filter((l) => l.group === item.group);
+  const lanes = itemLanes(c.plan, item);
+  if (item.kind !== "group" && unproven(view.evidence, name!, lanes)) return false;
   return lanes.length > 0 && lanes.every((l) => l.tasks.every((t) => t.done));
 }
 

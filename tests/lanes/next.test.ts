@@ -3,7 +3,7 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { COVERS, planFiles, Project } from "../helpers.ts";
-import { breakBlob, git, put, repo, type Repo } from "../git/repo.ts";
+import { breakBlob, git, proof, put, repo, type Repo } from "../git/repo.ts";
 
 const cleanups: (() => void)[] = [];
 afterEach(() => {
@@ -38,7 +38,7 @@ function change(root: string, name: string, tasks: string, approved = true): voi
   if (approved) approve(root, name);
 }
 
-const closeEvidence = (root: string, num: string, key = "001"): void => put(root, `.ctx/evidence/${key}/${num}.json`, JSON.stringify({ at: "2026-02-01T00:00:00Z", kind: "command" }));
+const closeEvidence = (root: string, num: string, key = "001"): void => put(root, `.ctx/evidence/${key}/${num}.json`, proof(`${key}/${num}`));
 const current = (root: string, task: string): void => put(root, ".ctx/current.json", JSON.stringify({ task }));
 /** a repo with one commit and a second worktree `w` */
 function make(setup: (root: string) => void): Made {
@@ -94,8 +94,8 @@ describe("next picks a free lane", () => {
     current(w, "001/2.1");
     r.branch("b3", {
       [`${dirOf("001-a")}/tasks.md`]: PLAN.replace("- [ ] 3.1", "- [x] 3.1").replace("- [ ] 3.2", "- [x] 3.2"),
-      ".ctx/evidence/001/3.1.json": '{"at":"2026-02-01T00:00:00Z"}',
-      ".ctx/evidence/001/3.2.json": '{"at":"2026-02-01T00:00:00Z"}',
+      ".ctx/evidence/001/3.1.json": proof("001/3.1"),
+      ".ctx/evidence/001/3.2.json": proof("001/3.2"),
     });
     const d = await next(p, r.top);
     expect(d).toMatchObject({ action: "stop", state: "lanes_busy", task: null, command: null, tasks: [] });

@@ -134,7 +134,8 @@ function busyReason(cfg: Config, facts: LaneFacts, folder: string, lanes: Lane[]
       if (stop.kind === "approval") continue;
       const other = stop.lane === null ? undefined : facts.get(stop.lane);
       const placed = other !== undefined && holdersOf(facts, other.id).length > 0;
-      if (!placed) merges = false;
+      // REQ-LOOP-040 the reason of such a wait already names its command
+      if (!placed && !stop.repair) merges = false;
       // the shared path tells the reader why a lane with an order of its own still waits
       if (!placed || stop.kind === "overlap") lines.add(`Lane ${lane.id} ${stop.why}.`);
       if (placed) place(other);

@@ -3,7 +3,7 @@ import { chmodSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { planFiles, Project } from "../helpers.ts";
-import { git, put, repo, type Repo } from "../git/repo.ts";
+import { git, proof, put, repo, type Repo } from "../git/repo.ts";
 
 const cleanups: (() => void)[] = [];
 let journal: string | undefined;
@@ -44,7 +44,7 @@ function close(root: string, ...nums: string[]): void {
   let text = git(root, "show", `HEAD:${dirOf("001-a")}/tasks.md`) + "\n";
   for (const num of nums) {
     text = text.replace(`- [ ] ${num} `, `- [x] ${num} `);
-    put(root, `.ctx/evidence/001/${num}.json`, JSON.stringify({ at: "2026-02-01T00:00:00Z", kind: "command" }));
+    put(root, `.ctx/evidence/001/${num}.json`, proof(`001/${num}`));
   }
   put(root, `${dirOf("001-a")}/tasks.md`, text);
 }

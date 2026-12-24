@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { cleanEnv, planFiles, REPO } from "../helpers.ts";
-import { git, put, repo, type Repo } from "../git/repo.ts";
+import { git, proof, put, repo, type Repo } from "../git/repo.ts";
 import { parsePlan } from "../../src/lanes/plan.ts";
 import { scorePlan } from "../../src/lanes/score.ts";
 import { takeLane as take, type Decision, type Run } from "./worker.ts";
@@ -74,7 +74,7 @@ function setup(plan = PLAN.replace("- [ ] 1.1", "- [x] 1.1")): { r: Repo; trees:
   put(r.top, ".gitignore", ".ctx/current.json\n.ctx/index.json\n.ctx/local/\n.ctx/handoff.md\n");
   planFiles({ write: (rel, t) => put(r.top, rel, t) }, "001-a");
   put(r.top, `${A}/tasks.md`, plan);
-  if (plan !== PLAN) put(r.top, ".ctx/evidence/001/1.1.json", JSON.stringify({ at: "2026-01-01T00:00:00Z", kind: "command" }));
+  if (plan !== PLAN) put(r.top, ".ctx/evidence/001/1.1.json", proof("001/1.1", { at: "2026-01-01T00:00:00Z" }));
   put(r.top, ".ctx/questions/1-001abc.json", JSON.stringify({ n: 1, asked_at: "2026-01-01T00:00:00Z", task: "001-a", text: "plan?", status: "resolved", stage: "plan", verdict: "approved" }));
   r.commit();
   const trees = ["w1", "w2", "w3"].map((n) => {
