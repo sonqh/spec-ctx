@@ -1,4 +1,4 @@
-// Covers: REQ-LOOP-034, REQ-LOOP-033, SCN-LOOP-034-1, SCN-LOOP-034-3, SCN-LOOP-033-2, REQ-LOOP-036, SCN-LOOP-036-1, REQ-JRN-002, SCN-JRN-002-4
+// Covers: REQ-LOOP-034, REQ-LOOP-033, SCN-LOOP-034-1, SCN-LOOP-034-3, SCN-LOOP-033-2, REQ-LOOP-036, SCN-LOOP-036-1, REQ-JRN-002, SCN-JRN-002-4, REQ-LOOP-037, SCN-LOOP-037-6
 // Three real worktrees with one process per command. Each worker runs only `next` and the command that it prints (095/4.1).
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { cleanEnv, planFiles, REPO } from "../helpers.ts";
 import { git, put, repo, type Repo } from "../git/repo.ts";
+import { parsePlan } from "../../src/lanes/plan.ts";
+import { scorePlan } from "../../src/lanes/score.ts";
 
 const cleanups: (() => void)[] = [];
 /** the switch of the run journal in each process */
@@ -127,6 +129,15 @@ describe("three worktrees and one word", () => {
     const tasks = readFileSync(join(r.top, `${A}/tasks.md`), "utf8");
     expect(tasks.match(/- \[x\]/g)?.length).toBe(7);
     for (const n of ["2.1", "2.2", "3.1", "3.2", "4.1", "4.2"]) expect(existsSync(join(r.top, `.ctx/evidence/001/${n}.json`)), n).toBe(true);
+  }, 180_000);
+
+  test("SCN-LOOP-037-6 as many lanes run at the same time as the score says", async () => {
+    const { r, trees } = setup();
+    const taken = await Promise.all(trees.map(takeLane));
+    expect(await next(r.top)).toMatchObject({ action: "stop", state: "lanes_busy" });
+    const score = scorePlan(parsePlan(PLAN), "001-a")!;
+    expect(new Set(taken).size).toBe(3);
+    expect(score.peak).toBe(3);
   }, 180_000);
 
   test("SCN-LOOP-036-1 SCN-JRN-002-4 the agent that opens three lanes stops once, and the two that wait get their lanes", async () => {
