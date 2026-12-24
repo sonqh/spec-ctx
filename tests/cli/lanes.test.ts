@@ -168,6 +168,12 @@ describe("lanes", () => {
     expect(await human(FRESH.replace("- [ ] 1.1", "- [x] 1.1"))).not.toContain("Plan ");
     expect(await human(lane(1, null, line("1.1", "src/one.ts")))).not.toContain("Plan ");
     expect(await human([lane(1, "2", line("1.1", "src/a.ts")), lane(2, "1", line("2.1", "src/b.ts"))].join("\n"))).not.toContain("Plan ");
+    // another place closed a task of the plan, and this worktree did not merge it yet
+    await human(FRESH);
+    r.branch("work", { [`${A}/tasks.md`]: FRESH.replace("- [ ] 1.1", "- [x] 1.1"), ".ctx/evidence/001/1.1.json": JSON.stringify({ task: "001/1.1", at: "2026-01-01T00:00:00Z" }) });
+    expect(await human(FRESH)).not.toContain("Plan ");
+    git(r.top, "branch", "-D", "work");
+    expect(await human(FRESH)).toContain("Plan 001-a.");
     r.branch("old", { "openspec/changes/092-rows/tasks.md": FRESH });
     const old = await human(FRESH.replace("- [ ] 1.1", "- [x] 1.1"));
     expect(old).toContain("092-rows  only in branch old  5 lanes\n");

@@ -276,12 +276,12 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     const here = rows.filter((r) => r.lane.only === null);
     const width = Math.max(...here.map((r) => r.lane.id.length));
     io.out(`${free.length} lane${free.length === 1 ? "" : "s"} can start now.\n`);
-    // REQ-LOOP-032 the score of a plan here with no closed task. After the start, the states say more (098/D6).
+    // REQ-LOOP-032 the score of a plan here with no closed task, here or in another place. After the start, the states say more (098/D6).
     const { linkText, scorePlan, scoreText } = await import("../lanes/score.ts");
     const { parsePlan } = await import("../lanes/plan.ts");
     const scoreLines = (change: string): string[] => {
       const own = here.filter((r) => r.lane.change === change);
-      if (own.length < 2 || own.some((r) => r.closed > 0)) return [];
+      if (own.length < 2 || own.some((r) => r.closed > 0 || r.lane.holders.some((h) => h.closed.length > 0))) return [];
       const text = readFileSync(join(root, "openspec/changes", change, "tasks.md"), "utf8");
       const score = scorePlan(parsePlan(text, cfg.ids.task_pattern), change);
       if (!score) return [];

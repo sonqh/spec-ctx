@@ -11,7 +11,7 @@
 - D3 The score reads one plan. An item of another change in an `After:` line counts as done. An item that names the change itself counts as a group of it, as in `lanes`. So the score takes the name of the change (ADR-016).
 - D4 The chain ends with the lane that finishes last, the first one in the plan when two do. The lane before it is one that ended when it started and that held it back. A lane with a common file wins, then the order of the plan. For each lane of the chain, `lanes` names a common file with the lane before it. With no common file it says so. Such a wait can be right, for example for a new interface. Only the planner knows, so the engine asks and does not judge (ADR-003).
 - D5 The score sits in the text of the plan question. The question is a file in git, so the record shows what the owner approved. A plan with one lane, or with no score, keeps the old text. The text has no title and no path, so the quotes of the printed command stay safe (ADR-015).
-- D6 `lanes` prints the score only while the change has no closed task. After that the state of each lane says more, and the output stays short (ADR-016).
+- D6 `lanes` prints the score only while the change has no closed task, here or in another place. After that the state of each lane says more, and the output stays short (ADR-016).
 - D7 The four questions go into the skill and into a section `## Lanes` of the `design.md` template. There the planner writes the answers. The limit in the skill is two thirds of the tasks. It is a reason to look again, not a gate (ADR-003, ADR-016).
 
 ## Lanes

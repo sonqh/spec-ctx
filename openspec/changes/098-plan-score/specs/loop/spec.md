@@ -90,5 +90,5 @@ Refs: REQ-LOOP-035
 - **THEN** one line after the lanes of 001-a gives both numbers. The next lines name the shared file for lane 2, and no common file for lane 5
 
 #### Scenario: SCN-LOOP-032-8 No score
-- **WHEN** a plan has one lane, or a closed task, or `lanes --json` runs
+- **WHEN** a plan has one lane, or a task that is closed here or in another place, or `lanes --json` runs
 - **THEN** the output has no score

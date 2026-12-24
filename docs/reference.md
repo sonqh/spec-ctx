@@ -474,6 +474,23 @@ The files of a lane are the paths in the code spans of its task lines. Two lanes
 | `waiting` | It waits for an approval, another lane, or a shared file. |
 | `done` | This worktree has all of its tasks closed. |
 
+While a plan with two or more lanes has no closed task in any place, `lanes` also prints its score:
+
+```text
+Plan 001-search. It has 5 lanes. At most 2 can run at the same time, and 4 of 6 tasks run one after the other.
+  lane 1  starts the longest chain
+  lane 2  shares src/one.ts with lane 1
+  lane 5  waits for lane 2, and they share no file
+```
+
+- The first number says how many agents the plan can use. More agents than that wait.
+- The other lines are the longest chain. Look there to split the plan. A lane that waits and shares no file may not need its order.
+- The plan question holds the same sentence, so you see the split before you approve it. The score never blocks a plan.
+- The score counts each task as one step and a merge as nothing. The real build is slower. With minutes for each merge, a few larger lanes beat many small ones.
+- A plan with a circle has no score. `check` reports the circle as `bad-after`.
+
+What the agents do with the lanes:
+
 - `next` gives each worktree a free lane. With none, it returns `stop` with `state: lanes_busy`. The reason names each worktree, and each `git merge` command to run. This is no failure. When the change is only in another worktree, `next` says to commit it there.
 - `next` can also stop once with `state: merge_first`. It means that you can put another agent to work. Two or more lanes can start here, and an agent in another worktree asked for work and got none. The reason gives one `git -C <path> merge <branch>` for each such worktree. When work has no commit yet, the reason says where to commit it first. Run the merge and say "run" there. Then say "run" here. The agent here goes on, also when you merged nothing.
 - `next` sees that an agent waits in the run journal of its worktree. With `SPECCTX_JOURNAL=0`, the stop `merge_first` never comes. A worktree that nobody uses any more can look like an agent that waits. Merge into it, or run `git worktree remove <path>`.
