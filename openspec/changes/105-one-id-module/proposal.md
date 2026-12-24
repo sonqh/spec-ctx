@@ -2,7 +2,7 @@
 
 GitHub issue #61 reports it. Each module holds its own copy of the pattern of an ID. A change to the ID grammar must edit each copy, and a missed copy fails with no signal.
 
-The issue names four copies. Today 10 files under `src/` hold one.
+The issue names four copies. Today 11 files under `src/` hold one. The first count was 10 and missed `src/init/init.ts`.
 
 ## What Changes
 
@@ -16,14 +16,14 @@ Context. The links between specs, code, and tests depend on these patterns.
 
 | Measure | Today | Target |
 | --- | --- | --- |
-| Files under `src/` that declare an ID pattern | 10 | 1 |
+| Files under `src/` that declare an ID pattern | 11 | 1 |
 | Parity goldens that change | | 0 |
 
 ## Choices
 
 The agent makes these. None needs the owner.
 
-- `src/graph/deltas.ts` accepts a looser form than the other nine files. The module keeps it under its own name, because a stricter form changes the output.
+- `src/graph/deltas.ts` accepts a looser form than most files. The module keeps it under its own name, because a stricter form changes the output.
 - The scripts under `scripts/` keep their copies. They do not import from the engine.
 
 ## Out of scope

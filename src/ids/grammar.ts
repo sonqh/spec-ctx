@@ -18,6 +18,10 @@ export const ADR = adrId();
 /** One ID of the three kinds. It has no group, so a caller wraps it. */
 export const ANY = `${REQ}|${SCN}|${ADR}`;
 
+/** A REQ ID with its capability code and its number as groups. */
+export const REQ_PARTS = reqId(`(${CAP})`, `(${NUM})`);
+/** A SCN ID with its capability code and its two numbers as groups. */
+export const SCN_PARTS = scnId(`(${CAP})`, `(${NUM})`, `(${SUB})`);
 /** The start of a REQ ID, with the capability code as its group. */
 export const REQ_CAP_PREFIX = `REQ-(${CAP})-`;
 /** The shape of a command input: a REQ or a SCN, each with or without a scenario number. */

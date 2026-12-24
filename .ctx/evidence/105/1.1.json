@@ -1,7 +1,9 @@
 {
-  "at": "2026-12-24T16:55:40.353Z",
-  "bundle_chars": 2544,
+  "at": "2026-12-24T17:01:47.984Z",
+  "bundle_chars": 2734,
   "diff": [
+    "openspec/changes/105-one-id-module/design.md",
+    "openspec/changes/105-one-id-module/proposal.md",
     "src/adopt/plan.ts",
     "src/check/check.ts",
     "src/git/refs.ts",
@@ -17,33 +19,41 @@
     "tests/ids/grammar.test.ts"
   ],
   "files": {
-    "src/adopt/plan.ts": "5c409f3c2d3acdecbf8679f2015829dc85bf5b9238bf6fdfd28ac3222da854cb",
+    "openspec/changes/105-one-id-module/design.md": "5f3f984da4b612b5101dfe7c34f2a303c5863758c1830a345010b4b452355a59",
+    "openspec/changes/105-one-id-module/proposal.md": "a985e93254db67b1171b353b00efa1066718c364a44715326baebb872aeac4cc",
+    "src/adopt/plan.ts": "eb0b811c610790c0d5f3ab446d616649e63fa623318c943db483ea2a23512b73",
     "src/check/check.ts": "236a5e22e71c89187777b35729689eea06e9a0f324cff8b8c7f892ac64d5a17b",
     "src/git/refs.ts": "709683fe8d0408679a0607332b84d92b198593ebf69d59c74b50da555c6f48c8",
     "src/graph/deltas.ts": "6243cb259a761b72f1a4675b2a4ea3673bea09a78cac1a1853dd6d5ea37f076f",
     "src/graph/path.ts": "c36e76dcfe8f8f996c29a558b649f3d7b501eb532fee758025b3ab0351ef1a1a",
-    "src/ids/grammar.ts": "223af75a4dbfcf351a055cc7e327d72b0d77b57c8ad8e9c3dee679e242633009",
-    "src/ids/ids.ts": "d840c7ed392066d182ed212d3b61e8b41646e6d51a2208a597b830ea871a46c6",
+    "src/ids/grammar.ts": "cc5f0939f9166be94526cca10055466efdd00bb8b3a0f210485548ad19e62646",
+    "src/ids/ids.ts": "501ec3582cf31fd3c493065b6152e39c31a2920e7179440cd678e10870607c38",
     "src/index/scan.ts": "557dacf489afad06167ab656e27ced42602b89baf3ee82471a7a917d2f6c92d3",
     "src/init/init.ts": "e49c233310ce5cae94d805d050d98c081229ca398e754650753a0bb00ad1ad06",
     "src/journal/report.ts": "523014ed30884b1eb33b594fa9fc3bceebecdb2d01dd351ae60314bfe7833c47",
     "src/lanes/plan.ts": "d080cb9bac69b63823e9c9f0e94410b22536bfec2437f030c617c33e594a8b35",
     "src/tasks/tasks.ts": "afee3f5fc4f0d344638ae4461bbbbffebad3d4c830d1eb2dfcb3c4ee0e285b45",
     "tests/cli/startup.test.ts": "b4d1b5ff23dfcb09c4401ac18e42025548c278ecfdb7571d3b365163e31e8c4c",
-    "tests/ids/grammar.test.ts": "e94cfd8ae1e6d4cc39bc5dca2ac768be36694bc187546ee9d5ac7213d3c75028",
+    "tests/ids/grammar.test.ts": "6f503a29b92d86a4df864c6bf5d15a5a098d44d62ab0a7aec14a33c96c231119",
     "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-24T16:59:39.962Z",
+      "reason": "review by the architect: more shapes in the test, one export for the group forms, no shadowed import"
+    }
+  ],
   "reqs": [
     "REQ-IDX-025"
   ],
-  "started_at": "2026-12-24T16:51:42.015Z",
+  "started_at": "2026-12-24T16:59:40.825Z",
   "task": "105/1.1",
   "tool_version": "0.8.0",
   "verify": {
     "command": "bun run typecheck && bun run build && bun test tests/ids tests/index tests/check tests/git tests/adopt tests/lanes tests/journal tests/init tests/tasks tests/query tests/cli/startup.test.ts && bash tests/parity/run.sh",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 960 pass\n 2 skip\n 0 fail\n 4873 expect() calls\nRan 962 tests across 128 files. [114.92s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 964 pass\n 2 skip\n 0 fail\n 4877 expect() calls\nRan 966 tests across 128 files. [106.30s]",
     "stdout_sha256": "f429f1d5758472151f05733182c332cab61fcf66cd72929bcda3fa4fb54d8993"
   }
 }

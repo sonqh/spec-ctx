@@ -4,15 +4,14 @@ import { join } from "node:path";
 import { UsageExit } from "../cli/errors.ts";
 import type { Config } from "../config.ts";
 import { retiredAll } from "../ids/ids.ts";
-import { CAP, NUM, REQ, reqId, SCN, scnId, SUB } from "../ids/grammar.ts";
+import { CAP, REQ, REQ_PARTS, SCN, SCN_PARTS } from "../ids/grammar.ts";
 import { cmpStr, splitLines } from "../util/pystr.ts";
 
 const REQ_HDR = /^### Requirement:[ \t]*(.*)$/s;
 const SCN_HDR = /^#### Scenario:[ \t]*(.*)$/s;
-const REQ_PARTS = reqId(`(${CAP})`, `(${NUM})`);
 const CODE = new RegExp(`^${CAP}$`);
 const HAS_REQ = new RegExp(`^${REQ_PARTS}(?:[ \\t]|$)`);
-const HAS_SCN = new RegExp(`^${scnId(`(${CAP})`, `(${NUM})`, `(${SUB})`)}(?:[ \\t]|$)`);
+const HAS_SCN = new RegExp(`^${SCN_PARTS}(?:[ \\t]|$)`);
 // REQ-ADOPT-010 an ID in square brackets, the form of OpenSpec PR #1979 (027/D3)
 const BR_REQ = new RegExp(`^\\[(${REQ})\\](?:[ \\t]|$)`);
 const BR_SCN = new RegExp(`^\\[(${SCN})\\](?:[ \\t]|$)`);

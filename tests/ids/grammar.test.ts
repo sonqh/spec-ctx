@@ -11,7 +11,9 @@ const EXEMPT = [MODULE, "assets.generated.ts"];
 // The shapes of an ID pattern. Each one reads source text, so a regular expression and a string both count.
 const SHAPES = [
   // a kind, then a class, a group, a digit escape, or a wildcard: the text after `REQ-` is not fixed
-  /(?:REQ|SCN|ADR)\)?-(?:\[|\(|\\+[dw]|\.[+*{])/,
+  /(?:REQ|SCN|ADR)\)?\\*-(?:\[|\(|\\+[dwS]|\.[+*{])/,
+  // a kind, then a part of the module by its name
+  /(?:REQ|SCN|ADR)\)?\\*-\$\{(?:CAP|NUM|SUB)\}/,
   // a kind, then a part built at run time, then more pattern
   /(?:REQ|SCN|ADR)\)?-\$\{[^}]*\}-(?:\$\{[^}]*\}-)?(?:\[|\(|\\)/,
   // a choice of kinds
@@ -72,6 +74,10 @@ describe("one module declares the ID patterns", () => {
     ["a number alone", String.raw`const A = /^ADR-(\d{3})$/;`],
     ["a built part", "const A = new RegExp(`^REQ-${cap}-(\\\\d{3})$`);"],
     ["two built parts", "const A = new RegExp(`^SCN-${cap}-${num}-(\\\\d+)$`);"],
+    ["the parts of the module by name", "const A = new RegExp(`^REQ-${CAP}-${NUM}$`);"],
+    ["a number part by name", "const A = new RegExp(`^ADR-${NUM}$`);"],
+    ["an escaped dash", String.raw`const A = /REQ\-[A-Z]+/;`],
+    ["any token after the dash", String.raw`const A = /REQ-\S+/;`],
     ["a choice of kinds", String.raw`const A = "(REQ|SCN|ADR)-";`],
     ["a group of kinds", String.raw`const A = /(?:REQ|SCN)-[^\s]+/;`],
     ["a character class for the digits", String.raw`const A = "# ADR-[0-9]";`],

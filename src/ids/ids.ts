@@ -8,13 +8,12 @@ import { canon } from "../index/canonical.ts";
 import { changeKey, resolveChange } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
 import { today } from "../util/time.ts";
-import { adrId, ANY, CAP, NUM, reqId, scnId, SUB } from "./grammar.ts";
+import { adrId, ANY, CAP, NUM, REQ_PARTS, reqId, scnId, SUB } from "./grammar.ts";
 
 export const RETIRED_FILE = "decisions/retired-ids.md";
 const ANY_ID = new RegExp(`\\b(${ANY})\\b`, "g");
 const CODE = new RegExp(`^${CAP}$`);
 const CODE_AND_NUMBER = new RegExp(`^(${CAP})-\\d+$`);
-const FOR_REQ = reqId(`(${CAP})`, `(${NUM})`);
 
 export function retiredAll(root: string): Set<string> {
   const p = join(root, RETIRED_FILE);
@@ -81,7 +80,7 @@ export function newIds(root: string, cfg: Config, entries: Entry[], o: NewOpts):
       const cap = checkCap(o.cap);
       if (!o.forReq) throw new UsageExit("id new SCN needs --for <REQ-ID>");
       // REQ-IDS-004 --for takes the bare or the bracketed form
-      const m = new RegExp(`^(?:${FOR_REQ}|\\[${FOR_REQ}\\])$`).exec(o.forReq);
+      const m = new RegExp(`^(?:${REQ_PARTS}|\\[${REQ_PARTS}\\])$`).exec(o.forReq);
       const forCap = m?.[1] ?? m?.[3];
       const forNum = m?.[2] ?? m?.[4];
       if (!m || forCap !== cap) throw new UsageExit(`--for ${o.forReq} is not a REQ ID of ${cap}`);

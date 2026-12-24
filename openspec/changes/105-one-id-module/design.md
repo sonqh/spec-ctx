@@ -19,5 +19,5 @@ Issue #61. Each module holds its own copy of the pattern of an ID. A search find
 
 ## Risks / Trade-offs
 
-- A test on text cannot find each possible pattern. A pattern that hides its kind prefix passes. Review covers that case.
+- A test on text cannot find each possible pattern. A pattern that hides its kind prefix passes. A string split in two, such as `"ADR-" + "\\d{3}"`, also passes. Review covers these cases.
 - A source string needs double escapes. The parity goldens and a comparison of each old and new `RegExp` source cover this.
