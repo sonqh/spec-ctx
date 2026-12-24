@@ -1,0 +1,11 @@
+{
+  "n": 192,
+  "asked_at": "2026-12-24T05:56:10.695Z",
+  "task": "100-first-failure",
+  "text": "plan ready for 100-first-failure. It has 2 lanes. At most 1 can run at the same time, and 3 of 3 tasks run one after the other. Approve to start the tasks?",
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "approved",
+  "answer": "đồng ý (the owner's answer to: fix rerun to print the failure line and run CI again first, before the merge of PR #84 and plan 099)",
+  "resolved_at": "2026-12-24T05:56:19.821Z"
+}
