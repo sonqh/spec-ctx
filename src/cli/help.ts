@@ -203,6 +203,7 @@ export const TABLE: CommandHelp[] = [
     flags: [
       ["--change <name>", "Give the question to this change, not to the current task. The key or the full folder name works."],
       ["--plan", "Mark the question as the plan approval. Only this mark ends the plan stop. It needs --change."],
+      ["--task <id>", "Give the question to this open task, not to the current one. Then `next` gives other work until the answer."],
     ],
     exit: PLAIN, example: "specctx handoff ask --change 008 --plan \"plan ready for 008-tasks. Approve to start the tasks?\"",
   },

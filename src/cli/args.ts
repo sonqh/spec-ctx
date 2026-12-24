@@ -30,7 +30,7 @@ export const COMMAND_FLAGS: Record<string, FlagSpec> = {
   "task reopen": {},
   "task reverify": {},
   "handoff write": {},
-  "handoff ask": { change: "string", plan: "bool" },
+  "handoff ask": { change: "string", plan: "bool", task: "string" },
   "handoff resolve": { approve: "bool", reject: "bool" },
   ran: { change: "string" },
   adopt: { "dry-run": "bool" },

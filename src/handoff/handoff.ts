@@ -208,10 +208,11 @@ function refresh(root: string, entries: Entry[]): Handoff {
 
 /**
  * REQ-HND-002 write an open question and render the handoff again (022/D6).
+ * REQ-HND-009 `on` is the task of the question, in place of the current one.
  * REQ-LOOP-005 with a change, the question carries the active change folder, so next blocks the change (029/D1).
  */
-export function ask(root: string, cfg: Config, data: Index, text: string, change?: string, plan = false): Handoff {
-  let task = currentTask(root);
+export function ask(root: string, cfg: Config, data: Index, text: string, change?: string, plan = false, on?: string): Handoff {
+  let task = on ?? currentTask(root);
   let stage: QuestionStage | undefined;
   if (change !== undefined) {
     const folder = activeFolders(root).find((f) => matchesChange(f, change));

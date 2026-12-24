@@ -386,7 +386,17 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       const { ask } = await import("../handoff/handoff.ts");
       const plan = c.p.flags.plan === true;
       if (plan && c.p.flags.change === undefined) throw new UsageExit("--plan needs --change");
-      const h = ask(c.root, c.cfg, c.data, c.p.positional.join(" "), c.p.flags.change as string | undefined, plan);
+      // REQ-HND-009 a question on a task that did not start yet
+      const on = c.p.flags.task as string | undefined;
+      let task: string | undefined;
+      if (on !== undefined) {
+        if (c.p.flags.change !== undefined) throw new UsageExit("--task and --change do not go together");
+        const { findTask } = await import("../tasks/tasks.ts");
+        const t = findTask(c.root, entries, on);
+        if (t.done || t.archived) throw new UsageExit(`task ${t.id} is closed`);
+        task = t.id;
+      }
+      const h = ask(c.root, c.cfg, c.data, c.p.positional.join(" "), c.p.flags.change as string | undefined, plan, task);
       if (c.json) print(c, { open_questions: h.open_questions });
       else c.io.out(`${h.migrated ? `migrated ${h.migrated} question(s) to .ctx/questions.json\n` : ""}open question ${h.asked ?? h.open_questions.length} added\n`);
       return 0;

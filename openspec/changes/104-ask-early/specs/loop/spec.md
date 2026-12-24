@@ -19,7 +19,7 @@ Refs: ADR-017, REQ-CLI-007, REQ-LOOP-002, REQ-LOOP-023, REQ-LOOP-042
 
 #### Scenario: SCN-LOOP-001-4 Finish states
 - **WHEN** every task has `[x]` and evidence, and `.ctx/gate-log.jsonl` has no `ok: true` line after the newest evidence, then has one. Then an open question names a task of the change
-- **THEN** `next` prints `gate` with `specctx gate --strict`, then `archive` with `human: true` and the command of REQ-LOOP-007 under `[loop] archive = "ask"`, or with `human: false` and `specctx archive <c> -y` under `"auto"`. Then `ask` with `human: true` and the question text as the reason before any other rule
+- **THEN** `next` prints `gate` with `specctx gate --strict`, then `archive` with `human: true` and the command of REQ-LOOP-007 under `[loop] archive = "ask"`, or with `human: false` and `specctx archive <c> -y` under `"auto"`. Then `ask` with `human: true` and the question text as the reason, before the gate and the archive
 
 ### Requirement: REQ-LOOP-007 Archive stop in the engine
 `handoff ask --change <c>` SHALL store `stage: plan` with `--plan`, whatever the task state. Else it SHALL store `stage: archive` when `next` returns `archive` for the change, or `stage: design`. At the archive stop `next` SHALL return the command `specctx handoff ask --change <c> "archive <c>?"`. The newest archive question, approved after the newest evidence, SHALL give `archive` with `human: false`.
@@ -194,7 +194,7 @@ Refs: REQ-LOOP-030, REQ-LOOP-031
 ## ADDED Requirements
 
 ### Requirement: REQ-LOOP-041 A question holds its lane
-An open question on a task SHALL hold the lane of that task, and the lanes that wait for it. One on a change holds the change. `next` SHALL give a task of another free lane, then of the next approved change, and its reason SHALL name each open question. With no other work it SHALL return the question. It SHALL not leave a current task whose files changed since its start, nor a change with an open archive question.
+An open question on a task SHALL hold that task, the later tasks of its lane, and the lanes that wait for it. One on a change holds the change. `next` SHALL give a task of another free lane, then of the next approved change, and its reason SHALL name each open question. With no other work it SHALL return the question. It SHALL not leave a current task whose files changed since its start, nor a change with an open archive question.
 
 Refs: ADR-016, REQ-LOOP-034, REQ-LOOP-035
 
@@ -207,7 +207,7 @@ Refs: ADR-016, REQ-LOOP-034, REQ-LOOP-035
 - **THEN** `next` returns `ask` with `state: question_open`, the text of the question, and the task 1.1
 
 #### Scenario: SCN-LOOP-041-3 Changed files
-- **WHEN** a file changed since the start of 1.1, and then 1.1 gets a question
+- **WHEN** a file changed since the start of 1.1, and then 1.1 gets a question. A deleted file and a changed skill copy count too, and a lost diff base counts as a change
 - **THEN** `next` returns `ask`, also when lane 2 or another change is free
 
 #### Scenario: SCN-LOOP-041-4 Another change
@@ -222,9 +222,17 @@ Refs: ADR-016, REQ-LOOP-034, REQ-LOOP-035
 - **WHEN** the closed task 1.1 has an open question, lane 2 waits for lane 1, and lane 3 waits for nothing
 - **THEN** `next` returns 3.1, and after lane 3 it returns the question
 
-#### Scenario: SCN-LOOP-041-7 No repair loop
-- **WHEN** a ticked task with no evidence has an open question, and lane 2 is free
-- **THEN** `next` returns 2.1, and not the repair of that task
+#### Scenario: SCN-LOOP-041-7 No step around the question
+- **WHEN** a ticked task has an open question, and it has no evidence or a weak Verify. Lane 2 is free
+- **THEN** `next` returns 2.1, and no `repair` and no `cite` for that task
+
+#### Scenario: SCN-LOOP-041-8 A later task of the lane
+- **WHEN** 1.2 has an open question, and 1.1 of the same lane is open
+- **THEN** `next` returns 1.1, and `lanes` shows the lane as `running` after its start. After 1.1 `next` returns the question
+
+#### Scenario: SCN-LOOP-041-9 Another worktree
+- **WHEN** worktree w asked a question on 1.1 and went on with lane 2, and lane 3 is free
+- **THEN** `next` here returns 3.1. `lanes` shows lane 1 as `waiting` and names w. A question with its answer here holds nothing
 
 ### Requirement: REQ-LOOP-042 Approval of the proposal
 When a change has a proposal, a later artifact is missing, and no plan question has an approval, `next` SHALL return `ask`, `human: true`, `state: plan_stop`, and `specctx handoff ask --change <c> --plan "proposal ready for <c>. Approve to write the spec and the tasks, and to build?"`. The plan skills come first. After the approval, REQ-LOOP-009 SHALL not stop again. A change with a closed or a current task gets no such stop.

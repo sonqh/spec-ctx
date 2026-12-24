@@ -97,8 +97,11 @@ describe("specctx next walks the decision order", () => {
   });
 
   test("SCN-LOOP-001-4 an open question for the change comes before every other rule", async () => {
+    p.write(".ctx/questions.json", JSON.stringify([{ n: 1, asked_at: "2026-10-28", task: CHANGE, text: "Keep the 15 minute timeout?", status: "open" }]) + "\n");
+    expect(await next()).toEqual(base({ action: "ask", command: 'specctx handoff resolve 1 "<answer>"', human: true, reason: "Keep the 15 minute timeout?", state: "question_open", task: null }));
+    // REQ-LOOP-041 a question on a task leaves the other steps free
     p.write(".ctx/questions.json", JSON.stringify([{ n: 1, asked_at: "2026-10-28", task: `${CHANGE}/1.3`, text: "Keep the 15 minute timeout?", status: "open" }]) + "\n");
-    expect(await next()).toEqual(base({ action: "ask", command: 'specctx handoff resolve 1 "<answer>"', human: true, reason: "Keep the 15 minute timeout?", state: "question_open", task: `${CHANGE}/1.3` }));
+    expect((await next()).action).toBe("cite");
     // a question with task none blocks nothing
     p.write(".ctx/questions.json", JSON.stringify([{ n: 1, asked_at: "2026-10-28", task: "none", text: "Keep the 15 minute timeout?", status: "open" }]) + "\n");
     const restore = hideDesign();

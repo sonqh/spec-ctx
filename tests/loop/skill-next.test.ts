@@ -1,4 +1,4 @@
-// Covers: REQ-LEARN-002, SCN-LEARN-002-1, SCN-LEARN-002-2, SCN-LEARN-002-3, SCN-LEARN-002-4, SCN-LEARN-002-5, SCN-LEARN-002-6, REQ-LOOP-009, REQ-LOOP-015, REQ-LOOP-007, SCN-LOOP-007-5
+// Covers: REQ-LEARN-002, SCN-LEARN-002-1, SCN-LEARN-002-2, SCN-LEARN-002-3, SCN-LEARN-002-4, SCN-LEARN-002-5, SCN-LEARN-002-6, REQ-LOOP-009, REQ-LOOP-015, REQ-LOOP-007, SCN-LOOP-007-5, REQ-LOOP-026, SCN-LOOP-026-4
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { rmSync } from "node:fs";
 import { fullName, addQuestion, resolveQuestion, type QuestionStage, type Verdict } from "../../src/handoff/questions.ts";
@@ -221,5 +221,27 @@ describe("the skill step of next", () => {
     expect(d.reason).toContain(".ctx/ran/001/plan-aaaaaa.json does not hold the record of a skill.");
     expect(String(d.reason).endsWith(REFRESH)).toBe(true);
     expect(lintSte(String(d.reason)).findings.filter((f) => f.level === "advisory-free")).toEqual([]);
+  });
+
+  test("SCN-LOOP-026-4 a record of a skill after the gate makes the gate due and voids the approval", async () => {
+    skills([], []);
+    await ok("task", "done", "001/1.1");
+    await ok("task", "done", "001/1.2");
+    passGate();
+    expect((await next()).state).toBe("gate_passed");
+    ran("review", "architect");
+    expect((await next()).state).toBe("gate_due");
+    // an equal time counts as before
+    p.write(".ctx/gate-log.jsonl", JSON.stringify({ at: process.env.SPECCTX_NOW, ok: true, steps: [], strict: true }) + "\n");
+    expect((await next()).state).toBe("gate_due");
+    passGate();
+    // the records of another change do not count
+    ran("plan", "architect", "002-y");
+    expect((await next()).state).toBe("gate_passed");
+    answer("archive", "yes", "approved");
+    expect(await next()).toMatchObject({ action: "archive", human: false });
+    ran("review", "architect");
+    passGate();
+    expect(await next()).toMatchObject({ action: "archive", human: true });
   });
 });

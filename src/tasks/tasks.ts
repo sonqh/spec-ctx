@@ -5,8 +5,10 @@ import { UsageExit } from "../cli/errors.ts";
 import type { Config } from "../config.ts";
 import { changeKey, matchesChange, resolveTaskId } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
+import { readQuestions } from "../handoff/questions.ts";
 import { heldBy, holdersOf, readLanes, stateOf, stopsOf, type Lane, type LaneFacts } from "../lanes/state.ts";
 import { runCommand } from "../runcmd.ts";
+import { changedSinceStart, type Cur } from "./files.ts";
 import { cmpStr, cmpTuple, splitLines } from "../util/pystr.ts";
 import { parseVerify, type VerifySpec } from "../verify/parse.ts";
 
@@ -103,13 +105,20 @@ export function nextTask(root: string, entries: Entry[], change?: string): Task 
 /** What `next` may start in one change: a task, or the reason why each lane with open tasks is busy. `free` is there when several lanes had a chance. */
 export type Pick = { task: Task; free?: { lane: Lane; facts: LaneFacts } } | { busy: string };
 
-function currentTask(root: string): string | null {
+function currentTask(root: string): Cur | null {
   try {
-    const v = JSON.parse(readFileSync(join(root, ".ctx/current.json"), "utf8")) as { task?: unknown };
-    return typeof v.task === "string" ? v.task : null;
+    const v = JSON.parse(readFileSync(join(root, ".ctx/current.json"), "utf8")) as Cur;
+    return typeof v.task === "string" ? v : null;
   } catch {
     return null;
   }
+}
+
+/** REQ-LOOP-041 the current task when it is an open task of an active change, and whether its files changed since its start. */
+export function currentWork(root: string, entries: Entry[]): { task: Entry; changed: () => boolean } | null {
+  const cur = currentTask(root);
+  const task = cur && tasksOf(entries).find((e) => e.id === cur.task && e.status === "open" && !e.file.includes("/archive/"));
+  return task ? { task, changed: () => changedSinceStart(root, cur) } : null;
 }
 
 /** why no lane of the change may start. It names each place, each merge, and `next` as the step after (095/D9). */
@@ -132,11 +141,16 @@ function busyReason(cfg: Config, facts: LaneFacts, folder: string, lanes: Lane[]
     }
     for (const stop of stopsOf(facts, lane.id)) {
       if (stop.kind === "approval") continue;
+      // REQ-LOOP-041 an answer ends this wait, and a merge does not
+      if (stop.kind === "question") {
+        lines.add(`Lane ${lane.id} ${stop.why}.`);
+        continue;
+      }
       const other = stop.lane === null ? undefined : facts.get(stop.lane);
       const others = (stop.kind === "overlap" ? heldBy(facts, lane.id, stop) : other ? [other] : []).filter((l) => l.holders.length > 0);
       const placed = others.length > 0;
       // REQ-LOOP-040 the reason of such a wait already names its command
-      if (!placed && !stop.repair) merges = false;
+      if (!placed && !stop.repair && !(other && stopsOf(facts, other.id).some((s) => s.kind === "question"))) merges = false;
       // the shared path tells the reader why a lane with an order of its own still waits
       if (!placed || stop.kind === "overlap") lines.add(`Lane ${lane.id} ${stop.why}.`);
       others.forEach(place);
@@ -154,14 +168,17 @@ function busyReason(cfg: Config, facts: LaneFacts, folder: string, lanes: Lane[]
 export function pickTask(root: string, cfg: Config, entries: Entry[], folder: string, warn: (line: string) => void): Pick | null {
   const first = nextTask(root, entries, folder);
   if (!first) return null;
-  const cur = currentTask(root);
-  const current = tasksOf(entries).find((e) => e.id === cur && e.change === folder && e.status === "open" && !e.file.includes("/archive/"));
-  if (current) return { task: toTask(root, current) };
+  const cur = currentWork(root, entries);
+  const asked = readQuestions(root).filter((q) => q.status === "open" && q.task.startsWith(`${changeKey(folder)}/`));
+  // REQ-LOOP-041 a current task that waits for an answer gives way, unless its files changed
+  if (cur?.task.change === folder && (!asked.some((q) => q.task === cur.task.id) || cur.changed())) return { task: toTask(root, cur.task) };
   let facts: LaneFacts;
   try {
     facts = readLanes(root, cfg, warn);
   } catch (e) {
     warn(`specctx: cannot read the lanes: ${(e as Error).message}. The other places are not checked.`);
+    // REQ-LOOP-041 with no lanes, nobody can tell what waits for the answer
+    if (asked.length) return { busy: `no free lane in ${folder}. Question ${asked[0]!.n} is open.` };
     return { task: first };
   }
   const all = facts.lanes.filter((l) => l.here && l.change === folder);
@@ -170,7 +187,7 @@ export function pickTask(root: string, cfg: Config, entries: Entry[], folder: st
   const free = lanes.filter((l) => !holdersOf(facts, l.id).length && stopsOf(facts, l.id).every((s) => s.kind === "approval"));
   // the order of a plan with no After: line, and nothing that another place holds back
   const plain = all.every((l, i) => l.after.join() === all.slice(0, i).map((x) => x.id).join())
-    && lanes.every((l) => !holdersOf(facts, l.id).length && !stopsOf(facts, l.id).some((s) => s.kind === "overlap"));
+    && lanes.every((l) => !holdersOf(facts, l.id).length && !stopsOf(facts, l.id).some((s) => s.kind === "overlap" || s.kind === "question"));
   if (plain) return { task: first };
   const lane = free.find((l) => l.tasks.some((t) => t.done)) ?? free[0];
   if (!lane) return { busy: busyReason(cfg, facts, folder, lanes) };
