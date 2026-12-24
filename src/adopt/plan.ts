@@ -4,15 +4,18 @@ import { join } from "node:path";
 import { UsageExit } from "../cli/errors.ts";
 import type { Config } from "../config.ts";
 import { retiredAll } from "../ids/ids.ts";
+import { CAP, NUM, REQ, reqId, SCN, scnId, SUB } from "../ids/grammar.ts";
 import { cmpStr, splitLines } from "../util/pystr.ts";
 
 const REQ_HDR = /^### Requirement:[ \t]*(.*)$/s;
 const SCN_HDR = /^#### Scenario:[ \t]*(.*)$/s;
-const HAS_REQ = /^REQ-([A-Z]{2,6})-(\d{3})(?:[ \t]|$)/;
-const HAS_SCN = /^SCN-([A-Z]{2,6})-(\d{3})-(\d+)(?:[ \t]|$)/;
+const REQ_PARTS = reqId(`(${CAP})`, `(${NUM})`);
+const CODE = new RegExp(`^${CAP}$`);
+const HAS_REQ = new RegExp(`^${REQ_PARTS}(?:[ \\t]|$)`);
+const HAS_SCN = new RegExp(`^${scnId(`(${CAP})`, `(${NUM})`, `(${SUB})`)}(?:[ \\t]|$)`);
 // REQ-ADOPT-010 an ID in square brackets, the form of OpenSpec PR #1979 (027/D3)
-const BR_REQ = /^\[(REQ-[A-Z]{2,6}-\d{3})\](?:[ \t]|$)/;
-const BR_SCN = /^\[(SCN-[A-Z]{2,6}-\d{3}-\d+)\](?:[ \t]|$)/;
+const BR_REQ = new RegExp(`^\\[(${REQ})\\](?:[ \\t]|$)`);
+const BR_SCN = new RegExp(`^\\[(${SCN})\\](?:[ \\t]|$)`);
 const RENAME = /^- (FROM|TO):[ \t]*`### Requirement:[ \t]*(.*)`[ \t]*$/s;
 
 export interface Edit {
@@ -131,7 +134,7 @@ export function familyCode(path: string): string | null {
   const segs = path.split(/[/-]/).map((x) => x.toUpperCase().replace(/[^A-Z]/g, "")).filter(Boolean);
   if (segs.length < 2) return null;
   const code = segs[0]!.slice(0, 3) + segs.slice(1).join("").slice(0, 3);
-  return /^[A-Z]{2,6}$/.test(code) ? code : null;
+  return CODE.test(code) ? code : null;
 }
 
 /** REQ-ADOPT-012 the first segment of a path, the key of its family */
@@ -155,7 +158,7 @@ export function codeCandidates(path: string, family = false): string[] {
   const fam = family ? familyCode(path) : null;
   const out = [...(fam ? [fam] : []), base, (segs[0]!.slice(0, 2) + rest).slice(0, 6), (segs[0]!.slice(0, 3) + rest).slice(0, 6)];
   for (let c = 66; c <= 90; c++) out.push((base.slice(0, 5) + String.fromCharCode(c)));
-  return [...new Set(out.filter((x) => /^[A-Z]{2,6}$/.test(x)))];
+  return [...new Set(out.filter((x) => CODE.test(x)))];
 }
 
 export function deriveCode(path: string, taken: Set<string> = new Set(), family = false): string {
@@ -219,13 +222,13 @@ export function planAdopt(root: string, cfg: Config): Plan {
       for (const n of readdirSync(abs)) {
         const p = join(abs, n);
         if (statSync(p).isDirectory()) walk(p);
-        else if (n.endsWith(".md")) for (const m of readFileSync(p, "utf8").matchAll(/\bREQ-([A-Z]{2,6})-(\d{3})\b/g)) allIds.push(m[0]);
+        else if (n.endsWith(".md")) for (const m of readFileSync(p, "utf8").matchAll(new RegExp(`\\b${REQ_PARTS}\\b`, "g"))) allIds.push(m[0]);
       }
     };
     walk(archive);
   }
   for (const id of allIds) {
-    const m = /^REQ-([A-Z]{2,6})-(\d{3})$/.exec(id);
+    const m = new RegExp(`^${REQ_PARTS}$`).exec(id);
     if (m) bump(m[1]!, Number(m[2]));
   }
   const nextReq = (code: string): string => {

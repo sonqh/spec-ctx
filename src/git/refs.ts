@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import type { Config } from "../config.ts";
+import { ADR, ANY, GREP_ADR, GREP_KINDS, REQ, SCN } from "../ids/grammar.ts";
 import { changeFolder } from "../index/changepath.ts";
 import { anyMatch, globBase, globRe } from "../util/glob.ts";
 import { childEnv, GIT_REPO_VARS } from "../util/env.ts";
@@ -135,11 +136,11 @@ function clone(root: string, warn: Warn): Clone {
 
 // the same header forms as the index: a bare ID or an ID in square brackets
 const DEFINITION = [
-  /^### Requirement:[ \t\f\v]*(?:\[(REQ-[A-Z]{2,6}-\d{3})\]|(REQ-[A-Z]{2,6}-\d{3})\b)/,
-  /^#### Scenario:[ \t\f\v]*(?:\[(SCN-[A-Z]{2,6}-\d{3}-\d+)\]|(SCN-[A-Z]{2,6}-\d{3}-\d+)\b)/,
-  /^# (ADR-\d{3})\s/,
+  new RegExp(`^### Requirement:[ \\t\\f\\v]*(?:\\[(${REQ})\\]|(${REQ})\\b)`),
+  new RegExp(`^#### Scenario:[ \\t\\f\\v]*(?:\\[(${SCN})\\]|(${SCN})\\b)`),
+  new RegExp(`^# (${ADR})\\s`),
 ];
-const ROW = /^\|[^A-Za-z|]*(REQ-[A-Z]{2,6}-\d{3}|SCN-[A-Z]{2,6}-\d{3}-\d+|ADR-\d{3})\b/;
+const ROW = new RegExp(`^\\|[^A-Za-z|]*(${ANY})\\b`);
 const FENCE = /^\s*(```|~~~)/;
 
 /** 094/D2 add the IDs that these lines of one file define. A header in a code fence is a sample. */
@@ -161,7 +162,7 @@ function defined(path: string, lines: Iterable<string>, out: Set<string>): void 
 }
 
 /** The lines of git grep that can hold a definition, and the fence lines around them. One pattern is much faster than five. */
-const GREP = "^(### Requirement:|#### Scenario:|# ADR-[0-9]|\\|[^A-Za-z|]*(REQ|SCN|ADR)-|[[:space:]]*(```|~~~))";
+const GREP = `^(### Requirement:|#### Scenario:|# ${GREP_ADR}|\\|[^A-Za-z|]*(${GREP_KINDS})-|[[:space:]]*(\`\`\`|~~~))`;
 
 /** Which files can define an ID: the spec, change, and decision globs of the index, and the retired IDs. */
 function idFiles(cfg: Config): { bases: string[]; takes: (path: string) => boolean } {
