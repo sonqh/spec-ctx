@@ -1,0 +1,8 @@
+{
+  "n": 191,
+  "asked_at": "2026-12-24T04:30:37.706Z",
+  "task": "099-lead-mode",
+  "text": "plan ready for 099-lead-mode. It has 3 lanes. At most 2 can run at the same time, and 3 of 4 tasks run one after the other. Approve to start the tasks?",
+  "status": "open",
+  "stage": "plan"
+}
