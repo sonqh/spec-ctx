@@ -2,7 +2,7 @@
 
 ## 1. Flag
 
-- [ ] 1.1 Write the scenarios of REQ-QRY-041 in `tests/query/direct-only.test.ts`, then add `--direct-only` to `context` in `src/graph/bundle.ts`, `src/cli/commands.ts`, `src/cli/args.ts`, and `src/cli/help.ts`. Record the help golden in `tests/fixtures/help-golden/help.out` and `tests/fixtures/help-golden/pages.out`. [REQ-QRY-041, REQ-QRY-015] Verify: `bun run build && bun run typecheck && bun test tests/query/direct-only.test.ts tests/query/context.test.ts tests/query/bundle.test.ts tests/cli/help.test.ts`
+- [x] 1.1 Write the scenarios of REQ-QRY-041 in `tests/query/direct-only.test.ts`, then add `--direct-only` to `context` in `src/graph/bundle.ts`, `src/cli/commands.ts`, `src/cli/args.ts`, and `src/cli/help.ts`. Record the help golden in `tests/fixtures/help-golden/help.out` and `tests/fixtures/help-golden/pages.out`. [REQ-QRY-041, REQ-QRY-015] Verify: `bun run build && bun run typecheck && bun test tests/query/direct-only.test.ts tests/query/context.test.ts tests/query/bundle.test.ts tests/cli/help.test.ts`
 
 ## 2. Docs
 

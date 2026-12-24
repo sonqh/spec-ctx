@@ -57,6 +57,7 @@ Command flags:
   `query --exact`              Keep the old rule. Match every term, score 3 for the id, 2 for the title, and 1 for the text, and never fall back to some terms.
   `context --budget <n>`       Keep the blocks to n characters. Each entry prints its card first. A card ends with its trust labels: the provenance and the evidence state. A card can end with | body omitted. Run bundle with its ID to get the body. A requested block always prints, also when it is longer. Then the over budget line gives the size. The truncated line names the entries that have no card. It is not in this limit. The default is 8000.
   `context --depth <n>`        Follow links n steps. The default is 1.
+  `context --direct-only`      For a task, print only the task and the requirements that its line cites. Each requirement prints in one version. It takes no --depth.
   `related --depth <n>`        Follow links n steps. The default is 1.
   `related --all`              Show all copies of an ID.
   `impact --archived`          List the archived tasks. The default counts them.
