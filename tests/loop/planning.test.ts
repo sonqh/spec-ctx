@@ -46,7 +46,11 @@ describe("planning from files", () => {
     expect(n.code, n.err).toBe(0);
     expect(await next()).toMatchObject({ action: "plan", command: step("proposal.md", "proposal"), human: true, state: "planning" });
     p.write(`openspec/changes/${C}/proposal.md`, "## Why\n\nA reason.\n");
-    expect(await next()).toMatchObject({ command: step("specs/<capability>/spec.md", "specs"), state: "planning" });
+    // REQ-LOOP-042 one approval, and then no human until the tasks
+    expect(await next()).toMatchObject({ action: "ask", human: true, state: "plan_stop" });
+    expect((await p.run("handoff", "ask", "--change", C, "--plan", "proposal ready?")).code).toBe(0);
+    expect((await p.run("handoff", "resolve", "1", "--approve", "yes")).code).toBe(0);
+    expect(await next()).toMatchObject({ command: step("specs/<capability>/spec.md", "specs"), human: false, state: "planning" });
     p.write(`openspec/changes/${C}/specs/cap/spec.md`, "## ADDED Requirements\n");
     expect(await next()).toMatchObject({ command: step("design.md", "design"), state: "planning" });
     p.write(`openspec/changes/${C}/design.md`, "# Design\n");

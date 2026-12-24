@@ -314,8 +314,28 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   // step 3: REQ-LOOP-023 REQ-LOOP-024 planning state from the files of the change. No OpenSpec process starts (075/D8).
   const st = planningState(root, folder);
   if (!st.ok) return done({ action: "stop", reason: `schema ${st.schema} is not supported. Planning needs schema spec-driven.`, state: "planning_unsupported" });
+  const tasks = tasksOf(entries).filter(ofChange).sort((a, b) => cmpTuple([a.file, a.line], [b.file, b.line]));
+  // REQ-LOOP-009 the stop needs no [x] task, no current task, and no approval. Only --plan sets that stage (034/D1, 041/D2).
+  const started = tasks.some((t) => t.status === "done") || readCurrent(root)?.task?.split("/")[0] === key;
+  // REQ-LOOP-015 REQ-LOOP-016 the newest plan question decides (newestQuestion). A rejection holds the stop before the started guard. Only an approval ends it. No verdict is no approval (048/D4).
+  const newestPlan = newestQuestion(qs.filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
+  const rejectedPlan = newestPlan?.verdict === "rejected";
+  /** the plan stop with this question, or null when the change may go on */
+  const planStop = (question: () => string): Decision | null => {
+    if (!rejectedPlan && (started || newestPlan?.verdict === "approved")) return null;
+    // REQ-LEARN-002 the plan skills come before each form of the plan question
+    const skill = skillStep(root, cfg, qs, folder, "plan");
+    if (skill) return done(skill);
+    const text = question();
+    const reason = rejectedPlan ? `plan rejected in question ${newestPlan!.n}: ${newestPlan!.answer ?? ""}` : text;
+    return done({ action: "ask", command: rc(`handoff ask --change ${folder} --plan "${text}"`), human: true, reason, state: "plan_stop" });
+  };
   if (!st.complete) {
-    return done({ action: "plan", command: st.next === null ? null : stepText(folder, st.next), human: true, reason: "planning is not complete", state: "planning" });
+    // REQ-LOOP-042 the owner decides on the proposal alone. The agent writes the other files after the approval.
+    const proposal = st.next === null || st.next.id === "proposal";
+    const stop = proposal ? null : planStop(() => `proposal ready for ${folder}. Approve to write the spec and the tasks, and to build?`);
+    if (stop) return stop;
+    return done({ action: "plan", command: st.next === null ? null : stepText(folder, st.next), human: proposal, reason: "planning is not complete", state: "planning" });
   }
 
   // step 4: a citation gap in the files of the change. The line of a task with an open question is for its answer (REQ-LOOP-041).
@@ -329,26 +349,10 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
     return done({ action: "cite", command: rc(`query --change ${folder} --kind req`), reason: `${first.rule} ${first.id} at ${first.file}:${first.line}`, state: "citation_missing", task });
   }
 
+  // REQ-LOOP-009 step 4b: the plan stop of a complete plan with no answer yet
+  const stop = planStop(() => planQuestion(root, cfg, folder));
+  if (stop) return stop;
   // step 5: a hand tick without evidence gets the repair run
-  const tasks = tasksOf(entries).filter(ofChange).sort((a, b) => cmpTuple([a.file, a.line], [b.file, b.line]));
-
-  // REQ-LOOP-009 step 4b: the plan stop. It needs no [x] task, no current task, and no question with stage plan, open or resolved. Only --plan sets that stage (034/D1, 041/D2).
-  const cur0 = readCurrent(root);
-  const started = tasks.some((t) => t.status === "done") || (cur0?.task !== undefined && cur0.task.split("/")[0] === key);
-  // REQ-LOOP-015 REQ-LOOP-016 the newest plan question decides (newestQuestion). A rejection holds the stop before the started guard. Only an approval ends it. No verdict is no approval (048/D4).
-  const newestPlan = newestQuestion(qs.filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
-  // REQ-LEARN-002 the plan skills come before each form of the plan question
-  if (newestPlan?.verdict === "rejected" || (!started && newestPlan?.verdict !== "approved")) {
-    const skill = skillStep(root, cfg, qs, folder, "plan");
-    if (skill) return done(skill);
-  }
-  if (newestPlan?.verdict === "rejected") {
-    return done({ action: "ask", command: rc(`handoff ask --change ${folder} --plan "${planQuestion(root, cfg, folder)}"`), human: true, reason: `plan rejected in question ${newestPlan.n}: ${newestPlan.answer ?? ""}`, state: "plan_stop" });
-  }
-  if (!started && newestPlan?.verdict !== "approved") {
-    const text = planQuestion(root, cfg, folder);
-    return done({ action: "ask", command: rc(`handoff ask --change ${folder} --plan "${text}"`), human: true, reason: text, state: "plan_stop" });
-  }
   // REQ-LOOP-013 repair runs Verify, so a ticked task with no Verify command never gets it (044/D2)
   // REQ-LOOP-041 a task with an open question waits for its answer, so no repair of it starts here or in step 6a
   const ticked = tasks.find((t) => t.status === "done" && !waits(t) && parseVerify(t.title).command !== null && !hasEvidence(root, t));

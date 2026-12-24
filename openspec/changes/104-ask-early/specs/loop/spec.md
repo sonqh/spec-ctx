@@ -235,7 +235,7 @@ Refs: ADR-016, REQ-LOOP-034, REQ-LOOP-035
 - **THEN** `next` here returns 3.1. `lanes` shows lane 1 as `waiting` and names w. A question with its answer here holds nothing
 
 ### Requirement: REQ-LOOP-042 Approval of the proposal
-When a change has a proposal, a later artifact is missing, and no plan question has an approval, `next` SHALL return `ask`, `human: true`, `state: plan_stop`, and `specctx handoff ask --change <c> --plan "proposal ready for <c>. Approve to write the spec and the tasks, and to build?"`. The plan skills come first. After the approval, REQ-LOOP-009 SHALL not stop again. A change with a closed or a current task gets no such stop.
+When a change has a proposal, a later artifact is missing, and its newest resolved plan question is no approval, `next` SHALL return `ask`, `human: true`, `state: plan_stop`, and `specctx handoff ask --change <c> --plan "proposal ready for <c>. Approve to write the spec and the tasks, and to build?"`. The plan skills come first. After the approval, REQ-LOOP-009 SHALL not stop again. A started change gets the stop only after a rejection.
 
 Refs: ADR-016, REQ-LOOP-009, REQ-LOOP-024, REQ-LEARN-002
 
@@ -249,7 +249,7 @@ Refs: ADR-016, REQ-LOOP-009, REQ-LOOP-024, REQ-LEARN-002
 
 #### Scenario: SCN-LOOP-042-3 A rejection
 - **WHEN** a human rejects that question with "smaller"
-- **THEN** `next` returns `plan_stop`, the reason names the rejection and the answer, and a new question with an approval ends the stop
+- **THEN** `next` returns `plan_stop`, the reason names the rejection and the answer, and a new question with an approval ends the stop. This also holds after an earlier approval and after a start
 
 #### Scenario: SCN-LOOP-042-4 A finished plan
 - **WHEN** all four artifacts exist and the change has no plan question

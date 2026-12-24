@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-24T14:50:38.129Z",
+  "bundle_chars": 8119,
+  "diff": [
+    "openspec/changes/104-ask-early/specs/loop/spec.md",
+    "src/loop/next.ts",
+    "tests/loop/next.test.ts",
+    "tests/loop/planning.test.ts",
+    "tests/loop/proposal-stop.test.ts"
+  ],
+  "files": {
+    "openspec/changes/104-ask-early/specs/loop/spec.md": "b858fec47f4995457bb62f6eb339e93019c22b0613a5a995fd8359f260a3adea",
+    "src/loop/next.ts": "641a9ec3dc22f474e2062d5fdb6bb6f94e1aac6ee694df0f00de9d77cb39d634",
+    "tests/loop/next.test.ts": "cd10776cf48b9e2fde1c95da36c0204a83a32382b1615471ac4421b473fb679e",
+    "tests/loop/planning.test.ts": "6ad0e8af57cd3aab1f906e9a262f3cf0c4dad91f78bd9e1a18fe3bbea0a23b83",
+    "tests/loop/proposal-stop.test.ts": "8a3921fe381f4b65a65580c4b848263afc0045b159c5a0539e5bfaf0c258d030"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-042",
+    "REQ-LOOP-024"
+  ],
+  "started_at": "2026-12-24T14:48:38.400Z",
+  "task": "104/1.3",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/loop",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 138 pass\n 0 fail\n 1175 expect() calls\nRan 138 tests across 24 files. [8.19s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}

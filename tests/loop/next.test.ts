@@ -113,8 +113,9 @@ describe("specctx next walks the decision order", () => {
 
   test("SCN-LOOP-001-2 planning incomplete: plan with the step text. Another schema: stop", async () => {
     const restore = hideDesign();
+    // REQ-LOOP-042 a task has [x], so no approval of the proposal is due, and the agent goes on
     expect(await next()).toEqual(base({
-      action: "plan", command: "Write design.md of add-mfa, the design artifact. See the plan action of specctx-run.", human: true, reason: "planning is not complete", state: "planning",
+      action: "plan", command: "Write design.md of add-mfa, the design artifact. See the plan action of specctx-run.", human: false, reason: "planning is not complete", state: "planning",
     }));
     restore();
     // SCN-LOOP-024-2 a schema that spec-driven does not name stops next
