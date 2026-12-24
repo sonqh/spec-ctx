@@ -440,17 +440,20 @@ async function refuseStart(c: Ctx, task: string, pass: boolean, report: boolean)
       const places = (lane: string): string => holdersOf(facts, lane).map((h) => h.label).join(", ");
       const why = places(id)
         ? [`Lane ${id} has another holder: ${places(id)}.`]
-        : stopsOf(facts, id).filter((s) => s.kind === "overlap").map((s) => `Lane ${id} ${s.why}. Lane ${s.lane} has this holder: ${places(s.lane!)}.`);
+        : stopsOf(facts, id).filter((s) => s.kind === "overlap").map((s) => `Lane ${id} ${s.why}.${s.lane === null ? "" : ` Lane ${s.lane} has this holder: ${places(s.lane) || "this worktree"}.`}`);
       if (why.length) {
         c.io.err(`specctx: task ${task} does not start. ${why.join(" ")}\nRun ${rc(c, "next")} for a free lane. If the agent in that place stopped for good, run ${rc(c, `task start ${task} --here`)}.\n`);
         return true;
       }
     }
     if (!report) return false;
+    const line = (lane: string, where: string, files: string[]): void => c.io.err(`specctx: lane ${lane} runs in ${where}. Files: ${[...new Set(files)].sort().join(", ") || "none named"}.\n`);
     for (const lane of facts.lanes) {
       const s = lane === own || !holdsFiles(lane) ? null : stateOf(facts, lane);
-      if (s?.state === "running") c.io.err(`specctx: lane ${lane.id} runs in ${s.where.join(", ")}. Files: ${lane.files.join(", ") || "none named"}.\n`);
+      // REQ-LOOP-038 the files of each plan of the lane
+      if (s?.state === "running") line(lane.id, s.where.join(", "), facts.holds.filter((h) => h.lane === lane).flatMap((h) => h.files));
     }
+    for (const h of facts.holds) if (h.lane === null) line(h.id, h.place!, h.files);
   } catch (e) {
     // REQ-HND-006 a damaged question file stops the start, as it stops next
     if (e instanceof UsageExit) throw e;

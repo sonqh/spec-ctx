@@ -33,6 +33,19 @@ export interface Holder {
   merge: string;
   /** `branch <name>` or `commit <sha>`, as a lane that waits for the merge names it */
   from: string;
+  /** REQ-LOOP-038 the files of the lane in each plan of the place */
+  files: string[][];
+}
+
+/** REQ-LOOP-038 the files that one plan gives to a held lane. Each list stands alone, because a lane can name no path (103/D1). */
+export interface Hold {
+  /** the lane ID in that plan */
+  id: string;
+  /** the lane that holds them, or null for a task of another worktree that is no open task here */
+  lane: Lane | null;
+  /** `worktree <path>`, when `lane` is null */
+  place: string | null;
+  files: string[];
 }
 
 export interface Lane {
@@ -77,6 +90,8 @@ export interface StateOf {
 }
 
 export interface LaneFacts {
+  /** REQ-LOOP-038 lane by lane, then the tasks of other worktrees that are no open task here */
+  holds: Hold[];
   /** the changes that are active here, then the changes that only another place has. Plan order. */
   lanes: Lane[];
   /** the lane of this ID. A change that is active here wins over one that is not. */
@@ -108,24 +123,27 @@ interface View {
 
 const NO_PLAN: Plan = { lanes: [], afterLines: [] };
 
-/** REQ-LOOP-031 REQ-LOOP-040 the time in the text of an evidence file, or undefined when it proves no pass of the task (103/D5) */
-function evidenceAt(text: string, id: string): string | undefined {
-  let ev: { at?: unknown; verified_at?: unknown };
+/** REQ-LOOP-031 REQ-LOOP-040 the text of an evidence file, parsed, or null when it proves no pass of the task (103/D5) */
+function validEvidence(text: string | null, id: string): { at?: unknown; verified_at?: unknown } | null {
+  if (text === null) return null;
   try {
-    ev = JSON.parse(text) as typeof ev;
+    const ev = JSON.parse(text) as { at?: unknown; verified_at?: unknown };
+    return evidenceInvalid(ev, id) ? null : ev;
   } catch {
-    return undefined;
+    return null;
   }
-  if (evidenceInvalid(ev, id)) return undefined;
+}
+
+/** The time of valid evidence, or undefined. */
+function evidenceAt(text: string | null, id: string): string | undefined {
+  const ev = validEvidence(text, id);
+  if (!ev) return undefined;
   const at = typeof ev.verified_at === "string" ? ev.verified_at : ev.at;
   return typeof at === "string" ? at : "";
 }
 
 /** The evidence of a worktree on disk. */
-const diskEvidence = (dir: string): View["evidence"] => (key, num) => {
-  const text = read(join(dir, ".ctx/evidence", key, `${num}.json`));
-  return text === null ? undefined : evidenceAt(text, `${key}/${num}`);
-};
+const diskEvidence = (dir: string): View["evidence"] => (key, num) => evidenceAt(read(join(dir, ".ctx/evidence", key, `${num}.json`)), `${key}/${num}`);
 
 /** REQ-LOOP-040 the first ticked task that has a Verify command and no valid evidence, or null */
 function unproven(evidence: View["evidence"], change: string, lanes: { tasks: PlanTask[] }[]): string | null {
@@ -262,15 +280,18 @@ interface Seen {
   head: View | null;
   /** the current task of a worktree */
   current: string | null;
+  /** the start of that task, or null */
+  started: string | null;
 }
 
 /** REQ-LOOP-033 a damaged current.json counts as no current task. */
-function currentOf(dir: string): string | null {
+function currentOf(dir: string): { current: string | null; started: string | null } {
+  const text = (v: unknown): string | null => (typeof v === "string" ? v : null);
   try {
-    const v = JSON.parse(readFileSync(join(dir, ".ctx/current.json"), "utf8")) as { task?: unknown };
-    return typeof v.task === "string" ? v.task : null;
+    const v = JSON.parse(readFileSync(join(dir, ".ctx/current.json"), "utf8")) as { task?: unknown; started_at?: unknown };
+    return { current: text(v.task), started: text(v.started_at) };
   } catch {
-    return null;
+    return { current: null, started: null };
   }
 }
 
@@ -285,7 +306,7 @@ function seePlaces(root: string, pattern: string, wanted: Map<string, Set<string
   return places.map((place) => {
     const head = place.sha ? (heads.get(place.sha) ?? null) : null;
     if (place.sha && !head) warn(`specctx: cannot read ${place.label}. The result does not include all of it.`);
-    return { place, head, disk: place.dir ? diskView(place.dir, pattern, names) : null, current: place.dir ? currentOf(place.dir) : null };
+    return { place, head, disk: place.dir ? diskView(place.dir, pattern, names) : null, ...(place.dir ? currentOf(place.dir) : { current: null, started: null }) };
   });
 }
 
@@ -299,6 +320,8 @@ function match(view: View | null, change: string, t: PlanTask): { done: boolean;
   return task && sameReqs(task.reqs, t.reqs) ? { done: task.done, archived: c!.archived } : null;
 }
 
+const laneIn = (view: View | null, change: string, group: string): PlanLane | undefined => view?.changes.get(change)?.plan.lanes.find((l) => l.group === group);
+
 /** true when the view closed the task. An archived change closed each task. */
 function closedIn(view: View | null, change: string, t: PlanTask, reopened: string | undefined): boolean {
   const m = match(view, change, t);
@@ -310,7 +333,7 @@ function closedIn(view: View | null, change: string, t: PlanTask, reopened: stri
 }
 
 /** REQ-LOOP-031 what one place does with the open tasks of a lane, or null when it does not hold it. */
-function holder(s: Seen, change: string, open: PlanTask[], reopened: Map<string, string>): Holder | null {
+function holder(s: Seen, change: string, group: string, open: PlanTask[], reopened: Map<string, string>): Holder | null {
   const key = changeKey(change);
   const at = (t: PlanTask): string | undefined => reopened.get(`${key}/${t.num}`);
   const head = (t: PlanTask): boolean => closedIn(s.head, change, t, at(t));
@@ -330,6 +353,8 @@ function holder(s: Seen, change: string, open: PlanTask[], reopened: Map<string,
     uncommitted: !committed && s.disk !== null && open.length > 0 && open.every((t) => closedIn(s.disk, change, t, at(t))),
     merge,
     from: merge === sha.slice(0, 7) ? `commit ${merge}` : `branch ${merge}`,
+    // the plan of a commit that HEAD here contains is old
+files: [s.disk, s.place.contained ? null : s.head].flatMap((v) => { const l = laneIn(v, change, group); return l ? [l.files] : []; }),
   };
 }
 
@@ -359,7 +384,7 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
   }));
   const wanted = new Map([...plans].map(([c, p]) => [c, new Set(p.lanes.flatMap((l) => l.tasks.filter((t) => !t.done).map((t) => t.num)))]));
   const seen = seePlaces(root, pattern, wanted, warn);
-  const current = currentOf(root);
+  const { current } = currentOf(root);
   const reopened = new Map<string, string>();
   for (const [change, nums] of wanted) {
     for (const num of nums) {
@@ -388,7 +413,7 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
         tasks: l.tasks,
         open,
         current: here ? (open.map((t) => `${changeKey(change)}/${t.num}`).find((id) => id === current) ?? null) : null,
-        holders: open.length ? seen.map((s) => holder(s, change, open, here ? reopened : new Map())).filter((h): h is Holder => h !== null) : [],
+        holders: open.length ? seen.map((s) => holder(s, change, l.group, open, here ? reopened : new Map())).filter((h): h is Holder => h !== null) : [],
       };
       lanes.push(lane);
       plan.set(lane, items);
@@ -412,9 +437,32 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
   const get = (id: string): Lane | undefined => lanes.find((l) => l.id === id);
 
   const questions = readQuestions(root);
-  // REQ-LOOP-035 a lane holds its files back while it runs or waits for a merge. A change on a branch only holds nothing.
-  const busy = lanes.filter(holdsFiles);
   const evidenceHere = diskEvidence(root);
+  // REQ-LOOP-035 a lane holds its files back while it runs or waits for a merge. A change on a branch only holds nothing.
+  const holds = lanes.filter(holdsFiles).flatMap((lane): Hold[] => [
+    ...(lane.here ? [lane.files] : []),
+    ...lane.holders.filter((h) => lane.here || h.running !== null).flatMap((h) => h.files),
+  ].map((files) => ({ id: lane.id, lane, place: null, files })));
+  // REQ-LOOP-038 a current task that is no open task here holds the files that the plan of its worktree names (103/D2)
+  for (const s of seen) {
+    if (s.current === null) continue;
+    const num = s.current.slice(s.current.indexOf("/") + 1);
+    for (const [change, c] of s.disk?.changes ?? []) {
+      if (c.archived || changeKey(change) !== s.current.split("/")[0]) continue;
+      const there = c.plan.lanes.find((l) => l.tasks.some((t) => t.num === num));
+      if (!there || (archived.includes(change) && !plans.has(change))) continue;
+      const id = idOf(change, there.group);
+      if (lanes.some((l) => l.id === id && l.change === change && l.holders.some((h) => h.label === s.place.label && h.running === s.current))) continue;
+      const task = there.tasks.find((t) => t.num === num)!;
+      const mine = plans.get(change)?.lanes.flatMap((l) => l.tasks).find((t) => t.num === num);
+      if (mine?.done && sameReqs(mine.reqs, task.reqs)) {
+        // closed here. `at` is the close, and a later reverify does not move it.
+        const at = validEvidence(read(join(root, ".ctx/evidence", `${s.current}.json`)), s.current)?.at;
+        if (s.started === null || (typeof at === "string" && s.started <= at)) continue;
+      }
+      holds.push({ id, lane: null, place: s.place.label, files: there.files });
+    }
+  }
   // a change with no task is still in planning, so it is not finished
   const finished = (change: string): boolean => {
     const { lanes: ls } = plans.get(change)!;
@@ -438,16 +486,21 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
     const lane = plans.get(name)!.lanes.find((l) => l.group === item.group);
     return lane && lane.tasks.every((t) => t.done) ? null : holds;
   };
-  const overlapStops = (lane: Lane): Stop[] =>
-    busy.flatMap((other): Stop[] => {
-      if (other === lane) return [];
-      const shared = overlapOf(lane.files, other.files);
+  const overlapStops = (lane: Lane): Stop[] => {
+    const told = new Set<Lane | Hold>();
+    return holds.flatMap((h): Stop[] => {
+      const from = h.lane ?? h;
+      if (from === lane || told.has(from)) return [];
+      const shared = overlapOf(lane.files, h.files);
       if (!shared) return [];
-      const why = shared.length ? `shares ${shared[0]} with ${other.id}`
-        : lane.files.length === 0 ? `its tasks name no file, so it overlaps ${other.id}`
-          : `the tasks of ${other.id} name no file, so it overlaps`;
-      return [{ kind: "overlap", lane: other.id, why }];
+      told.add(from);
+      const why = shared.length ? `shares ${shared[0]} with ${h.id}`
+        : lane.files.length === 0 ? `its tasks name no file, so it overlaps ${h.id}`
+          : `the tasks of ${h.id} name no file, so it overlaps`;
+      // `lane` stays null for a task that is not open here, so no reader takes the holder of the lane here for it
+      return [h.lane ? { kind: "overlap", lane: h.id, why } : { kind: "overlap", lane: null, why: `${why}. Lane ${h.id} runs in ${h.place}` }];
     });
+  };
   const stops = new Map(lanes.map((lane): [Lane, Stop[]] => {
     if (!lane.here || lane.open.length === 0) return [lane, []];
     const p = plans.get(lane.change)!;
@@ -456,7 +509,7 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
     const order = plan.get(lane)!.map((i) => orderStop(lane.change, i)).filter((s): s is Stop => s !== null);
     return [lane, [...(approval ? [approval] : []), ...order, ...overlapStops(lane)]];
   }));
-  return { lanes, get, stops, foreign: new Map([...foreign].map(([name, f]) => [name, f.from])),
+  return { holds, lanes, get, stops, foreign: new Map([...foreign].map(([name, f]) => [name, f.from])),
     trees: seen.flatMap((s) => (s.place.dir === null ? [] : [{ label: s.place.label, dir: s.place.dir }])) };
 }
 
