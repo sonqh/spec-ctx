@@ -413,6 +413,9 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       const ids = canon(entries);
       // REQ-QRY-018 a negative budget is a usage error (050/D11)
       if (f.budget !== undefined && (f.budget as number) < 0) throw new UsageExit("--budget must be 0 or more");
+      // REQ-QRY-041 the flag selects from the task line, so a depth has no meaning with it
+      const directOnly = !!f["direct-only"];
+      if (directOnly && f.depth !== undefined) throw new UsageExit("--direct-only takes no --depth");
       // REQ-QRY-005 an input that is no known ID is a path in the repository
       const { declaredShapes } = await import("../graph/path.ts");
       const { wanted, paths, errors, taskId } = resolveInputs(root, io.cwd, entries, p.positional, declaredShapes(cfg.ids.kinds));
@@ -427,6 +430,8 @@ export async function run(p: Parsed, io: Io): Promise<number> {
         }
         return 2;
       }
+      // REQ-QRY-041 only a task line cites the requirements
+      if (directOnly && ids.get(wanted[0]!)?.kind !== "task") throw new UsageExit("--direct-only needs a task ID");
       // REQ-QRY-004 --block prints the requirement blocks verbatim and nothing else (034/D2)
       if (f.block) {
         const notReq = p.positional.filter((i) => ids.get(i)?.kind !== "req");
@@ -452,7 +457,7 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       const task = taskId === undefined ? undefined : (await import("../tasks/tasks.ts")).findTask(root, entries, taskId).entry;
       const { changeRules } = await import("../index/changepath.ts");
       const b = bundle(root, entries, wanted, (f.budget as number | undefined) ?? cfg.bundle.budget,
-        (f.depth as number | undefined) ?? cfg.bundle.depth, { all, task, rules: changeRules(cfg.scan.changes) });
+        (f.depth as number | undefined) ?? cfg.bundle.depth, { all, task, rules: changeRules(cfg.scan.changes), directOnly, run: cfg.cli.run });
       // REQ-JRN-002 only context emits the block signals. The sink is set only for the bin entry.
       if (cmd === "context" && io.journal) {
         const { contextSignals } = await import("../journal/signals.ts");

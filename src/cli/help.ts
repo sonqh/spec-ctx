@@ -72,8 +72,9 @@ export const TABLE: CommandHelp[] = [
     flags: [
       ["--budget <n>", "Keep the blocks to n characters. Each entry prints its card first. A card ends with its trust labels: the provenance and the evidence state. A card can end with | body omitted. Run bundle with its ID to get the body. A requested block always prints, also when it is longer. Then the over budget line gives the size. The truncated line names the entries that have no card. It is not in this limit. The default is 8000."],
       ["--depth <n>", "Follow links n steps. The default is 1."],
+      ["--direct-only", "For a task, print only the task and the requirements that its line cites. Each requirement prints in one version. It takes no --depth."],
     ],
-    exit: [OK, ["2", "A usage error, an unknown ID, or a bad path. It takes one input. A text of words gets a line that names the `query` command to run. Use `bundle` for several inputs or for `--block`."], INTERNAL], example: "specctx context 045/2.1",
+    exit: [OK, ["2", "A usage error, an unknown ID, or a bad path. It takes one input. With --direct-only the input is a task. A text of words gets a line that names the `query` command to run. Use `bundle` for several inputs or for `--block`."], INTERNAL], example: "specctx context 045/2.1",
   },
   {
     name: "related", group: "Read", args: "<ID|path|change>", summary: "Show the entries that link to an ID, a file, or a change.",

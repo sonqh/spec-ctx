@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-24T16:59:45.350Z",
+  "diff": [
+    "openspec/changes/106-direct-only/design.md",
+    "openspec/changes/106-direct-only/specs/query/spec.md",
+    "src/cli/args.ts",
+    "src/cli/commands.ts",
+    "src/cli/help.ts",
+    "src/graph/bundle.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out",
+    "tests/query/direct-only.test.ts"
+  ],
+  "files": {
+    "openspec/changes/106-direct-only/design.md": "90449664d031598ba36847c22d071efb31e8b214d48b19e7b965d9645fcbe451",
+    "openspec/changes/106-direct-only/specs/query/spec.md": "4e4b5ec72819d10718128ba0b226503b5eb5ca7676b3cfbe0c6d008cab41f7ec",
+    "src/cli/args.ts": "4318711c917ba6822f2d38ce8c440876d821ba6667dae55eb28e5dd34baa842d",
+    "src/cli/commands.ts": "fe3feaa38140ced273238a4839736c9d9e015b48b974a90968ef052cb8588d89",
+    "src/cli/help.ts": "4ea23a99fb7c4f3844ef6dce66045132bcbf64235c1f8a6b8628eb60708006ee",
+    "src/graph/bundle.ts": "c9da85775a1b2352e04f29df1dec0f1dc93bc55b37345c41022c325bc145e317",
+    "tests/cli/help.test.ts": "9544d541dbb21949fd4c9ae6696b7e02ce3478acbb45010664686c39fe6d9a11",
+    "tests/fixtures/help-golden/help.out": "9d857f5d393152090f2892fc46adcc8d9cecadf4c005391ba93e97a0413a25fc",
+    "tests/fixtures/help-golden/pages.out": "2563dc87ef3d6a771abc7977b5f5cb0d176b27e633948df3f31c610fb487b5b6",
+    "tests/query/bundle.test.ts": "fcafd80d7cbbfdb0904c4dd06833ddff665827d6b27adbd9bb1975b00b95dbfa",
+    "tests/query/context.test.ts": "ae7789472bec81970dbaac1164ed33dc5ae1adfb8ffcbe57267b8a06497b64fe",
+    "tests/query/direct-only.test.ts": "b7d12b59110b92e511b7f15cc68e1d06f9cf71adb0950e4bd30ea46d2e5e825e"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-24T16:58:26.095Z",
+      "reason": "architect review: false note with --direct-only, silent missing cited ID, weak refused-run test"
+    }
+  ],
+  "reqs": [
+    "REQ-QRY-041",
+    "REQ-QRY-015"
+  ],
+  "task": "106/1.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/query/direct-only.test.ts tests/query/context.test.ts tests/query/bundle.test.ts tests/cli/help.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 39 pass\n 0 fail\n 336 expect() calls\nRan 39 tests across 4 files. [1220.00ms]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}
