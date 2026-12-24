@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { rmSync } from "node:fs";
 import { fullName, addQuestion, resolveQuestion, type QuestionStage, type Verdict } from "../../src/handoff/questions.ts";
-import { type Moment, writeRan } from "../../src/learn/records.ts";
+import { type Moment, writeRan } from "../../src/loop/ran.ts";
 import { lintSte } from "../../src/lint/ste.ts";
 import { Project } from "../helpers.ts";
 import { asked } from "../handoff/asked.ts";
@@ -100,8 +100,7 @@ describe("the skill step of next", () => {
     expect(await next()).toMatchObject({ action: "skill", state: "skill_review" });
     ran("review", "architect");
     await other(3);
-    expect((await next()).action).toBe("learn");
-    await ok("learn", "none", "one slip");
+    expect((await next()).action).toBe("gate");
     await other(4);
     expect((await next()).action).toBe("gate");
     passGate();
@@ -115,7 +114,8 @@ describe("the skill step of next", () => {
     expect(await next()).toMatchObject({ action: "skill", state: "skill_review", human: false });
     ran("review", "architect");
     await other(7);
-    expect((await next()).action).toBe("learn");
+    // the new record is newer than the gate run
+    expect((await next()).action).toBe("gate");
   });
 
   test("SCN-LEARN-002-2 the review comes after the last task, before the stale evidence and the gate", async () => {

@@ -50,7 +50,7 @@ describe("skills", () => {
       "specctx id new",
     ];
     for (const c of need) expect(text, c).toContain(c);
-    for (const a of ["plan", "cite", "start", "work", "fix", "repair", "gate", "archive", "ask", "stop", "skill", "learn"]) {
+    for (const a of ["plan", "cite", "start", "work", "fix", "repair", "gate", "archive", "ask", "stop", "skill"]) {
       expect(text, a).toMatch(new RegExp(`^- \`${a}\``, "m"));
     }
     for (const t of ['"run"', '"continue"', '"next task"', '"build this"', '"carry on"']) expect(text, t).toContain(t);

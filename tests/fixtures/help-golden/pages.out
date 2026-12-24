@@ -274,26 +274,6 @@ Exit codes:
 Example:
   `specctx stats --write`
 
-== learn
-specctx learn: Print what went wrong in the change and before, and the three answers that close the learn step. Write nothing.
-
-Usage:
-  `specctx learn [flags]`
-
-Flags:
-  `--change <name>`            Read this change. The key or the full folder name works.
-  `--root <path>`              Use this project root.
-  `--json`                     Print one JSON document.
-  `--help`                     Show this help.
-
-Exit codes:
-  `0` Success.
-  `2` A usage error.
-  `3` An internal error.
-
-Example:
-  `specctx learn --change 008`
-
 == report
 specctx report: Print a bug report from the run journal in .ctx/local. Review it, then file it with `gh issue create`. Write nothing.
 
@@ -535,7 +515,7 @@ Example:
   `specctx commit plan 008`
 
 == commit archive
-specctx commit archive: Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, CHANGELOG.md, README.md, and the test of each lesson. Print each other changed path as `left out:`.
+specctx commit archive: Commit the files that the archive steps write under openspec/, decisions/, docs/, and .ctx/, CHANGELOG.md, and README.md. Print each other changed path as `left out:`.
 
 Usage:
   `specctx commit archive <change> [flags]`
@@ -676,108 +656,6 @@ Exit codes:
 
 Example:
   `specctx ran architect "2 faults, both fixed" --change 008`
-
-== learn none
-specctx learn none: Close the learn step with no lesson. `next` must ask for the learn step.
-
-Usage:
-  `specctx learn none <why> [flags]`
-
-Flags:
-  `--change <name>`            Answer for this change. The key or the full folder name works.
-  `--root <path>`              Use this project root.
-  `--json`                     Print one JSON document.
-  `--help`                     Show this help.
-
-Exit codes:
-  `0` Success.
-  `1` `next` does not ask for the learn step. No file changed.
-  `2` A usage error.
-  `3` An internal error.
-
-Example:
-  `specctx learn none "one time slip" --change 008`
-
-== learn test
-specctx learn test: Close the learn step with one new test file. Run the command of --run once, and write the lesson only when it passes. See the test fail on the fault first.
-
-Usage:
-  `specctx learn test <file> <fault> [flags]`
-
-Flags:
-  `--change <name>`            Answer for this change. The key or the full folder name works.
-  `--run <command>`            The command that runs the new file. It must name the file.
-  `--root <path>`              Use this project root.
-  `--json`                     Print one JSON document.
-  `--help`                     Show this help.
-
-Exit codes:
-  `0` Success.
-  `1` The command failed, or the file or the command is not allowed. No lesson is written.
-  `2` A usage error.
-  `3` An internal error.
-
-Example:
-  `specctx learn test tests/slip.test.ts "wrong path" --run "bun test tests/slip.test.ts" --change 008`
-
-== learn propose
-specctx learn propose: Close the learn step with a proposal for a later change. Print the key of the proposal. The archive question names it.
-
-Usage:
-  `specctx learn propose <fix> [flags]`
-
-Flags:
-  `--change <name>`            Answer for this change. The key or the full folder name works.
-  `--root <path>`              Use this project root.
-  `--json`                     Print one JSON document.
-  `--help`                     Show this help.
-
-Exit codes:
-  `0` Success.
-  `1` `next` does not ask for the learn step. No file changed.
-  `2` A usage error.
-  `3` An internal error.
-
-Example:
-  `specctx learn propose "check the path before the write" --change 008`
-
-== learn note
-specctx learn note: Write what the user corrected to a file in .ctx/lessons/. It works at each step. The next learn step shows it.
-
-Usage:
-  `specctx learn note <text> [flags]`
-
-Flags:
-  `--root <path>`              Use this project root.
-  `--json`                     Print one JSON document.
-  `--help`                     Show this help.
-
-Exit codes:
-  `0` Success.
-  `2` A usage error.
-  `3` An internal error.
-
-Example:
-  `specctx learn note "the owner wants short lines"`
-
-== learn drop
-specctx learn drop: Drop a proposal that the owner does not want. The file of the proposal stays.
-
-Usage:
-  `specctx learn drop <key> <why> [flags]`
-
-Flags:
-  `--root <path>`              Use this project root.
-  `--json`                     Print one JSON document.
-  `--help`                     Show this help.
-
-Exit codes:
-  `0` Success.
-  `2` A usage error, or no proposal has the key.
-  `3` An internal error.
-
-Example:
-  `specctx learn drop a1b2c3 "not worth it"`
 
 == init
 specctx init: Write a default spec-ctx.toml file.

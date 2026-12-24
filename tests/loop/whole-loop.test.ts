@@ -1,15 +1,14 @@
-// Covers: REQ-LEARN-002, REQ-LEARN-003, REQ-LEARN-006, REQ-LEARN-007, REQ-LEARN-009, REQ-LEARN-010, REQ-LEARN-011, REQ-LEARN-012
+// Covers: REQ-LEARN-002, REQ-LEARN-003, REQ-LEARN-013, REQ-LOOP-001, REQ-LOOP-015, SCN-LOOP-015-1
 // The whole loop of ADR-017. A worker runs only `next` and the command that it prints, with the real clock (096/8.1).
 // The two commits of the plan and the archive are the steps of the specctx-run skill.
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { git, put, repo, type Repo } from "../git/repo.ts";
 import { COVERS, Project, type Run, TAG } from "../helpers.ts";
 
 const WHO = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.invalid", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.invalid", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
-const FIX = "check the path before the write";
 const FIRST = "001-find";
 const saved: Record<string, string | undefined> = {};
 let r: Repo;
@@ -102,7 +101,7 @@ async function work(until: (d: Decision) => boolean, script: Script = {}): Promi
     const d = await next();
     if (until(d)) return { states, last: d, asked };
     states.push(d.task === null ? d.state : `${d.state} ${d.task}`);
-    const n = d.change === FIRST ? 2 : 3;
+    const n = 2;
     switch (d.state) {
       case "skill_plan":
       case "skill_review":
@@ -133,14 +132,6 @@ async function work(until: (d: Decision) => boolean, script: Script = {}): Promi
         put(r.top, `tests/find${n}.test.sh`, `# ${COVERS}REQ-SEA-00${n}, SCN-SEA-00${n}-1\ntest -f src/a.ts\n`);
         await run(d.command!);
         break;
-      case "learn_due": {
-        expect(d.human).toBe(false);
-        const shown = await run(d.command!);
-        expect(shown.out).toContain("wrong path");
-        const form = shown.out.split("\n").find((l) => l.includes("learn propose"))!;
-        await run(form.trim().replace("<fix>", FIX));
-        break;
-      }
       case "gate_passed":
         stage = "archive";
         await run(d.command!);
@@ -154,55 +145,31 @@ async function work(until: (d: Decision) => boolean, script: Script = {}): Promi
   throw new Error(`no end after 60 steps: ${states.join(", ")}`);
 }
 
-const proposals = (): string[] =>
-  readdirSync(join(r.top, ".ctx/lessons"))
-    .filter((f) => (JSON.parse(readFileSync(join(r.top, ".ctx/lessons", f), "utf8")) as { kind: string }).kind === "propose")
-    .map((f) => f.replace(".json", ""));
-
 const clean = (): string => git(r.top, "status", "--porcelain");
 const START = ["task_open 001/1.1", "task_started 001/1.1", "task_open 001/1.2", "task_started 001/1.2"];
 
-describe("the loop that calls the skills and learns", () => {
-  test("from a finished plan to the archive, and then the proposal starts its own change", async () => {
-    const one = await work((d) => d.state === "proposal_open", { fault: "wrong path" });
+describe("the loop that calls the skills", () => {
+  test("from a finished plan to the archive", async () => {
+    const one = await work((d) => d.state === "no_change", { fault: "wrong path" });
     expect(one.states).toEqual([
       "skill_plan", "skill_plan", "plan_stop", "question_open",
       ...START,
       "skill_review", "task_open 001/1.1", "task_started 001/1.1", "skill_review",
-      "learn_due", "gate_due", "gate_passed", "question_open", "gate_passed",
+      "gate_due", "gate_passed", "question_open", "gate_passed",
     ]);
-    const [key] = proposals();
-    expect(proposals()).toHaveLength(1);
-    // the owner answers two questions, and the second one shows the lesson
+    // the owner answers two questions
     expect(one.asked).toHaveLength(2);
-    expect(one.asked[1]).toContain(`learned: propose ${key} "${FIX}"`);
     // the commits of the loop hold every record
     expect(clean()).toBe("");
     expect(git(r.top, "ls-files", ".ctx/ran").split("\n")).toHaveLength(3);
     expect(existsSync(join(r.top, `openspec/changes/${FIRST}`))).toBe(false);
-
-    // the next change starts with no request, and it stops for the owner
-    expect(one.last).toMatchObject({ action: "plan", human: false, command: `specctx new change <name>-${key}` });
-    expect(one.last.reason).toContain(FIX);
-    const name = `002-path-${key}`;
-    await run(one.last.command!.replace("<name>", "002-path"));
-    const files = planOf(name, 3);
-    for (const [rel, text] of Object.entries(files)) {
-      const d = await next();
-      expect(d).toMatchObject({ action: "plan", state: "planning", change: name });
-      put(r.top, rel, text);
-    }
-    const two = await work((d) => d.state === "question_open");
-    expect(two.states).toEqual(["skill_plan", "skill_plan", "plan_stop"]);
-    expect(two.last).toMatchObject({ action: "ask", change: name, human: true });
-    // the worker cannot pass the question, and next stays there
-    expect((await next()).state).toBe("question_open");
+    expect(one.last).toMatchObject({ action: "plan", human: true, command: "specctx new change <name>" });
   }, 60_000);
 
   test("a rejection of the owner brings each step back once, and the loop still ends", async () => {
-    const one = await work((d) => d.state === "proposal_open", { fault: "wrong path", plan: ["split the lane"], archive: ["the docs are wrong"] });
+    const one = await work((d) => d.state === "no_change", { fault: "wrong path", plan: ["split the lane"], archive: ["the docs are wrong"] });
     const ask = ["skill_plan", "skill_plan", "plan_stop", "question_open"];
-    const close = ["skill_review", "learn_due", "gate_due", "gate_passed", "question_open"];
+    const close = ["skill_review", "gate_due", "gate_passed", "question_open"];
     expect(one.states).toEqual([
       ...ask, ...ask, ...START,
       "skill_review", "task_open 001/1.1", "task_started 001/1.1",

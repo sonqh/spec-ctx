@@ -10,8 +10,7 @@ import { staleOf } from "../check/evidence.ts";
 import type { Config } from "../config.ts";
 import { newestQuestion, printName, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
-import { openProposals } from "../learn/proposals.ts";
-import { experiencesNow, type Lesson, type Moment, readLessons, readRan, type Stored } from "../learn/records.ts";
+import { type Moment, readRan } from "./ran.ts";
 import type { Entry, Index } from "../index/types.ts";
 import { newestVerifiedAt } from "../tasks/evidence.ts";
 import { integrityOf } from "../check/integrity.ts";
@@ -23,11 +22,10 @@ import { scorePlan, scoreText } from "../lanes/score.ts";
 import { mergeFirst, readLanes, type MergeFirst } from "../lanes/state.ts";
 import { runCommand } from "../runcmd.ts";
 import { parseVerify } from "../verify/parse.ts";
-import { localChanges } from "../planning/newchange.ts";
 import { planningState, stepText } from "../planning/state.ts";
 
 /** The closed action list. A skill stops on any value outside it. */
-export const ACTIONS = ["plan", "cite", "start", "work", "fix", "repair", "gate", "archive", "ask", "stop", "skill", "learn"] as const;
+export const ACTIONS = ["plan", "cite", "start", "work", "fix", "repair", "gate", "archive", "ask", "stop", "skill"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** The keys of the object, sorted. Every state prints all of them. */
@@ -173,33 +171,9 @@ function skillStep(root: string, cfg: Config, qs: StoredQuestion[], folder: stri
   };
 }
 
-/** REQ-LEARN-006 the answers of one change to its learn step. A note and a drop are none. */
-function answersOf(lessons: Stored<Lesson>[], folder: string): Stored<Lesson>[] {
-  return lessons.filter((l) => l.change === folder && (l.kind === "none" || l.kind === "test" || l.kind === "propose"));
-}
-
-/**
- * REQ-LEARN-006 the learn step: the change has an experience, and no answer is newer than the newest rejection of its
- * archive. An equal time counts as before. Null when it is not due.
- */
-function learnStep(root: string, cfg: Config, qs: StoredQuestion[], folder: string): Partial<Decision> | null {
-  const damaged: string[] = [];
-  const warn = (line: string): void => void damaged.push(`${line}. `);
-  const lessons = readLessons(root, warn);
-  const rejected = newestRejection(qs, folder, "archive");
-  if (answersOf(lessons, folder).some((l) => cmpStr(l.at, rejected?.resolved_at ?? "") > 0)) return null;
-  if (!experiencesNow(root, folder, warn, qs, lessons).length) return null;
-  return {
-    action: "learn",
-    command: runCommand(cfg.cli.run, `learn --change ${folder}`),
-    reason: `${rejectionText(rejected, "Repair the work first.")}Run the command. It prints what went wrong in ${folder} and before. Look for a fault that came back, and give one of the three answers. ${damaged.join("")}${refreshText(cfg)}`,
-    state: "learn_due",
-  };
-}
-
-/** REQ-LOOP-026 the newest time of the evidence, the records of the skills, and the learn answers of a change. A note does not count. */
+/** REQ-LOOP-026 the newest time of the evidence and the records of the skills of a change. */
 function newestOf(root: string, folder: string): string {
-  const times = [...readRan(root, folder, () => {}), ...answersOf(readLessons(root, () => {}), folder)].map((r) => r.at);
+  const times = readRan(root, folder, () => {}).map((r) => r.at);
   return [newestVerifiedAt(root, changeKey(folder)), ...times].sort(cmpStr).at(-1)!;
 }
 
@@ -230,26 +204,6 @@ function elsewhere(root: string, cfg: Config, want?: string): string | null {
   }
   if (!at.size) return null;
   return `${want === undefined ? "no active change" : `no change ${want}`} here. ${[...at].map(([c, w]) => `${w} has ${c}.`).join(" ")} To build it here, commit it there and merge that branch here.`;
-}
-
-/**
- * REQ-LEARN-011 the decision with no change here, no `--change`, and no change in another worktree: the oldest open
- * proposal of an archived change starts its own change (096/D11). With none, the plain `plan`.
- */
-function proposalStep(root: string, cfg: Config): Partial<Decision> {
-  const damaged: string[] = [];
-  const open = openProposals(root, (line) => void damaged.push(` ${line.replace(/^specctx: /, "").replace(/\.$/, "")}.`));
-  const archived = new Set(localChanges(root).filter((c) => c.dir.startsWith("openspec/changes/archive/")).map((c) => c.name));
-  const p = open.find((x) => x.change !== null && archived.has(x.change));
-  if (!p) return { reason: `no active change${damaged.length ? "." : ""}${damaged.join("")}` };
-  // nobody reads an archive question with `auto`, so the owner must agree before the change starts
-  const auto = cfg.loop.archive === "auto";
-  return {
-    command: runCommand(cfg.cli.run, `new change <name>-${p.key}`),
-    human: auto,
-    reason: `A request of the user comes first. With no request, plan proposal ${p.key} of ${p.change}: ${p.text.replace(/\.$/, "")}. Put a short name for <name> in the command, and keep the key at its end.${auto ? " The owner must agree first, because [loop] archive is auto." : ""}${damaged.join("")}`,
-    state: "proposal_open",
-  };
 }
 
 /**
@@ -308,7 +262,7 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
     const none: Partial<Decision> = { action: "plan", change: want ?? null, command: rc(`new change ${name}`), human: true, reason: `no change ${name}`, state: "no_change" };
     const place = elsewhere(root, cfg, want);
     if (place !== null) return done({ ...none, reason: place });
-    return done(want === undefined ? { ...none, ...proposalStep(root, cfg) } : none);
+    return done(want === undefined ? { ...none, reason: "no active change" } : none);
   }
   d.change = folder;
   const key = changeKey(folder);
@@ -449,12 +403,11 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
     return done({ action: "repair", command: rc(`task reverify ${folder}`), reason: `${bad.rule} ${bad.detail}`, state: "verify_drift", task: t.id });
   }
 
-  // REQ-LEARN-002 REQ-LEARN-006 step 7c1: the review skills and then the learn step, before the reverify and the gate,
-  // because both lead to edits (096/D4). A repair of a broken task comes first, as an open task does. An approved archive
-  // question ends both, so a skill that the project adds later, or a late note, does not void the approval.
+  // REQ-LEARN-002 step 7c1: the review skills, before the reverify and the gate, because they lead to edits (096/D4). A repair of a broken task comes first, as an open task does. An approved archive
+  // question ends the step, so a skill that the project adds later does not void the approval.
   const newestArchive = newestQuestion(qs.filter((q) => q.stage === "archive" && q.task === folder && q.status === "resolved"));
   if (newestArchive?.verdict !== "approved") {
-    const step = skillStep(root, cfg, qs, folder, "review") ?? learnStep(root, cfg, qs, folder);
+    const step = skillStep(root, cfg, qs, folder, "review");
     if (step) return done(step);
   }
 
@@ -490,7 +443,7 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   if (cfg.loop.archive !== "ask") return done({ action: "archive", command: archive, human: false, state: "gate_passed" });
   // REQ-LOOP-007 a resolved archive question after the newest evidence is the approval. The stage field decides, not the text (031/D2).
   // REQ-LOOP-015 REQ-LOOP-016 the newest archive question decides. Only an approval counts (048/D5), and a rejection holds
-  // after the learn answer and the edits that it led to.
+  // after the edits that it led to.
   if (newestArchive?.verdict === "approved" && cmpStr(newestArchive.resolved_at ?? "", newest) > 0) {
     return done({ action: "archive", command: archive, human: false, reason: `archive approved in question ${newestArchive.n}`, state: "gate_passed" });
   }

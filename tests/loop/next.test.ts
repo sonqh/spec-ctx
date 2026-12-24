@@ -2,7 +2,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { chmodSync, existsSync, readdirSync, readFileSync, rmSync, statSync, renameSync } from "node:fs";
 import { join } from "node:path";
-import { writeLesson } from "../../src/learn/records.ts";
 import { ACTIONS, KEYS } from "../../src/loop/next.ts";
 import { lintSte } from "../../src/lint/ste.ts";
 import { NO_ID_FIXTURE, Project } from "../helpers.ts";
@@ -210,9 +209,6 @@ describe("specctx next walks the decision order", () => {
     p.touchForward(TASKS);
     process.env.SPECCTX_NOW = "2026-10-28T10:20:00.000Z";
     expect((await p.run("task", "done", `${CHANGE}/1.3`)).code).toBe(0);
-    // REQ-LEARN-006 the cap question is an experience, so the learn step comes before the gate
-    expect(await next()).toMatchObject({ action: "learn", command: `specctx learn --change ${CHANGE}`, human: false, state: "learn_due", task: null });
-    writeLesson(p.root, { kind: "none", change: CHANGE, text: "one slip", notes: [] });
     expect(await next()).toEqual(base({ action: "gate", command: "specctx gate --strict", state: "gate_due" }));
     // a pass before the newest evidence does not count, and a failed run does not count
     p.write(".ctx/gate-log.jsonl", JSON.stringify({ at: "2026-10-28T10:15:00.000Z", duration_s: 1, failed_step: null, ok: true, steps: [], strict: true }) + "\n");
