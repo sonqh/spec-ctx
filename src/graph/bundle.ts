@@ -8,6 +8,8 @@ import { Trust, provenanceClass, taggedReq } from "./trust.ts";
 import { cmpStr, cmpTuple, cpLen, pyStrip, splitLines } from "../util/pystr.ts";
 import type { ChangeRules } from "../index/changepath.ts";
 import { deltaReqs, mainIndex, type MainIndex } from "./deltas.ts";
+import { folderOf } from "./links.ts";
+import { runCommand } from "../runcmd.ts";
 import { KIND_RANK, mainVersion, walkFound, type Hit } from "./related.ts";
 
 export class Lines {
@@ -107,6 +109,37 @@ export interface BundleOpts {
   task?: Entry;
   /** REQ-IDX-015 the change rules of `[scan] changes`. The default reads `openspec/changes`. */
   rules?: ChangeRules;
+  /** REQ-QRY-041 the requested task and the requirements that its line cites, with no walk (106/D1) */
+  directOnly?: boolean;
+  /** REQ-CLI-010 the prefix of the command that a note names. The default is `specctx`. */
+  run?: string;
+}
+
+/**
+ * REQ-QRY-041 the one version of a cited requirement (106/D3). The change of an active task comes first, then the
+ * main spec, then the canonical copy.
+ */
+function oneVersion(entries: Entry[], ids: Map<string, Entry>, id: string, task: Entry, rules?: ChangeRules): Entry {
+  const folder = task.file.includes("/archive/") ? undefined : folderOf(task.file, rules);
+  const copies = entries.filter((e) => e.kind === "req" && e.id === id && e.status !== "removed");
+  return copies.find((e) => folder && e.file.startsWith(`${folder}/`)) ?? copies.find((e) => e.change === "main") ?? ids.get(id)!;
+}
+
+/** REQ-QRY-041 the note of a direct only run, or an empty string. It names the cited IDs that the index lacks (106/D4). */
+function directNote(ids: Map<string, Entry>, task: Entry, run: string): string {
+  const missing = [...new Set(task.refs)].filter((r) => ids.get(r)?.kind !== "req").sort(cmpStr);
+  if (missing.length) {
+    const head = missing.slice(0, -1).join(", ");
+    const names = head ? `${head}${missing.length > 2 ? "," : ""} and ${missing.at(-1)}` : missing[0];
+    return `note: ${task.id} cites ${names}, which the index does not hold. Run ${runCommand(run, "check --strict")}.\n`;
+  }
+  return task.refs.length ? "" : `note: ${task.id} cites no requirement that the index holds. With --direct-only, only the task prints. Add a [REQ-...] citation.\n`;
+}
+
+/** REQ-QRY-041 the blocks of the cited requirements of one task, in ID order, all in class 0. */
+function citedBlocks(entries: Entry[], ids: Map<string, Entry>, task: Entry, rules?: ChangeRules): [Entry, string, number][] {
+  const cited = [...new Set(task.refs)].filter((r) => ids.get(r)?.kind === "req").sort(cmpStr);
+  return cited.map((r) => [oneVersion(entries, ids, r, task, rules), `ref from ${task.id}`, 0]);
 }
 
 /**
@@ -147,8 +180,10 @@ function reach(entries: Entry[], ids: Map<string, Entry>, wanted: string[], all:
   return { cited, lines };
 }
 
-export function bundle(root: string, entries0: Entry[], wanted: string[], budget: number, depth: number, opts: BundleOpts = {}): BundleResult {
+export function bundle(root: string, entries0: Entry[], wanted: string[], budget: number, depth0: number, opts: BundleOpts = {}): BundleResult {
   const all = !!opts.all;
+  // REQ-QRY-041 depth 0 turns off the walk and its additions. The cited requirements come in below.
+  const depth = opts.directOnly ? 0 : depth0;
   // 047/D5 the entry that the caller found stands for its ID. It goes last, so canon() holds it.
   const entries = opts.task && canon(entries0).get(opts.task.id) !== opts.task ? [...entries0.filter((e) => e !== opts.task), opts.task] : entries0;
   const ids = canon(entries);
@@ -166,8 +201,10 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
   }
   // REQ-QRY-018 the count of blocks that the loop above pushed. They print first and always stay.
   const pinned = blocks.length;
+  // REQ-QRY-041 the caller takes one task input
+  if (opts.directOnly) blocks.push(...citedBlocks(entries, ids, ids.get(wanted[0]!)!, opts.rules));
   const found = new Map<string, Hit>();
-  for (const i of wanted) {
+  for (const i of opts.directOnly ? [] : wanted) {
     // decisions that reference a requested ID are included at every depth, as depth 1.
     // REQ-QRY-016 They replace a deeper hit, which the walk for an earlier requested ID can leave (048/D1).
     for (const e of entries) {
@@ -320,7 +357,8 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
   const bodyOmitted = blk.filter((b) => b.st === 1).map((b) => b.id);
   // REQ-QRY-022 the note of the first requested task with no requirement that the index holds. It prints after the pinned blocks.
   let note = "";
-  if (depth >= 1) {
+  if (opts.directOnly) note = directNote(ids, ids.get(wanted[0]!)!, opts.run ?? "specctx");
+  else if (depth >= 1) {
     const t = wanted.find((w) => {
       const te = ids.get(w);
       return te?.kind === "task" && !te.refs.some((x) => ids.get(x)?.kind === "req");

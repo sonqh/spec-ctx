@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-24T17:06:29.299Z",
+  "bundle_chars": 7345,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/reference.md",
+    "docs/verification/106.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "228a0798a9055ac1d57deb71c97b6b2fe4519fb5e8fed3247fed3a4237690ce2",
+    "docs/reference.md": "31375696449fdecf17dc0aadcfe06972ca035b0056ec22efe0a1461aeec321a2",
+    "docs/verification/106.md": "8fab209372c770a2226eafb5d77cf244ff9bbc07dbd9a1ab4ac9e1c5eaf437ef"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-QRY-041"
+  ],
+  "started_at": "2026-12-24T16:59:50.387Z",
+  "task": "106/2.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 docs/reference.md CHANGELOG.md docs/verification/106.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/reference.md CHANGELOG.md docs/verification/106.md && bun run ci:local",
+    "exit": 0,
+    "stderr_tail": "$ bash scripts/ci-local.sh",
+    "stdout_sha256": "b30df1be6fdf5d03e088cacb65aa4f1f323fe094ec53bd08ea51d9c09541077a"
+  }
+}

@@ -16,7 +16,7 @@ export const COMMAND_FLAGS: Record<string, FlagSpec> = {
   related: { depth: "int", all: "bool" },
   impact: { archived: "bool", all: "bool" },
   bundle: { budget: "int", depth: "int", all: "bool", block: "bool" },
-  context: { budget: "int", depth: "int" },
+  context: { budget: "int", depth: "int", "direct-only": "bool" },
   check: { strict: "bool" },
   report: {},
   stats: { change: "string", write: "bool" },

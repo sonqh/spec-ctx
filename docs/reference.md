@@ -120,6 +120,17 @@ $ specctx context 045/2.1
 -- tests/query/related.test.ts | tests/query/related.test.ts | active | named by 045/2.1 | declared
 ```
 
+### Only what the task cites
+
+`specctx context <task> --direct-only` prints the task and the requirements that its line cites, with their scenarios. It prints no card for a delta, a design, a decision, a code line, a test line, or a named file. It selects these blocks before the budget applies, so a `truncated:` line or a marker names only them.
+
+- A requirement prints once. The text comes from the change of the task when that change is active and holds it. Else it comes from the main spec, so an archived task reads the current text.
+- A task with no citation prints with this line: `note: <task> cites no requirement that the index holds. With --direct-only, only the task prints. Add a [REQ-...] citation.`
+- A cited ID that the index lacks gets one line in place of its block: `note: <task> cites <ID>, which the index does not hold. Run specctx check --strict.` Several IDs share the line. `complete` covers the selected blocks, so it can still be true.
+- The flag needs a task. Another input exits 2, and so does the flag with `--depth`.
+
+A review needs the whole change, so leave the flag out there.
+
 ### The budget
 
 `bundle` gives the same answer for one input. It also takes several inputs, `--block`, and `--all`. Every entry has a card, which is its provenance line. The card ends with trust labels: the provenance of the link (`declared`, `tagged`, `structural`, `verified`) and, for a task or a requirement, its evidence state (`fresh`, `stale since <path>`, `no evidence`, `verified`, `unverified`). `--json` lists the printed blocks with both labels and gives `used`, the length of the blocks. When the text passes the budget, the output fills in five steps. Each step runs in print order.
@@ -194,7 +205,7 @@ A task reaches the same delta entries and the design decisions that its line nam
 | `status` | Active changes with task counts, the current task, and open questions. The current task comes from `.ctx/current.json`, which `task start` writes, as in `next`. |
 | `next` | The next action of the loop from the files on disk: `plan`, `cite`, `start`, `work`, `fix`, `repair`, `gate`, `archive`, `ask`, `stop`, or `skill`. `--json` prints one object. For `skill`, see [Skills of your project](#skills-of-your-project). For an open question, see [Questions](#questions). When no task is open and a ticked task has a `verify-misses-req` finding, `next` returns `repair` with the state `oracle_missing` and a `task reopen` command, before the gate. After that, damaged evidence gives `repair` with the state `evidence_invalid`. A changed Verify gives the state `verify_drift`. Stale evidence of a command task gives `repair` with the state `evidence_stale` and the command `task reverify <c>`. At the `archive` action the command is `<run> archive <c> -y`, the native command. Flag: `--change`. The planning state comes from the files of the change, for the schema `spec-driven`. While a file is missing, `plan` prints the file to write. After `proposal.md` it first asks for your approval. Another schema gives `stop` with the state `planning_unsupported`. |
 | `query <term...>` | Entries that hold every term, ranked by BM25. When no entry holds every term, it ranks the entries that hold some and prints a `note:` on stderr. `--exact` keeps the old rule: every term, the score 3, 2, and 1, and no fallback. Flags: `--kind`, `--change`, `--limit`, `--all`, `--exact`. |
-| `context <task\|ID\|path\|change>` | The spec text, code lines, and test lines that relate to one input, in a budget. `task start` prints the same answer. Flags: `--budget`, `--depth`. |
+| `context <task\|ID\|path\|change>` | The spec text, code lines, and test lines that relate to one input, in a budget. `task start` prints the same answer. Flags: `--budget`, `--depth`, `--direct-only`. See [Only what the task cites](#only-what-the-task-cites). |
 | `related <ID\|path\|change>` | Linked entries with the reason for each link. A file path or a change works too. Flags: `--depth`, `--all`. |
 | `impact <path>` | The requirements that a file touches, the tasks that cite them with their state, and the `Verify:` commands as a plan. Flags: `--archived`, `--all`. |
 | `bundle <ID\|path\|change...>` | The answer of `context` for several inputs. Flags: `--budget`, `--depth`, `--all`, `--block`. |
