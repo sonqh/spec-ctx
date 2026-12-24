@@ -145,13 +145,16 @@ export function blockedLine(name: number | string, run = "specctx"): string {
   return `blocked: question ${name} written. Run ${runCommand(run, `handoff resolve ${name} "<answer>"`)} to continue.`;
 }
 
+/** REQ-LOOP-006 REQ-VER-017 a line that names a failed test (100/D3). */
+export const FAIL_MARK = /^\s*(?:fail:|FAIL|\(fail\))/;
+
 /**
  * REQ-LOOP-006 the reason line of a Verify tail (029/D3): the last line that starts with `fail:`, `FAIL`, or `(fail)`
  * after trimming (039/D1), else the last non-empty line, else `no output`. The match is case sensitive.
  */
 export function failLine(tail: string): string {
   const lines = tail.split("\n").map((l) => l.trimEnd());
-  const hit = lines.filter((l) => /^\s*(?:fail:|FAIL|\(fail\))/.test(l)).at(-1);
+  const hit = lines.filter((l) => FAIL_MARK.test(l)).at(-1);
   if (hit !== undefined) return hit.trim();
   return lines.filter((l) => l.trim()).at(-1)?.trim() ?? "no output";
 }

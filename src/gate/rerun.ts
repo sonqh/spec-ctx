@@ -2,6 +2,7 @@
 import { spawnSync } from "node:child_process";
 import type { Entry } from "../index/types.ts";
 import { changeKey, changeOf } from "../index/scan.ts";
+import { FAIL_MARK } from "../loop/fails.ts";
 import { cmpStr } from "../util/pystr.ts";
 
 function git(root: string, args: string[]): { ok: boolean; out: string } {
@@ -208,9 +209,25 @@ export interface MismatchInfo {
   timeoutS: number;
 }
 
+const TAIL = 20;
+const COLOR = /\x1b\[[0-9;]*m/g;
+
+/**
+ * REQ-VER-017 the lines around the first failure that the tail does not hold, or no line (100/D1, D4).
+ * Bun prints the error above the mark, and vitest prints it below. The number at the start also keeps `::group::` from opening a group.
+ */
+function firstFailure(lines: string[]): string[] {
+  const at = lines.findIndex((l) => FAIL_MARK.test(l.replace(COLOR, "")));
+  const from = Math.max(0, at - 40);
+  const to = Math.min(at + 21, lines.length - TAIL);
+  if (at < 0 || from >= to) return [];
+  return [`  first failure (lines ${from + 1} to ${to} of ${lines.length}):`, ...lines.slice(from, to).map((l, i) => `    ${from + i + 1} | ${l}`)];
+}
+
 /** REQ-VER-007 the report of a mismatch. The output tail is the last 20 lines. */
 export function formatMismatch(m: MismatchInfo): string {
-  const tailLines = m.outcome.output.replace(/\n$/, "") === "" ? [] : m.outcome.output.replace(/\n$/, "").split("\n").slice(-20);
+  const text = m.outcome.output.replace(/\n$/, "");
+  const lines = text === "" ? [] : text.split("\n");
   const actual = m.outcome.timedOut ? `timed out after ${m.timeoutS}s` : `exit ${m.outcome.exit}`;
   return [
     `${m.id}: mismatch`,
@@ -218,8 +235,9 @@ export function formatMismatch(m: MismatchInfo): string {
     `  evidence ${m.evidence}`,
     `  expected exit ${m.expected}`,
     `  actual ${actual}`,
-    "  output (last 20 lines):",
-    ...tailLines.map((l) => `    ${l}`),
+    ...firstFailure(lines),
+    `  output (last ${TAIL} lines):`,
+    ...lines.slice(-TAIL).map((l) => `    ${l}`),
     `  ${reproduceLine(m.command, m.cwd)}`,
   ].join("\n") + "\n";
 }

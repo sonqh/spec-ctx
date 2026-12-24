@@ -1,6 +1,6 @@
 ## 1. Report
 
-- [ ] 1.1 Add the four scenarios of REQ-VER-017 to `tests/gate/compare.test.ts` first, with the ID on its `Covers:` line, and see them fail. Add one case with the output shape of bun and one with the shape of vitest, from a run with `env -i PATH="$PATH" HOME="$HOME" CI=1 GITHUB_ACTIONS=true`. Then export the regular expression from `src/loop/fails.ts` and print the window in `src/gate/rerun.ts` (design D1 to D5). [REQ-VER-017] Verify: `bun run typecheck && bun test tests/gate tests/loop`
+- [x] 1.1 Add the four scenarios of REQ-VER-017 to `tests/gate/compare.test.ts` first, with the ID on its `Covers:` line, and see them fail. Add one case with the output shape of bun and one with the shape of vitest, from a run with `env -i PATH="$PATH" HOME="$HOME" CI=1 GITHUB_ACTIONS=true`. Then export the regular expression from `src/loop/fails.ts` and print the window in `src/gate/rerun.ts` (design D1 to D5). [REQ-VER-017] Verify: `bun run typecheck && bun test tests/gate tests/loop`
 
 ## 2. Close
 
