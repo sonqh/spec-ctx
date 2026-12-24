@@ -1,6 +1,6 @@
 ## 1. Retry
 
-- [ ] 1.1 Write `tests/lanes/worker.test.ts` first, with `// Covers: REQ-GOV-032` and its scenarios on fake functions, and see it fail. Then write `takeLane` in `tests/lanes/worker.ts` (design D1 to D3). [REQ-GOV-032] Verify: `bun run typecheck && bun test tests/lanes/worker.test.ts`
+- [x] 1.1 Write `tests/lanes/worker.test.ts` first, with `// Covers: REQ-GOV-032` and its scenarios on fake functions, and see it fail. Then write `takeLane` in `tests/lanes/worker.ts` (design D1 to D3). [REQ-GOV-032] Verify: `bun run typecheck && bun test tests/lanes/worker.test.ts`
 - [ ] 1.2 Use it in `tests/lanes/worktrees.test.ts` in place of the old one. Keep each assertion. [REQ-GOV-032] [REQ-LOOP-034] Verify: `bun run typecheck && grep -q worker.ts tests/lanes/worktrees.test.ts && bun test tests/lanes`
 
 ## 2. Close
