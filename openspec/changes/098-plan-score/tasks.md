@@ -2,7 +2,7 @@
 
 ## 1. Score
 
-- [ ] 1.1 Write `tests/lanes/score.test.ts` first with the scenarios of REQ-LOOP-037. Then write `src/lanes/score.ts`: the score of one plan, its longest chain, and the sentence for people. Add SCN-LOOP-037-6 to `tests/lanes/worktrees.test.ts`. [REQ-LOOP-037] Verify: `bun run build && bun run typecheck && bun test tests/lanes/score.test.ts tests/lanes/worktrees.test.ts`
+- [x] 1.1 Write `tests/lanes/score.test.ts` first with the scenarios of REQ-LOOP-037. Then write `src/lanes/score.ts`: the score of one plan, its longest chain, and the sentence for people. Add SCN-LOOP-037-6 to `tests/lanes/worktrees.test.ts`. [REQ-LOOP-037] Verify: `bun run build && bun run typecheck && bun test tests/lanes/score.test.ts tests/lanes/worktrees.test.ts`
 
 ## 2. Lanes output
 

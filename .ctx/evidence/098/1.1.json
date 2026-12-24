@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-24T00:33:45.300Z",
+  "bundle_chars": 7386,
+  "diff": [
+    "src/lanes/score.ts",
+    "tests/lanes/score.test.ts",
+    "tests/lanes/worktrees.test.ts"
+  ],
+  "files": {
+    "src/lanes/score.ts": "d6679915dfdc870e0900105d9289a5db4e34ed1233ebf015d36dbc9847d28e20",
+    "tests/lanes/score.test.ts": "ffeea590a81f38d03d386da978d38044663db3b3a285cc5ce047bbc15da3d1b3",
+    "tests/lanes/worktrees.test.ts": "3800a89b06511e0c12b7860d2faad1a53c569815ab1915211edb2cfd60bc2fd1"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-037"
+  ],
+  "started_at": "2026-12-24T00:32:07.418Z",
+  "task": "098/1.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/lanes/score.test.ts tests/lanes/worktrees.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 13 pass\n 0 fail\n 149 expect() calls\nRan 13 tests across 2 files. [11.41s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}
