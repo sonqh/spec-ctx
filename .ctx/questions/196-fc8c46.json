@@ -3,6 +3,9 @@
   "asked_at": "2026-12-24T07:43:39.463Z",
   "task": "102-rerun-since-green",
   "text": "plan ready for 102-rerun-since-green. It has 2 lanes. At most 1 can run at the same time, and 4 of 4 tasks run one after the other. Approve to start the tasks?",
-  "status": "open",
-  "stage": "plan"
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "rejected",
+  "answer": "ok đồng ý (rút phần cache khỏi plan 102, chỉ giữ quy tắc push ít hơn)",
+  "resolved_at": "2026-12-24T09:01:40.301Z"
 }
