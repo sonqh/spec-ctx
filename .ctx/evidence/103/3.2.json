@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-24T13:14:48.841Z",
+  "bundle_chars": 7911,
+  "diff": [
+    "docs/reference.md",
+    "docs/verification/103.md",
+    "src/cli/workflow.ts",
+    "src/lanes/state.ts",
+    "src/tasks/tasks.ts",
+    "tests/lanes/drift.test.ts"
+  ],
+  "files": {
+    "docs/reference.md": "66ae1156f5b0574c04733d24b890148e40d799f0f1a0e9ee547fda559bca2859",
+    "docs/verification/103.md": "fb9488ef945a2a29c925eb698f802bdb515b7d2459950ba667be7df4ae4d232d",
+    "src/cli/workflow.ts": "335768b76f62348d003b98cbd289e85c779e544da450d2362f59c503ccc0d817",
+    "src/lanes/state.ts": "3b8a681a774ba00e729651344d3835e7caed6a74fbf7d8cd71154ecb7f9e1e56",
+    "src/tasks/tasks.ts": "b4b1e840e56a3de23078b87abb7eac3f8c057f07e200932c696932ff6c983077",
+    "tests/lanes/drift.test.ts": "904336ea1d26a14219f7ac560c084b8e5e36aa752822fbe5023b470a72296c08"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-038"
+  ],
+  "started_at": "2026-12-24T13:10:01.386Z",
+  "task": "103/3.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run ci:local",
+    "exit": 0,
+    "stderr_tail": "$ bash scripts/ci-local.sh",
+    "stdout_sha256": "4bcb906326ce94eeb1c4440a26faa7e8c5ae00080bd6933b77f1956f9466faa8"
+  }
+}

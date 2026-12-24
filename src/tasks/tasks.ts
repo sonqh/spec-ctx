@@ -5,7 +5,7 @@ import { UsageExit } from "../cli/errors.ts";
 import type { Config } from "../config.ts";
 import { changeKey, matchesChange, resolveTaskId } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
-import { holdersOf, readLanes, stateOf, stopsOf, type Lane, type LaneFacts } from "../lanes/state.ts";
+import { heldBy, holdersOf, readLanes, stateOf, stopsOf, type Lane, type LaneFacts } from "../lanes/state.ts";
 import { runCommand } from "../runcmd.ts";
 import { cmpStr, cmpTuple, splitLines } from "../util/pystr.ts";
 import { parseVerify, type VerifySpec } from "../verify/parse.ts";
@@ -133,12 +133,13 @@ function busyReason(cfg: Config, facts: LaneFacts, folder: string, lanes: Lane[]
     for (const stop of stopsOf(facts, lane.id)) {
       if (stop.kind === "approval") continue;
       const other = stop.lane === null ? undefined : facts.get(stop.lane);
-      const placed = other !== undefined && holdersOf(facts, other.id).length > 0;
+      const others = (stop.kind === "overlap" ? heldBy(facts, lane.id, stop) : other ? [other] : []).filter((l) => l.holders.length > 0);
+      const placed = others.length > 0;
       // REQ-LOOP-040 the reason of such a wait already names its command
       if (!placed && !stop.repair) merges = false;
       // the shared path tells the reader why a lane with an order of its own still waits
       if (!placed || stop.kind === "overlap") lines.add(`Lane ${lane.id} ${stop.why}.`);
-      if (placed) place(other);
+      others.forEach(place);
     }
   }
   const last = merges ? "" : ` Run ${next} again after you merge that work here.`;

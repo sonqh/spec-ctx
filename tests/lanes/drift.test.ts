@@ -108,13 +108,37 @@ describe("a place holds the files of its own plan", () => {
     expect((await ok(p.runIn(r.top, "lanes"))).out).toMatch(/001\/2 +waiting .*shares src\/blue\.ts with 001\/1/);
   });
 
-  test("a plan here that is newer than the commit of a worktree adds nothing", async () => {
-    const { r, p, w } = make(plan("src/blue.ts", "src/blue.ts"));
-    change(r.top, PLAN);
-    r.commit();
-    git(w, "merge", "-q", "main");
+  for (const old of ["src/blue.ts", "the reds"]) {
+    test(`the plan on disk there wins over its commit, which names ${old}`, async () => {
+      const { r, p, w } = make();
+      change(w, plan(old, "src/blue.ts"));
+      r.commit(w);
+      change(w, PLAN);
+      await ok(start(p, w, "001/1.1"));
+      await ok(start(p, r.top, "001/2.1"));
+    });
+  }
+
+  test("two changes with one key: the message names the worktree that runs the other one", async () => {
+    const { r, p, w } = make(plan("src/red.ts", "src/green.ts"));
+    change(w, lane(1, null, line("1.1", "src/green.ts")), "001-b");
+    renameSync(join(w, "openspec/changes/001-a"), join(r.tmp, "gone"));
     await ok(start(p, w, "001/1.1"));
-    await ok(start(p, r.top, "001/2.1"));
+    await refused(start(p, r.top, "001/2.1"), "shares src/green.ts with 001/1", `Lane 001/1 has this holder: worktree ${w}.`);
+    await ok(start(p, r.top, "001/1.1"));
+    await ok(p.runIn(r.top, "task", "done", "001/1.1"));
+    const { reason } = JSON.parse((await p.runIn(r.top, "next", "--json")).out) as { reason: string };
+    expect(reason).toContain(`Lane 001/2 shares src/green.ts with 001/1. Lane 001/1 runs in worktree ${w}.`);
+  });
+
+  test("a change that only a branch has holds nothing beside the lane that a worktree runs", async () => {
+    const { r, p, w } = make(null);
+    const text = plan("src/red.ts", "src/green.ts");
+    change(w, text);
+    await ok(start(p, w, "001/1.1"));
+    r.branch("old", { "openspec/changes/001-a/tasks.md": text.replace("- [ ] 1.1 Edit `src/red.ts`", "- [x] 1.1 Edit `src/blue.ts`"), ".ctx/evidence/001/1.1.json": proof("001/1.1") });
+    change(r.top, lane(1, null, line("1.1", "src/blue.ts")), "002-b");
+    await ok(start(p, r.top, "002/1.1"));
   });
 
   for (const [name, here, there] of [["here", "the reds", "src/red.ts"], ["there", "src/red.ts", "the reds"]] as const) {

@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { join } from "node:path";
 import type { Config } from "../config.ts";
 import type { Index } from "../index/types.ts";
+import type { Stop } from "../lanes/state.ts";
 import type { Io } from "../main.ts";
 import { dumps } from "../util/json.ts";
 import type { Parsed } from "./args.ts";
@@ -437,16 +438,17 @@ async function replaceFile(root: string, rel: string, text: string): Promise<voi
  * With `report`, a start that passes prints one line for each other running lane. The order and the approval refuse nothing.
  */
 async function refuseStart(c: Ctx, task: string, pass: boolean, report: boolean): Promise<boolean> {
-  const { holdersOf, holdsFiles, laneIdOf, readLanes, stateOf, stopsOf } = await import("../lanes/state.ts");
+  const { heldBy, holdersOf, holdsFiles, laneIdOf, readLanes, stateOf, stopsOf } = await import("../lanes/state.ts");
   try {
     const facts = readLanes(c.root, c.cfg, (line) => report && c.io.err(line + "\n"));
     const id = laneIdOf(task);
     const own = facts.get(id);
     if (!pass) {
-      const places = (lane: string): string => holdersOf(facts, lane).map((h) => h.label).join(", ");
-      const why = places(id)
-        ? [`Lane ${id} has another holder: ${places(id)}.`]
-        : stopsOf(facts, id).filter((s) => s.kind === "overlap").map((s) => `Lane ${id} ${s.why}.${s.lane === null ? "" : ` Lane ${s.lane} has this holder: ${places(s.lane) || "this worktree"}.`}`);
+      const places = holdersOf(facts, id).map((h) => h.label).join(", ");
+      const holding = (s: Stop): string => heldBy(facts, id, s).flatMap((l) => [...l.holders.map((h) => h.label), ...(l.current === null ? [] : ["this worktree"])]).join(", ");
+      const why = places
+        ? [`Lane ${id} has another holder: ${places}.`]
+        : stopsOf(facts, id).filter((s) => s.kind === "overlap").map((s) => `Lane ${id} ${s.why}.${s.lane === null ? "" : ` Lane ${s.lane} has this holder: ${holding(s)}.`}`);
       if (why.length) {
         c.io.err(`specctx: task ${task} does not start. ${why.join(" ")}\nRun ${rc(c, "next")} for a free lane. If the agent in that place stopped for good, run ${rc(c, `task start ${task} --here`)}.\n`);
         return true;

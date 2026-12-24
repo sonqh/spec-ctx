@@ -33,8 +33,8 @@ export interface Holder {
   merge: string;
   /** `branch <name>` or `commit <sha>`, as a lane that waits for the merge names it */
   from: string;
-  /** REQ-LOOP-038 the files of the lane in each plan of the place */
-  files: string[][];
+  /** REQ-LOOP-038 the files of the lane in the plan of the place. The files on disk win over the commit. */
+  files: string[];
 }
 
 /** REQ-LOOP-038 the files that one plan gives to a held lane. Each list stands alone, because a lane can name no path (103/D1). */
@@ -353,8 +353,7 @@ function holder(s: Seen, change: string, group: string, open: PlanTask[], reopen
     uncommitted: !committed && s.disk !== null && open.length > 0 && open.every((t) => closedIn(s.disk, change, t, at(t))),
     merge,
     from: merge === sha.slice(0, 7) ? `commit ${merge}` : `branch ${merge}`,
-    // the plan of a commit that HEAD here contains is old
-files: [s.disk, s.place.contained ? null : s.head].flatMap((v) => { const l = laneIn(v, change, group); return l ? [l.files] : []; }),
+    files: (laneIn(s.disk, change, group) ?? laneIn(s.head, change, group))?.files ?? [],
   };
 }
 
@@ -441,7 +440,7 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
   // REQ-LOOP-035 a lane holds its files back while it runs or waits for a merge. A change on a branch only holds nothing.
   const holds = lanes.filter(holdsFiles).flatMap((lane): Hold[] => [
     ...(lane.here ? [lane.files] : []),
-    ...lane.holders.filter((h) => lane.here || h.running !== null).flatMap((h) => h.files),
+    ...lane.holders.filter((h) => lane.here || h.running !== null).map((h) => h.files),
   ].map((files) => ({ id: lane.id, lane, place: null, files })));
   // REQ-LOOP-038 a current task that is no open task here holds the files that the plan of its worktree names (103/D2)
   for (const s of seen) {
@@ -525,6 +524,16 @@ export function holdersOf(facts: LaneFacts, id: string): Holder[] {
 export function stopsOf(facts: LaneFacts, id: string): Stop[] {
   const lane = facts.get(id);
   return (lane && facts.stops.get(lane)) ?? [];
+}
+
+/**
+ * REQ-LOOP-038 the lanes behind an overlap stop of a lane. The ID in the stop is not enough, because two changes can
+ * have one key.
+ */
+export function heldBy(facts: LaneFacts, id: string, stop: Stop): Lane[] {
+  const lane = facts.get(id);
+  if (!lane || stop.kind !== "overlap" || stop.lane === null) return [];
+  return [...new Set(facts.holds.flatMap((h) => (h.id === stop.lane && h.lane !== null && h.lane !== lane && overlapOf(lane.files, h.files) ? [h.lane] : [])))];
 }
 
 /** REQ-LOOP-035 the one state of a lane. Pass the lane when two changes on other branches can have one key. */
