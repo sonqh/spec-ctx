@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-24T17:12:57.002Z",
+  "bundle_chars": 2044,
+  "diff": [
+    "CHANGELOG.md",
+    "docs/verification/105.md"
+  ],
+  "files": {
+    "CHANGELOG.md": "ad9d15697ce662abd8c82500ec9d10d08427bf42cf19a2575e3f234446858c2a",
+    "docs/verification/105.md": "b722ff35f3be3f7b749ec93ceb16b2052fea0f06cef8f44bec0fdf471e06dded",
+    "openspec/changes/105-one-id-module/design.md": "5f3f984da4b612b5101dfe7c34f2a303c5863758c1830a345010b4b452355a59",
+    "openspec/changes/105-one-id-module/proposal.md": "a985e93254db67b1171b353b00efa1066718c364a44715326baebb872aeac4cc"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-IDX-025"
+  ],
+  "started_at": "2026-12-24T17:06:36.098Z",
+  "task": "105/2.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/verification/105.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/105.md && bun run ci:local",
+    "exit": 0,
+    "stderr_tail": "$ bash scripts/ci-local.sh",
+    "stdout_sha256": "c319e04c024c0f7503c97b080248b67cac2ffecc8fc76c9054e6f7647f40f058"
+  }
+}

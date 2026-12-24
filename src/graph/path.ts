@@ -1,12 +1,13 @@
 // REQ-QRY-005 REQ-QRY-008 REQ-QRY-011 turn the input of related or bundle into a change or a repository path.
 import { realpathSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
+import { ADR, INPUT_REQ_SCN } from "../ids/grammar.ts";
 import type { Entry } from "../index/types.ts";
 import { changeKey, resolveChange } from "../index/scan.ts";
 
 export type FileInput = { rel: string } | { error: string };
 
-const ID_SHAPE = /^(?:(?:REQ|SCN)-[A-Z]{2,6}-\d{3}(?:-\d+)?|ADR-\d{3}|[^/\s]+\/(?:\d+\.\d+|D\d+)|(?:change|cap)\/[^/\s]+)$/;
+const ID_SHAPE = new RegExp(`^(?:${INPUT_REQ_SCN}|${ADR}|[^/\\s]+/(?:\\d+\\.\\d+|D\\d+)|(?:change|cap)/[^/\\s]+)$`);
 
 /**
  * REQ-QRY-011 a change key or a folder name that is no ID resolves to `change/<key>`.

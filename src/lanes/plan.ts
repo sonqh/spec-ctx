@@ -2,6 +2,7 @@
 // It reads a text. It reads no git, no disk, and no index.
 import { codeSpans } from "../verify/parse.ts";
 import { cmpStr, splitLines } from "../util/pystr.ts";
+import { REQ } from "../ids/grammar.ts";
 
 export interface PlanTask {
   /** the number on the line, such as `2.1` */
@@ -49,7 +50,7 @@ export interface Plan {
 
 export const DEFAULT_TASK_PATTERN = "\\d+\\.\\d+";
 
-const REQS = /\[(REQ-[A-Z]{2,6}-\d{3}(?:\s*,\s*REQ-[A-Z]{2,6}-\d{3})*)\]/g;
+const REQS = new RegExp(`\\[(${REQ}(?:\\s*,\\s*${REQ})*)\\]`, "g");
 const HEADING = /^##\s+(\d+)\.?(?:\s+(.*?))?\s*$/;
 const AFTER_LIKE = /^\s*after\s*:/i;
 const VERSION = /^v?\d+(\.(\d+|x))+([-+][0-9A-Za-z.-]+)?$/;
