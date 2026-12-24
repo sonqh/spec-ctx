@@ -14,9 +14,9 @@
     "tests/lanes/worktrees.test.ts"
   ],
   "files": {
-    "src/lanes/state.ts": "785c34e4b167697033abdc67e036d41f05e225e8031f8a40faf5fdc2e644ca30",
+    "src/lanes/state.ts": "3b8a681a774ba00e729651344d3835e7caed6a74fbf7d8cd71154ecb7f9e1e56",
     "src/loop/next.ts": "d8e60196554c4c70cefb143e76449c7ff229925d7d9dece2e1b80cc5176a8b82",
-    "src/tasks/tasks.ts": "5c5660b2ea27a7b3392653ec8d37c49a8d7185477eef739d3520a4e94db502ee",
+    "src/tasks/tasks.ts": "b4b1e840e56a3de23078b87abb7eac3f8c057f07e200932c696932ff6c983077",
     "tests/git/repo.ts": "a5ccb73f3812a1735af6df7d9e0edbd421614f83eadd5e6b1261283509ecc748",
     "tests/lanes/merge-first.test.ts": "bc8eeb857935a7c117333cb465decd7273fc0def2d8d54274c643ca5c6583646",
     "tests/lanes/next.test.ts": "61661ff7da8eaa36125d1ba77faea8335b89d0d9e1db515ed9a8d5f71ca64f57",
@@ -35,10 +35,11 @@
   "started_at": "2026-12-24T12:46:04.075Z",
   "task": "103/1.1",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-24T13:18:14.063Z",
   "verify": {
     "command": "bun run build && bun run typecheck && bun test tests/lanes tests/loop tests/check",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 377 pass\n 1 skip\n 0 fail\n 2143 expect() calls\nRan 378 tests across 51 files. [37.13s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 400 pass\n 1 skip\n 0 fail\n 2246 expect() calls\nRan 401 tests across 53 files. [42.91s]",
     "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
   }
 }

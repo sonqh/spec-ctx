@@ -9,9 +9,9 @@
   "files": {
     "CHANGELOG.md": "2f16d7e610021dfca92e7a820d866031a7e461f83bfa5df428145abfed677233",
     "decisions/ADR-016-many-agents-one-repo.md": "80a13b3116066e791991cb5cdd2e9d2d2653f81a8c7cddc242920884c9a17836",
-    "docs/verification/103.md": "f7be6ead0c9165255ad840a8ed9607f2ae12d91b756bd8f6cc477a7f1d8beaaa",
+    "docs/verification/103.md": "fb9488ef945a2a29c925eb698f802bdb515b7d2459950ba667be7df4ae4d232d",
     "tests/lanes/done.test.ts": "29bcce69e46beb8d434075f5a0bba09ce7b780494dd6b2a925c2605914e2830f",
-    "tests/lanes/drift.test.ts": "5a77a93965210a7df7825c5701f3f86ba7c14694cb4de736a9363678ecc9732a",
+    "tests/lanes/drift.test.ts": "904336ea1d26a14219f7ac560c084b8e5e36aa752822fbe5023b470a72296c08",
     "tests/lanes/proof.test.ts": "bd1319b63b10f55bf5aa346e70d099fb4302167ad9c57c794ba2be5ef43814a8"
   },
   "kind": "command",
@@ -23,10 +23,11 @@
   "started_at": "2026-12-24T12:59:50.288Z",
   "task": "103/3.1",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-24T13:18:14.063Z",
   "verify": {
     "command": "grep -q \"^Change 103-lane-faults\" CHANGELOG.md && node dist/cli.js lint tells --baseline 0 decisions/ADR-016-many-agents-one-repo.md CHANGELOG.md docs/verification/103.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/103.md && bun test tests/lanes/drift.test.ts tests/lanes/done.test.ts tests/lanes/proof.test.ts",
     "exit": 0,
-    "stderr_tail": "\n 31 pass\n 0 fail\n 139 expect() calls\nRan 31 tests across 3 files. [3.69s]",
-    "stdout_sha256": "e5d58db9f3bff79a1adae2f96f338668c832a7f31f1c62503e0fbf473398c2f1"
+    "stderr_tail": "\n 34 pass\n 0 fail\n 150 expect() calls\nRan 34 tests across 3 files. [4.38s]",
+    "stdout_sha256": "dc2661f4ce02c6dccff2846a6ce30fcdf30c67c5241a3355bdf6a8a4e430d4f9"
   }
 }

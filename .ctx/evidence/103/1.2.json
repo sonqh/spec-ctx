@@ -7,10 +7,10 @@
     "tests/lanes/drift.test.ts"
   ],
   "files": {
-    "src/cli/workflow.ts": "1c3d97675021d0ff8732ecfe6f939db0fa9bdcd74a020965834816a85af13ed2",
-    "src/lanes/state.ts": "49702e08c2e4b40cff125727de3d24626c9364097af9e708faff4c70fc7f974a",
-    "src/tasks/tasks.ts": "5c5660b2ea27a7b3392653ec8d37c49a8d7185477eef739d3520a4e94db502ee",
-    "tests/lanes/drift.test.ts": "5a77a93965210a7df7825c5701f3f86ba7c14694cb4de736a9363678ecc9732a"
+    "src/cli/workflow.ts": "335768b76f62348d003b98cbd289e85c779e544da450d2362f59c503ccc0d817",
+    "src/lanes/state.ts": "3b8a681a774ba00e729651344d3835e7caed6a74fbf7d8cd71154ecb7f9e1e56",
+    "src/tasks/tasks.ts": "b4b1e840e56a3de23078b87abb7eac3f8c057f07e200932c696932ff6c983077",
+    "tests/lanes/drift.test.ts": "904336ea1d26a14219f7ac560c084b8e5e36aa752822fbe5023b470a72296c08"
   },
   "kind": "command",
   "reqs": [
@@ -19,10 +19,11 @@
   "started_at": "2026-12-24T12:50:53.707Z",
   "task": "103/1.2",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-24T13:18:14.063Z",
   "verify": {
     "command": "bun run build && bun run typecheck && bun test tests/lanes",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 116 pass\n 1 skip\n 0 fail\n 637 expect() calls\nRan 117 tests across 10 files. [32.74s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 125 pass\n 1 skip\n 0 fail\n 681 expect() calls\nRan 126 tests across 11 files. [29.59s]",
     "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
   }
 }
