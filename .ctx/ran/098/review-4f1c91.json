@@ -1,0 +1,7 @@
+{
+  "at": "2026-12-24T00:44:26.693Z",
+  "change": "098-plan-score",
+  "moment": "review",
+  "name": "architect",
+  "result": "Approve with changes. No blocker, 3 improvements: the score stayed after another place closed a task, an open question can hold an old score, and the skill did not say what a missing score means. All 3 fixed as proposed, with tests that failed first. The architect did not read the fixes."
+}

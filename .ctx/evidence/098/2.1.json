@@ -10,7 +10,7 @@
   ],
   "files": {
     "docs/reference.md": "43dd11f1b21a3479564c21d5be242517a827885b427edf2ee74ca7bf918d3177",
-    "openspec/changes/098-plan-score/design.md": "a407895068a1e9a68464e627f90d4c6d1c45dfd18cb940950e75d3a97e47f8c3",
+    "openspec/changes/098-plan-score/design.md": "ca3cde844575b124b3f0e6d969adf0c45ab030f4a5c31bda9c09f62e4aa20374",
     "openspec/changes/098-plan-score/specs/loop/spec.md": "3671ee70a16383dc779fc00568ca958caf0973a0bec577e7ed7ca8b07f232ef3",
     "src/cli/commands.ts": "872ae6b9e9499f02e527bc71e8f7500d1afb9c4dc768c36394e4aa76a4a96a6d",
     "tests/cli/lanes.test.ts": "6e73d87bd2e1520168f473e32bde4e7023de29d1dc534f4863f34f9c245c73dd"
@@ -28,10 +28,11 @@
   "started_at": "2026-12-24T00:38:19.402Z",
   "task": "098/2.1",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-24T00:44:45.441Z",
   "verify": {
     "command": "bun run typecheck && bun test tests/cli/lanes.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 11 pass\n 0 fail\n 46 expect() calls\nRan 11 tests across 1 file. [835.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 11 pass\n 0 fail\n 46 expect() calls\nRan 11 tests across 1 file. [933.00ms]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }
