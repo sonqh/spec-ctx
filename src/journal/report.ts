@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { parse } from "smol-toml";
 import { JOURNAL_DIR, JOURNAL_FILE, ROTATED_FILE } from "./journal.ts";
 import { SIGNALS } from "./note.ts";
+import { ANY } from "../ids/grammar.ts";
 
 export interface SystemInfo {
   version: string;
@@ -31,7 +32,7 @@ interface QueryLine {
 }
 
 /** REQ-JRN-016 the grammar of a req, scn, or adr ID. Nothing else reaches the report. */
-const SPEC_ID = /^(?:REQ-[A-Z]{2,6}-\d{3}|SCN-[A-Z]{2,6}-\d{3}-\d+|ADR-\d{3})$/;
+const SPEC_ID = new RegExp(`^(?:${ANY})$`);
 const idList = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && SPEC_ID.test(x)))] : []);
 
 /** REQ-JRN-016 keep a q that is an object. Lists keep valid IDs only. */

@@ -5,6 +5,7 @@ import { ASSETS } from "../assets.generated.ts";
 import { UsageExit } from "../cli/errors.ts";
 import { CONFIG_FILE, INIT_TEXT } from "../config.ts";
 import { loadConfigOrExit } from "../cli/config.ts";
+import { LOOSE_HEADER_ID } from "../ids/grammar.ts";
 import { SCHEMA as DEFAULT_SCHEMA } from "../planning/state.ts";
 import { VERSION } from "../version.ts";
 
@@ -65,7 +66,7 @@ export function runPrefixFor(env: NodeJS.ProcessEnv): string | null {
  * An ID in brackets already stays. Task citations, Refs lines, and tags have no header prefix, so they stay bare.
  */
 export function bracketForm(text: string): string {
-  return text.replace(/(### Requirement: |#### Scenario: )((?:REQ|SCN)-[^\s\]"'`]+)/g, "$1[$2]");
+  return text.replace(new RegExp(`(### Requirement: |#### Scenario: )(${LOOSE_HEADER_ID})`, "g"), "$1[$2]");
 }
 
 /** REQ-SCH-006 the bytes of one template in the form that `brackets` names (032/D1). */

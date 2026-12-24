@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../config.ts";
 import { canon, definingKinds } from "../index/canonical.ts";
+import { ANY, REQ, REQ_CAP_PREFIX } from "../ids/grammar.ts";
 import { rulesOf, siteFindings } from "./sites.ts";
 import { changeKey } from "../index/scan.ts";
 import type { Entry, Index, Problem } from "../index/types.ts";
@@ -18,8 +19,8 @@ import { orderFindings } from "./lanes.ts";
 import { isWeakVerify, parseVerify } from "../verify/parse.ts";
 
 // the first ID of a retired row can be a scenario. Only a REQ or ADR can be reused, but the SCN still counts as the row ID.
-const RETIRED_RE = /\b(REQ-[A-Z]{2,6}-\d{3}|SCN-[A-Z]{2,6}-\d{3}-\d+|ADR-\d{3})\b/g;
-const REQ_CAP = /^REQ-([A-Z]{2,6})-/;
+const RETIRED_RE = new RegExp(`\\b(${ANY})\\b`, "g");
+const REQ_CAP = new RegExp(`^${REQ_CAP_PREFIX}`);
 
 export function retiredIds(root: string): Set<string> {
   const p = join(root, "decisions", "retired-ids.md");
@@ -69,7 +70,7 @@ export interface Finding {
 }
 
 // REQ-ADOPT-010 the ID of a TO header is bare or in square brackets (027/D4)
-const TO_HEADER = /^(?:(REQ-[A-Z]{2,6}-\d{3})|\[(REQ-[A-Z]{2,6}-\d{3})\](?=\s|$))?\s*(.*)$/;
+const TO_HEADER = new RegExp(`^(?:(${REQ})|\\[(${REQ})\\](?=\\s|$))?\\s*(.*)$`);
 
 /** The headers that the TO lines of the RENAMED blocks of one delta file name: [id or null, title]. REQ-CHK-016 the pair reader is the one of the validator (073/D4). */
 function renamedTargets(root: string, file: string): [string | null, string][] {

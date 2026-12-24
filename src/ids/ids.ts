@@ -8,9 +8,12 @@ import { canon } from "../index/canonical.ts";
 import { changeKey, resolveChange } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
 import { today } from "../util/time.ts";
+import { adrId, ANY, CAP, NUM, REQ_PARTS, reqId, scnId, SUB } from "./grammar.ts";
 
 export const RETIRED_FILE = "decisions/retired-ids.md";
-const ANY_ID = /\b(REQ-[A-Z]{2,6}-\d{3}|SCN-[A-Z]{2,6}-\d{3}-\d+|ADR-\d{3})\b/g;
+const ANY_ID = new RegExp(`\\b(${ANY})\\b`, "g");
+const CODE = new RegExp(`^${CAP}$`);
+const CODE_AND_NUMBER = new RegExp(`^(${CAP})-\\d+$`);
 
 export function retiredAll(root: string): Set<string> {
   const p = join(root, RETIRED_FILE);
@@ -53,9 +56,9 @@ export function newIds(root: string, cfg: Config, entries: Entry[], o: NewOpts):
   const checkCap = (cap: string | undefined): string => {
     if (!cap) throw new UsageExit(`id new ${kind} needs a capability code`);
     // REQ-IDS-005 a code with a number is a scenario number typed in the code slot (038/D4)
-    const num = /^([A-Z]{2,6})-\d+$/.exec(cap);
+    const num = CODE_AND_NUMBER.exec(cap);
     if (num) throw new UsageExit(`the capability code ${cap} holds a number. ${kind === "SCN" ? `Use id new SCN ${num[1]} --for REQ-${num[1]}-<NNN>.` : `Use id new ${kind} ${num[1]}.`}`);
-    if (!/^[A-Z]{2,6}$/.test(cap)) throw new UsageExit(`the capability code ${cap} must be 2 to 6 upper case letters`);
+    if (!CODE.test(cap)) throw new UsageExit(`the capability code ${cap} must be 2 to 6 upper case letters`);
     // REQ-IDS-001 an empty caps list accepts any code. A non-empty list must hold the code.
     if (cfg.ids.caps.length && !cfg.ids.caps.includes(cap)) {
       throw new UsageExit(`unknown-cap ${cap}. Configured codes: ${cfg.ids.caps.join(", ")}. Add "${cap}" to caps under [ids] in spec-ctx.toml.`);
@@ -69,7 +72,7 @@ export function newIds(root: string, cfg: Config, entries: Entry[], o: NewOpts):
   switch (kind) {
     case "REQ": {
       const cap = checkCap(o.cap);
-      const start = next(new RegExp(`^REQ-${cap}-(\\d{3})$`));
+      const start = next(new RegExp(`^${reqId(cap, `(${NUM})`)}$`));
       if (start + o.count - 1 > 999) throw new UsageExit(`no free REQ number for ${cap}`);
       return form(seq(start, (n) => `REQ-${cap}-${pad(n)}`));
     }
@@ -77,15 +80,15 @@ export function newIds(root: string, cfg: Config, entries: Entry[], o: NewOpts):
       const cap = checkCap(o.cap);
       if (!o.forReq) throw new UsageExit("id new SCN needs --for <REQ-ID>");
       // REQ-IDS-004 --for takes the bare or the bracketed form
-      const m = /^(?:REQ-([A-Z]{2,6})-(\d{3})|\[REQ-([A-Z]{2,6})-(\d{3})\])$/.exec(o.forReq);
+      const m = new RegExp(`^(?:${REQ_PARTS}|\\[${REQ_PARTS}\\])$`).exec(o.forReq);
       const forCap = m?.[1] ?? m?.[3];
       const forNum = m?.[2] ?? m?.[4];
       if (!m || forCap !== cap) throw new UsageExit(`--for ${o.forReq} is not a REQ ID of ${cap}`);
-      const start = next(new RegExp(`^SCN-${cap}-${forNum}-(\\d+)$`));
+      const start = next(new RegExp(`^${scnId(cap, forNum, `(${SUB})`)}$`));
       return form(seq(start, (n) => `SCN-${cap}-${forNum}-${n}`));
     }
     case "ADR": {
-      const start = next(/^ADR-(\d{3})$/);
+      const start = next(new RegExp(`^${adrId(`(${NUM})`)}$`));
       if (start + o.count - 1 > 999) throw new UsageExit("no free ADR number");
       return seq(start, (n) => `ADR-${pad(n)}`);
     }
@@ -104,7 +107,7 @@ export function newIds(root: string, cfg: Config, entries: Entry[], o: NewOpts):
 
 /** Append a row to decisions/retired-ids.md. A canonical ID is still in use and stays. */
 export function retire(root: string, entries: Entry[], id: string, reason: string): string {
-  if (!/^(REQ-[A-Z]{2,6}-\d{3}|SCN-[A-Z]{2,6}-\d{3}-\d+|ADR-\d{3})$/.test(id)) throw new UsageExit(`${id} is not a REQ, SCN, or ADR ID`);
+  if (!new RegExp(`^(${ANY})$`).test(id)) throw new UsageExit(`${id} is not a REQ, SCN, or ADR ID`);
   if (!reason.trim()) throw new UsageExit("id retire needs a reason");
   // an archived copy is history. Only a copy in openspec/specs/ or an active change keeps the ID in use.
   const live = canon(entries).get(id);

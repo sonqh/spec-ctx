@@ -92,7 +92,7 @@ The newest file is `docs/metrics/2026-12-24.md`.
 
 | change | Context ratio | Passing checks | Stale evidence reopens | Median task seconds | Open findings |
 | --- | --- | --- | --- | --- | --- |
-| total | 0.0083 (n=331) | 0.97 (522/538) | 124 (of 305 reopens) | 49 (n=331) | 0 (0 baselined + 0 new) |
+| total | 0.0082 (n=333) | 0.97 (524/540) | 124 (of 306 reopens) | 49 (n=333) | 0 (0 baselined + 0 new) |
 
 [OpenSpec dogfood report](https://github.com/sonqh/spec-ctx/blob/main/docs/dogfood/openspec-companion.md)
 
@@ -117,7 +117,7 @@ Install the `specctx-run` skill with `npx -y spec-ctx init --skills`. An agent u
 - Upgrading from 0.6.0: a `[gate] openspec` key now runs the OpenSpec validate after the native one. [From 0.6.0](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#from-060)
 - OpenSpec matches a scenario by its full title. To rename a scenario, remove it and add it again with a new ID. [Details](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#a-retitle-under-a-stable-id)
 - The local run journal lives in `.ctx/local/`. Set `SPECCTX_JOURNAL=0` to turn it off.
-- Archived: 001 to 025, 027 to 034, 036 to 077, 080 to 091, 093 to 098, 100 to 104, and 106.
+- Archived: 001 to 025, 027 to 034, 036 to 077, 080 to 091, 093 to 098, 100 to 106.
 - The ID scheme has a proposal in [OpenSpec#1967](https://github.com/Fission-AI/OpenSpec/issues/1967#issuecomment-6414314730).
 
 ## License

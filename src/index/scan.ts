@@ -4,27 +4,27 @@ import { join } from "node:path";
 import { underOpenspec, type Config, type IdKind } from "../config.ts";
 import { changeFolder, changeRules, DEFAULT_RULES, type ChangeRules } from "./changepath.ts";
 import { anyMatch, globBase, globRe } from "../util/glob.ts";
+import { ADR, ANY, REQ, SCN } from "../ids/grammar.ts";
 import { cmpStr, pyStrip, splitLines, squash } from "../util/pystr.ts";
 import type { Entry, Problem, Scanned, Status } from "./types.ts";
 
 // Every pattern is ASCII only. `[ \t\n\r\f\v]` is the ASCII whitespace class of the Python oracle.
 const S = "[ \\t\\n\\r\\f\\v]";
-export const ID_RE = /\b(REQ-[A-Z]{2,6}-\d{3}|SCN-[A-Z]{2,6}-\d{3}-\d+|ADR-\d{3})\b/g;
-const BUILTIN_ID = "REQ-[A-Z]{2,6}-\\d{3}|SCN-[A-Z]{2,6}-\\d{3}-\\d+|ADR-\\d{3}";
-const SCN_RE = /\bSCN-[A-Z]{2,6}-\d{3}-\d+\b/g;
+export const ID_RE = new RegExp(`\\b(${ANY})\\b`, "g");
+const SCN_RE = new RegExp(`\\b${SCN}\\b`, "g");
 // REQ-IDX-006 the ID is bare or in square brackets, the form OpenSpec reads since PR #1979 (027/D1).
 // Group 1 is the bare ID, group 2 the bracketed ID, group 3 the title.
-const REQ_HDR = new RegExp(`^### Requirement:${S}*(?:(REQ-[A-Z]{2,6}-\\d{3})|\\[(REQ-[A-Z]{2,6}-\\d{3})\\](?=${S}|$))?${S}*(.*)$`, "s");
-const SCN_HDR = new RegExp(`^#### Scenario:${S}*(?:(SCN-[A-Z]{2,6}-\\d{3}-\\d+)|\\[(SCN-[A-Z]{2,6}-\\d{3}-\\d+)\\](?=${S}|$))?${S}*(.*)$`, "s");
-const ADR_HDR = new RegExp(`^# (ADR-\\d{3})${S}+(.*)$`, "s");
+const REQ_HDR = new RegExp(`^### Requirement:${S}*(?:(${REQ})|\\[(${REQ})\\](?=${S}|$))?${S}*(.*)$`, "s");
+const SCN_HDR = new RegExp(`^#### Scenario:${S}*(?:(${SCN})|\\[(${SCN})\\](?=${S}|$))?${S}*(.*)$`, "s");
+const ADR_HDR = new RegExp(`^# (${ADR})${S}+(.*)$`, "s");
 const REFS_RE = new RegExp(`^Refs:${S}*(.+)$`, "s");
-const TASK_REQ = new RegExp(`\\[(REQ-[A-Z]{2,6}-\\d{3}(?:${S}*,${S}*REQ-[A-Z]{2,6}-\\d{3})*)\\]`, "g");
+const TASK_REQ = new RegExp(`\\[(${REQ}(?:${S}*,${S}*${REQ})*)\\]`, "g");
 // REQ-IDX-008 the first marker and ID start the tag. Every REQ ID to the end of the line counts, with word boundaries (045/D5).
-const CODE_TAG = new RegExp(`(?://|#|/\\*|\\*)${S}*(REQ-[A-Z]{2,6}-\\d{3})\\b`);
+const CODE_TAG = new RegExp(`(?://|#|/\\*|\\*)${S}*(${REQ})\\b`);
 const CODE_SPAN = /`([^`]+)`/g;
 // REQ-IDX-007 the rest of the line after Covers:, and each REQ ID in it with word boundaries (042/D4)
 const COVER_TAG = /Covers:(.*)$/s;
-const REQ_ID = /\bREQ-[A-Z]{2,6}-\d{3}\b/g;
+const REQ_ID = new RegExp(`\\b${REQ}\\b`, "g");
 const SENTENCE_END = new RegExp(`(?<=[.!?])${S}`);
 const COMMA = new RegExp(`${S}*,${S}*`);
 const SKIP_DIRS = new Set(["node_modules", ".git", ".ctx"]);
@@ -63,11 +63,11 @@ function kindScan(k: IdKind): KindScan {
   return { name: k.name, site: k.site, level: k.level, header, full: new RegExp(`^(?:${k.pattern})$`), files: k.files.length ? k.files.map(globRe) : null };
 }
 
-const BUILTIN_FULL = new RegExp(`^(?:${BUILTIN_ID})$`);
+const BUILTIN_FULL = new RegExp(`^(?:${ANY})$`);
 
 /** REQ-IDX-017 the built-in ID shapes that no declared kind takes: REQ, SCN, ADR, a task, a decision, a change, a capability. */
 function reservedRe(taskPattern: string): RegExp {
-  return new RegExp(`^(?:${BUILTIN_ID}|change/.+|cap/.+|[^/\\s]+/D\\d+|[^/\\s]+/(?:${taskPattern}))$`);
+  return new RegExp(`^(?:${ANY}|change/.+|cap/.+|[^/\\s]+/D\\d+|[^/\\s]+/(?:${taskPattern}))$`);
 }
 
 export interface Scanner {
