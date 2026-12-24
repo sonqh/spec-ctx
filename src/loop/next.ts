@@ -18,6 +18,8 @@ import { integrityOf } from "../check/integrity.ts";
 import { evidenceRel, hasEvidence, pickTask, tasksOf } from "../tasks/tasks.ts";
 import { cmpStr, cmpTuple } from "../util/pystr.ts";
 import { capQuestion, failLine, failsInWindow, openQuestionFor, reverifyFailsInWindow } from "./fails.ts";
+import { parsePlan } from "../lanes/plan.ts";
+import { scorePlan, scoreText } from "../lanes/score.ts";
 import { mergeFirst, readLanes, type MergeFirst } from "../lanes/state.ts";
 import { runCommand } from "../runcmd.ts";
 import { parseVerify } from "../verify/parse.ts";
@@ -281,6 +283,13 @@ function mergeReason(cfg: Config, m: MergeFirst): string {
   ].join(" ");
 }
 
+/** REQ-LOOP-009 the plan question. With two or more lanes it holds the score of the plan as it is now (098/D5). */
+function planQuestion(root: string, cfg: Config, folder: string): string {
+  const plan = parsePlan(readFileSync(join(root, "openspec/changes", folder, "tasks.md"), "utf8"), cfg.ids.task_pattern);
+  const score = plan.lanes.length > 1 ? scorePlan(plan, folder) : null;
+  return `plan ready for ${folder}. ${score ? `${scoreText(score)} ` : ""}Approve to start the tasks?`;
+}
+
 function decideChange(root: string, cfg: Config, data: Index, want?: string): Decision {
   // REQ-CLI-010 every printed command goes through the run prefix (043/D1)
   const rc = (args: string): string => runCommand(cfg.cli.run, args);
@@ -344,17 +353,17 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   const started = tasks.some((t) => t.status === "done") || (cur0?.task !== undefined && cur0.task.split("/")[0] === key);
   // REQ-LOOP-015 REQ-LOOP-016 the newest plan question decides (newestQuestion). A rejection holds the stop before the started guard. Only an approval ends it. No verdict is no approval (048/D4).
   const newestPlan = newestQuestion(qs.filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
-  const planText = `plan ready for ${folder}. Approve to start the tasks?`;
   // REQ-LEARN-002 the plan skills come before each form of the plan question
   if (newestPlan?.verdict === "rejected" || (!started && newestPlan?.verdict !== "approved")) {
     const skill = skillStep(root, cfg, qs, folder, "plan");
     if (skill) return done(skill);
   }
   if (newestPlan?.verdict === "rejected") {
-    return done({ action: "ask", command: rc(`handoff ask --change ${folder} --plan "${planText}"`), human: true, reason: `plan rejected in question ${newestPlan.n}: ${newestPlan.answer ?? ""}`, state: "plan_stop" });
+    return done({ action: "ask", command: rc(`handoff ask --change ${folder} --plan "${planQuestion(root, cfg, folder)}"`), human: true, reason: `plan rejected in question ${newestPlan.n}: ${newestPlan.answer ?? ""}`, state: "plan_stop" });
   }
   if (!started && newestPlan?.verdict !== "approved") {
-    return done({ action: "ask", command: rc(`handoff ask --change ${folder} --plan "${planText}"`), human: true, reason: planText, state: "plan_stop" });
+    const text = planQuestion(root, cfg, folder);
+    return done({ action: "ask", command: rc(`handoff ask --change ${folder} --plan "${text}"`), human: true, reason: text, state: "plan_stop" });
   }
   // REQ-LOOP-013 repair runs Verify, so a ticked task with no Verify command never gets it (044/D2)
   const ticked = tasks.find((t) => t.status === "done" && parseVerify(t.title).command !== null && !hasEvidence(root, t));

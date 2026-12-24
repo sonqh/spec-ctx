@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-24T00:34:40.135Z",
+  "bundle_chars": 7776,
+  "diff": [
+    "src/loop/next.ts",
+    "tests/loop/plan-stop.test.ts"
+  ],
+  "files": {
+    "src/loop/next.ts": "0f82bf34b4124b567d2dfb2ce4b08bf98f7f6742687b5787efdf118c884ce59c",
+    "tests/loop/plan-stop.test.ts": "418a8f59985f3877e8ad22d602f510cee0ea0304e47359971e0cc8c34c07ac1e"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-009"
+  ],
+  "started_at": "2026-12-24T00:34:08.488Z",
+  "task": "098/3.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/loop",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 141 pass\n 0 fail\n 1113 expect() calls\nRan 141 tests across 23 files. [6.10s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

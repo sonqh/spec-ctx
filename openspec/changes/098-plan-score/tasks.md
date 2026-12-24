@@ -14,7 +14,7 @@ After: 1
 
 After: 1
 
-- [ ] 3.1 Extend `tests/loop/plan-stop.test.ts` with SCN-LOOP-009-5 first. Then put the score into the question in `src/loop/next.ts`. [REQ-LOOP-009] Verify: `bun run typecheck && bun test tests/loop`
+- [x] 3.1 Extend `tests/loop/plan-stop.test.ts` with SCN-LOOP-009-5 first. Then put the score into the question in `src/loop/next.ts`. [REQ-LOOP-009] Verify: `bun run typecheck && bun test tests/loop`
 
 ## 4. Skill
 
