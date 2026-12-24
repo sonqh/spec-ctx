@@ -8,7 +8,7 @@
 
 After: 1
 
-- [ ] 2.1 Extend `tests/cli/lanes.test.ts` with SCN-LOOP-032-7 and SCN-LOOP-032-8 first, and close one task in SCN-LOOP-032-6. Then print the score in `src/cli/commands.ts`. [REQ-LOOP-032] Verify: `bun run typecheck && bun test tests/cli/lanes.test.ts`
+- [x] 2.1 Extend `tests/cli/lanes.test.ts` with SCN-LOOP-032-7 and SCN-LOOP-032-8 first, and close one task in SCN-LOOP-032-6. Then print the score in `src/cli/commands.ts`. [REQ-LOOP-032] Verify: `bun run typecheck && bun test tests/cli/lanes.test.ts`
 
 ## 3. Plan question
 

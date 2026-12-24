@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-24T00:34:51.587Z",
+  "bundle_chars": 7762,
+  "diff": [
+    "src/cli/commands.ts",
+    "tests/cli/lanes.test.ts"
+  ],
+  "files": {
+    "src/cli/commands.ts": "31bebadac7703cda7fb4d564ecda70f906e52ceece608295cd8957055ecb839d",
+    "tests/cli/lanes.test.ts": "547bb5c0cf80045839e1e154bc46c1ce2df37f1ffa4b079979627d7e1065e39a"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-032"
+  ],
+  "started_at": "2026-12-24T00:34:06.215Z",
+  "task": "098/2.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/cli/lanes.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 11 pass\n 0 fail\n 44 expect() calls\nRan 11 tests across 1 file. [831.00ms]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}
