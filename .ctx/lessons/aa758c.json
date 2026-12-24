@@ -1,0 +1,6 @@
+{
+  "at": "2026-12-24T07:02:25.742Z",
+  "change": "099-lead-mode",
+  "kind": "note",
+  "text": "The owner says that each push starts a full CI run, also when the push changes only specs, and that this wastes time."
+}
