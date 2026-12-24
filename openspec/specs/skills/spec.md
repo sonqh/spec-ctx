@@ -6,7 +6,7 @@ Three skills teach an agent the loop. They are short because the CLI does the wo
 ## Requirements
 
 ### Requirement: REQ-SKL-001 One skill
-`skills/` SHALL hold `specctx-run`. It SHALL loop: run `specctx next --json`, act on `action`, run `specctx handoff write`, repeat until `action` is `stop` or `human` is true. It SHALL name the exact commands for each of the twelve actions and stop on any other value. `specctx-bootstrap`, `specctx-next`, and `specctx-done` SHALL stay for one release as aliases that name `specctx-run`. Each SKILL.md SHALL be under 60 lines and pass both linters.
+`skills/` SHALL hold `specctx-run`. It SHALL loop: run `specctx next --json`, act on `action`, run `specctx handoff write`, repeat until `action` is `stop` or `human` is true. It SHALL name the exact commands for each of the eleven actions and stop on any other value. `specctx-bootstrap`, `specctx-next`, and `specctx-done` SHALL stay for one release as aliases that name `specctx-run`. Each SKILL.md SHALL be under 60 lines and pass both linters.
 
 Refs: ADR-006
 
@@ -20,7 +20,7 @@ Refs: ADR-006
 
 #### Scenario: SCN-SKL-001-3 Every action has its commands
 - **WHEN** the test reads `skills/specctx-run/SKILL.md`
-- **THEN** it names `specctx next --json`, `specctx handoff write`, and each of `plan`, `cite`, `start`, `work`, `fix`, `repair`, `gate`, `archive`, `ask`, `stop`, `skill`, `learn`
+- **THEN** it names `specctx next --json`, `specctx handoff write`, and each of `plan`, `cite`, `start`, `work`, `fix`, `repair`, `gate`, `archive`, `ask`, `stop`, `skill`
 - **THEN** it names the skill `openspec-propose`
 - **THEN** it names `specctx task start <t>`, `specctx task done <t>`, `specctx gate --strict`, `specctx query --change <c> --kind req`, and `specctx check --strict`
 
@@ -135,27 +135,6 @@ Refs: REQ-LOOP-033, REQ-LOOP-034, REQ-SKL-005
 - **WHEN** the test reads the `stop` bullet
 - **THEN** it names `merge_first`, and says that the agent never runs `next` again by itself after a stop
 
-### Requirement: REQ-SKL-011 Skills and lessons in the loop
-`specctx-run` SHALL hold a bullet for `skill` and one for `learn`. The `skill` bullet SHALL say to run the named skill or agent, fix what it finds, and write the true result. The `learn` bullet SHALL name the three answers. The rules SHALL say to note each correction of the user at once. No lesson edits a test, Verify, skill, or gate. In the `plan` bullet, a request of the user SHALL come before a proposal.
-
-Refs: ADR-017, REQ-LEARN-002, REQ-LEARN-006, REQ-SKL-005
-
-#### Scenario: SCN-SKL-011-1 The places
-- **WHEN** the test reads `skills/specctx-run/SKILL.md`
-- **THEN** it finds both bullets with `specctx ran`, `learn none`, `learn test`, and `learn propose`. The `skill` bullet covers a tool that does not have the skill. The rules hold `specctx learn note`
-
-#### Scenario: SCN-SKL-011-2 A fault from a review
-- **WHEN** the test reads the `skill` bullet
-- **THEN** it says to repair the plan files directly before the approval. After the build it says to repair code through `task reopen` and `task done`, and to run `ran` last
-
-#### Scenario: SCN-SKL-011-3 A plan that nobody wants
-- **WHEN** the test reads the `plan` bullet
-- **THEN** it holds `proposal_open`. For a user who does not want the change it names `learn drop` and the removal of the change folder
-
-#### Scenario: SCN-SKL-011-4 A new skill for each plan or review
-- **WHEN** the user asks for a skill at each plan or review
-- **THEN** the rules say to add its name to `[skills]` in `spec-ctx.toml`
-
 ### Requirement: REQ-SKL-012 Divide the plan
 The planning part of `specctx-run` SHALL say to run `specctx lanes` before the proposal and after `tasks.md`. It SHALL ask what must finish first, which groups are independent, who owns a shared file, and whether one group is enough. The answers go into `## Lanes` of `design.md`. The docs and the full CI run go into one last group. With a chain over two thirds, the agent splits again or writes why. It SHALL show the lanes with the plan question.
 
@@ -168,3 +147,25 @@ Refs: ADR-016, REQ-LOOP-037
 #### Scenario: SCN-SKL-012-2 The template
 - **WHEN** the test reads `design.md` of the templates
 - **THEN** it has the section `## Lanes` with the four questions
+
+### Requirement: REQ-SKL-014 Skills in the loop
+`specctx-run` SHALL hold a bullet for `skill`. It SHALL say to run the named skill or agent, fix what it finds, and write the true result. The rules SHALL say how a user adds a skill to each plan or review.
+
+Refs: ADR-017, REQ-LEARN-002, REQ-SKL-005
+
+#### Scenario: SCN-SKL-014-1 The bullet
+- **WHEN** the test reads the `skill` bullet
+- **THEN** it names `specctx ran` and covers a tool that does not have the skill. It says to repair the plan files directly before the approval. After the build it says to repair code through `task reopen` and `task done`, and to run `ran` last
+
+#### Scenario: SCN-SKL-014-2 A new skill for each plan or review
+- **WHEN** the user asks for a skill at each plan or review
+- **THEN** the rules say to add its name to `[skills]` in `spec-ctx.toml`
+
+### Requirement: REQ-SKL-015 Ask early
+`specctx-run` SHALL say to ask for the approval with the proposal alone. The proposal lists each choice of the owner with a recommendation. After the approval, a new choice of the owner SHALL become a question at once, before the edit, with `handoff ask --task`. Then the agent runs `next` and goes on with other work. The agent SHALL make each choice that is easy to undo, and list it at the end.
+
+Refs: ADR-016, REQ-LOOP-041, REQ-LOOP-042, REQ-HND-009
+
+#### Scenario: SCN-SKL-015-1 The rule
+- **WHEN** the test reads the skill
+- **THEN** the `plan` bullet asks with the proposal alone, and the rules name `specctx handoff ask --task`, `before the edit`, and the list of the choices at the end. The skill stays under 60 lines

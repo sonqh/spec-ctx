@@ -1,7 +1,0 @@
-{
-  "at": "2026-12-24T00:44:33.887Z",
-  "change": "098-plan-score",
-  "kind": "none",
-  "notes": [],
-  "text": "Both reopens come from the architect review and are new faults, each with a test that failed first. The bundle that leaves out a needed requirement came back for two agents, and issues 80 and 82 already hold it."
-}

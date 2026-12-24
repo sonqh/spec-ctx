@@ -1,6 +1,6 @@
 # ADR-017 Agents that learn alone
 
-Status: accepted. Date: 2026-12-23. The owner accepted it in session on 2026-12-23. The lead drafted it at the owner's request. ADR-016 holds change 096 in its order of work. Job: Proof. The owner approved an amendment on 2026-12-23 with the plan of change 096, in question 185. Decisions 3 and 4 now hold its three points.
+Status: accepted. Date: 2026-12-23. The owner accepted it in session on 2026-12-23. The lead drafted it at the owner's request. ADR-016 holds change 096 in its order of work. Job: Proof. The owner approved an amendment on 2026-12-23 with the plan of change 096, in question 185. Decisions 3 and 4 now hold its three points. Change 104 removed decisions 2 to 5 on 2026-12-24. Only decision 1 holds. See the end of this record.
 
 ## Context
 
@@ -103,5 +103,14 @@ The user says "run", as today, and corrects the agent in plain words. There is n
 | Corrections of the user that a later session can read | 0 | All that the agent noted |
 | Faults that return after a `test` or an archived proposal | No data | 0 in five changes |
 | New commands that the user must learn | 0 | 0 |
+
+## The result of the stop rule
+
+Date: 2026-12-24. The owner approved it with the proposal of change 104, in question 201.
+
+- The first five changes after 096 are 097, 098, 100, 101, and 102. None gave a `test` or a `propose`. The rule says to remove the action `learn` and to keep `skill`.
+- Change 104 removes the action, its six commands, the files under `.ctx/lessons/`, and the lines `learned:` of the archive question. No release had them. Git keeps the files.
+- The skill step of decision 1 stays, with its records under `.ctx/ran/`.
+- A correction of the user goes into the change that repairs it, with a test.
 
 Refs: ADR-003, ADR-006, ADR-012, ADR-013, ADR-016

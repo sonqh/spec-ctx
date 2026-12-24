@@ -2,7 +2,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { chmodSync, existsSync, readdirSync, readFileSync, rmSync, statSync, renameSync } from "node:fs";
 import { join } from "node:path";
-import { writeLesson } from "../../src/learn/records.ts";
 import { ACTIONS, KEYS } from "../../src/loop/next.ts";
 import { lintSte } from "../../src/lint/ste.ts";
 import { NO_ID_FIXTURE, Project } from "../helpers.ts";
@@ -98,8 +97,11 @@ describe("specctx next walks the decision order", () => {
   });
 
   test("SCN-LOOP-001-4 an open question for the change comes before every other rule", async () => {
+    p.write(".ctx/questions.json", JSON.stringify([{ n: 1, asked_at: "2026-10-28", task: CHANGE, text: "Keep the 15 minute timeout?", status: "open" }]) + "\n");
+    expect(await next()).toEqual(base({ action: "ask", command: 'specctx handoff resolve 1 "<answer>"', human: true, reason: "Keep the 15 minute timeout?", state: "question_open", task: null }));
+    // REQ-LOOP-041 a question on a task leaves the other steps free
     p.write(".ctx/questions.json", JSON.stringify([{ n: 1, asked_at: "2026-10-28", task: `${CHANGE}/1.3`, text: "Keep the 15 minute timeout?", status: "open" }]) + "\n");
-    expect(await next()).toEqual(base({ action: "ask", command: 'specctx handoff resolve 1 "<answer>"', human: true, reason: "Keep the 15 minute timeout?", state: "question_open", task: `${CHANGE}/1.3` }));
+    expect((await next()).action).toBe("cite");
     // a question with task none blocks nothing
     p.write(".ctx/questions.json", JSON.stringify([{ n: 1, asked_at: "2026-10-28", task: "none", text: "Keep the 15 minute timeout?", status: "open" }]) + "\n");
     const restore = hideDesign();
@@ -111,8 +113,9 @@ describe("specctx next walks the decision order", () => {
 
   test("SCN-LOOP-001-2 planning incomplete: plan with the step text. Another schema: stop", async () => {
     const restore = hideDesign();
+    // REQ-LOOP-042 a task has [x], so no approval of the proposal is due, and the agent goes on
     expect(await next()).toEqual(base({
-      action: "plan", command: "Write design.md of add-mfa, the design artifact. See the plan action of specctx-run.", human: true, reason: "planning is not complete", state: "planning",
+      action: "plan", command: "Write design.md of add-mfa, the design artifact. See the plan action of specctx-run.", human: false, reason: "planning is not complete", state: "planning",
     }));
     restore();
     // SCN-LOOP-024-2 a schema that spec-driven does not name stops next
@@ -210,9 +213,6 @@ describe("specctx next walks the decision order", () => {
     p.touchForward(TASKS);
     process.env.SPECCTX_NOW = "2026-10-28T10:20:00.000Z";
     expect((await p.run("task", "done", `${CHANGE}/1.3`)).code).toBe(0);
-    // REQ-LEARN-006 the cap question is an experience, so the learn step comes before the gate
-    expect(await next()).toMatchObject({ action: "learn", command: `specctx learn --change ${CHANGE}`, human: false, state: "learn_due", task: null });
-    writeLesson(p.root, { kind: "none", change: CHANGE, text: "one slip", notes: [] });
     expect(await next()).toEqual(base({ action: "gate", command: "specctx gate --strict", state: "gate_due" }));
     // a pass before the newest evidence does not count, and a failed run does not count
     p.write(".ctx/gate-log.jsonl", JSON.stringify({ at: "2026-10-28T10:15:00.000Z", duration_s: 1, failed_step: null, ok: true, steps: [], strict: true }) + "\n");

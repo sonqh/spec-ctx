@@ -1,0 +1,55 @@
+{
+  "at": "2026-12-24T14:48:37.364Z",
+  "bundle_chars": 8576,
+  "diff": [
+    "openspec/changes/104-ask-early/design.md",
+    "openspec/changes/104-ask-early/specs/loop/spec.md",
+    "src/cli/args.ts",
+    "src/cli/help.ts",
+    "src/cli/workflow.ts",
+    "src/handoff/handoff.ts",
+    "src/lanes/state.ts",
+    "src/loop/next.ts",
+    "src/tasks/files.ts",
+    "src/tasks/tasks.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out",
+    "tests/lanes/question.test.ts",
+    "tests/loop/next.test.ts",
+    "tests/loop/skill-next.test.ts"
+  ],
+  "files": {
+    "openspec/changes/104-ask-early/design.md": "81ebcc99f6715d67165c5896d41127a46fe178e91206628204bd75b9525c7baf",
+    "openspec/changes/104-ask-early/specs/loop/spec.md": "e34bb4f83f199a046f3ae245667812e975c5ad6a9091471a275bba1ac648367b",
+    "src/cli/args.ts": "8cf0f44549a50857234819971cd66bdd54db18243252691474be5c665f926154",
+    "src/cli/help.ts": "1818219e298951811c530ac745a11ced318ef529c772deb920f29bf1f120ecf7",
+    "src/cli/workflow.ts": "47be095876c09543838b14a09e281630ae8c413ab8a0cfc376c2b350f26f1da2",
+    "src/handoff/handoff.ts": "365f917b56fcd890ca63de6f6bc27faaf17796610975b3a5aaeb75b47a7e501a",
+    "src/lanes/state.ts": "a3988519fe6e3ba9da3de4d3c9dd5863446c7735188ac2aa12304cbf1cd5975b",
+    "src/loop/next.ts": "5475eef4d3387d59ae1edc6149f73b21fc7ff805cd6e61dd2c48a06ad55cc6bc",
+    "src/tasks/files.ts": "09d250260eebb90f988f8d085c9696e9d1ea2d6406aa2595d2a58ec3ade3e826",
+    "src/tasks/tasks.ts": "91156d4929801a915b37d3050c1287aa0bcfd0b73c498027a093c825b149d8da",
+    "tests/fixtures/help-golden/help.out": "fb5ad725a9de4c85d5da47813859ed336e3701ad1bd56a7d4d8b771efbab35f7",
+    "tests/fixtures/help-golden/pages.out": "332d8fa4a966f5b8c0406dac60439e1de5382c845ce9ac8b2afd501b05927c00",
+    "tests/lanes/question.test.ts": "d8afcac8863c900e85351b8ef99e9c24192f235aeed7552162c06cc5e2d81ac8",
+    "tests/loop/next.test.ts": "cd10776cf48b9e2fde1c95da36c0204a83a32382b1615471ac4421b473fb679e",
+    "tests/loop/skill-next.test.ts": "8001b5ab33e470a4d1d8d491da7a060c6ebfa20ed6492ca835d023a52c90f407"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-041",
+    "REQ-LOOP-034",
+    "REQ-LOOP-035",
+    "REQ-HND-009"
+  ],
+  "started_at": "2026-12-24T14:40:10.264Z",
+  "task": "104/1.2",
+  "tool_version": "0.8.0",
+  "verified_at": "2026-12-24T15:11:44.113Z",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/lanes tests/loop tests/cli",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\nindex rebuilt\n\n 412 pass\n 1 skip\n 0 fail\n 2810 expect() calls\nRan 413 tests across 56 files. [59.36s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}

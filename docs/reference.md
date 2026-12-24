@@ -192,7 +192,7 @@ A task reaches the same delta entries and the design decisions that its line nam
 | --- | --- |
 | `build` | Write `.ctx/index.json`. Every other command rebuilds a stale index first. |
 | `status` | Active changes with task counts, the current task, and open questions. The current task comes from `.ctx/current.json`, which `task start` writes, as in `next`. |
-| `next` | The next action of the loop from the files on disk: `plan`, `cite`, `start`, `work`, `fix`, `repair`, `gate`, `archive`, `ask`, `stop`, `skill`, or `learn`. `--json` prints one object. For `skill`, `learn`, and the state `proposal_open`, see [Skills and lessons](#skills-and-lessons). When no task is open and a ticked task has a `verify-misses-req` finding, `next` returns `repair` with the state `oracle_missing` and a `task reopen` command, before the gate. After that, damaged evidence gives `repair` with the state `evidence_invalid`. A changed Verify gives the state `verify_drift`. Stale evidence of a command task gives `repair` with the state `evidence_stale` and the command `task reverify <c>`. At the `archive` action the command is `<run> archive <c> -y`, the native command. Flag: `--change`. The planning state comes from the files of the change, for the schema `spec-driven`. While a file is missing, `plan` prints the file to write. Another schema gives `stop` with the state `planning_unsupported`. |
+| `next` | The next action of the loop from the files on disk: `plan`, `cite`, `start`, `work`, `fix`, `repair`, `gate`, `archive`, `ask`, `stop`, or `skill`. `--json` prints one object. For `skill`, see [Skills of your project](#skills-of-your-project). For an open question, see [Questions](#questions). When no task is open and a ticked task has a `verify-misses-req` finding, `next` returns `repair` with the state `oracle_missing` and a `task reopen` command, before the gate. After that, damaged evidence gives `repair` with the state `evidence_invalid`. A changed Verify gives the state `verify_drift`. Stale evidence of a command task gives `repair` with the state `evidence_stale` and the command `task reverify <c>`. At the `archive` action the command is `<run> archive <c> -y`, the native command. Flag: `--change`. The planning state comes from the files of the change, for the schema `spec-driven`. While a file is missing, `plan` prints the file to write. After `proposal.md` it first asks for your approval. Another schema gives `stop` with the state `planning_unsupported`. |
 | `query <term...>` | Entries that hold every term, ranked by BM25. When no entry holds every term, it ranks the entries that hold some and prints a `note:` on stderr. `--exact` keeps the old rule: every term, the score 3, 2, and 1, and no fallback. Flags: `--kind`, `--change`, `--limit`, `--all`, `--exact`. |
 | `context <task\|ID\|path\|change>` | The spec text, code lines, and test lines that relate to one input, in a budget. `task start` prints the same answer. Flags: `--budget`, `--depth`. |
 | `related <ID\|path\|change>` | Linked entries with the reason for each link. A file path or a change works too. Flags: `--depth`, `--all`. |
@@ -203,12 +203,8 @@ A task reaches the same delta entries and the design decisions that its line nam
 | `task reverify <c>` | Run the `Verify:` command of each done task of change `<c>` whose recorded files changed. Tasks with the same command and cwd share one run. It first checks the evidence of every done task: `evidence-invalid` or `verify-drift` stops it before any run. It reads every recorded file before the runs and again after them. It writes `verify`, `files`, and `verified_at` only when every run passed and no file changed. `at` and `diff` keep the values of the close. It never reopens a task, ticks a box, or commits. A failed run writes `.ctx/evidence/<key>/reverify.fail-<n>.json`. At `[loop] max_attempts` it adds a question with `stage: reverify`. A drift adds a question with `stage: drift`. `--json` prints one summary. |
 | `task next`, `start`, `verify`, `done`, `reopen` | The task state machine. `task done` writes the full output of each Verify run to `.ctx/local/verify.log`. After a failure it prints the last 20 lines and `full output: .ctx/local/verify.log`. `task verify` writes no log. `task reopen` deletes the evidence file and keeps the reason, the time, and the old `diff` in `.ctx/local/reopen/`. The next close adds them to the `reopens` list of the new evidence. It writes no `reopened-<n>` copy. `task start` refuses a task when another worktree or branch holds its lane. `task done` refuses an open task that another place runs or closed, unless it is the current task here. See [Lanes](#lanes). `task done` refuses a Verify that names test files when none of them covers a cited REQ. It does not run the command, exits 1, and prints `verify-misses-req <task>` with the hint. `--json` prints `hint`, `reqs`, `rule`, and `task`. A finding in the baseline does not count. |
 | `lanes` | The lanes of the active changes, and who works on each. Flags: `--change`, `--json`. See [Lanes](#lanes). |
-| `handoff write`, `ask`, `resolve` | The session handoff and its open questions. Each question is one file under `.ctx/questions/`. `ask --plan` writes a plan question. `ask --change` writes an archive question only when `next` returns `archive` for the change. A plan or archive question needs `--approve` or `--reject`, and a rejection keeps the stop. When two open questions have one number after a merge, `resolve` takes `<n>-<key>`, the name of the file. |
-| `ran <name> "<result>"` | Record that a skill of `[skills]` ran. It exits 1 when `next` does not ask for this skill. Flag: `--change`. See [Skills and lessons](#skills-and-lessons). |
-| `learn` | What went wrong in the change and before, and the three answers. It writes nothing. Flag: `--change`. |
-| `learn none`, `test`, `propose` | The three answers that close the learn step. Each exits 1 when `next` does not ask for the step. Flag: `--change`. `learn test` also needs `--run`. |
-| `learn note "<text>"` | Keep a correction of the user. It works at each step. |
-| `learn drop <key> "<why>"` | End a proposal that the owner does not want. |
+| `handoff write`, `ask`, `resolve` | The session handoff and its open questions. Each question is one file under `.ctx/questions/`. `ask --plan` writes a plan question. `ask --task <id>` writes a question on one open task. `ask --change` writes an archive question only when `next` returns `archive` for the change. A plan or archive question needs `--approve` or `--reject`, and a rejection keeps the stop. When two open questions have one number after a merge, `resolve` takes `<n>-<key>`, the name of the file. |
+| `ran <name> "<result>"` | Record that a skill of `[skills]` ran. It exits 1 when `next` does not ask for this skill. Flag: `--change`. See [Skills of your project](#skills-of-your-project). |
 | `init` | Config file, ID templates and rules, and skills. Flags: `--schema`, `--skills`, `--all`, `--force`. |
 | `adopt` | IDs for a project without them. `--dry-run` writes nothing. |
 | `baseline write`, `prune` | The debt ratchet in `.ctx/baseline.json`. |
@@ -340,13 +336,26 @@ npx -y spec-ctx handoff write           # the state of the work for the next ses
 
 A later edit can break a task that passed. `check --strict` names each task whose files changed after its Verify passed. While a change has an open task or no task, it prints a `deferred:` line for the delta items it did not test yet.
 
-## Skills and lessons
+## Questions
 
-The loop can call your own review skills, and it asks the agent to learn from its mistakes. You still say only "run". ADR-017 holds the decision.
+A question to you is a decision that the agent must not make. It holds only the work that needs the answer.
 
-### Skills of your project
+- The plan: you approve `proposal.md` alone. The agent then writes the spec and the tasks, and builds. It does not ask a second time.
+- A task: `specctx handoff ask --task <id> "<question>"` asks before the work starts. The question holds that task, the later tasks of its lane, and the lanes that wait for it.
+- A change: `specctx handoff ask --change <c> "<question>"` holds the whole change.
 
-List the skills in `spec-ctx.toml`:
+`next` gives the next free lane, and then the next approved change. The `reason` names each open question. With no other work, `next` returns `ask`. It also returns `ask` in these two cases, because a switch would lose work:
+
+- Files changed since the start of the task that has the question. So ask before the edit.
+- The archive of the change waits for your answer. New edits make its evidence stale.
+
+A question that an agent asked in another worktree holds its work here too. After the last task, `next` returns `stop` with `state: lanes_busy` until somebody answers it there. `git worktree remove` ends it when nobody works there any more.
+
+With `[loop] archive = "auto"`, `next` does not ask before the archive. Use it when you review each change in a pull request.
+
+## Skills of your project
+
+The loop can call your own review skills. You still say only "run". ADR-017 holds the decision. List the skills in `spec-ctx.toml`:
 
 ```toml
 [skills]
@@ -362,35 +371,7 @@ review = ["docs/skills/review/SKILL.md"]
 
 The record shows that the step ran. It cannot show that the review was good.
 
-### The learn step
-
-`next` returns the action `learn` after the reviews and before the gate, when something went wrong in the change. It comes once, and once more after you reject the archive. Something went wrong means one of these:
-
-- A `task reopen` for a reason other than stale evidence.
-- A Verify that failed `max_attempts` times.
-- A plan or an archive that you rejected.
-- A note. The agent runs `specctx learn note "<what was wrong>"` when you correct it.
-
-`specctx learn` prints these lines and the 40 newest older ones. The agent looks for a fault that came back, and gives one answer:
-
-| Answer | Use |
-| --- | --- |
-| `specctx learn none "<why>"` | No fault came back. This is the normal answer. |
-| `specctx learn test <file> "<fault>" --run "<command>"` | One new test file that fails on the fault. |
-| `specctx learn propose "<fix>"` | A fix that edits code, a skill, a check, or a rule. |
-
-- `learn test` runs the command once and keeps the lesson only when it passes. The command must name the file. The file must match `[scan] tests`. Neither `HEAD` nor the evidence of a task may hold it. So the agent cannot weaken a test that exists.
-- With `[loop] archive = "auto"`, `learn test` exits 1, because nobody reads the archive question.
-- The archive question lists each `test` and each `propose` of the change, as `learned: ...`.
-- Each lesson is one file under `.ctx/lessons/`, so two branches never write one file.
-
-### A proposal starts a change
-
-With no active change, `next` returns `plan` with the state `proposal_open` for the oldest open proposal of an archived change. A request of yours comes first. The agent writes the plan and stops at the plan question, as for each change. With `[loop] archive = "auto"`, `human` is true, so you decide before the plan starts.
-
-The name of the new change ends with the key of the proposal, such as `097-check-paths-a1b2c3`. That name ends the proposal in each worktree and branch of the clone. When you do not want the fix at all, say so. The agent then runs `specctx learn drop <key> "<why>"`.
-
-An older copy of the `specctx-run` skill does not know the two actions. It stops and prints the reason, which holds the way out. Run `specctx init --skills --force` once after the upgrade.
+An older copy of the `specctx-run` skill does not know the action. It stops and prints the reason, which holds the way out. Run `specctx init --skills --force` once after the upgrade.
 
 ## Report a bug
 
@@ -416,12 +397,12 @@ With `[loop] commit = "task"` in `spec-ctx.toml`, the loop writes three kinds of
 
 | Commit | Who writes it | What it holds |
 | --- | --- | --- |
-| `plan: <change>` | `specctx commit plan <c>`, after the human approves the plan | The change folder, new or changed files under `decisions/`, the question files, the records of the skills, and the lessons. |
-| `<task id>: <task text>` | `task done`, after a pass, a `--manual` close, or a repair run | The files of the evidence and its diff, the paths deleted since `HEAD`, the evidence files of the task. It also holds the changed skill copies under `.claude/skills/` and `.agents/skills/`, and the `tasks.md` of the change. It also takes each changed lesson and question file, and the test of each lesson of the change. A `tasks.md` at any other path counts as work. A path removed with `git rm` counts, like one removed with `rm`. After the commit, `task done` prints one warning on stderr that lists the untracked files that it left out. Name each in the task line, then run `task reopen <id>` and `task done <id>`. |
-| `archive: <change>` | `specctx commit archive <c>`, after the archive steps | The changes under `openspec/`, `decisions/`, `docs/`, and `.ctx/`, plus `CHANGELOG.md`, `README.md`, and the test of each lesson of the change. Each other changed path prints as `left out: <path>`. |
+| `plan: <change>` | `specctx commit plan <c>`, after the human approves the plan | The change folder, new or changed files under `decisions/`, the question files, and the records of the skills. |
+| `<task id>: <task text>` | `task done`, after a pass, a `--manual` close, or a repair run | The files of the evidence and its diff, the paths deleted since `HEAD`, the evidence files of the task. It also holds the changed skill copies under `.claude/skills/` and `.agents/skills/`, and the `tasks.md` of the change. It also takes each changed question file. A `tasks.md` at any other path counts as work. A path removed with `git rm` counts, like one removed with `rm`. After the commit, `task done` prints one warning on stderr that lists the untracked files that it left out. Name each in the task line, then run `task reopen <id>` and `task done <id>`. |
+| `archive: <change>` | `specctx commit archive <c>`, after the archive steps | The changes under `openspec/`, `decisions/`, `docs/`, and `.ctx/`, plus `CHANGELOG.md` and `README.md`. Each other changed path prints as `left out: <path>`. |
 
 - A task commit uses `git commit --only`, so work that you staged before the task stays staged.
-- A task commit also takes each changed file under `.ctx/lessons/` and `.ctx/questions/`, so a note from a lane reaches the merge. A revert of that commit removes them too.
+- A task commit also takes each changed file under `.ctx/questions/`, so a question from a lane reaches the merge. A revert of that commit removes it too.
 - No commit holds a path that git ignores and does not track, such as `.ctx/handoff.md`.
 - `git revert <sha>` of a task commit removes the code, the tests, the evidence, and the checkbox of that task. `next` then returns `start` for it.
 - The body of a task commit holds `Refs: <REQ IDs>` and `Verify: <command>`. `git log --grep REQ-TASK-013` lists the commits of one requirement.
@@ -487,7 +468,7 @@ Plan 001-search. It has 5 lanes. At most 2 can run at the same time, and 4 of 6 
 
 - The first number says how many agents the plan can use. More agents than that wait.
 - The other lines are the longest chain. Look there to split the plan. A lane that waits and shares no file may not need its order.
-- The plan question holds the same sentence, so you see the split before you approve it. The score never blocks a plan.
+- The question of a finished plan holds the same sentence. An approval of the proposal comes before the lanes exist, so run `specctx lanes` to see them. The score never blocks a plan.
 - The score counts each task as one step and a merge as nothing. The real build is slower. With minutes for each merge, a few larger lanes beat many small ones.
 - A plan with a circle has no score. `check` reports the circle as `bad-after`.
 
@@ -502,7 +483,7 @@ What the agents do with the lanes:
 - After a reopen, an old branch can still look like the holder of the lane. Merge it, delete it, or use `--here`.
 - A lane has no holder until the first `task start` in it.
 - `task start` does not check the order of the lanes. Use `next`, which does.
-- `lanes` does not show an open question of a change. `next` stops for it.
+- A lane that waits for the answer to a question shows `waiting` with the number of the question.
 - The facts come from the worktrees and branches of this clone. The state of another machine is as old as the last `git fetch`.
 
 `check` reads the plan before the build:

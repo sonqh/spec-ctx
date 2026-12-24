@@ -1,7 +1,0 @@
-{
-  "at": "2026-12-23T15:16:04.977Z",
-  "change": "097-merge-first-f34f72",
-  "kind": "none",
-  "notes": [],
-  "text": "Each fault of 097 has its own test now, and the review step caught them before the archive. Two changes missed a case with commit off (096/6.3 and 097/1.2). Two are not enough for a rule. A third one asks for a loop test with commit off."
-}

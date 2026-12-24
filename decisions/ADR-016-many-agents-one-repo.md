@@ -59,7 +59,7 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
 - No LLM call, no server, no daemon, and no embeddings. The only runtime dependency is `smol-toml` (ADR-001, ADR-003).
 - Stable IDs, and evidence as the record (ADR-002, ADR-004, ADR-015).
 - Upstream OpenSpec is the authority on the grammar, with the contract C1 to C7 (ADR-014). The `After:` line is plain text under a group heading.
-- A human approves each plan and each archive. One approval can cover several lanes.
+- A human approves each plan, on the proposal alone, and each archive. A project can put the archive into the pull request. Then the merge is the approval.
 - The engine commits only when a project opts in, and never pushes (ADR-012).
 
 ## What happens to each record
@@ -85,11 +85,11 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
 3. Lanes that agents can see: the line `After:`, the rules in `check`, `specctx lanes`, the free lane in `next`, and the guard in `task start`. In issue #81 the command is `task ready`. Here `lanes` shows the state in each line, so users learn one command.
    After step 3 comes change 096. `next` names the skills to run, and one step for each change learns from its faults (ADR-017). Then comes change 097, one stop for a merge before a new lane. It is an exception to design decision D12 of change 096, which put the planner first after a missed target. A better plan cannot remove that fault.
 4. A planner that divides the work: the four questions in `specctx-run` and the templates, and the score of the plan.
-5. A worker mode and a lead mode in `specctx-run`. A worker runs one lane and leaves the handoff to the lead. `task done` warns about a file that the task line does not name. After a merge the lead runs `gate --rerun` and the full tests. Release 0.9.0 as a preview.
-6. A trial. Two agents build issues #61 and #80 at the same time. Then the two halves of change 092 (PR #79) run the same way.
-7. Release 1.0.
+5. Questions that hold only what waits for them, and one approval on the proposal (change 104).
+6. Real work. Two agents build issues #61 and #80 at the same time, each as a whole change with its own pull request. Then the same on one consumer project.
+7. Release 0.9.0 as a preview, then 1.0.
 
-The trial of step 6 now comes before step 5. The amendment of change 103 holds its rules.
+The worker mode, the lead mode, and the trial with a control run are gone. The amendment of change 104 says why.
 
 ## What we take from pstack
 
@@ -104,7 +104,7 @@ The trial of step 6 now comes before step 5. The amendment of change 103 holds i
 We do not take these:
 
 - The choice of models, the care of pull requests, and the loops. They belong to the orchestrator.
-- "Never block on the human", as a rule for the plan and the archive. The two stops stay. Fewer and larger approvals cut the wait instead.
+- "Never block on the human", as a rule for each decision. A question to the owner is a real decision. It comes early and holds only the work that needs it.
 - A dependency on pstack. It is one of the orchestrators that can read `specctx lanes --json`.
 
 For our own development, single skills such as `architect`, `interrogate`, and `blast-radius` fit the plan and archive reviews. Do not run `poteto-mode` and `specctx-run` on one change. Both want to own the loop, the commits, and the stops.
@@ -132,7 +132,7 @@ Version 1.0 introduces parallel agents as the main feature. It ships when these 
 
 The review of ADR-014 on 2027-01-30 stays. On 2026-12-23 the repository has 3 stars, 1 fork, 23 unique visitors in 14 days, and no visit from openspec.dev. No issue comes from another person.
 
-Stop rule: the trial of step 6 must reach the 0.7 target. If it does not, steps 1 to 4 stay and the lead mode does not ship. Review time is then the limit. The next record must address it.
+Stop rule: when the real work of step 6 shows no benefit, the lanes get no more features. spec-ctx then stays the tool for context and proof.
 
 ## Options
 
@@ -179,9 +179,23 @@ Status: accepted on 2026-12-24. The owner approved it with the plan of change 10
 - The run with one agent comes first. When one issue takes more than 70 percent of its time, the trial stops, because no tool can reach 0.7 then. Another pair of issues takes their place.
 - From 0.6 to 0.8, a second pair runs in the other order. The ratio is then the sum of both parallel times over the sum of both serial times.
 
+The amendment of change 104 replaces the trial.
+
 **What the result decides.**
 
 - Above 0.7, change 099 stops under the stop rule.
 - At 0.7 or less, two changes at one time are worth keeping. Change 099 still needs a proof of its own, because the trial has no lead and no lanes inside one change.
+
+## Amendment of change 104
+
+Status: accepted on 2026-12-24. The owner approved it with the proposal of change 104, in question 201. The owner saw a loop with much process and little effect. The owner also said that a question to a human is a real decision and no waste.
+
+- **A question holds only what waits for it.** A question on a task holds that task, the later tasks of its lane, and the lanes after it. A question on a change holds the change. `next` gives other free work and names each open question.
+- **One page for the approval.** The owner approves the proposal alone, with each choice and a recommendation in it. The agent then writes the spec and the tasks with no second stop. This gives up the look at the lanes in decision 5.
+- **The merge is the last decision.** This repository sets `[loop] archive = "auto"`. The archive goes into the pull request.
+- **The agent decides the rest.** It makes each choice that is easy to undo, and lists it in the pull request.
+- **Less process.** A bug fix that changes no requirement needs a failing test and a pull request, and no change folder. A plan gets a review only when it touches stored data or work at the same time. Each agent takes a whole change.
+- **The trial and change 099 are gone.** A trial with a control run costs two builds and proves little for one pair of issues. In the old builds the lanes inside one change gave ratios of 0.82, 0.95, and 0.74. So one agent takes one whole change. PR #79 is no condition for 1.0.
+- **The step `learn` is gone.** ADR-017 has the result of its stop rule.
 
 Refs: ADR-003, ADR-006, ADR-007, ADR-010, ADR-011, ADR-014, ADR-015

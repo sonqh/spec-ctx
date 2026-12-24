@@ -1,6 +1,6 @@
 # Learn from task evidence
 
-Status: proposed. Date: 2026-11-24. Review with ADR-013 before the 0.9 plan. All commands, fields, and targets on this page are proposals.
+Status: rejected. Date: 2026-11-24. ADR-016 rejected ADR-013, and change 104 removed the smaller learn step of ADR-017. This page stays as history. All commands, fields, and targets on this page are proposals.
 
 ## Problem
 

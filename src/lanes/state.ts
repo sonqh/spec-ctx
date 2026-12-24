@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { evidenceInvalid } from "../check/integrity.ts";
 import type { Config } from "../config.ts";
 import { catObjects, clonePlaces, headHere, treeEntries, type Place } from "../git/refs.ts";
-import { newestQuestion, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
+import { newestQuestion, printName, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
 import { changeFolder } from "../index/changepath.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
 import { canStop, loopSeen } from "../journal/waiting.ts";
@@ -71,8 +71,8 @@ export interface Lane {
 }
 
 export interface Stop {
-  kind: "approval" | "order" | "overlap";
-  /** the lane or the item that stops it, or null for the approval */
+  kind: "approval" | "question" | "order" | "overlap";
+  /** the lane or the item that stops it, or null for the approval and a question */
   lane: string | null;
   why: string;
   /** true when `why` names the command that ends the wait (REQ-LOOP-040) */
@@ -101,6 +101,8 @@ export interface LaneFacts {
   foreign: Map<string, string>;
   /** the other worktrees of this clone */
   trees: { label: string; dir: string }[];
+  /** REQ-LOOP-041 the questions that are open only in another worktree */
+  questions: { label: string; questions: StoredQuestion[] }[];
 }
 
 /** The lane of a task ID such as `095/2.1` or `095/2.1.3` is `095/2`, the group of parsePlan. */
@@ -365,6 +367,16 @@ function approvalStop(questions: StoredQuestion[], change: string, started: bool
   return { kind: "approval", lane: null, why: "waits for the plan approval" };
 }
 
+/** REQ-LOOP-041 the first open question on one of these tasks, or undefined. */
+const askedOn = (questions: StoredQuestion[], key: string, tasks: PlanTask[]): StoredQuestion | undefined =>
+  questions.find((q) => q.status === "open" && tasks.some((t) => q.task === `${key}/${t.num}`));
+
+/** REQ-LOOP-041 a question on the whole change that is not its archive question. The approval stop tells a plan question. */
+const askedAbout = (questions: StoredQuestion[], change: string): StoredQuestion | undefined =>
+  questions.find((q) => q.status === "open" && q.stage !== "plan" && q.stage !== "archive" && (q.task === change || q.task === changeKey(change)));
+
+const answerTo = (q: StoredQuestion, all: StoredQuestion[], place = ""): Stop => ({ kind: "question", lane: null, why: `waits for the answer to question ${printName(q, all)}${place}` });
+
 const idOf = (change: string, group: string): string => `${changeKey(change)}/${group}`;
 
 /** REQ-LOOP-035 true when the lane holds its files back. `task start` names the same lanes (REQ-LOOP-033). */
@@ -436,6 +448,36 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
   const get = (id: string): Lane | undefined => lanes.find((l) => l.id === id);
 
   const questions = readQuestions(root);
+  // REQ-LOOP-041 an agent asks in its own worktree, and the work waits here too. An answer in any place ends the question.
+  const asked = seen.flatMap((s): { label: string; all: StoredQuestion[] }[] => {
+    if (s.place.dir === null) return [];
+    try {
+      return [{ label: s.place.label, all: readQuestions(s.place.dir) }];
+    } catch (e) {
+      warn(`specctx: cannot read the questions of ${s.place.label}: ${(e as Error).message}.`);
+      return [];
+    }
+  });
+  const known = new Set([...questions, ...asked.flatMap((o) => o.all.filter((q) => q.status === "resolved"))].map((q) => q.key));
+  const elsewhere = asked.map(({ label, all }) => ({ label, questions: all.filter((q) => q.status === "open" && !known.has(q.key)) }));
+  /**
+   * REQ-LOOP-041 the question that holds a lane: on the change, or on its next open task or a task before it. A current
+   * task waits only for its own question, so a question on a later task does not stop it.
+   */
+  const questionStop = (lane: Lane): Stop | null => {
+    const key = changeKey(lane.change);
+    const about = askedAbout(questions, lane.change);
+    if (about) return answerTo(about, questions);
+    const at = lane.current ?? `${key}/${lane.open[0]!.num}`;
+    const until = lane.tasks.findIndex((t) => `${key}/${t.num}` === at) + 1;
+    const own = askedOn(questions, key, lane.tasks.slice(lane.current === null ? 0 : until - 1, until));
+    if (own) return answerTo(own, questions);
+    for (const o of elsewhere) {
+      const q = askedAbout(o.questions, lane.change) ?? askedOn(o.questions, key, lane.open.filter((t) => `${key}/${t.num}` === at));
+      if (q) return answerTo(q, o.questions, ` in ${o.label}`);
+    }
+    return null;
+  };
   const evidenceHere = diskEvidence(root);
   // REQ-LOOP-035 a lane holds its files back while it runs or waits for a merge. A change on a branch only holds nothing.
   const holds = lanes.filter(holdsFiles).flatMap((lane): Hold[] => [
@@ -481,9 +523,11 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
       const id = unproven(evidenceHere, name, itemLanes(plans.get(name)!, item));
       if (id) return { ...holds, repair: true, why: `waits for ${id}, which has no valid evidence here. Run ${runCommand(cfg.cli.run, `next --change ${changeKey(name)}`)}` };
     }
-    if (item.kind === "change") return finished(name) ? null : holds;
-    const lane = plans.get(name)!.lanes.find((l) => l.group === item.group);
-    return lane && lane.tasks.every((t) => t.done) ? null : holds;
+    const lane = item.kind === "change" ? null : plans.get(name)!.lanes.find((l) => l.group === item.group);
+    if (item.kind === "change" ? !finished(name) : !lane?.tasks.every((t) => t.done)) return holds;
+    // REQ-LOOP-041 the answer can open a closed task again
+    const asked = askedOn(questions, changeKey(name), itemLanes(plans.get(name)!, item).flatMap((l) => l.tasks)) ?? (item.kind === "group" ? undefined : askedAbout(questions, name));
+    return asked ? answerTo(asked, questions) : null;
   };
   const overlapStops = (lane: Lane): Stop[] => {
     const told = new Set<Lane | Hold>();
@@ -506,10 +550,20 @@ export function readLanes(root: string, cfg: Config, warn: (line: string) => voi
     const started = p.lanes.some((l) => l.tasks.some((t) => t.done)) || (current !== null && current.split("/")[0] === changeKey(lane.change));
     const approval = approvalStop(questions, lane.change, started);
     const order = plan.get(lane)!.map((i) => orderStop(lane.change, i)).filter((s): s is Stop => s !== null);
-    return [lane, [...(approval ? [approval] : []), ...order, ...overlapStops(lane)]];
+    const question = questionStop(lane);
+    return [lane, [...(approval ? [approval] : []), ...(question ? [question] : []), ...order, ...overlapStops(lane)]];
   }));
   return { holds, lanes, get, stops, foreign: new Map([...foreign].map(([name, f]) => [name, f.from])),
-    trees: seen.flatMap((s) => (s.place.dir === null ? [] : [{ label: s.place.label, dir: s.place.dir }])) };
+    trees: seen.flatMap((s) => (s.place.dir === null ? [] : [{ label: s.place.label, dir: s.place.dir }])), questions: elsewhere };
+}
+
+/** REQ-LOOP-041 a question on the change or on a task of it that is open only in another worktree. A plan or archive question is none. */
+export function questionElsewhere(facts: LaneFacts, change: string): { label: string; n: string; text: string } | null {
+  for (const o of facts.questions) {
+    const q = askedAbout(o.questions, change) ?? o.questions.find((x) => x.task.startsWith(`${changeKey(change)}/`));
+    if (q) return { label: o.label, n: printName(q, o.questions), text: q.text };
+  }
+  return null;
 }
 
 /** REQ-LOOP-031 the other places that hold the lane. `next`, `task start`, and `lanes` all ask this (095/D5). */
@@ -518,7 +572,7 @@ export function holdersOf(facts: LaneFacts, id: string): Holder[] {
 }
 
 /**
- * REQ-LOOP-035 what stops the lane here: the approval, then the order, then each overlap.
+ * REQ-LOOP-035 what stops the lane here: the approval, then a question, then the order, then each overlap.
  * `task start` refuses only the kind `overlap` (REQ-LOOP-033). The lane itself never stops it.
  */
 export function stopsOf(facts: LaneFacts, id: string): Stop[] {
@@ -543,12 +597,14 @@ export function stateOf(facts: LaneFacts, of: Lane | string): StateOf {
   if (lane.here && lane.open.length === 0) return is("done");
   const committed = lane.holders.find((h) => h.committed);
   if (committed) return is("merge", [committed.from], null, committed.merge);
+  const stop = facts.stops.get(lane)?.[0];
+  // REQ-LOOP-041 the agent here waits for the answer too
+  if (!lane.holders.length && lane.current !== null && stop?.kind === "question") return is("waiting", [], stop.why);
   if (lane.holders.length || lane.current !== null) {
     const where = [...lane.holders.map((h) => h.label), ...(lane.current !== null ? ["here"] : [])];
     return is("running", where, lane.holders.some((h) => h.uncommitted) ? "finished, not committed" : null);
   }
   if (lane.only !== null) return is("waiting", [], `only in ${lane.only}`);
-  const stop = facts.stops.get(lane)?.[0];
   return stop ? is("waiting", [], stop.why) : is("ready");
 }
 

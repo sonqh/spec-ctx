@@ -10,24 +10,22 @@ import { staleOf } from "../check/evidence.ts";
 import type { Config } from "../config.ts";
 import { newestQuestion, printName, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
-import { openProposals } from "../learn/proposals.ts";
-import { experiencesNow, type Lesson, type Moment, readLessons, readRan, type Stored } from "../learn/records.ts";
+import { type Moment, readRan } from "./ran.ts";
 import type { Entry, Index } from "../index/types.ts";
 import { newestVerifiedAt } from "../tasks/evidence.ts";
 import { integrityOf } from "../check/integrity.ts";
-import { evidenceRel, hasEvidence, pickTask, tasksOf } from "../tasks/tasks.ts";
+import { currentWork, evidenceRel, hasEvidence, pickTask, tasksOf } from "../tasks/tasks.ts";
 import { cmpStr, cmpTuple } from "../util/pystr.ts";
-import { capQuestion, failLine, failsInWindow, openQuestionFor, reverifyFailsInWindow } from "./fails.ts";
+import { capQuestion, failLine, failsInWindow, reverifyFailsInWindow } from "./fails.ts";
 import { parsePlan } from "../lanes/plan.ts";
 import { scorePlan, scoreText } from "../lanes/score.ts";
-import { mergeFirst, readLanes, type MergeFirst } from "../lanes/state.ts";
+import { mergeFirst, questionElsewhere, readLanes, type MergeFirst } from "../lanes/state.ts";
 import { runCommand } from "../runcmd.ts";
 import { parseVerify } from "../verify/parse.ts";
-import { localChanges } from "../planning/newchange.ts";
 import { planningState, stepText } from "../planning/state.ts";
 
 /** The closed action list. A skill stops on any value outside it. */
-export const ACTIONS = ["plan", "cite", "start", "work", "fix", "repair", "gate", "archive", "ask", "stop", "skill", "learn"] as const;
+export const ACTIONS = ["plan", "cite", "start", "work", "fix", "repair", "gate", "archive", "ask", "stop", "skill"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** The keys of the object, sorted. Every state prints all of them. */
@@ -173,33 +171,9 @@ function skillStep(root: string, cfg: Config, qs: StoredQuestion[], folder: stri
   };
 }
 
-/** REQ-LEARN-006 the answers of one change to its learn step. A note and a drop are none. */
-function answersOf(lessons: Stored<Lesson>[], folder: string): Stored<Lesson>[] {
-  return lessons.filter((l) => l.change === folder && (l.kind === "none" || l.kind === "test" || l.kind === "propose"));
-}
-
-/**
- * REQ-LEARN-006 the learn step: the change has an experience, and no answer is newer than the newest rejection of its
- * archive. An equal time counts as before. Null when it is not due.
- */
-function learnStep(root: string, cfg: Config, qs: StoredQuestion[], folder: string): Partial<Decision> | null {
-  const damaged: string[] = [];
-  const warn = (line: string): void => void damaged.push(`${line}. `);
-  const lessons = readLessons(root, warn);
-  const rejected = newestRejection(qs, folder, "archive");
-  if (answersOf(lessons, folder).some((l) => cmpStr(l.at, rejected?.resolved_at ?? "") > 0)) return null;
-  if (!experiencesNow(root, folder, warn, qs, lessons).length) return null;
-  return {
-    action: "learn",
-    command: runCommand(cfg.cli.run, `learn --change ${folder}`),
-    reason: `${rejectionText(rejected, "Repair the work first.")}Run the command. It prints what went wrong in ${folder} and before. Look for a fault that came back, and give one of the three answers. ${damaged.join("")}${refreshText(cfg)}`,
-    state: "learn_due",
-  };
-}
-
-/** REQ-LOOP-026 the newest time of the evidence, the records of the skills, and the learn answers of a change. A note does not count. */
+/** REQ-LOOP-026 the newest time of the evidence and the records of the skills of a change. */
 function newestOf(root: string, folder: string): string {
-  const times = [...readRan(root, folder, () => {}), ...answersOf(readLessons(root, () => {}), folder)].map((r) => r.at);
+  const times = readRan(root, folder, () => {}).map((r) => r.at);
   return [newestVerifiedAt(root, changeKey(folder)), ...times].sort(cmpStr).at(-1)!;
 }
 
@@ -218,6 +192,15 @@ export function changeOrder(root: string, folders: string[] = activeFolders(root
   return folders.sort((a, b) => Number(changeKey(b) === key) - Number(changeKey(a) === key) || cmpStr(a, b));
 }
 
+/** REQ-LOOP-041 the open question of another worktree on this change. Null with none, or when git gives no facts. */
+function askedElsewhere(root: string, cfg: Config, folder: string): ReturnType<typeof questionElsewhere> {
+  try {
+    return questionElsewhere(readLanes(root, cfg, () => {}), folder);
+  } catch {
+    return null;
+  }
+}
+
 /** REQ-LOOP-034 the worktrees that have a change which is not here, so no agent plans it again. Null with none. */
 function elsewhere(root: string, cfg: Config, want?: string): string | null {
   const at = new Map<string, string>();
@@ -232,43 +215,46 @@ function elsewhere(root: string, cfg: Config, want?: string): string | null {
   return `${want === undefined ? "no active change" : `no change ${want}`} here. ${[...at].map(([c, w]) => `${w} has ${c}.`).join(" ")} To build it here, commit it there and merge that branch here.`;
 }
 
-/**
- * REQ-LEARN-011 the decision with no change here, no `--change`, and no change in another worktree: the oldest open
- * proposal of an archived change starts its own change (096/D11). With none, the plain `plan`.
- */
-function proposalStep(root: string, cfg: Config): Partial<Decision> {
-  const damaged: string[] = [];
-  const open = openProposals(root, (line) => void damaged.push(` ${line.replace(/^specctx: /, "").replace(/\.$/, "")}.`));
-  const archived = new Set(localChanges(root).filter((c) => c.dir.startsWith("openspec/changes/archive/")).map((c) => c.name));
-  const p = open.find((x) => x.change !== null && archived.has(x.change));
-  if (!p) return { reason: `no active change${damaged.length ? "." : ""}${damaged.join("")}` };
-  // nobody reads an archive question with `auto`, so the owner must agree before the change starts
-  const auto = cfg.loop.archive === "auto";
-  return {
-    command: runCommand(cfg.cli.run, `new change <name>-${p.key}`),
-    human: auto,
-    reason: `A request of the user comes first. With no request, plan proposal ${p.key} of ${p.change}: ${p.text.replace(/\.$/, "")}. Put a short name for <name> in the command, and keep the key at its end.${auto ? " The owner must agree first, because [loop] archive is auto." : ""}${damaged.join("")}`,
-    state: "proposal_open",
-  };
+/** REQ-LOOP-041 true when plain `next` must stay with the open question of this change, although other work is free. */
+function staysWith(root: string, data: Index, folder: string | null): boolean {
+  // an edit for another change makes the evidence stale, and that voids the approval of the archive
+  if (readQuestions(root).some((q) => q.status === "open" && q.stage === "archive" && q.task === folder)) return true;
+  return currentWork(root, data.entries)?.changed() ?? false;
+}
+
+/** REQ-LOOP-041 the reason, then one sentence for each open question of a change here. */
+function withQuestions(root: string, d: Decision): Decision {
+  const folders = activeFolders(root);
+  const open = readQuestions(root).filter((q) => q.status === "open" && folders.some((f) => q.task === f || q.task.split("/")[0] === changeKey(f)));
+  if (!open.length) return d;
+  const lines = open.map((q) => `Question ${printName(q, open)} on ${q.task} is open: ${q.text}`);
+  return { ...d, reason: [...(d.reason ? [d.reason] : []), ...lines].join(" ") };
 }
 
 /**
  * REQ-LOOP-001 REQ-LOOP-034 the decision of 024/D2 for one change. It reads the files and git, and it writes nothing.
- * Plain `next` leaves a change with no free lane for the next one with an approved plan (095/D10).
+ * Plain `next` leaves a change with no free lane or with an open question for the next one with an approved plan
+ * (095/D10, REQ-LOOP-041). With no other work, the first question comes before the reason of the busy lanes.
  */
 export function decideNext(root: string, cfg: Config, data: Index, want?: string): Decision {
   const first = decideChange(root, cfg, data, want);
-  if (want !== undefined || first.state !== "lanes_busy") return first;
+  const leaves = want === undefined && (first.state === "lanes_busy" || (first.state === "question_open" && !staysWith(root, data, first.change)));
+  if (!leaves) return first.action === "start" ? withQuestions(root, first) : first;
+  let question = first.state === "question_open" ? first : null;
   const waiting: string[] = [];
   for (const folder of changeOrder(root).filter((f) => f !== first.change)) {
     if (!approved(root, data, folder)) {
-      waiting.push(`${changeKey(folder)} waits for its plan approval.`);
+      const asks = readQuestions(root).some((q) => q.status === "open" && q.task === folder);
+      if (asks) question ??= decideChange(root, cfg, data, folder);
+      else waiting.push(`${changeKey(folder)} waits for its plan approval.`);
       continue;
     }
     const d = decideChange(root, cfg, data, folder);
-    if (d.state !== "lanes_busy") return d;
+    if (d.state === "question_open" && !staysWith(root, data, folder)) question ??= d;
+    else if (d.state !== "lanes_busy") return d.state === "question_open" ? d : withQuestions(root, d);
   }
-  return waiting.length ? { ...first, reason: `${first.reason} ${waiting.join(" ")}` } : first;
+  const last = question ?? first;
+  return waiting.length ? { ...last, reason: `${last.reason} ${waiting.join(" ")}` } : last;
 }
 
 /** REQ-LOOP-036 the merge for each agent that waits, and the way out with no merge. */
@@ -308,7 +294,7 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
     const none: Partial<Decision> = { action: "plan", change: want ?? null, command: rc(`new change ${name}`), human: true, reason: `no change ${name}`, state: "no_change" };
     const place = elsewhere(root, cfg, want);
     if (place !== null) return done({ ...none, reason: place });
-    return done(want === undefined ? { ...none, ...proposalStep(root, cfg) } : none);
+    return done(want === undefined ? { ...none, reason: "no active change" } : none);
   }
   d.change = folder;
   const key = changeKey(folder);
@@ -317,27 +303,54 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   // REQ-HND-006 a damaged question file fails next, so no open question and no rejection is skipped
   const qs = readQuestions(root);
 
-  // step 2: an open question for the change blocks it
-  const blocking = qs.find((q) => q.status === "open" && (q.task === folder || q.task === key || q.task.startsWith(`${key}/`)));
-  if (blocking) {
-    const task = blocking.task.includes("/") ? blocking.task : null;
+  // step 2: an open question on the change blocks it. One on a task holds only what waits for it (REQ-LOOP-041).
+  const asking = (q: StoredQuestion): Decision => {
+    const task = q.task.includes("/") ? q.task : null;
     const attempt = task ? failsInWindow(root, task, qs).length : 0;
     // REQ-LOOP-015 REQ-LOOP-028 a plan, archive, or drift question shows the verdict form (048/D6)
-    const form = blocking.stage === "plan" || blocking.stage === "archive" || blocking.stage === "drift" ? "<--approve|--reject> " : "";
-    return done({ action: "ask", attempt, command: rc(`handoff resolve ${printName(blocking, qs)} ${form}"<answer>"`), human: true, reason: blocking.text, state: "question_open", task });
-  }
+    const form = q.stage === "plan" || q.stage === "archive" || q.stage === "drift" ? "<--approve|--reject> " : "";
+    return done({ action: "ask", attempt, command: rc(`handoff resolve ${printName(q, qs)} ${form}"<answer>"`), human: true, reason: q.text, state: "question_open", task });
+  };
+  const blocking = qs.find((q) => q.status === "open" && (q.task === folder || q.task === key));
+  if (blocking) return asking(blocking);
+  const asked = qs.filter((q) => q.status === "open" && q.task.startsWith(`${key}/`));
+  const waits = (t: { id: string }): boolean => asked.some((q) => q.task === t.id);
+  // a start of another task loses the changed files of the current one, so its answer comes first
+  const work = currentWork(root, entries);
+  const current = work?.task.change === folder ? work.task : undefined;
+  if (current && waits(current) && work!.changed()) return asking(asked.find((q) => q.task === current.id)!);
 
   // step 3: REQ-LOOP-023 REQ-LOOP-024 planning state from the files of the change. No OpenSpec process starts (075/D8).
   const st = planningState(root, folder);
   if (!st.ok) return done({ action: "stop", reason: `schema ${st.schema} is not supported. Planning needs schema spec-driven.`, state: "planning_unsupported" });
+  const tasks = tasksOf(entries).filter(ofChange).sort((a, b) => cmpTuple([a.file, a.line], [b.file, b.line]));
+  // REQ-LOOP-009 the stop needs no [x] task, no current task, and no approval. Only --plan sets that stage (034/D1, 041/D2).
+  const started = tasks.some((t) => t.status === "done") || readCurrent(root)?.task?.split("/")[0] === key;
+  // REQ-LOOP-015 REQ-LOOP-016 the newest plan question decides (newestQuestion). A rejection holds the stop before the started guard. Only an approval ends it. No verdict is no approval (048/D4).
+  const newestPlan = newestQuestion(qs.filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
+  const rejectedPlan = newestPlan?.verdict === "rejected";
+  /** the plan stop with this question, or null when the change may go on */
+  const planStop = (question: () => string): Decision | null => {
+    if (!rejectedPlan && (started || newestPlan?.verdict === "approved")) return null;
+    // REQ-LEARN-002 the plan skills come before each form of the plan question
+    const skill = skillStep(root, cfg, qs, folder, "plan");
+    if (skill) return done(skill);
+    const text = question();
+    const reason = rejectedPlan ? `plan rejected in question ${newestPlan!.n}: ${newestPlan!.answer ?? ""}` : text;
+    return done({ action: "ask", command: rc(`handoff ask --change ${folder} --plan "${text}"`), human: true, reason, state: "plan_stop" });
+  };
   if (!st.complete) {
-    return done({ action: "plan", command: st.next === null ? null : stepText(folder, st.next), human: true, reason: "planning is not complete", state: "planning" });
+    // REQ-LOOP-042 the owner decides on the proposal alone. The agent writes the other files after the approval.
+    const proposal = st.next === null || st.next.id === "proposal";
+    const stop = proposal ? null : planStop(() => `proposal ready for ${folder}. Approve to write the spec and the tasks, and to build?`);
+    if (stop) return stop;
+    return done({ action: "plan", command: st.next === null ? null : stepText(folder, st.next), human: proposal, reason: "planning is not complete", state: "planning" });
   }
 
-  // step 4: a citation gap in the files of the change
+  // step 4: a citation gap in the files of the change. The line of a task with an open question is for its answer (REQ-LOOP-041).
   const prefix = `openspec/changes/${folder}/`;
   const found = applyBaseline(root, check(root, cfg, data, true), []).findings
-    .filter((f) => CITE_RULES.has(f.rule) && f.file.startsWith(prefix))
+    .filter((f) => CITE_RULES.has(f.rule) && f.file.startsWith(prefix) && !waits(f))
     .sort((a, b) => cmpTuple([a.file, a.line, a.rule], [b.file, b.line, b.rule]));
   if (found.length) {
     const first = found[0]!;
@@ -345,28 +358,13 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
     return done({ action: "cite", command: rc(`query --change ${folder} --kind req`), reason: `${first.rule} ${first.id} at ${first.file}:${first.line}`, state: "citation_missing", task });
   }
 
+  // REQ-LOOP-009 step 4b: the plan stop of a complete plan with no answer yet
+  const stop = planStop(() => planQuestion(root, cfg, folder));
+  if (stop) return stop;
   // step 5: a hand tick without evidence gets the repair run
-  const tasks = tasksOf(entries).filter(ofChange).sort((a, b) => cmpTuple([a.file, a.line], [b.file, b.line]));
-
-  // REQ-LOOP-009 step 4b: the plan stop. It needs no [x] task, no current task, and no question with stage plan, open or resolved. Only --plan sets that stage (034/D1, 041/D2).
-  const cur0 = readCurrent(root);
-  const started = tasks.some((t) => t.status === "done") || (cur0?.task !== undefined && cur0.task.split("/")[0] === key);
-  // REQ-LOOP-015 REQ-LOOP-016 the newest plan question decides (newestQuestion). A rejection holds the stop before the started guard. Only an approval ends it. No verdict is no approval (048/D4).
-  const newestPlan = newestQuestion(qs.filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
-  // REQ-LEARN-002 the plan skills come before each form of the plan question
-  if (newestPlan?.verdict === "rejected" || (!started && newestPlan?.verdict !== "approved")) {
-    const skill = skillStep(root, cfg, qs, folder, "plan");
-    if (skill) return done(skill);
-  }
-  if (newestPlan?.verdict === "rejected") {
-    return done({ action: "ask", command: rc(`handoff ask --change ${folder} --plan "${planQuestion(root, cfg, folder)}"`), human: true, reason: `plan rejected in question ${newestPlan.n}: ${newestPlan.answer ?? ""}`, state: "plan_stop" });
-  }
-  if (!started && newestPlan?.verdict !== "approved") {
-    const text = planQuestion(root, cfg, folder);
-    return done({ action: "ask", command: rc(`handoff ask --change ${folder} --plan "${text}"`), human: true, reason: text, state: "plan_stop" });
-  }
   // REQ-LOOP-013 repair runs Verify, so a ticked task with no Verify command never gets it (044/D2)
-  const ticked = tasks.find((t) => t.status === "done" && parseVerify(t.title).command !== null && !hasEvidence(root, t));
+  // REQ-LOOP-041 a task with an open question waits for its answer, so no repair of it starts here or in step 6a
+  const ticked = tasks.find((t) => t.status === "done" && !waits(t) && parseVerify(t.title).command !== null && !hasEvidence(root, t));
   if (ticked) {
     // REQ-TASK-014 task done refuses a weak oracle, so the repair of such a box is the reopen (095/D11)
     const weak = applyBaseline(root, oracleFindings(entries, folder), []).findings.find((f) => f.id === ticked.id);
@@ -375,14 +373,12 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   }
 
   // step 6: the current task of this change
-  const cur = readCurrent(root);
-  const current = cur?.task && cur.task.split("/")[0] === key ? tasks.find((t) => t.id === cur.task && t.status === "open") : undefined;
-  if (current) {
+  if (current && !waits(current)) {
     const fails = failsInWindow(root, current.id, qs);
     const last = fails.at(-1);
     // REQ-LOOP-006 the reason names the last fail line of the tail (029/D3)
     const reason = last ? `Verify failed (exit ${last.file.verify.exit ?? "timeout"}): ${failLine(last.file.stderr_tail)}` : null;
-    if (fails.length >= cfg.loop.max_attempts && !openQuestionFor(root, current.id, qs)) {
+    if (fails.length >= cfg.loop.max_attempts) {
       const q = capQuestion(current.id, fails.length, last?.file.stderr_tail ?? "");
       return done({ action: "ask", attempt: fails.length, command: rc(`handoff ask "${q}"`), human: true, reason, state: "attempts_exhausted", task: current.id });
     }
@@ -396,7 +392,7 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
 
   // REQ-LOOP-027 step 6a: broken evidence. It comes before a lane, because a lane of another change can wait for this proof,
   // and after the current task, because a failed repair takes its place and its diff base (103/D7).
-  const broken = tasks.find((t) => t.status === "done" && parseVerify(t.title).command !== null && hasEvidence(root, t) && integrityOf(root, t, evidenceRel(t))?.rule === "evidence-invalid");
+  const broken = tasks.find((t) => t.status === "done" && !waits(t) && parseVerify(t.title).command !== null && hasEvidence(root, t) && integrityOf(root, t, evidenceRel(t))?.rule === "evidence-invalid");
   if (broken) {
     // REQ-TASK-014 task done refuses a weak oracle, so its repair is the reopen alone
     const weak = applyBaseline(root, oracleFindings(entries, folder), []).findings.find((f) => f.id === broken.id);
@@ -407,11 +403,17 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   // step 7: the first task of a free lane (095/D9). A warning about a place that git cannot read goes into the reason.
   const unread: string[] = [];
   const open = pickTask(root, cfg, entries, folder, (line) => unread.push(line));
+  // REQ-LOOP-041 with no other work the first question comes, also before the review, the gate, and the archive
+  if (asked.length && (!open || "busy" in open)) return asking(asked[0]!);
   if (open && "busy" in open) return done({ action: "stop", reason: [open.busy, ...unread].join(" "), state: "lanes_busy" });
   // REQ-LOOP-036 step 7 with an agent that waits for this work: one stop before the new lane (097/D1)
   const first = open?.free ? mergeFirst(root, cfg, open.free.facts, open.free.lane) : null;
   if (first) return done({ action: "stop", reason: [mergeReason(cfg, first), ...unread].join(" "), state: "merge_first" });
   if (open) return done({ action: "start", command: rc(`task start ${open.task.id}`), reason: unread.join(" ") || null, state: "task_open", task: open.task.id });
+
+  // REQ-LOOP-041 a question of another worktree can open this work again, so it comes before the review, the gate, and the archive
+  const there = askedElsewhere(root, cfg, folder);
+  if (there) return done({ action: "stop", reason: `Question ${there.n} is open in ${there.label}: ${there.text} Answer it there and merge that work here. When nobody works there any more, git worktree remove ends this stop.`, state: "lanes_busy" });
 
   // REQ-LOOP-021 step 7a: a ticked task whose Verify runs no test of a cited REQ opens again before the gate (072/D6)
   const miss = applyBaseline(root, oracleFindings(entries, folder), []).findings[0];
@@ -449,12 +451,11 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
     return done({ action: "repair", command: rc(`task reverify ${folder}`), reason: `${bad.rule} ${bad.detail}`, state: "verify_drift", task: t.id });
   }
 
-  // REQ-LEARN-002 REQ-LEARN-006 step 7c1: the review skills and then the learn step, before the reverify and the gate,
-  // because both lead to edits (096/D4). A repair of a broken task comes first, as an open task does. An approved archive
-  // question ends both, so a skill that the project adds later, or a late note, does not void the approval.
+  // REQ-LEARN-002 step 7c1: the review skills, before the reverify and the gate, because they lead to edits (096/D4). A repair of a broken task comes first, as an open task does. An approved archive
+  // question ends the step, so a skill that the project adds later does not void the approval.
   const newestArchive = newestQuestion(qs.filter((q) => q.stage === "archive" && q.task === folder && q.status === "resolved"));
   if (newestArchive?.verdict !== "approved") {
-    const step = skillStep(root, cfg, qs, folder, "review") ?? learnStep(root, cfg, qs, folder);
+    const step = skillStep(root, cfg, qs, folder, "review");
     if (step) return done(step);
   }
 
@@ -490,7 +491,7 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   if (cfg.loop.archive !== "ask") return done({ action: "archive", command: archive, human: false, state: "gate_passed" });
   // REQ-LOOP-007 a resolved archive question after the newest evidence is the approval. The stage field decides, not the text (031/D2).
   // REQ-LOOP-015 REQ-LOOP-016 the newest archive question decides. Only an approval counts (048/D5), and a rejection holds
-  // after the learn answer and the edits that it led to.
+  // after the edits that it led to.
   if (newestArchive?.verdict === "approved" && cmpStr(newestArchive.resolved_at ?? "", newest) > 0) {
     return done({ action: "archive", command: archive, human: false, reason: `archive approved in question ${newestArchive.n}`, state: "gate_passed" });
   }

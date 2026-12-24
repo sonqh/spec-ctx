@@ -10,6 +10,8 @@ import { evidenceRel, type Task } from "./tasks.ts";
 export interface Base {
   head: string;
   files: Record<string, string>;
+  /** REQ-LOOP-041 the deleted files and the changed skill copies at the start. Absent with none. */
+  other?: Record<string, string>;
 }
 
 export interface Cur {
@@ -95,7 +97,8 @@ export function snapshotBase(root: string): Base | null {
   const head = h.out.toString("utf8").trim();
   const list = changedSince(root, head);
   if (!list) return null;
-  return { head, files: digests(root, keep(root, list)) };
+  const other = unlisted(root);
+  return { head, files: digests(root, keep(root, list)), ...(Object.keys(other).length ? { other } : {}) };
 }
 
 /**
@@ -103,7 +106,9 @@ export function snapshotBase(root: string): Base | null {
  * old base. `touchedSince` then still reports each uncommitted file that changed after the first start (093/D1, 093/D2).
  */
 export function carryBase(old: Base, now: Base): Base {
-  return { head: now.head, files: Object.fromEntries(Object.entries(now.files).filter(([p, d]) => old.files[p] === d)) };
+  const same = (a: Record<string, string>, b: Record<string, string>): Record<string, string> => Object.fromEntries(Object.entries(a).filter(([p, d]) => b[p] === d));
+  const other = same(now.other ?? {}, old.other ?? {});
+  return { head: now.head, files: same(now.files, old.files), ...(Object.keys(other).length ? { other } : {}) };
 }
 
 /** REQ-TASK-009 the files whose digest differs from the base or that the base lacks. Null means the base is lost. */
@@ -112,6 +117,31 @@ export function touchedSince(root: string, base: Base): string[] | null {
   if (!list) return null;
   const now = digests(root, keep(root, list));
   return Object.keys(now).filter((p) => base.files[p] !== now[p]).sort();
+}
+
+/**
+ * REQ-LOOP-041 true when files changed since the start of the current task, or when nobody can tell. A start of another
+ * task then drops the diff base, and the commit loses these files (093).
+ */
+export function changedSinceStart(root: string, cur: Cur | null): boolean {
+  if (!cur?.base) return true;
+  const touched = touchedSince(root, cur.base);
+  if (touched === null || touched.length > 0) return true;
+  const now = unlisted(root);
+  return Object.keys(now).some((p) => cur.base!.other?.[p] !== now[p]);
+}
+
+/**
+ * REQ-LOOP-041 the changes that `files` leaves out and that each task commit takes: a deleted file, with an empty digest,
+ * and a changed skill copy under `.claude/skills` (070/D2, 077/D2).
+ */
+function unlisted(root: string): Record<string, string> {
+  const changed = (...args: string[]): string[] => {
+    const r = git(root, ["diff", "-z", "--name-only", "--no-renames", "--relative", ...args]);
+    return r && r.status === 0 ? zlist(r.out) : [];
+  };
+  const paths = [...changed("--diff-filter=D", "HEAD", "--", ".", ":!.ctx"), ...changed("HEAD", "--", ".claude/skills")];
+  return Object.fromEntries([...new Set(paths)].sort().map((p) => [p, fileSha256(join(root, p)) ?? ""]));
 }
 
 /** REQ-TASK-004 the existing files that a task line names. */

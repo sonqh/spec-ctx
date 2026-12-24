@@ -1,6 +1,6 @@
 ---
 name: product-manager
-description: Reviews a spec-ctx change at the plan stop against the owner's direction (ADR-016, three jobs). Use before the lead approves any plan, and when the backlog order is in question.
+description: Reviews a spec-ctx change at the plan stop against the owner's direction (ADR-016, three jobs). Use when the backlog order is in question, or when the owner asks for a review of a plan.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---

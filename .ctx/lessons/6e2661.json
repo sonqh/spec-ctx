@@ -1,9 +1,0 @@
-{
-  "at": "2026-12-24T13:15:13.919Z",
-  "change": "102-fewer-pushes",
-  "kind": "none",
-  "notes": [
-    "aa758c"
-  ],
-  "text": "The one task closed on the first run. The rejected cache plan came from a claim with no measurement, and the plan review already asks for a measure"
-}

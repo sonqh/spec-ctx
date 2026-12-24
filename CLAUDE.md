@@ -16,7 +16,7 @@ Several agents work on one OpenSpec repository. spec-ctx has three jobs:
 - spec-ctx never starts, watches, or merges an agent. It holds no lock. Any orchestrator can read its `--json`.
 - Upstream OpenSpec is the authority on the grammar. No spec-ctx writer emits grammar that upstream rejects (ADR-014).
 - An answer never looks more complete or more current than it is (ADR-008 item 5).
-- Every proposal names its job, its measure, and the reported problem that it answers. `next` names each review of a plan and of the finished work, from `[skills]` in `spec-ctx.toml`. The agents are in `.claude/agents/`, and they review against this section.
+- Every proposal names its job, its measure, and the reported problem that it answers. `next` names the review of the finished work, from `[skills]` in `spec-ctx.toml`. The agents are in `.claude/agents/`, and they review against this section.
 - Do not advertise parallel agents in the README before the feature ships in 0.9.
 
 ## First thing in every session
@@ -37,6 +37,12 @@ Tick no checkbox by hand. Allocate IDs with `node dist/cli.js id new`. Do not op
 
 ## Workflow
 
+- Ask the owner early, and only for a real choice. The owner approves the proposal alone. Then write the spec and the tasks, and build, with no second stop. A new choice becomes a question at once, before the edit, with `handoff ask --task`. Other work goes on.
+- Make each choice that is easy to undo yourself. List it in the pull request.
+- The archive goes into the pull request, and the merge is the decision of the owner. Never merge without the word of the owner.
+- A bug fix that changes no requirement needs no change folder. It needs a test that fails without the fix, and a pull request.
+- Run the `architect` agent on a plan only when the change touches stored data or work at the same time.
+- Each agent takes a whole change, in its own worktree.
 - Several changes can be active (ADR-016). Plain `next` takes a free lane of an approved change. `lanes` shows who works on what. Archive one change at a time. Run `git fetch` before `id new` and `new change`. Create a change with `node dist/cli.js new change <name>` and plan it with the `specctx-run` skill. Read specs with `specctx bundle` or `specctx query`. Archive with the command that `specctx next` prints, the native `specctx archive`. spec-ctx works with or without the OpenSpec CLI, and OpenSpec is the authority on the grammar. Never run `/opsx:apply`. The `specctx-run` skill replaces it.
 - Tag code with its REQ: `// REQ-IDX-001`. Tag tests: `// Covers: REQ-IDX-001`.
 - A task closes when `task done` ran its `Verify:` command with exit 0 and wrote the evidence under `.ctx/evidence/`.
