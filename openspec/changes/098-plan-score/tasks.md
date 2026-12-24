@@ -24,5 +24,5 @@ After: none
 
 ## 5. Close
 
-- [ ] 5.1 Document the score in `docs/reference.md`, add the entry to `CHANGELOG.md`, and write `docs/verification/098.md` with the score of the plans 083 to 098. [REQ-LOOP-037] Verify: `node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/098.md && bun test tests/lanes/score.test.ts`
+- [x] 5.1 Document the score in `docs/reference.md`, add the entry to `CHANGELOG.md`, and write `docs/verification/098.md` with the score of the plans 083 to 098. [REQ-LOOP-037] Verify: `node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/098.md && bun test tests/lanes/score.test.ts`
 - [ ] 5.2 Run the full CI steps and fix any failure that the change caused. [REQ-LOOP-037] Verify: `bun run ci:local`
