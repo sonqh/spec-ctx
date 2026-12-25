@@ -300,13 +300,16 @@ site = "heading"                        # "heading" or "title"
 level = 3                               # heading only: 1 to 6, default 3
 label = "Amendment:"                    # optional, heading only: text before the ID
 files = ["docs/spec/fr.md"]             # optional globs that limit the defining files
+code = true                             # optional, default false: a citation in a code or test file links to the ID
 ```
 
 A declared kind reads only the files that the `[scan]` globs already cover. `files` narrows that set and never widens it. The default globs cover `openspec/` and `decisions/*.md` only, so add the folder of your IDs, for example `specs = ["docs/**/*.md", "openspec/specs/**/*.md"]`.
 
-A `heading` site is a header of the set level that starts with the ID, bare or in brackets, after the label. A `title` site is a level 1 header in the first 3 lines of a file. A `Refs:` line in any block can name the ID. `query`, `related`, `bundle`, and `context` resolve it, and `query --kind fr` lists the kind. A bad key, name, pattern, or site, or a named group in `pattern`, gives one config error and exit 2. A declared kind never takes a built-in ID. The scan reserves the shapes of REQ, SCN, ADR, tasks, and decisions.
+A `heading` site is a header of the set level that starts with the ID, bare or in brackets, after the label. A `title` site is a level 1 header in the first 3 lines of a file. YAML front matter at the top of the file does not count. A `Refs:` line in any block can name the ID, and `Refs: none` names none. `query`, `related`, `bundle`, and `context` resolve it, and `query --kind fr` lists the kind. A bad key, name, pattern, or site, or a named group in `pattern`, gives one config error and exit 2. A declared kind never takes a built-in ID. The scan reserves the shapes of REQ, SCN, ADR, tasks, and decisions.
 
 No declared kind defines an ID under `openspec/`, because OpenSpec owns the grammar there (ADR-014). A `files` glob under `openspec/` is a config error. The scan skips a file under `openspec/` for every declared kind, and it also skips a symlink or a scan base whose target is under `openspec/`. A spec there can still name a declared ID in its `Refs:` line.
+
+With `code = true`, each file of the `code` and `tests` globs that names an ID of the kind links to it. The ID can be anywhere in the line, as a whole run of letters, digits, `_`, and `-`. The index holds one entry for each file and ID, at the first line, and `context FR-001` prints it. A file that names an unknown ID gives a `dangling-ref`.
 
 To confirm the setup, run `specctx bundle FR-001` with one of your IDs. It prints the card of the defining header. `check` prints the advisory line `kind-without-entry fr` when a kind has no entry at all. Check `site`, `level`, `files`, and the `[scan]` globs then. `check` also reports `duplicate-task-id` when a tasks file of an active change defines one task number twice. This hard rule applies to every repository, with or without a kind. `baseline write` records an old duplicate as debt.
 

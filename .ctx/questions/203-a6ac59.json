@@ -1,0 +1,11 @@
+{
+  "n": 203,
+  "asked_at": "2026-12-25T06:42:44.421Z",
+  "task": "107-record-files",
+  "text": "plan ready for 107-record-files. It has 2 lanes. At most 1 can run at the same time, and 2 of 2 tasks run one after the other. Approve to start the tasks?",
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "approved",
+  "answer": "Duyệt (the owner approved the proposal in the project chat on 2026-12-25. An agent recorded the answer.)",
+  "resolved_at": "2026-12-25T06:43:30.199Z"
+}
