@@ -1,6 +1,6 @@
 ## 1. The scan
 
-- [ ] 1.1 Skip the front matter, accept `Refs: none`, and add the key `code` in `src/config.ts` and `src/index/scan.ts`. Add `tests/index/records.test.ts`. [REQ-IDX-026, REQ-IDX-027, REQ-IDX-028] Verify: `bun run typecheck && bun run build && bun test tests/index/records.test.ts tests/index tests/check --timeout 30000 && bash tests/parity/run.sh`
+- [x] 1.1 Skip the front matter, accept `Refs: none`, and add the key `code` in `src/config.ts` and `src/index/scan.ts`. Add `tests/index/records.test.ts`. [REQ-IDX-026, REQ-IDX-027, REQ-IDX-028] Verify: `bun run typecheck && bun run build && bun test tests/index/records.test.ts tests/index tests/check --timeout 30000 && bash tests/parity/run.sh`
 
 ## 2. Record
 
