@@ -92,7 +92,8 @@ describe("the order for an uncited task", () => {
   test("SCN-QRY-043-6 the archived tasks of this repository, with each ID removed", () => {
     p = new Project(null);
     const root = p.root;
-    cpSync(join(REPO, "openspec"), join(root, "openspec"), { recursive: true });
+    // an open change can modify a labelled requirement, so the copy holds none
+    for (const d of ["openspec/specs", "openspec/changes/archive"]) cpSync(join(REPO, d), join(root, d), { recursive: true });
     const cfg = defaults();
     const before = buildIndex(root, cfg).entries;
     // an edit keeps each line on its place, so `file:line` names one requirement in both trees

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// REQ-STAT-012 REQ-STAT-014 the label generator, the check, and the setup of the external recall benchmark (change 085, D7).
+// REQ-STAT-012 REQ-STAT-014 REQ-STAT-021 the label generator, the check, the setup, and the run with no adopt of the external recall benchmark (change 085, D7).
 // It spawns the dist/cli.js of this repository. The label rule is in recall-labels.mjs. Node APIs only (ADR-001).
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,12 +11,15 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..");
 const CLI = join(REPO, "dist/cli.js");
 const RECALL = join(HERE, "recall.mjs");
+/** REQ-STAT-021 the share of the labelled requirements that need a card in a project with no IDs. */
+const NAMES_TARGET = 0.95;
 
 const USAGE = `usage:
   recall-external.mjs --prepare --root <dir> [--labels <file>]
   recall-external.mjs --generate --root <dir> --repo <name> --url <url> --seed <n> [--sample <n>] [--target <x>] [--license <id>] [--out <file>]
   recall-external.mjs --check --labels <file> --root <dir>
-Exit codes: 0 success, 2 bad input, 3 internal error.`;
+  recall-external.mjs --names --labels <file> --root <dir> --raw <clone that no command touched>
+Exit codes: 0 success, 1 under the target of --names, 2 bad input, 3 internal error.`;
 
 class InputError extends Error {}
 const fail = (msg) => {
@@ -24,15 +27,16 @@ const fail = (msg) => {
 };
 
 function parseArgs(argv) {
-  const a = { mode: null, root: null, labels: null, repo: null, url: null, seed: null, sample: 20, target: 0.9, license: null, out: null };
+  const a = { mode: null, root: null, raw: null, labels: null, repo: null, url: null, seed: null, sample: 20, target: 0.9, license: null, out: null };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const v = () => {
       if (i + 1 >= argv.length) fail(`${k} needs a value`);
       return argv[++i];
     };
-    if (k === "--prepare" || k === "--generate" || k === "--check") a.mode = k.slice(2);
+    if (k === "--prepare" || k === "--generate" || k === "--check" || k === "--names") a.mode = k.slice(2);
     else if (k === "--root") a.root = resolve(v());
+    else if (k === "--raw") a.raw = resolve(v());
     else if (k === "--labels") a.labels = resolve(v());
     else if (k === "--repo") a.repo = v();
     else if (k === "--url") a.url = v();
@@ -88,6 +92,8 @@ function prepare(root, scan) {
   if (b.status !== 0) fail(`build failed in ${root}: ${(b.stderr || "").trim()}`);
 }
 
+const entriesOf = (root) => JSON.parse(readFileSync(join(root, ".ctx/index.json"), "utf8")).entries;
+
 const matchAny = (file, globs) => globs.some((g) => matchesGlob(file, g));
 const kindFn = (scan) => (file) => (matchAny(file, scan.ignore) ? null : matchAny(file, scan.tests) ? "tests" : matchAny(file, scan.code) ? "code" : null);
 
@@ -107,7 +113,7 @@ function generate(root, o) {
   const commit = head(root);
   const b = cli(root, ["build"]);
   if (b.status !== 0) fail(`build failed in ${root}: ${(b.stderr || "").trim()}`);
-  const entries = JSON.parse(readFileSync(join(root, ".ctx/index.json"), "utf8")).entries;
+  const entries = entriesOf(root);
   const scan = SCAN;
   const pick = spawn(process.execPath, [RECALL, "--root", root, "--sample", String(o.sample), "--seed", String(o.seed), "--candidates", "archived-text"], root);
   if (pick.status !== 0) fail(`the sample failed: ${(pick.stderr || "").trim()}`);
@@ -159,6 +165,28 @@ function firstDiff(a, b) {
   return null;
 }
 
+/**
+ * REQ-STAT-021 run `context` on each labelled task of a clone with no config and no IDs. The label IDs come from the
+ * adopted copy. `adopt` adds no line, so `file:line` names one requirement in both copies.
+ */
+function names(d, root, raw) {
+  const changes = () => spawn("git", ["status", "--porcelain"], raw).stdout.split("\n").filter(Boolean);
+  if (head(raw) !== d.commit) fail(`${raw} is not at commit ${d.commit}`);
+  if (changes().length) fail(`${raw} has changes before the run: ${changes()[0].trim()}`);
+  const place = new Map(entriesOf(root).filter((e) => e.kind === "req" && e.change === "main").map((e) => [e.id, `${e.file}:${e.line}`]));
+  const missed = [];
+  for (const t of d.tasks) {
+    const r = cli(raw, ["context", t.task, "--json"]);
+    const shown = new Set(r.status === 0 ? JSON.parse(r.stdout).blocks.map((b) => `${b.file}:${b.line}`) : []);
+    for (const id of t.reqs) if (!shown.has(place.get(id))) missed.push(`no card: ${t.task} ${id}`);
+  }
+  const total = d.tasks.reduce((n, t) => n + t.reqs.length, 0);
+  const have = total - missed.length;
+  const changed = changes().map((l) => `changed: ${l.trim()}`);
+  process.stdout.write([`${d.repo}: ${have} of ${total} labelled requirements have a card with no adopt`, ...missed, ...changed, ""].join("\n"));
+  return have < NAMES_TARGET * total || changed.length ? 1 : 0;
+}
+
 async function main(argv) {
   const a = parseArgs(argv);
   if (a.help || a.mode === null) {
@@ -179,8 +207,9 @@ async function main(argv) {
     else process.stdout.write(text(d));
     return 0;
   }
-  if (!a.labels) fail("--check needs --labels <file>");
+  if (!a.labels) fail(`--${a.mode} needs --labels <file>`);
   const d = readLabels(a.labels);
+  if (a.mode === "names") return names(d, a.root, a.raw ?? fail("--names needs --raw <dir>"));
   const at = head(a.root);
   if (d.commit !== at) fail(`${basename(a.labels)}: commit ${d.commit} is not HEAD ${at} of ${a.root}`);
   const again = generate(a.root, { repo: d.repo, url: d.url, license: d.license, seed: d.seed, sample: d.sample, target: d.target });

@@ -1,6 +1,6 @@
-// Covers: REQ-STAT-012, REQ-STAT-014, SCN-STAT-012-1, SCN-STAT-012-2, SCN-STAT-014-1
+// Covers: REQ-STAT-012, REQ-STAT-014, REQ-STAT-021, SCN-STAT-012-1, SCN-STAT-012-2, SCN-STAT-014-1, SCN-STAT-021-1, SCN-STAT-021-2
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -119,4 +119,62 @@ describe("scripts/recall-external.mjs", () => {
   test("the runner has valid shell syntax", () => {
     expect(run("bash", ["-n", join(REPO, "scripts/recall-external.sh")], REPO).code).toBe(0);
   });
+
+  test("REQ-STAT-021 the runner refuses an unknown name before it clones", () => {
+    const r = run("bash", [join(REPO, "scripts/recall-external.sh"), "--only", "nothing"], REPO);
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("bench/recall/external-nothing.json");
+  });
+});
+
+describe("recall-external.mjs --names", () => {
+  /** The prepared project, a clone of its commit that no command touched, and the label file. */
+  function pair(): { root: string; raw: string; labels: string } {
+    const { root } = project();
+    const dir = temp("specctx-ext-raw-");
+    const raw = join(dir, "raw");
+    expect(git(dir, "clone", "-q", root, raw).code).toBe(0);
+    const labels = join(dir, "toy.json");
+    expect(generate(root, labels).code).toBe(0);
+    return { root, raw, labels };
+  }
+  const names = (p: { root: string; raw: string; labels: string }) => ext("--names", "--labels", p.labels, "--root", p.root, "--raw", p.raw);
+  function relabel(file: string, change: (d: any) => void): void {
+    const d = JSON.parse(readFileSync(file, "utf8"));
+    change(d);
+    writeFileSync(file, JSON.stringify(d, null, 2));
+  }
+
+  test("SCN-STAT-021-1 a clone with no config and no IDs: the count, exit 0, and a clean tree", () => {
+    const p = pair();
+    const before = tree(p.raw);
+    const r = names(p);
+    expect(r.code, r.out + r.err).toBe(0);
+    expect(r.out).toBe("toy: 5 of 5 labelled requirements have a card with no adopt\n");
+    expect(git(p.raw, "status", "--porcelain").out).toBe("");
+    expect(tree(p.raw)).toEqual(before);
+  }, TEST_MS);
+
+  test("SCN-STAT-021-2 under the target it exits 1 and names the task and the requirement", () => {
+    const p = pair();
+    const unnamed = /### Requirement: (REQ-[A-Z]+-\d+) Alpha unnamed/.exec(readFileSync(join(p.root, "openspec/specs/alpha/spec.md"), "utf8"))![1]!;
+    relabel(p.labels, (d) => d.tasks.find((t: any) => t.task === "rename-beta/1.1").reqs.push(unnamed));
+    const r = names(p);
+    expect(r.code).toBe(1);
+    expect(r.out).toBe(`toy: 5 of 6 labelled requirements have a card with no adopt\nno card: rename-beta/1.1 ${unnamed}\n`);
+  }, TEST_MS);
+
+  test("REQ-STAT-021 a run that changes a tracked file exits 1 and names it, and a clone with changes is bad input", () => {
+    const p = pair();
+    // a project that commits its index gets a new one from the first command
+    mkdirSync(join(p.raw, ".ctx"));
+    writeFileSync(join(p.raw, ".ctx/index.json"), "{}\n");
+    expect(names(p).code).toBe(2);
+    git(p.raw, "add", "-A");
+    expect(git(p.raw, "commit", "-q", "-m", "index").code).toBe(0);
+    relabel(p.labels, (d) => (d.commit = git(p.raw, "rev-parse", "HEAD").out.trim()));
+    const r = names(p);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("changed: M .ctx/index.json");
+  }, TEST_MS);
 });
