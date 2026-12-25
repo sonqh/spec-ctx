@@ -8,6 +8,7 @@ import { ensureLocalDir } from "../util/localdir.ts";
 import { cmpStr, cmpTuple } from "../util/pystr.ts";
 import { VERSION } from "../version.ts";
 import { definingKinds, markCanonical } from "./canonical.ts";
+import { splitNames } from "./names.ts";
 import { indexPath, LOCAL_INDEX } from "./place.ts";
 import { addStructure } from "./structure.ts";
 import { linkTargets, scanMarkdown, scannedOf, scanner, scanSource, walk, type ScanFile, type Scanner } from "./scan.ts";
@@ -80,6 +81,7 @@ function buildOnce(root: string, cfg: Config, list: ScanFile[], s: Scanner, t0: 
     scn_named: [...scnNamed].sort(cmpStr),
   };
   if (names.length) {
+    splitNames(names);
     markCanonical(names);
     data.names = names.sort(byId);
   }

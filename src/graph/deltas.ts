@@ -4,17 +4,11 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import type { ChangeRules } from "../index/changepath.ts";
 import { LOOSE_REQ } from "../ids/grammar.ts";
+import { fold, ID_PREFIX } from "../index/names.ts";
 import type { Entry } from "../index/types.ts";
 import { folderOf } from "./links.ts";
 
-// The loose form on purpose: a delta title may hold an ID that the index does not take (105/D3).
-const ID_PREFIX = new RegExp(`^\\[?${LOOSE_REQ}\\]?\\s*`);
 const ID_IN = new RegExp(LOOSE_REQ);
-
-/** 085/D3 fold a requirement title: no ID prefix, NFC, lower case with no locale, no markup, one space. */
-export function fold(title: string): string {
-  return title.replace(ID_PREFIX, "").normalize("NFC").toLowerCase().replace(/[`*_]/g, "").replace(/\s+/g, " ").trim();
-}
 
 const headerTitle = (line: string): string | null => /^###\s+Requirement:\s*(.*)$/.exec(line)?.[1] ?? null;
 

@@ -340,9 +340,10 @@ function kindHeader(sc: Scanner, rpath: string, line: string, i: number): { k: K
 export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], problems: Problem[], names: Entry[]): void {
   const lines = splitLines(readText(join(sc.root, rpath)));
   // REQ-IDX-015 a folder of a changes glob decides the status. Any other file keeps the path test.
+  // `openspec/specs/` holds the current specs, so a capability can have the name `archive`.
   const cf = changeFolder(rpath, sc.changes);
   const change = cf?.name ?? "main";
-  const status: Status = (cf ? cf.archived : rpath.includes("/archive/")) ? "archived" : "active";
+  const status: Status = (cf ? cf.archived : rpath.includes("/archive/") && !rpath.startsWith("openspec/specs/")) ? "archived" : "active";
   const isDesign = rpath.endsWith("design.md");
   const isTasks = rpath.endsWith("tasks.md");
   let curReq: string | null = null;

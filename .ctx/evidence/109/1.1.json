@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-25T14:14:18.200Z",
-  "bundle_chars": 7885,
+  "at": "2026-12-25T15:14:30.070Z",
+  "bundle_chars": 7961,
   "diff": [
     "src/graph/links.ts",
     "src/index/build.ts",
@@ -13,29 +13,37 @@
     "tests/index/names.test.ts"
   ],
   "files": {
+    "docs/reference.md": "a81f2e5e48cdf359365ed89f7ff610e1a8f62d31ec3b6b0d98634d7b2912c940",
+    "src/graph/deltas.ts": "62d0311f3024a2aeb51426191d5f27b81d5cc86e5d58ee51e77287fb40acb751",
     "src/graph/links.ts": "f37d8f32956b45e77b1e09035018157e2851ac3b2af5832fafe126615ad4ecd5",
-    "src/index/build.ts": "aa6e42754ea9c3f47008b13978e7cec601e5963f32471e80b3ecf80beed98e30",
+    "src/index/build.ts": "d8107ce52a3f642c22cd5f9b57a70a5fecac80c8abfeb4af78653d2f6a8cce06",
     "src/index/changepath.ts": "8375a8a7c294c943a66182130510edfeeb1624902cb64ebdfbb0f8c4a841f0fc",
-    "src/index/names.ts": "6ce661c7179c41e6141e44797799ea35cf15da7a2416977ddf5de521c867b6c7",
-    "src/index/scan.ts": "eb81ac3631a880ff8ab2413500e8015a83bafae3b36b4ebb711e9119d06cb615",
+    "src/index/names.ts": "f2747afdcc476af5cd0d0a40a4a7ae14a4da44bafcc61ce25000204afb36e137",
+    "src/index/scan.ts": "6e22306a83aca669e5f4f707616629419b8315c27a13ef21f4a010a097532519",
     "src/index/structure.ts": "1b6630c7fd604c6c3cc7c0f5149d5006901e5c16630d8e5f527865466a7708e1",
-    "src/index/types.ts": "71e8933dfed2f72a186cf4412a424916892610f455b4495eacce7677863f77d8",
-    "tests/fixtures/parity-golden/index.json": "70f747d68b9c8502b52ee429878291b95a9d43441c8c5aa4435ff691ad8a5534",
-    "tests/index/names.test.ts": "8e9df419caef184b3d1a88f2f69bd5efcb92baed3dd2e91e4b997cd03bb73d46",
+    "src/index/types.ts": "b50b10e2a5c207d51fb1149613c709e7d7d9ab304ce801a7858c058b8206b86c",
+    "tests/fixtures/parity-golden/index.json": "37c07ce68ec962122db920e776227950709486856c868acf7755e3f8f05437c4",
+    "tests/index/names.test.ts": "68b96881296db0cece7ad52fecdd2c75c88418386b42f301e42dce18db035913",
     "tests/query/delta-fallback.test.ts": "1d0bd48140c3604ad7ca332d6f9fe13cea968c909c7403f2484196c27350e7e2",
     "tests/query/structural.test.ts": "98f48840c16810ef8317f8fb41f57334ade40c69b82a50700aabb7ca46c310b9"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-25T15:13:29.391Z",
+      "reason": "The review found titles that differ only in signs with one name, and no name for a capability called archive"
+    }
+  ],
   "reqs": [
     "REQ-IDX-029"
   ],
-  "started_at": "2026-12-25T14:12:58.734Z",
+  "started_at": "2026-12-25T15:14:23.202Z",
   "task": "109/1.1",
   "tool_version": "0.8.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/index tests/query/structural.test.ts tests/query/delta-fallback.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 143 pass\n 0 fail\n 727 expect() calls\nRan 143 tests across 21 files. [2.10s]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 150 pass\n 0 fail\n 781 expect() calls\nRan 150 tests across 22 files. [2.18s]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }

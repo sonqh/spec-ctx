@@ -135,7 +135,7 @@ add-mfa/1.2  task  done  openspec/changes/add-mfa/tasks.md:6  Shorten the sessio
 
 - A name works where `context`, `bundle`, and `related` take an ID, such as `specctx context user-auth#session-timeout`.
 - A name follows its title. After a new title, the old name is an unknown ID.
-- A long title gives a name of at most 40 characters, then `~` and four hex digits.
+- A long title gives a name of at most 40 characters, then `~` and four hex digits. Two titles that differ only in signs, such as `Support C` and `Support C++`, get the digits too.
 - No file of the project holds a name. Each build of the index makes the names again.
 - Citations, evidence, `check`, `stats`, `next`, and the gate need IDs. `adopt` writes them.
 

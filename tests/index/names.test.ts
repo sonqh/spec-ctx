@@ -41,6 +41,28 @@ describe("names of requirements with no ID", () => {
     expect(byId(idx.entries, "cap/core/auth")).toHaveLength(1);
   });
 
+  test("SCN-IDX-029-1 a capability folder called archive holds current specs", async () => {
+    p = new Project(null);
+    p.write("openspec/specs/archive/spec.md", spec("Keep old files"));
+    p.write("openspec/specs/core/archive/spec.md", spec("Keep old files", "REQ-AR-001 Drop old files"));
+    const idx = await p.build();
+    expect(idx.names.map((e: any) => [e.id, e.status])).toEqual([["archive#keep-old-files", "active"], ["core/archive#keep-old-files", "active"]]);
+    expect(byId(idx.entries, "REQ-AR-001").map((e) => e.status)).toEqual(["active"]);
+  });
+
+  test("SCN-IDX-029-2 titles that differ only in signs get two names, and markup or case makes no new title", async () => {
+    p = new Project(null);
+    p.write("openspec/specs/math/spec.md", spec("Support C", "Support `Go`"));
+    p.write("openspec/changes/more/specs/math/spec.md", "## ADDED Requirements\n\n### Requirement: Support C++\nIt SHALL hold.\n\n## MODIFIED Requirements\n\n### Requirement: Support go\nIt SHALL hold.\n");
+    const names: any[] = (await p.build()).names;
+    const c = names.filter((e) => e.title.startsWith("Support C"));
+    expect(c.map((e) => e.title).sort()).toEqual(["Support C", "Support C++"]);
+    expect(c.every((e) => e.canonical)).toBe(true);
+    for (const e of c) expect(e.id).toMatch(/^math#support-c~[0-9a-f]{4}$/);
+    expect(c[0].id).not.toBe(c[1].id);
+    expect(byId(names, "math#support-go").map((e) => e.change).sort()).toEqual(["main", "more"]);
+  });
+
   test("SCN-IDX-029-3 the pending copy and the main copy share one name, and the change wins", async () => {
     p = new Project(NO_ID_FIXTURE);
     const idx = await p.build();
