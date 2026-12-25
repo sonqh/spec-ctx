@@ -5,7 +5,7 @@
   "files": {
     "CHANGELOG.md": "e0a9a62020d48ea313a1dde32dce61a8afcfa4052130f902e189b00f37e3e527",
     "docs/reference.md": "f1bb12e82513e7e7d0a86638a9806b236d60a5366c2055787e2a583672f36059",
-    "docs/verification/107.md": "9064f7cf8d14716c3c436ea69fe500bddc373d2ddaf8484838d58ac21e9eea77",
+    "docs/verification/107.md": "f52e5601ed5e94c296ec0e596ccfa397b6a5030847093224988bad40322b1f4a",
     "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b"
   },
   "kind": "command",
@@ -17,10 +17,11 @@
   "started_at": "2026-12-25T06:46:12.733Z",
   "task": "107/2.1",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-25T06:46:56.224Z",
   "verify": {
     "command": "node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/107.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/107.md && bun run typecheck && bunx vitest run tests/index tests/check tests/query && bash tests/parity/run.sh",
     "exit": 0,
     "stderr_tail": "$ tsc -p tsconfig.json",
-    "stdout_sha256": "b0a79c4edb068e03aae8909162f84e4a14e7a49f8d4a4c7df81478bfa88f7da6"
+    "stdout_sha256": "30a5fec89d874f52251f0afc174085989b3e2dba469f3d3af3c0ff3df75efbcd"
   }
 }
