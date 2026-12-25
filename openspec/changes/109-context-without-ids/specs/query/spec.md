@@ -21,6 +21,7 @@ Refs: REQ-IDX-029, REQ-QRY-010, REQ-QRY-025
 #### Scenario: SCN-QRY-042-4 Archived task
 - **WHEN** an archived delta header equals one main header of its capability, and neither has an ID
 - **THEN** `context` on a task of that change prints the main requirement with the reason `delta of <key>`
+- **AND** the same holds for files with CRLF line ends, and for a custom `[scan] specs` folder
 
 #### Scenario: SCN-QRY-042-5 Commands that need an ID
 - **WHEN** `check`, `stats`, `status`, and `next` run on a project with no ID
@@ -57,7 +58,7 @@ Refs: REQ-QRY-012, REQ-QRY-022, REQ-QRY-036
 - **AND** the first requirement is a cited one in at least 70 percent of the tasks
 
 ### Requirement: REQ-QRY-044 Own change first
-This rule holds for a requested change that is active, and for a requested task or decision of one. `bundle`, `context`, `task start`, and `related` SHALL take each requirement and scenario that this change holds from it. The version of another active change SHALL NOT print. With several requested IDs, the first change that holds the requirement wins.
+This rule holds for a requested change that is active, and for a requested task or decision of one. `bundle`, `context`, `task start`, and `related` SHALL take each requirement and scenario that this change holds from it. The version of another active change SHALL NOT print for them. With several requested IDs, the first change that holds the requirement wins.
 
 Refs: REQ-IDX-003, REQ-QRY-010
 
@@ -78,6 +79,41 @@ Refs: REQ-IDX-003, REQ-QRY-010
 - **THEN** the output holds the main text of REQ-TH-001 and no text of `001-a`
 
 ## MODIFIED Requirements
+
+### Requirement: REQ-QRY-036 Delta fallback
+When a requested task cites no requirement that the index holds, `bundle` and `context` SHALL add the main requirements of every `.md` file under `specs/` in its change folder. A header whose ID the index holds gives that ID. Any other header gives the one main requirement of its capability with the same folded title. ADDED, MODIFIED, and both RENAMED names count. REMOVED does not. The reason is `delta of <key>`. An entry with another reason keeps it.
+
+Refs: REQ-QRY-009, REQ-QRY-016, REQ-QRY-022
+
+#### Scenario: SCN-QRY-036-1 Archived delta with no ID
+- **WHEN** an adopted repo holds an archived task with no citation
+- **AND** its archived delta has an ADDED header with no ID, equal to a main header of the same capability after folding
+- **THEN** `context` on the task prints that main requirement with the reason `delta of <key>`
+
+#### Scenario: SCN-QRY-036-2 Rules of the match
+- **WHEN** a header equals two main headers of its capability, or one in another capability only
+- **AND** another header sits under REMOVED, and a third is the TO name of a RENAMED entry
+- **THEN** the first two give no card, the REMOVED header gives none, and the TO name resolves by its folded title
+
+#### Scenario: SCN-QRY-036-3 Cited task
+- **WHEN** a task cites a requirement that the index holds
+- **THEN** its output has no `delta of` reason
+
+#### Scenario: SCN-QRY-036-4 Another reason wins
+- **WHEN** a delta header holds an ID that the walk already reached with `delta in change of <task>`
+- **THEN** the card keeps that reason, and the ID prints once
+
+#### Scenario: SCN-QRY-036-5 Same rule as the bench
+- **WHEN** `context` runs on each archived task of `tests/fixtures/recall-external` after `adopt`, for the tasks that cite no indexed requirement
+- **THEN** the requirements with a `delta of` or `delta in change of` reason equal the delta labels of `scripts/recall-labels.mjs`, less the IDs that the task text names
+
+#### Scenario: SCN-QRY-036-6 Unknown header ID
+- **WHEN** a delta header holds an ID that the index lacks, and its folded title equals one main header of the capability
+- **THEN** the task prints that main requirement with the reason `delta of <key>`
+
+#### Scenario: SCN-QRY-036-7 Rename in an active change
+- **WHEN** an active change only renames a main requirement, and a task of it cites nothing
+- **THEN** `context` on the task prints the main requirement by its old name, with the reason `delta of <key>`
 
 ### Requirement: REQ-QRY-022 Uncited task label
 When a requested task cites no requirement that the index holds, `bundle` and `context` SHALL print one `note:` line after the blocks of REQ-QRY-018. The line is for the first such task. It says where the blocks come from, and that the word order of REQ-QRY-043 is a guess. It asks for a `[REQ-...]` citation only when the index holds a requirement ID. The note is no block. It does not count toward the budget and is no entry of `omitted`.

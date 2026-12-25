@@ -31,7 +31,9 @@ describe("lookups in a project with no ID", () => {
       .toEqual(["user-auth#second-factor", "user-auth#session-timeout", "user-auth#trusted-device"]);
     for (const s of ["#### Scenario: Valid code", "#### Scenario: Idle session", "#### Scenario: Trusted device skips the prompt"]) expect(b.text).toContain(s);
     // a name has no evidence state, and the task keeps its own
-    expect(b.blocks.filter((x: any) => x.id.includes("#")).map((x: any) => x.evidence)).toEqual([null, null, null, null]);
+    expect(b.blocks.filter((x: any) => x.id.includes("#")).map((x: any) => x.evidence)).toEqual([null, null, null, null, null]);
+    // the delta renames this one, so the main spec still has the old title
+    expect(b.blocks.find((x: any) => x.id === "user-auth#remember-device")).toMatchObject({ file: "openspec/specs/user-auth/spec.md", reason: "delta of add-mfa" });
     expect(b.text).not.toContain("unverified");
     expect(b.blocks[0]).toMatchObject({ id: "add-mfa/1.1", evidence: "no evidence" });
     expect(await ok("task", "start", "add-mfa/1.3")).toContain("-- user-auth#second-factor | ");
@@ -70,16 +72,21 @@ describe("lookups in a project with no ID", () => {
   });
 
   test("SCN-QRY-042-4 a task of an archived change gets the main requirement of its delta header", async () => {
-    p = new Project(null);
-    p.write("openspec/specs/core/auth/spec.md", `# auth\n\n${req("Password login")}\n${req("Lockout")}`);
-    p.write("openspec/changes/archive/2026-01-02-add-lockout/specs/core/auth/spec.md", `## ADDED Requirements\n\n${req("Lockout", "The first text.")}`);
-    p.write("openspec/changes/archive/2026-01-02-add-lockout/tasks.md", "# Tasks\n\n- [x] 1.1 Count the bad passwords\n");
-    const b = JSON.parse(await ok("context", "add-lockout/1.1", "--json"));
-    expect(b.blocks.map((x: any) => [x.id, x.file, x.reason])).toEqual([
-      ["add-lockout/1.1", "openspec/changes/archive/2026-01-02-add-lockout/tasks.md", "requested"],
-      ["core/auth#lockout", "openspec/specs/core/auth/spec.md", "delta of add-lockout"],
-    ]);
-    expect(b.text).not.toContain("The first text.");
+    for (const [dir, eol] of [["openspec", "\n"], ["openspec", "\r\n"], ["work", "\n"]] as const) {
+      p = new Project(null);
+      if (dir === "work") p.write("spec-ctx.toml", '[scan]\nspecs = ["work/specs/**/spec.md"]\nchanges = ["work/changes/**/*.md"]\n');
+      const write = (path: string, text: string): void => p!.write(`${dir}/${path}`, text.replaceAll("\n", eol));
+      write("specs/core/auth/spec.md", `# auth\n\n${req("Password login")}\n${req("Lockout")}`);
+      write("changes/archive/2026-01-02-add-lockout/specs/core/auth/spec.md", `## ADDED Requirements\n\n${req("Lockout", "The first text.")}`);
+      write("changes/archive/2026-01-02-add-lockout/tasks.md", "# Tasks\n\n- [x] 1.1 Count the bad passwords\n");
+      const b = JSON.parse(await ok("context", "add-lockout/1.1", "--json"));
+      expect(b.blocks.map((x: any) => [x.id, x.file, x.reason]), JSON.stringify([dir, eol])).toEqual([
+        ["add-lockout/1.1", `${dir}/changes/archive/2026-01-02-add-lockout/tasks.md`, "requested"],
+        ["core/auth#lockout", `${dir}/specs/core/auth/spec.md`, "delta of add-lockout"],
+      ]);
+      expect(b.text).not.toContain("The first text.");
+      p.cleanup();
+    }
   });
 
   test("SCN-QRY-042-5 check reports each header, and check, stats, status, next, and impact print no name", async () => {

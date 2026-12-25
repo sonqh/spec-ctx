@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-25T14:23:52.362Z",
-  "bundle_chars": 8020,
+  "at": "2026-12-25T15:17:22.970Z",
+  "bundle_chars": 8438,
   "diff": [
     "openspec/changes/109-context-without-ids/design.md",
     "src/cli/commands.ts",
@@ -13,28 +13,38 @@
     "tests/query/names.test.ts"
   ],
   "files": {
-    "openspec/changes/109-context-without-ids/design.md": "d1d8334308dfee3decbe4c746f0471f62d11e83b740c46ef5217e242d93077a5",
-    "src/cli/commands.ts": "66a5ff370ebe1d85124396fd091e3da7ef4c6f12b4dd97e02d971d771506bbe5",
+    "openspec/changes/109-context-without-ids/design.md": "b4fc68d48697b107398ec45087747f64ca9422c036878e42ebf5bba9b19ea0e4",
+    "openspec/changes/109-context-without-ids/specs/query/spec.md": "da6822e5b933f193803bfa27e820b6eccadbbdba193dcea2797b071520eb0051",
+    "src/cli/commands.ts": "ce8adaf575d76768fe7ff10c53ff4db0cbd806f238845b0d8093bb2acebb0fea",
     "src/cli/workflow.ts": "58505b372fab7ee7d4e8c08ea024f6903965aa20e6d3500dc6097675e98a7133",
-    "src/graph/bundle.ts": "f2177d583dc474659815a2fac8ef860ffdd04e12644368d6b924c1b2b1b5fb3f",
+    "src/graph/bundle.ts": "e324c69950d767ac41de4e628d99ed2ad22b1efe391f8acaab29c01ffe2611a3",
+    "src/graph/deltas.ts": "58dadb86d72a3eec6a392358ca09abbdf0e43289b3d239222992f1505610f3c9",
     "src/graph/path.ts": "5fbe235c4259335f1ce85ce88a0a3221f9e081c10af0ffd8fd130e226618689a",
-    "src/index/names.ts": "885bdd52c8ce9d80d9feb0d689c3eaae6d696c7f69aff50833f7335ecd8ee528",
+    "src/index/names.ts": "f2747afdcc476af5cd0d0a40a4a7ae14a4da44bafcc61ce25000204afb36e137",
     "src/journal/query.ts": "17853ef82c3ec0a9e1edf0de3456ff0c9faaa818fde19f3f8e115451de85a945",
     "tests/journal/names.test.ts": "f6077d5bb8651f04c9c58c8aad00f910dc2a379348de222024bf8b85bfb66a8c",
-    "tests/query/names.test.ts": "41a8ef40aed6057a824ab4433d80f7af569987db352825d592413744a7b51943"
+    "tests/query/delta-fallback.test.ts": "3c965649739662b70ec31da0ffd2864f2407e28562f50245668a9fa498e79d54",
+    "tests/query/names.test.ts": "095681c273717cd560cee02ea9bb6f51196ebbf84fee1486a66de792cd465649"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-25T15:16:07.651Z",
+      "reason": "The review found lost requirements with no ID: CRLF deltas, a custom specs folder, and a change that only renames"
+    }
+  ],
   "reqs": [
     "REQ-QRY-042",
+    "REQ-QRY-036",
     "REQ-JRN-011"
   ],
-  "started_at": "2026-12-25T14:21:17.761Z",
+  "started_at": "2026-12-25T15:17:05.589Z",
   "task": "109/1.3",
   "tool_version": "0.8.0",
   "verify": {
     "command": "bun run build && bun run typecheck && bun test tests/query tests/journal",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 276 pass\n 0 fail\n 1366 expect() calls\nRan 276 tests across 38 files. [10.61s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 289 pass\n 0 fail\n 1466 expect() calls\nRan 289 tests across 40 files. [10.22s]",
     "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
   }
 }
