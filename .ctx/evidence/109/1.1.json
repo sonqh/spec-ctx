@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-25T14:14:18.200Z",
+  "bundle_chars": 7885,
+  "diff": [
+    "src/graph/links.ts",
+    "src/index/build.ts",
+    "src/index/changepath.ts",
+    "src/index/names.ts",
+    "src/index/scan.ts",
+    "src/index/structure.ts",
+    "src/index/types.ts",
+    "tests/fixtures/parity-golden/index.json",
+    "tests/index/names.test.ts"
+  ],
+  "files": {
+    "src/graph/links.ts": "f37d8f32956b45e77b1e09035018157e2851ac3b2af5832fafe126615ad4ecd5",
+    "src/index/build.ts": "aa6e42754ea9c3f47008b13978e7cec601e5963f32471e80b3ecf80beed98e30",
+    "src/index/changepath.ts": "8375a8a7c294c943a66182130510edfeeb1624902cb64ebdfbb0f8c4a841f0fc",
+    "src/index/names.ts": "6ce661c7179c41e6141e44797799ea35cf15da7a2416977ddf5de521c867b6c7",
+    "src/index/scan.ts": "eb81ac3631a880ff8ab2413500e8015a83bafae3b36b4ebb711e9119d06cb615",
+    "src/index/structure.ts": "1b6630c7fd604c6c3cc7c0f5149d5006901e5c16630d8e5f527865466a7708e1",
+    "src/index/types.ts": "71e8933dfed2f72a186cf4412a424916892610f455b4495eacce7677863f77d8",
+    "tests/fixtures/parity-golden/index.json": "70f747d68b9c8502b52ee429878291b95a9d43441c8c5aa4435ff691ad8a5534",
+    "tests/index/names.test.ts": "8e9df419caef184b3d1a88f2f69bd5efcb92baed3dd2e91e4b997cd03bb73d46",
+    "tests/query/delta-fallback.test.ts": "1d0bd48140c3604ad7ca332d6f9fe13cea968c909c7403f2484196c27350e7e2",
+    "tests/query/structural.test.ts": "98f48840c16810ef8317f8fb41f57334ade40c69b82a50700aabb7ca46c310b9"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-IDX-029"
+  ],
+  "started_at": "2026-12-25T14:12:58.734Z",
+  "task": "109/1.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/index tests/query/structural.test.ts tests/query/delta-fallback.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 143 pass\n 0 fail\n 727 expect() calls\nRan 143 tests across 21 files. [2.10s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

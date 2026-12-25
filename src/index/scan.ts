@@ -6,6 +6,7 @@ import { changeFolder, changeRules, DEFAULT_RULES, type ChangeRules } from "./ch
 import { anyMatch, globBase, globRe } from "../util/glob.ts";
 import { ADR, ANY, REQ, SCN } from "../ids/grammar.ts";
 import { cmpStr, pyStrip, splitLines, squash } from "../util/pystr.ts";
+import { nameOf } from "./names.ts";
 import type { Entry, Problem, Scanned, Status } from "./types.ts";
 
 // Every pattern is ASCII only. `[ \t\n\r\f\v]` is the ASCII whitespace class of the Python oracle.
@@ -336,7 +337,7 @@ function kindHeader(sc: Scanner, rpath: string, line: string, i: number): { k: K
   return null;
 }
 
-export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], problems: Problem[]): void {
+export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], problems: Problem[], names: Entry[]): void {
   const lines = splitLines(readText(join(sc.root, rpath)));
   // REQ-IDX-015 a folder of a changes glob decides the status. Any other file keeps the path test.
   const cf = changeFolder(rpath, sc.changes);
@@ -406,20 +407,28 @@ export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], probl
     if (m) {
       const rid = m[1] ?? m[2];
       const title = pyStrip(m[3]!);
-      if (!rid) {
-        // REQ-CHK-001 an archived header without an ID is history. adopt never writes it.
-        if (status !== "archived") problems.push([rpath, i, "missing-id", title]);
-        curReq = null;
-        curEntry = null;
-        continue;
-      }
-      curReq = rid;
       let st: Status = status;
       if (status === "active" && change !== "main") {
         // REQ-IDX-003 a MODIFIED block in an active change is the pending version of a main-spec ID
         if (section === "MODIFIED") st = "modified";
         else if (section === "REMOVED") st = "removed";
       }
+      if (!rid) {
+        // REQ-CHK-001 an archived header without an ID is history. adopt never writes it.
+        if (status !== "archived") {
+          problems.push([rpath, i, "missing-id", title]);
+          const name = nameOf(rpath, title);
+          if (name) {
+            const e = entry({ id: name, kind: "req", file: rpath, line: i, title, change, status: st, refs: [], named: true });
+            names.push(e);
+            blocks.push(e);
+          }
+        }
+        curReq = null;
+        curEntry = null;
+        continue;
+      }
+      curReq = rid;
       curEntry = entry({ id: rid, kind: "req", file: rpath, line: i, title, change, status: st, refs: [], scenarios: [] });
       entries.push(curEntry);
       blocks.push(curEntry);

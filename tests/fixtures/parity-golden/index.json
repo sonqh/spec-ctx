@@ -12163,6 +12163,21 @@
       "title": "// Covers: REQ-APPLY-005, REQ-APPLY-099"
     }
   ],
+  "names": [
+    {
+      "canonical": true,
+      "change": "007-parity-plant",
+      "file": "openspec/changes/007-parity-plant/specs/plant/spec.md",
+      "id": "plant#missing-identifier",
+      "kind": "req",
+      "line": 25,
+      "named": true,
+      "refs": [],
+      "status": "active",
+      "text": "the header above has no id.",
+      "title": "Missing identifier"
+    }
+  ],
   "problems": [
     [
       "openspec/changes/007-parity-plant/specs/plant/spec.md",

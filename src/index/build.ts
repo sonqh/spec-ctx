@@ -1,4 +1,4 @@
-// REQ-IDX-001 REQ-IDX-002 REQ-IDX-004 REQ-IDX-014 build, write, and load .ctx/index.json.
+// REQ-IDX-001 REQ-IDX-002 REQ-IDX-004 REQ-IDX-014 REQ-IDX-029 build, write, and load .ctx/index.json.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fsNowMs, mtimeMsOf, pause, setMtimeMs } from "./clock.ts";
 import { join } from "node:path";
@@ -46,17 +46,19 @@ export function buildIndex(root: string, cfg: Config, files?: ScanFile[], sc?: S
 function buildOnce(root: string, cfg: Config, list: ScanFile[], s: Scanner, t0: number): Index {
   const entries: Entry[] = [];
   const problems: Problem[] = [];
+  const names: Entry[] = [];
   const scnNamed = new Set<string>();
   // REQ-IDX-021 a file that a symlink takes into openspec/ defines no declared ID (091/D3)
   const links = linkTargets(s, list);
   s.kindSkip = new Set(links.filter(([, t]) => underOpenspec(t)).map(([f]) => f));
   for (const f of list) {
-    if (f.kind === "md") scanMarkdown(s, f.path, entries, problems);
+    if (f.kind === "md") scanMarkdown(s, f.path, entries, problems, names);
     else scanSource(s, f.path, entries, scnNamed);
   }
   addStructure(entries, list, s.changes);
   markCanonical(entries, definingKinds(cfg));
-  entries.sort((a, b) => cmpTuple([a.id, a.file, a.line], [b.id, b.file, b.line]));
+  const byId = (a: Entry, b: Entry): number => cmpTuple([a.id, a.file, a.line], [b.id, b.file, b.line]);
+  entries.sort(byId);
   const uniq = new Map<string, Problem>();
   for (const p of problems) uniq.set(JSON.stringify(p), p);
   const probs = [...uniq.values()].sort((a, b) => cmpTuple(a, b));
@@ -66,6 +68,10 @@ function buildOnce(root: string, cfg: Config, list: ScanFile[], s: Scanner, t0: 
     scanned: scannedOf(root, list),
     scn_named: [...scnNamed].sort(cmpStr),
   };
+  if (names.length) {
+    markCanonical(names);
+    data.names = names.sort(byId);
+  }
   if (cfg.ids.kinds.length) data.kinds = { declared: cfg.ids.kinds.map((k) => ({ ...k })), links };
   mkdirSync(join(root, ".ctx"), { recursive: true });
   writeFileSync(join(root, INDEX_PATH), dumps(data) + "\n");

@@ -20,6 +20,8 @@ export interface Entry {
   paths?: string[];
   /** REQ-IDX-012 `design:<key>/D<n>` links of a task. The only stored link. */
   links?: string[];
+  /** REQ-IDX-029 only in `names`: the header has no ID, and `id` holds its name. */
+  named?: true;
 }
 
 /** file, line, rule, detail */
@@ -35,6 +37,8 @@ export interface Index {
   problems: Problem[];
   scanned: Scanned;
   scn_named: string[];
+  /** REQ-IDX-029 the requirements with no ID, by name. Only with one. Retrieval alone reads them. */
+  names?: Entry[];
   /** REQ-IDX-004 only with a declared kind: the declarations in config order and the scanned symlink targets (091/D9) */
   kinds?: KindsKey;
 }
