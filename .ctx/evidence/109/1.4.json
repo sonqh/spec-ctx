@@ -11,13 +11,13 @@
     "tests/query/word-order.test.ts"
   ],
   "files": {
-    "src/graph/bundle.ts": "9a1ccbf5acb173dd2daced51dd14e3fbd6a226147becfc27faf401e9e6429734",
+    "src/graph/bundle.ts": "e324c69950d767ac41de4e628d99ed2ad22b1efe391f8acaab29c01ffe2611a3",
     "src/graph/query.ts": "c9017d58abe913110443d45a129545b880dd586ad293cdea5f27d7ce73be1e7b",
     "src/graph/rank.ts": "774aeb05eceba053667d983bb338671b86babe92b4e7ef2db0826c66c308f17a",
     "tests/query/cards.test.ts": "37acbd106d9f6642a40434206c32a0af86df26fbec9302ab9502114cc5892e56",
     "tests/query/direct-only.test.ts": "0a7bf37a7e0da7fdf473fbb069e81d7ccb8998c2bdacffac91e313135d3442e7",
     "tests/query/uncited-note.test.ts": "e885cc411e40c371caffa84930ac88c64066004670f9d2861a7d5f663a5c8016",
-    "tests/query/word-order.test.ts": "d1f1d7e001ff4627a05d5a85ea6adf0eb9d06e047a94a2d9d780aa0da8627ea2"
+    "tests/query/word-order.test.ts": "d60dd42eb779e3d677956ec65f70477e722b852958a5ec89d9c159a3b7dde21e"
   },
   "kind": "command",
   "reqs": [
@@ -27,10 +27,11 @@
   "started_at": "2026-12-25T14:23:53.592Z",
   "task": "109/1.4",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-25T15:21:55.288Z",
   "verify": {
     "command": "bun run build && bun run typecheck && bun test tests/query",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 198 pass\n 0 fail\n 1091 expect() calls\nRan 198 tests across 28 files. [3.46s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 203 pass\n 0 fail\n 1159 expect() calls\nRan 203 tests across 29 files. [3.54s]",
     "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
   }
 }

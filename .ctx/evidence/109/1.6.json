@@ -9,7 +9,7 @@
     "tests/stat/recall-external.test.ts"
   ],
   "files": {
-    "docs/verification/109-context-without-ids.md": "66149bbb5b4b7596468e5fe8cf829b0da5af0b4a85752ff54aae01ee0af8070c",
+    "docs/verification/109-context-without-ids.md": "1c2f0e52d33dd1985b0f95b07a659feaf0a9531dd3dbb5d59d859fcf4567a635",
     "scripts/recall-external.mjs": "de80d2d0d4e4c7245ca710eb96a947b264640372832ae7f7b0b60cc71fff0bf2",
     "scripts/recall-external.sh": "d7f09aac869702d39f0770c10ce20720f946452b4c615ec32b68679ea689fe12",
     "tests/query/word-order.test.ts": "d60dd42eb779e3d677956ec65f70477e722b852958a5ec89d9c159a3b7dde21e",
@@ -23,10 +23,11 @@
   "started_at": "2026-12-25T14:36:20.811Z",
   "task": "109/1.6",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-25T15:21:55.288Z",
   "verify": {
     "command": "bun run build && bun test tests/stat/recall-external.test.ts tests/query/word-order.test.ts",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 15 pass\n 0 fail\n 89 expect() calls\nRan 15 tests across 2 files. [4.48s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 15 pass\n 0 fail\n 89 expect() calls\nRan 15 tests across 2 files. [4.26s]",
     "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
   }
 }

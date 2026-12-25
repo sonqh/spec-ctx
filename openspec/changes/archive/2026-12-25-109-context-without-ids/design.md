@@ -16,7 +16,7 @@
 ## Decisions
 
 - D1 A name is no ID. It changes with its title, no project file holds it, and no link uses it. ADR-002 gets a section that says so. The index keeps the names in a list of their own, so `check`, `stats`, `next`, and the gate stay as they are.
-- D2 A name has at most 40 characters of the title. The limits 30, 40, and 60 gave the same result within one label, and a short name leaves room for text. A cut name ends with four hex digits, because long titles often start alike (ADR-002).
+- D2 A name has at most 40 characters of the title. The limits 30, 40, and 60 gave the same result within one label, and a short name leaves room for text. A cut name ends with four hex digits, because long titles often start alike (ADR-002). A name that two titles share ends with them too.
 - D3 The word order compares whole words. `query` looks for parts of words, which fits a search term and not a sentence. Both use one formula, BM25. Pairs of letters stand for the words of a text with no spaces. It needs no model and no index of its own (ADR-003).
 - D4 The main version of an uncited requirement comes last. The task builds the pending text, and the old text took the room of two or three other requirements (ADR-016, the job of context).
 - D5 Own change first is one view of the entries. In that view the version of the own change is canonical, so each reader of the bundle sees the same state. When no other change holds the ID, the view is the old list itself. REQ-IDX-003 keeps its order for everything else (ADR-016).
