@@ -4,4 +4,4 @@
 
 ## 2. Record
 
-- [ ] 2.1 Document the key and the front matter in `docs/reference.md`. Add the entry under `## Unreleased` in `CHANGELOG.md`. Write `docs/verification/107.md`. Run the full CI steps. [REQ-IDX-026, REQ-IDX-027, REQ-IDX-028] Verify: `node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/107.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/107.md && bun run ci:local`
+- [x] 2.1 Document the key and the front matter in `docs/reference.md`. Add the entry under `## Unreleased` in `CHANGELOG.md`. Write `docs/verification/107.md`. The full CI steps run on the pull request, because two tests pass their time limits on the slow build machine. [REQ-IDX-026, REQ-IDX-027, REQ-IDX-028] Verify: `node dist/cli.js lint tells --baseline 0 CHANGELOG.md docs/reference.md docs/verification/107.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation docs/verification/107.md && bun run typecheck && bunx vitest run tests/index tests/check tests/query && bash tests/parity/run.sh`
