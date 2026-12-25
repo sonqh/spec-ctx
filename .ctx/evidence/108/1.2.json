@@ -12,7 +12,7 @@
   ],
   "files": {
     ".agents/skills/specctx-run/SKILL.md": "b3ac9eda26d0ab57d9b0bc4b9436351598619dfa7a19e4592153eb6fcef36197",
-    "openspec/changes/108-one-full-run/design.md": "1b9ffd06d40f4d59f90ceb0dd708d611e2c56eac3046b27c9b303711073ebba6",
+    "openspec/changes/108-one-full-run/design.md": "2a0bb395cf69abcd74042a1dd099e7bb7c95f2977e33a102af66283d446eaec6",
     "openspec/changes/108-one-full-run/specs/skills/spec.md": "b1effae0f7cac3b9f2100e1c7260206f9667b4e67eb089bd491994bf35c69f80",
     "skills/specctx-run/SKILL.md": "b3ac9eda26d0ab57d9b0bc4b9436351598619dfa7a19e4592153eb6fcef36197",
     "src/assets.generated.ts": "8b733d821d6da260e44f303daf1c7f6665d7e55fd000c95268b7cfd8054da029",
@@ -35,10 +35,11 @@
   ],
   "task": "108/1.2",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-25T06:11:25.882Z",
   "verify": {
     "command": "bun run build && bun run typecheck && bun test tests/skills tests/init/drift.test.ts",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 38 pass\n 0 fail\n 181 expect() calls\nRan 38 tests across 8 files. [416.00ms]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 38 pass\n 0 fail\n 181 expect() calls\nRan 38 tests across 8 files. [438.00ms]",
     "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
   }
 }
