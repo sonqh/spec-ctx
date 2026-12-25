@@ -360,7 +360,14 @@ A question to you is a decision that the agent must not make. It holds only the 
 - Files changed since the start of the task that has the question. So ask before the edit.
 - The archive of the change waits for your answer. New edits make its evidence stale.
 
-A question that an agent asked in another worktree holds its work here too. After the last task, `next` returns `stop` with `state: lanes_busy` until somebody answers it there. `git worktree remove` ends it when nobody works there any more.
+A question that an agent asked in another worktree of this clone holds the same work here:
+
+- `next` gives other work first. With none, it returns `stop` with `state: lanes_busy`, and the reason names the worktree.
+- Answer the question in that worktree. The answer counts in all worktrees at once. Until the merge, the reason of `next` gives its text.
+- A plan or an archive question counts only in its own worktree. So one approval starts one agent.
+- When nobody works in that worktree any more, `git worktree remove` ends the wait.
+
+`next` does not read the questions of a branch that has no worktree here, not even after a `git fetch`. So a question from another machine counts after you merge its branch.
 
 With `[loop] archive = "auto"`, `next` does not ask before the archive. Use it when you review each change in a pull request.
 
@@ -490,12 +497,12 @@ What the agents do with the lanes:
 - `next` sees that an agent waits in the run journal of its worktree. With `SPECCTX_JOURNAL=0`, the stop `merge_first` never comes. A worktree that nobody uses any more can look like an agent that waits. Merge into it, or run `git worktree remove <path>`.
 - `task start` exits 1 when another place holds the lane, or when a running lane shares a file with it. Run `next` again. When two agents start at the same moment, at most one gets the lane.
 - `task done` exits 1 for a task that another place runs or closed. When you want it here, run `specctx task start <task> --here` first.
-- An agent that stopped for good can hold a lane. Then a human merges its finished commits, or removes the worktree. When it was on its first task, `specctx task start <task> --here` in another worktree is enough.
+- An agent that stopped for good can hold a lane. Then a human merges its finished commits, or removes the worktree. When it was on its first task, `specctx task start <task> --here` in another worktree is enough. When it left an open question on that task, answer the question too.
 - After a reopen, an old branch can still look like the holder of the lane. Merge it, delete it, or use `--here`.
 - A lane has no holder until the first `task start` in it.
-- `task start` does not check the order of the lanes. Use `next`, which does.
+- `task start` checks neither the order of the lanes nor an open question. Use `next`, which checks both.
 - A lane that waits for the answer to a question shows `waiting` with the number of the question.
-- The facts come from the worktrees and branches of this clone. The state of another machine is as old as the last `git fetch`.
+- The facts come from the worktrees and branches of this clone. The state of another machine is as old as the last `git fetch`. The [questions](#questions) come only from the worktrees.
 
 `check` reads the plan before the build:
 

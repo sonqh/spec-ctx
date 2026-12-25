@@ -1,7 +1,7 @@
 // REQ-LOOP-002 REQ-LOOP-017 REQ-LOOP-018 fail files under .ctx/evidence/<change>/<task>.fail-<n>.json and the attempt window (024/D4, 024/D5).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { readQuestions, type Question, type StoredQuestion } from "../handoff/questions.ts";
+import type { Question } from "../handoff/questions.ts";
 import { isFailFile, newestVerifiedAt } from "../tasks/evidence.ts";
 import { evidenceRel } from "../tasks/tasks.ts";
 import { runCommand } from "../runcmd.ts";
@@ -42,8 +42,9 @@ export function readFails(root: string, task: string): { rel: string; file: Fail
  * REQ-LOOP-018 the start of the attempt window of a task: `current.json.started_at` when the file names the task, else
  * null, and no fail file counts (056/D4). A resolved question for the task moves the start to its `resolved_at`, so a
  * resolve resets the count. `fallback` gives the start of time instead of null, for a current.json that could not be written.
+ * REQ-LOOP-041 `questions` has the answers of all worktrees, so `next` and `task done` count the same.
  */
-export function windowStart(root: string, task: string, questions?: Question[], fallback = false): string | null {
+export function windowStart(root: string, task: string, questions: Question[], fallback = false): string | null {
   let start: string | null = fallback ? "" : null;
   try {
     const cur = JSON.parse(readFileSync(join(root, CURRENT), "utf8")) as { task?: string; started_at?: unknown };
@@ -52,22 +53,17 @@ export function windowStart(root: string, task: string, questions?: Question[], 
     // no current task
   }
   if (start === null) return null;
-  for (const q of questions ?? readQuestions(root)) {
+  for (const q of questions) {
     if (q.task === task && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, start) > 0) start = q.resolved_at;
   }
   return start;
 }
 
 /** REQ-LOOP-018 the fail files of a task inside its window, in `at` order. None without a window. */
-export function failsInWindow(root: string, task: string, questions?: Question[], fallback = false): { rel: string; file: FailFile }[] {
+export function failsInWindow(root: string, task: string, questions: Question[], fallback = false): { rel: string; file: FailFile }[] {
   const start = windowStart(root, task, questions, fallback);
   if (start === null) return [];
   return readFails(root, task).filter((f) => cmpStr(f.file.at, start) >= 0);
-}
-
-/** The open question that names the task, if any. */
-export function openQuestionFor(root: string, task: string, questions?: StoredQuestion[]): StoredQuestion | undefined {
-  return (questions ?? readQuestions(root)).find((q) => q.task === task && q.status === "open");
 }
 
 /**
@@ -119,10 +115,10 @@ export function ensureFailIgnore(root: string): void {
 }
 
 /** Write the next fail file of a task. The attempt counts the window, the file number counts every fail file. */
-export function writeFail(root: string, task: string, verify: FailFile["verify"], tail: string): { rel: string; file: FailFile } {
+export function writeFail(root: string, task: string, verify: FailFile["verify"], tail: string, questions: Question[]): { rel: string; file: FailFile } {
   // REQ-LOOP-018 when current.json cannot be written, count as before (056/D4)
   const opened = openWindow(root, task);
-  const attempt = failsInWindow(root, task, undefined, !opened).length + 1;
+  const attempt = failsInWindow(root, task, questions, !opened).length + 1;
   const rel = evidenceRel({ id: task });
   const base = rel.slice(0, -".json".length);
   let n = 1;
@@ -193,23 +189,23 @@ export function readReverifyFails(root: string, key: string): { rel: string; fil
  * REQ-LOOP-025 the start of the reverify window of a change: the newest verification time of its evidence, or the
  * newest resolved `stage: reverify` question of the change when that is later (089/D7).
  */
-export function reverifyWindowStart(root: string, key: string, folder: string, questions?: Question[]): string {
+export function reverifyWindowStart(root: string, key: string, folder: string, questions: Question[]): string {
   let start = newestVerifiedAt(root, key);
-  for (const q of questions ?? readQuestions(root)) {
+  for (const q of questions) {
     if (q.task === folder && q.stage === "reverify" && q.status === "resolved" && typeof q.resolved_at === "string" && cmpStr(q.resolved_at, start) > 0) start = q.resolved_at;
   }
   return start;
 }
 
 /** REQ-LOOP-025 the reverify fail files of a change inside its window. */
-export function reverifyFailsInWindow(root: string, key: string, folder: string, questions?: Question[]): { rel: string; file: ReverifyFail }[] {
+export function reverifyFailsInWindow(root: string, key: string, folder: string, questions: Question[]): { rel: string; file: ReverifyFail }[] {
   const start = reverifyWindowStart(root, key, folder, questions);
   return readReverifyFails(root, key).filter((f) => cmpStr(f.file.at, start) > 0);
 }
 
 /** REQ-LOOP-025 write the next reverify fail file of a change. The attempt counts the window, the file number counts every file. */
-export function writeReverifyFail(root: string, key: string, folder: string, data: Omit<ReverifyFail, "at" | "attempt" | "kind">): { rel: string; file: ReverifyFail } {
-  const attempt = reverifyFailsInWindow(root, key, folder).length + 1;
+export function writeReverifyFail(root: string, key: string, folder: string, data: Omit<ReverifyFail, "at" | "attempt" | "kind">, questions: Question[]): { rel: string; file: ReverifyFail } {
+  const attempt = reverifyFailsInWindow(root, key, folder, questions).length + 1;
   const dir = join(root, ".ctx/evidence", key);
   let n = 1;
   while (existsSync(join(dir, `reverify.fail-${n}.json`))) n++;

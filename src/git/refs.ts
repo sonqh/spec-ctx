@@ -88,8 +88,8 @@ function real(p: string): string {
   }
 }
 
-/** The other worktrees and unmerged branches. A project with no git or no commit has none. */
-function clone(root: string, warn: Warn): Clone {
+/** The other worktrees and unmerged branches. A project with no git or no commit has none. With `branches: false` it reads no branch. */
+function clone(root: string, warn: Warn, o = { branches: true }): Clone {
   const none: Clone = { trees: [], refs: [], prefix: "" };
   const fail = (): Clone => {
     warn("specctx: cannot read the git repository. The result does not include other branches or worktrees.");
@@ -100,10 +100,10 @@ function clone(root: string, warn: Warn): Clone {
   if (git(root, ["rev-parse", "--verify", "-q", "HEAD"]).status !== 0) return none;
   const [here = "", prefix = ""] = top.out.split("\n");
   const list = git(root, ["worktree", "list", "--porcelain"]);
-  const heads = git(root, ["for-each-ref", "--no-merged", "HEAD", "--format=%(objectname)%09%(refname)%09%(symref)", "refs/heads", "refs/remotes"]);
+  const heads = o.branches ? git(root, ["for-each-ref", "--no-merged", "HEAD", "--format=%(objectname)%09%(refname)%09%(symref)", "refs/heads", "refs/remotes"]) : null;
   if (!ran(list)) return fail();
   // one damaged branch can stop the list of branches. The worktrees still count.
-  if (!ran(heads)) warn("specctx: cannot read the list of branches. The result does not include all of them.");
+  if (heads && !ran(heads)) warn("specctx: cannot read the list of branches. The result does not include all of them.");
 
   const trees: Clone["trees"] = [];
   const refs = new Map<string, Source>();
@@ -125,7 +125,7 @@ function clone(root: string, warn: Warn): Clone {
     }
     trees.push({ dir: join(path, prefix), label: `worktree ${path}`, sha, merge });
   }
-  for (const line of heads.out.split("\n")) {
+  for (const line of heads?.out.split("\n") ?? []) {
     const [sha, name, symref] = line.split("\t");
     if (!sha || !name || symref) continue;
     const short = name.replace(/^refs\/(heads|remotes)\//, "");
@@ -272,6 +272,11 @@ export interface Place {
   merge: string;
   /** true when HEAD here contains the commit */
   contained: boolean;
+}
+
+/** REQ-LOOP-041 the folder of this project in each other worktree. It reads no branch, because each `next` asks. */
+export function otherTrees(root: string, warn: Warn): { label: string; dir: string }[] {
+  return clone(root, warn, { branches: false }).trees;
 }
 
 /** The other worktrees, then the unmerged branches that no worktree has as its head. */
