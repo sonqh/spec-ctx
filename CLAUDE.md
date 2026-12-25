@@ -42,12 +42,15 @@ Tick no checkbox by hand. Allocate IDs with `node dist/cli.js id new`. Do not op
 - The archive goes into the pull request, and the merge is the decision of the owner. Never merge without the word of the owner.
 - A bug fix that changes no requirement needs no change folder. It needs a test that fails without the fix, and a pull request.
 - Run the `architect` agent on a plan only when the change touches stored data or work at the same time.
+- A finished change gets one review, before the full test run. Only a wrong result opens a task again. List the rest in the pull request.
 - Each agent takes a whole change, in its own worktree.
 - Several changes can be active (ADR-016). Plain `next` takes a free lane of an approved change. `lanes` shows who works on what. Archive one change at a time. Run `git fetch` before `id new` and `new change`. Create a change with `node dist/cli.js new change <name>` and plan it with the `specctx-run` skill. Read specs with `specctx bundle` or `specctx query`. Archive with the command that `specctx next` prints, the native `specctx archive`. spec-ctx works with or without the OpenSpec CLI, and OpenSpec is the authority on the grammar. Never run `/opsx:apply`. The `specctx-run` skill replaces it.
 - Tag code with its REQ: `// REQ-IDX-001`. Tag tests: `// Covers: REQ-IDX-001`.
-- A task closes when `task done` ran its `Verify:` command with exit 0 and wrote the evidence under `.ctx/evidence/`.
+- A task closes when `task done` ran its `Verify:` command with exit 0 and wrote the evidence under `.ctx/evidence/`. A Verify runs only the tests of its task.
 - Before archive: `check --strict` must exit 0. It holds the native validate. Run it again after archive, before push.
-- Run `bun run ci:local` before every push. It runs the same steps as CI on this machine and saves GitHub Actions minutes. The `pre-push` hook runs it too. `SPECCTX_SKIP_PUSH_GATE=1` skips the hook and says so.
+- Run `bun run ci:local` before every push. It runs the same steps as CI on this machine and saves GitHub Actions minutes. This is the one full run of a change here, so it comes after the archive. The `pre-push` hook runs it for you. `SPECCTX_SKIP_PUSH_GATE=1` skips the hook and says so.
+- `CHANGELOG.md`, `docs/metrics/`, and the numbers in `README.md` change only for a release. `docs/CONTRIBUTING.md` has the steps. The pull request names each step that a user must take after the upgrade.
+- Write a file in `docs/verification/` only for a measurement or a known limit. The pull request holds the other results.
 - With an open pull request, push at a stop for the owner, not after each task. Do not push while CI runs, because each push starts all jobs again. Push earlier only when an agent on another machine waits for the work.
 - Run `node dist/cli.js handoff write` before you stop. Commit `.ctx/` with the work. Git ignores the handoff, the index, and the files of one session.
 
@@ -64,7 +67,7 @@ Tick no checkbox by hand. Allocate IDs with `node dist/cli.js id new`. Do not op
 - Runtime dependencies: `smol-toml` only. A new one needs an ADR.
 - Never change `version` in `package.json` unless the user asks for a release. A version bump on `main` publishes to npm. The commit subject starts with `release:`. See REQ-GOV-007.
 - Tests write only under a temp dir or `tests/fixtures/`. Never the real home or another repo.
-- `tests/parity/run.sh` diffs the engine against the goldens in `tests/fixtures/parity-golden/`. A golden changes only with `run.sh --record` and a note in the verification record of the change.
+- `tests/parity/run.sh` diffs the engine against the goldens in `tests/fixtures/parity-golden/`. A golden changes only with `run.sh --record` and a note in the pull request.
 
 ## Stack
 

@@ -29,7 +29,6 @@ describe("README order", () => {
     }
     // the status lines live in Limits
     const limits = section("## Limits").join("\n");
-    expect(limits).toContain("Archived: ");
     expect(limits).toContain("0.6.0");
   });
 

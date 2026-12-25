@@ -32,6 +32,8 @@ Read the change's `design.md` and `tasks.md`. Check the code it names with Read 
 
 Read `git diff` of the change. Report only real issues: correctness, determinism, a regression in an existing query, a test gap on a risky path. Give file:line and the fix. Say "no blocker" when there is none.
 
+Mark each issue as a wrong result or as a note. Only a wrong result opens a task again. The pull request lists the notes. You review a change once, before its full test run.
+
 ## Your output
 
 A verdict: approve, approve with changes, or send back. Then your lines. Keep it under 250 words.
