@@ -111,8 +111,9 @@ export async function run(p: Parsed, io: Io): Promise<number> {
   const print = (v: unknown): void => io.out(dumps(v) + "\n");
   if (cmd === "build") {
     if (p.positional.length) throw new UsageExit("build takes no arguments");
-    const { buildIndex, INDEX_PATH } = await import("../index/build.ts");
-    const data = buildIndex(root, cfg);
+    const { buildIndex } = await import("../index/build.ts");
+    const { INDEX_PATH } = await import("../index/place.ts");
+    const data = buildIndex(root, cfg, { path: INDEX_PATH });
     if (json) print({ entries: data.entries.length, index: INDEX_PATH, problems: data.problems.length });
     else io.out(`indexed ${data.entries.length} entries, ${data.problems.length} problem(s) -> ${INDEX_PATH}\n`);
     return 0;

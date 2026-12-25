@@ -1,12 +1,14 @@
 // REQ-JRN-001 REQ-JRN-003 the journal write. One call, one line, no output, no throw (057/D2, 057/D3).
-import { appendFileSync, existsSync, mkdirSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, renameSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { COMMANDS } from "../cli/args.ts";
 import { dumps } from "../util/json.ts";
+import { ensureLocalDir, LOCAL_DIR } from "../util/localdir.ts";
 import { SIGNALS, type JournalSink } from "./note.ts";
 import { fitQuery } from "./query.ts";
 
-export const JOURNAL_DIR = ".ctx/local";
+export { ensureLocalDir };
+export const JOURNAL_DIR = LOCAL_DIR;
 export const JOURNAL_FILE = "runs.jsonl";
 export const ROTATED_FILE = "runs.1.jsonl";
 export const MAX_BYTES = 256 * 1024;
@@ -42,15 +44,6 @@ export function journalLine(sink: JournalSink, run: { exit: number; ms: number; 
     line = JSON.stringify(JSON.parse(dumps(rec)));
   }
   return line;
-}
-
-/** REQ-JRN-003 REQ-TASK-011 make .ctx/local/ with a .gitignore of `*`, so nothing in it reaches git. Returns the absolute folder. */
-export function ensureLocalDir(root: string): string {
-  const dir = join(root, JOURNAL_DIR);
-  mkdirSync(dir, { recursive: true });
-  const ignore = join(dir, ".gitignore");
-  if (!existsSync(ignore)) writeFileSync(ignore, "*\n");
-  return dir;
 }
 
 /** REQ-JRN-003 append one line. Any failure stays silent. */

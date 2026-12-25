@@ -1,10 +1,11 @@
 // REQ-IDS-001 REQ-IDS-002 REQ-IDS-003 REQ-IDS-004 REQ-IDS-008 ID allocation and retirement.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { UsageExit } from "../cli/errors.ts";
 import type { Config } from "../config.ts";
 import { cloneIds } from "../git/refs.ts";
 import { canon } from "../index/canonical.ts";
+import { dropIndex } from "../index/place.ts";
 import { changeKey, resolveChange } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
 import { today } from "../util/time.ts";
@@ -122,6 +123,6 @@ export function retire(root: string, entries: Entry[], id: string, reason: strin
   const row = `| ${id} | ${today()} | ${reason.trim().replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ")} |`;
   mkdirSync(join(root, "decisions"), { recursive: true });
   writeFileSync(p, text + row + "\n");
-  rmSync(join(root, ".ctx/index.json"), { force: true });
+  dropIndex(root);
   return row;
 }

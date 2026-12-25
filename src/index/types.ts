@@ -33,6 +33,8 @@ export interface Scanned {
 }
 
 export interface Index {
+  /** REQ-IDX-030 the version of spec-ctx that wrote the index. */
+  engine: string;
   entries: Entry[];
   problems: Problem[];
   scanned: Scanned;

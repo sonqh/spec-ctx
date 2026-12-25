@@ -32,9 +32,9 @@ Refs: REQ-IDX-004
 - **THEN** stderr has `index rebuilt`, the answer comes from the new index, and a second `query` prints nothing on stderr
 
 ### Requirement: REQ-IDX-031 Index place before init
-A command SHALL keep the index in `.ctx/local/index.json` when `.ctx/index.json` does not exist and the `.gitignore` of the root does not list it. Git ignores that folder. `specctx build` SHALL always write `.ctx/index.json`. REQ-IDX-004 and REQ-IDX-014 hold for both places. A write by spec-ctx drops both files.
+A command SHALL keep the index in `.ctx/local/index.json` when `.ctx/index.json` does not exist and the `.gitignore` of the root does not list it. Git ignores that folder. `specctx build` SHALL always write `.ctx/index.json`. REQ-IDX-004 holds for both places. A write by spec-ctx drops both files.
 
-Refs: REQ-IDX-001, REQ-IDX-014, REQ-JRN-003
+Refs: REQ-IDX-001, REQ-JRN-003
 
 #### Scenario: SCN-IDX-031-1 Clean tree
 - **WHEN** `context` runs twice in a git project that never ran `init`
@@ -43,3 +43,30 @@ Refs: REQ-IDX-001, REQ-IDX-014, REQ-JRN-003
 #### Scenario: SCN-IDX-031-2 After init
 - **WHEN** `.gitignore` lists `.ctx/index.json`, or that file exists
 - **THEN** the command reads and writes `.ctx/index.json` and makes no `.ctx/local/index.json`
+
+## MODIFIED Requirements
+
+### Requirement: REQ-IDX-014 Index clock
+`build` SHALL read the file system clock (T0) before its walk, with a temp file in `.ctx/` that it creates, stats, and deletes. The walk SHALL skip `.ctx`. `build` SHALL set the mtime of the index file to T0. The index SHALL hold no clock reading. A load SHALL treat the index as stale when the newest mtime is not older than the index mtime. If the newest mtime is 0 to 50 ms after T0, `build` SHALL wait until the file clock passes it, then take T0 again.
+
+Refs: REQ-IDX-004, REQ-IDX-031, ADR-003
+
+#### Scenario: SCN-IDX-014-1 Index mtime and bytes
+- **WHEN** `build` runs twice on one tree
+- **THEN** the two `index.json` files are byte-identical and hold no clock reading. Their mtime is at or before the mtime of the first write after the build
+
+#### Scenario: SCN-IDX-014-2 Edit during the build
+- **WHEN** the newest file of the tree has an mtime at or after the index mtime, as after an edit while `build` ran
+- **THEN** the next `specctx query x` prints `index rebuilt` on stderr, and a second query prints nothing
+
+#### Scenario: SCN-IDX-014-3 Restored mtimes
+- **WHEN** a file is restored with an old mtime and the file count stays the same
+- **THEN** the load does not rebuild, and a changed count still does
+
+#### Scenario: SCN-IDX-014-4 Index mtime is the reading of the build
+- **WHEN** `build` runs on a tree whose files are older than the clock
+- **THEN** the mtime of `.ctx/index.json` is a whole millisecond between two file clock readings. One reading comes before the build and one after. `setMtimeMs` then `mtimeMsOf` returns the same value
+
+#### Scenario: SCN-IDX-014-5 A file just after the clock
+- **WHEN** a file is dated 10 ms after the file clock, `build` runs, and `specctx query x` runs
+- **THEN** stderr does not contain `index rebuilt`

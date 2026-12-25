@@ -6,16 +6,6 @@ import { planAdopt } from "../adopt/plan.ts";
 import { loadIndex } from "../index/build.ts";
 import { nextTask } from "../tasks/tasks.ts";
 import { runCommand } from "../runcmd.ts";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-
-/** true when .gitignore keeps .ctx/index.json out of git, or the index is already there */
-function indexIsSafe(root: string): boolean {
-  if (existsSync(join(root, ".ctx/index.json"))) return true;
-  const g = join(root, ".gitignore");
-  if (!existsSync(g)) return false;
-  return readFileSync(g, "utf8").split("\n").map((l) => l.trim()).includes(".ctx/index.json");
-}
 
 export interface Detected {
   /** headers that need an ID, 0 when none */
@@ -27,9 +17,9 @@ export interface Detected {
 }
 
 /**
- * Read the specs with the adopt planner. The planner writes nothing. When no header needs an ID,
- * loadIndex may write .ctx/index.json, only when .gitignore already lists it or it exists (061/D1). Only a usage or config error gives
- * the status fallback. Any other throw propagates.
+ * Read the specs with the adopt planner. The planner writes nothing. When no header needs an ID, loadIndex can write
+ * the index, in a place that git ignores (REQ-IDX-031). Only a usage or config error gives the status fallback.
+ * Any other throw propagates.
  */
 export function detectNext(root: string, run: string): Detected {
   const status: Detected = { needs_id: 0, summary: null, next: runCommand(run, "status") };
@@ -45,8 +35,6 @@ export function detectNext(root: string, run: string): Detected {
         next: runCommand(run, "adopt"),
       };
     }
-    // a skills refresh must not leave an untracked index behind (REQ-DIST-013)
-    if (!indexIsSafe(root)) return status;
     const task = nextTask(root, loadIndex(root, cfg).data.entries);
     return task ? { ...status, next: runCommand(run, `context ${task.id}`) } : status;
   } catch (e) {
