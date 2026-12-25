@@ -3,6 +3,9 @@
   "asked_at": "2026-12-24T17:46:56.424Z",
   "task": "107-one-full-run",
   "text": "proposal ready for 107-one-full-run. Approve to write the spec and the tasks, and to build?",
-  "status": "open",
-  "stage": "plan"
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "rejected",
+  "answer": "soạn lại 107",
+  "resolved_at": "2026-12-25T01:19:13.189Z"
 }

@@ -1,41 +1,40 @@
 ## Why
 
-Two agents built changes 105 and 106 at the same time. Both finished in about 35 minutes. The first code of both was ready after 6 minutes. Two things held the agents after that.
+Two agents built changes 105 and 106 at the same time on 2026-12-24. The last code commit came ten minutes after the first plan. Both pull requests could merge 51 minutes later.
 
-- **The full tests run four times for each change.** They run in the last task, after the archive, and in the `code` job of GitHub. The `rerun` job there repeats the command of the last task. On this machine, the four local runs of 105 and 106 took about 24 of the 35 minutes, one after the other.
-- **Each change edits the same text files.** The two pull requests had a conflict in `CHANGELOG.md`, `README.md`, and the metrics file of the day. One agent also waited 267 seconds for `CHANGELOG.md`. So the second pull request needs a merge and one more CI run.
+- **Four full test runs here took 25 minutes.** The `specctx-run` skill puts the full CI run into the last task, and the archive steps repeat it. So does the `rerun` job on GitHub.
+- **A conflict in three text files took 20 minutes.** Each change edits `CHANGELOG.md`, `README.md`, and the metrics file of the day. The second pull request needed all tests again.
 
-The owner said before that a CI run for each small push wastes time.
+The owner reported a loop of review and repair with no clear gain.
 
 ## What Changes
 
-1. **One full run here, one on GitHub.** The last task runs the checks of its docs. `bun run ci:local` runs once, after the archive and before the push. The `rerun` job then has no full run to repeat.
-2. **One changelog file for each change**, `changelog/<NNN>.md`. The release joins these files into `CHANGELOG.md`.
-3. **Shared numbers change at the release only.** The archive no longer edits the total row of `README.md` and the metrics file of the day. The line `Archived:` goes from `README.md`, because the archive folder holds the same facts.
+1. **Tests.** A Verify runs only the tests of its task. The full run comes once here, before the push, and once on GitHub. The skill says the same to every project.
+2. **Shared files.** `CHANGELOG.md` and the numbers in `README.md` and `docs/metrics/` change only at a release. The proposals and pull requests give the release notes.
+3. **Archive.** Six of nine steps go. `check --strict` stays, before and after, and the full run comes last. `docs/verification/` gets a file only for a measurement or a known limit.
+4. **Review.** One review comes before the full run. Only a wrong result opens a task again. The pull request lists the rest.
+5. **Proposal stop.** `gate` accepts a change that has only its proposal. Change 104 stops there for the owner, and CI turns red.
+6. **Direction.** ADR-016 gets the order of work that the owner approved on 2026-12-25. PR #89 can then close.
+
+The process then stays as it is until 1.0, unless a change cannot merge.
 
 ## Job and measure
 
-Coordination.
+Coordination. This change follows its own rules, so its pull request gives the first numbers.
 
-| Measure | Today | Target |
+| Two changes at the same time | 105 and 106 | Target |
 | --- | --- | --- |
-| Full test runs for one change, with those on GitHub | 4 | 2 |
-| Files with a conflict between two parallel changes with separate code | 3 | 0 |
-
-## The choice of the owner
-
-When does the one full run on this machine happen?
-
-- **After the archive (recommended).** It tests the state that goes to GitHub. A fault that only the full run shows then needs a commit after the archive. That is rare. Since change 093, 11 last tasks held the full run, and the evidence shows no failure.
-- **Before the archive, as evidence of the last task.** The task stays open for a repair. But GitHub repeats the run in its `rerun` job, so the count is 3.
+| Full test runs, pull requests included | 11 | 4 |
+| Files with a conflict | 3 | 0 |
+| Minutes from the last code commit until both can merge | 51 | 20 |
 
 ## Choices of the agent
 
-- This changes the process of this repository only. The engine and the `specctx-run` skill for other projects stay the same.
-- The entries that `CHANGELOG.md` already has under `## Unreleased` stay there.
-- We lose the metrics row on the day of each archive. The evidence files stay, so `specctx stats` still prints each change.
+- The full run comes after the archive, because tests here read the specs. A late fault needs one more commit.
+- The evidence no longer shows a full run. The pull request does.
+- `## Unreleased` on `main` misses new changes until a release.
 
 ## Out of scope
 
-- Faster tests.
-- Fewer jobs on GitHub.
+- Faster tests, and fewer GitHub jobs.
+- The end of `lint`, `stats`, and the plan score.
