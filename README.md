@@ -1,8 +1,12 @@
 # spec-ctx
 
-Give your coding agent the specs for one OpenSpec task.
+**One command gives your coding agent the specs for its task.**
 
-spec-ctx is a local CLI. It uses stable IDs to link OpenSpec tasks to requirements, scenarios, and tagged code and tests. Run `context` before editing to see what applies and where it came from.
+The usual apply step of [OpenSpec](https://openspec.dev) loads the whole change: the proposal, the design, the task list, and every new requirement. Your agent reads all of it before it works on one checkbox, and then it still has to find the code.
+
+spec-ctx starts from the checkbox. It prints the requirements of that task, the design decisions behind them, and the code and tests that belong to them. Each block says where it comes from and why it is there.
+
+![Bar chart of the characters that an agent reads to start one task. The whole change holds 48,716 in interlock and 14,612 in spek. The default limit of spec-ctx context is 8,000.](https://raw.githubusercontent.com/sonqh/spec-ctx/main/docs/assets/less-to-read.svg)
 
 Listed in the OpenSpec Community ([page](https://openspec.dev/docs/community))
 
@@ -11,8 +15,6 @@ Listed in the OpenSpec Community ([page](https://openspec.dev/docs/community))
 ```bash
 npx -y spec-ctx context add-mfa/1.1
 ```
-
-Trimmed output from an example OpenSpec project.
 
 ```text
 -- add-mfa/1.1 | openspec/changes/add-mfa/tasks.md:3 | open | requested
@@ -30,95 +32,107 @@ The system SHALL ask for a TOTP code after a correct password.
 -- tests/login.test.ts:1 | covers REQ-UA-002 | tagged
 ```
 
-Each block shows its source and how it relates to the task. Retrieval runs with or without the OpenSpec CLI. It makes no LLM call and runs no server.
+Your agent now has the rule, the case that proves it, and the two files to open. This output comes from an example project, and we trimmed it.
 
-## Try it on your OpenSpec project
+## Why use it
 
-Requires Node.js 22 or later. Run these commands from your project root.
+- **Less to read.** The output stays near 8,000 characters for each task. `--budget` changes the limit.
+- **No silent gaps.** The output names each part that did not fit. One more command prints it.
+- **Links that last.** Each requirement gets a stable ID. You can reword a title, and its tasks, code, and tests stay linked.
+- **The same answer each time.** spec-ctx follows links in your files. It makes no LLM call and runs no server.
+- **Private.** Your specs never leave your machine. You need no account and no API key.
+- **Your workflow stays.** Your specs stay plain OpenSpec files, and your OpenSpec commands work as before.
+
+## Start in two minutes
+
+You need Node.js 22 or later. Work in the root folder of your OpenSpec project.
+
+**1. Set it up.**
 
 ```bash
 npx -y spec-ctx init
 npx -y spec-ctx adopt
 ```
 
-`init` creates `spec-ctx.toml` and updates `.gitignore`. `adopt` adds stable IDs to requirement and scenario headers in your specs and active changes. It records the edits in `adopt-report.md`. To preview the edits, run `npx -y spec-ctx adopt --dry-run` before adopting.
+`init` writes `spec-ctx.toml` and adds a few lines to `.gitignore`. `adopt` writes an ID into each requirement and scenario header, and lists its edits in `adopt-report.md`. To undo it, revert the commit that contains those edits.
 
-`adopt --dry-run` exits 1 when headers need IDs. To undo adoption, revert the commit that contains its edits.
+Do you want to look first? Run `npx -y spec-ctx adopt --dry-run`. `adopt --dry-run` exits 1 when headers need IDs.
 
-Pick a task in `openspec/changes/<change>/tasks.md` and add the ID of a requirement it implements.
+**2. Link one task.** Find the ID of its requirement with a word from the title, and put the ID on the task line.
+
+```bash
+npx -y spec-ctx query totp
+```
 
 ```markdown
 - [ ] 1.1 Add the TOTP prompt to the login form [REQ-UA-002]
 ```
 
-Then ask for its context. Use your change name and task number in place of `add-mfa/1.1`.
+**3. Get its context.** Use your own change name and task number.
 
 ```bash
 npx -y spec-ctx context add-mfa/1.1
 ```
 
-Your agent can run the same command alongside your usual OpenSpec workflow. If the task has no requirement citation, `context` uses its change and any files named on the task line, and tells you the citation is missing.
+No link yet? `context` then shows the requirements of the whole change, and tells you that the link is missing.
 
-For a question, run `specctx query <words>`.
+**4. Tell your agent.** Paste this into your `AGENTS.md` or `CLAUDE.md`.
 
-Start with one task. Add a `REQ-UA-002` comment in the implementation and a `Covers: REQ-UA-002` comment in the test to include those locations in the bundle.
-
-If your agent calls spec-ctx many times in one task, install it in the project. `npx -y` resolves the package on each call, which took 0.4 to 0.9 seconds on one machine. A local call took about 0.05 seconds.
-
-```bash
-npm install -D spec-ctx
-npx spec-ctx context add-mfa/1.1
+```markdown
+- Before you work on an OpenSpec task, run `npx -y spec-ctx context <change>/<task>`.
+- When you need a text that it marks as omitted, run `npx -y spec-ctx bundle <ID>`.
 ```
 
-Want a ready-made example? [Try the toy project](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#try-it-on-a-toy-project).
+That is the whole setup. Later, put `// REQ-UA-002` in the code and `// Covers: REQ-UA-002` in the test, and `context` shows those files too.
 
-## Look up context from different starting points
+Do you have no project at hand? [Try the toy project](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#try-it-on-a-toy-project).
 
-| Start with | Run |
+## Ask from any side
+
+| You have | Run |
 | --- | --- |
 | A task | `npx -y spec-ctx context add-mfa/1.1` |
-| A requirement ID | `npx -y spec-ctx context REQ-UA-002` |
-| A tagged source file | `npx -y spec-ctx context src/login.ts` |
-| An OpenSpec change | `npx -y spec-ctx context add-mfa` |
-| A keyword | `npx -y spec-ctx query totp` |
+| A requirement | `npx -y spec-ctx context REQ-UA-002` |
+| A file that you want to change | `npx -y spec-ctx context src/login.ts` |
+| A whole change | `npx -y spec-ctx context add-mfa` |
+| Only a word | `npx -y spec-ctx query totp` |
 
-`context` follows task citations, code and test tags, and links from the OpenSpec folder structure. It uses a character budget and marks content omitted for size. Use `bundle <ID>` to read an individual entry or `related <ID>` to inspect its links. References to a requirement ID survive a heading rename. [How retrieval works](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#how-it-finds-the-context)
+For daily use, run `npm install -D spec-ctx`. A local call takes 0.1 to 0.3 seconds. [How it finds the context](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#how-it-finds-the-context)
 
-## Measured
+## Add proof when you want it
 
-The context ratio divides the average task bundle size by the total indexed spec text, in characters. The numbers are self-reported from this repository. They are no independent benchmark or measure of tokens, cost, or accuracy.
+You can stop here. If you also want a check on the work, add the skill for your agent.
 
-The newest file is `docs/metrics/2026-12-24.md`.
+```bash
+npx -y spec-ctx init --skills
+```
 
-| change | Context ratio | Passing checks | Stale evidence reopens | Median task seconds | Open findings |
-| --- | --- | --- | --- | --- | --- |
-| total | 0.0082 (n=333) | 0.97 (524/540) | 124 (of 306 reopens) | 49 (n=333) | 0 (0 baselined + 0 new) |
+Your agent then picks the next task, reads its context, writes the code, and closes the task with `task done`. That command runs the `Verify:` command of the task and keeps the result as evidence. `check` finds broken links and stale evidence. `handoff write` saves the state for the next session. A GitHub Action runs `specctx gate` on each pull request.
 
-[OpenSpec dogfood report](https://github.com/sonqh/spec-ctx/blob/main/docs/dogfood/openspec-companion.md)
+A passing Verify shows that the configured check passed. It does not prove that the code is correct.
 
-## Optional task workflow and CI
+[The skill](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#the-specctx-run-skill) · [A full run](https://github.com/sonqh/spec-ctx/blob/main/docs/demo/loop.txt) · [Security of the GitHub Action rerun](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#github-action-rerun)
 
-Install the `specctx-run` skill with `npx -y spec-ctx init --skills`. An agent using the skill can pick the next task, load its context, and run its `Verify:` command before marking it done. `task done` records evidence. A passing Verify shows that the configured check passed. It does not prove the implementation is correct. `handoff write` saves progress for the next session.
+## Questions
 
-`check` reports broken links. `check --strict` can flag stale evidence. The GitHub Action runs `specctx gate`. Set `[gate] openspec` to also run the validate of the OpenSpec CLI after the native one. For `rerun: true`, see the [security boundary](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#github-action-rerun).
+**Does it change my specs?** `adopt` adds an ID to each header. `query` and `context` only read.
 
-[Agent skill](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#the-specctx-run-skill) · [Full loop transcript](https://github.com/sonqh/spec-ctx/blob/main/docs/demo/loop.txt)
+**Do I need the OpenSpec CLI?** No. spec-ctx works with or without the OpenSpec CLI. OpenSpec stays the authority on the format.
+
+**Which agents can use it?** Every agent that can run a shell command.
+
+**What does it store?** An index and a short run journal in `.ctx/`. Git ignores both. Set `SPECCTX_JOURNAL=0` to turn the journal off.
+
+**Why IDs?** OpenSpec finds a requirement by its title, so a new title breaks the link. An ID stays. The idea has a proposal in [OpenSpec#1967](https://github.com/Fission-AI/OpenSpec/issues/1967#issuecomment-6414314730).
+
+**Where do the numbers come from?** We counted the characters of the proposal, the design, the tasks, and the specs in each finished change of two public projects. An agent that builds a whole change in one session reads them once, not once for each task. The numbers are self-reported. They are no independent benchmark, and they say nothing about tokens, cost, or accuracy.
 
 ## Documentation
 
 - [Getting started](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md)
-- [CLI and configuration reference](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md)
-- [A repo with both CLIs](https://github.com/sonqh/spec-ctx/blob/main/docs/upstream.md)
+- [Commands and configuration](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md)
+- [Use it next to the OpenSpec CLI](https://github.com/sonqh/spec-ctx/blob/main/docs/upstream.md)
 - [Report a bug](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#report-a-bug)
-- [Contributing](https://github.com/sonqh/spec-ctx/blob/main/docs/CONTRIBUTING.md)
+- [Contribute](https://github.com/sonqh/spec-ctx/blob/main/docs/CONTRIBUTING.md)
 
-## Limits
-
-- Upgrading from 0.6.0: a `[gate] openspec` key now runs the OpenSpec validate after the native one. [From 0.6.0](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#from-060)
-- OpenSpec matches a scenario by its full title. To rename a scenario, remove it and add it again with a new ID. [Details](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#a-retitle-under-a-stable-id)
-- The local run journal lives in `.ctx/local/`. Set `SPECCTX_JOURNAL=0` to turn it off.
-- The ID scheme has a proposal in [OpenSpec#1967](https://github.com/Fission-AI/OpenSpec/issues/1967#issuecomment-6414314730).
-
-## License
-
-[MIT](https://github.com/sonqh/spec-ctx/blob/main/LICENSE)
+[MIT license](https://github.com/sonqh/spec-ctx/blob/main/LICENSE)

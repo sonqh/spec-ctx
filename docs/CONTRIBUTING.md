@@ -64,7 +64,7 @@ The pre-commit hook runs `check --strict` and both linters on the staged markdow
 
 ## Release
 
-A change does not edit `CHANGELOG.md`, `docs/metrics/`, or the numbers in `README.md`. So two open pull requests have no conflict there. A release brings these files up to date. Release only on the word of the owner.
+A change does not edit `CHANGELOG.md` or `docs/metrics/`. So two open pull requests have no conflict there. A release brings these files up to date. Release only on the word of the owner.
 
 1. List the changes since the last tag, here `v0.8.0`. The first command prints the archived proposals. The second one prints the merged pull requests, also those of a bug fix with no change folder.
 
@@ -74,6 +74,7 @@ A change does not edit `CHANGELOG.md`, `docs/metrics/`, or the numbers in `READM
    ```
 
 2. Write one entry for each under `## Unreleased` in `CHANGELOG.md`. Start with the steps that a user must take after the upgrade. The pull request names them.
-3. Run `node dist/cli.js stats --write`. It writes the metrics of the day and the total row under `## Measured` in `README.md`.
-4. Set the version in `package.json` and `src/version.ts`, and as the heading of the entries in `CHANGELOG.md`.
-5. Commit with the subject `release: <version>`. A merge into `main` then publishes to npm.
+3. Run `node dist/cli.js stats --write`. It writes the metrics of the day.
+4. Read `README.md`. It promises only what the last release does, so add what this release brings. Its figures come from two public projects, and a release does not change them.
+5. Set the version in `package.json` and `src/version.ts`, and as the heading of the entries in `CHANGELOG.md`.
+6. Commit with the subject `release: <version>`. A merge into `main` then publishes to npm.

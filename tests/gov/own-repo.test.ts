@@ -6,7 +6,7 @@ import { REPO } from "../helpers.ts";
 
 const readme = readFileSync(join(REPO, "README.md"), "utf8");
 const reference = readFileSync(join(REPO, "docs/reference.md"), "utf8");
-const HEAD = "## Try it on your OpenSpec project";
+const HEAD = "## Start in two minutes";
 
 /** The first bash block after a line, as its command lines. */
 function bashAfter(text: string, at: number): string[] {

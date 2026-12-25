@@ -56,7 +56,7 @@ describe("demo story", () => {
 
   test("SCN-GOV-008-3 the optional workflow section links the full transcript", () => {
     const readme = readFileSync(join(REPO, "README.md"), "utf8");
-    const workflow = readme.split("\n## Optional task workflow and CI\n")[1]?.split("\n## ")[0];
+    const workflow = readme.split("\n## Add proof when you want it\n")[1]?.split("\n## ")[0];
     expect(workflow).toContain("](https://github.com/sonqh/spec-ctx/blob/main/docs/demo/loop.txt)");
   });
 });

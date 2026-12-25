@@ -1,11 +1,14 @@
 // Covers: REQ-GOV-006
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { defaults } from "../../src/config.ts";
 import { REPO } from "../helpers.ts";
 
 const readme = readFileSync(join(REPO, "README.md"), "utf8");
 const lines = readme.split("\n");
+/** The one picture: its text for a screen reader, and its file. */
+const PICTURE = /^!\[([^\]]+)\]\(https:\/\/raw\.githubusercontent\.com\/sonqh\/spec-ctx\/main\/(docs\/assets\/[\w-]+\.svg)\)$/;
 
 /** The lines of one `## ` section, without its heading. */
 function section(head: string): string[] {
@@ -21,15 +24,13 @@ describe("README order", () => {
     const headline = lines[2]!;
     expect(headline.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(25);
     expect(headline).toContain("task");
-    let at = -1;
-    for (const h of ["## See what your agent gets", "## Try it on your OpenSpec project", "## Look up context from different starting points", "## Measured", "## Optional task workflow and CI", "## Documentation", "## Limits", "## License"]) {
+    let at = lines.findIndex((l) => PICTURE.test(l));
+    expect(at, "the picture").toBeGreaterThan(2);
+    for (const h of ["## See what your agent gets", "## Why use it", "## Start in two minutes", "## Ask from any side", "## Add proof when you want it", "## Questions", "## Documentation"]) {
       const i = lines.indexOf(h);
       expect(i, h).toBeGreaterThan(at);
       at = i;
     }
-    // the status lines live in Limits
-    const limits = section("## Limits").join("\n");
-    expect(limits).toContain("0.6.0");
   });
 
   test("SCN-GOV-006-5 the example shows task context and its sources", () => {
@@ -47,17 +48,13 @@ describe("README order", () => {
     expect(readFileSync(join(REPO, "docs/reference.md"), "utf8")).toContain("`SPECCTX_OPENSPEC`");
   });
 
-  test("SCN-GOV-006-3 Measured cites the newest metrics file and its total row, and nothing before it names docs/metrics", () => {
-    const at = lines.indexOf("## Measured");
-    expect(at).toBeGreaterThan(0);
-    expect(lines.slice(0, at).filter((l) => l.includes("docs/metrics/"))).toEqual([]);
-    const body = section("## Measured");
-    const newest = readdirSync(join(REPO, "docs/metrics")).filter((n) => /^\d{4}-\d{2}-\d{2}\.md$/.test(n)).sort().pop()!;
-    // the anchors of src/stats/merge.ts: a line that starts `The newest file is`, and a `| total |` row
-    const pathLine = body.find((l) => l.startsWith("The newest file is"));
-    expect(pathLine).toBeDefined();
-    expect(pathLine).toContain(`\`docs/metrics/${newest}\``);
-    const total = readFileSync(join(REPO, "docs/metrics", newest), "utf8").split("\n").find((l) => l.startsWith("| total |"))!;
-    expect(body).toContain(total);
+  test("SCN-GOV-006-3 the picture and its text hold the same three figures, and the one for context is the default budget", () => {
+    const [, alt, file] = PICTURE.exec(lines.find((l) => PICTURE.test(l))!)!;
+    const figures = (s: string): string[] => [...new Set(s.match(/\d{1,3}(?:,\d{3})+/g))].sort();
+    expect(figures(alt!)).toHaveLength(3);
+    expect(figures(readFileSync(join(REPO, file!), "utf8"))).toEqual(figures(alt!));
+    expect(alt).toContain(`spec-ctx context is ${defaults().bundle.budget.toLocaleString("en-US")}`);
+    // a figure of docs/metrics changes with a release, so the README names no file there
+    expect(readme).not.toContain("docs/metrics/");
   });
 });

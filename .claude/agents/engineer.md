@@ -28,7 +28,7 @@ You are an engineer on spec-ctx. You build one OpenSpec change at a time. The le
 - Tests never reach the network. No command starts an OpenSpec process, so tests need no stub. Tests write only under a temp dir. A test that runs the CLI clears `SPECCTX_RERUN` first.
 - Lint every markdown file you write with `node dist/cli.js lint tells --baseline 0` and `node dist/cli.js lint ste --baseline 0 --disable synonym-rotation` before `gate` and before any `task done` whose Verify lints it. Check new help and error strings in a scratch md file with `lint ste --baseline 0` and no disable.
 - A Verify runs only the tests of its task. `bun run ci:local` runs once, after the archive. It takes more than 2 minutes, so give it a 10 minute timeout.
-- Do not edit `CHANGELOG.md`, `docs/metrics/`, or the numbers in `README.md`. They change only for a release.
+- Do not edit `CHANGELOG.md` or `docs/metrics/`. They change only for a release. `README.md` promises only what the last release does.
 
 ## At each stop
 

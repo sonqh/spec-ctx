@@ -42,15 +42,15 @@ Every needed requirement of the first set has a card in both orders. The second 
 
 ## The figures of the README
 
-The README compares the default limit of 8,000 characters with the size of a finished change folder. A folder counts the characters of all its Markdown files. `interlock` has 105 folders with a median of 56,232, at commit `970e55c`. `spek` has 110 folders with a median of 14,612, at commit `c09d10f`. This command prints the sizes in order, and the median is the middle line:
+The README compares the default limit of 8,000 characters with the size of a finished change. A change counts the four files that the apply step of OpenSpec reads: the proposal, the design, the tasks, and the delta specs. `interlock` has 105 changes with a median of 48,716, at commit `970e55c`. `spek` has 110 changes with a median of 14,612, at commit `c09d10f`. This command prints the sizes in order, and the median is the middle line:
 
 ```bash
 for d in openspec/changes/archive/*/; do
-  find "$d" -name '*.md' -exec cat {} + | LC_ALL=C.UTF-8 wc -m
+  find "$d" \( -path '*/specs/*.md' -o -name proposal.md -o -name design.md -o -name tasks.md \) -exec cat {} + | LC_ALL=C.UTF-8 wc -m
 done | sort -n
 ```
 
-The figures belong to the two projects at these commits, so a release of spec-ctx does not change them.
+The figures belong to the two projects at these commits, so a release of spec-ctx does not change them. An agent that builds a whole change in one session reads the four files once, not once for each task.
 
 ## Limits
 

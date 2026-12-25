@@ -39,7 +39,7 @@ describe("archive guidance of this repository", () => {
 
   test("SCN-GOV-009-3 the release steps hold the shared files, and the README lists no archived change", () => {
     const release = read("docs/CONTRIBUTING.md").split("\n## Release\n")[1]?.split("\n## ")[0] ?? "";
-    for (const s of ["git diff --name-only --diff-filter=A v", "'openspec/changes/archive/*/proposal.md'", "git log --merges --grep '^Merge pull request' --oneline v", "`CHANGELOG.md`", "`node dist/cli.js stats --write`", "`package.json`", "`src/version.ts`", "`release: "]) expect(release, s).toContain(s);
+    for (const s of ["git diff --name-only --diff-filter=A v", "'openspec/changes/archive/*/proposal.md'", "git log --merges --grep '^Merge pull request' --oneline v", "`CHANGELOG.md`", "`README.md`", "`node dist/cli.js stats --write`", "`package.json`", "`src/version.ts`", "`release: "]) expect(release, s).toContain(s);
     expect(read("README.md")).not.toContain("Archived:");
   });
 });
