@@ -78,9 +78,9 @@ describe("context --direct-only", () => {
     expect(j.blocks.map((b: { id: string }) => b.id)).toEqual(["001/1.1"]);
     expect(notes(j.text)).toEqual(["note: 001/1.1 cites no requirement that the index holds. With --direct-only, only the task prints. Add a [REQ-...] citation."]);
     expect([j.complete, j.omitted]).toEqual([true, []]);
-    // with no flag the old note and the delta fallback stay
+    // with no flag, the note of REQ-QRY-022 and the delta fallback stay
     const whole = (await p.run("context", "001/1.1")).out;
-    expect(notes(whole)).toEqual(["note: 001/1.1 cites no requirement that the index holds. The blocks come from its change and the paths it names. Add a [REQ-...] citation."]);
+    expect(notes(whole)).toEqual(["note: 001/1.1 cites no requirement that the index holds. The requirements of its change print in the order of the words that they share with the task. This order is a guess. Add a [REQ-...] citation."]);
     expect(whole).toContain("REQ-DEM-001");
   });
 

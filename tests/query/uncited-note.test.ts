@@ -1,4 +1,4 @@
-// Covers: REQ-QRY-022, REQ-QRY-018, SCN-QRY-022-1, SCN-QRY-022-2, SCN-QRY-022-3, SCN-QRY-022-4
+// Covers: REQ-QRY-022, REQ-QRY-018, SCN-QRY-022-1, SCN-QRY-022-2, SCN-QRY-022-3, SCN-QRY-022-4, SCN-QRY-022-5
 import { afterEach, describe, expect, test } from "vitest";
 import { Project } from "../helpers.ts";
 
@@ -74,5 +74,18 @@ describe("uncited note", () => {
     expect(ls.filter((l) => l.startsWith("note:"))).toEqual([note("009/1.1")]);
     const at = ls.indexOf(note("009/1.1"));
     expect(ls.findIndex((l) => l.startsWith("-- 009/1.4 |"))).toBeLessThan(at);
+  });
+
+  test("SCN-QRY-022-5 two requirements in the change: the note says that the order is a guess, and asks for a citation only with an ID", async () => {
+    p = project();
+    const spec = "openspec/changes/009-add-x/specs/thing/spec.md";
+    const line = async (): Promise<string> => (await run(p!, "context", ["009/1.1"])).text.split("\n").find((l) => l.startsWith("note:"))!;
+    const guess = "note: 009/1.1 cites no requirement that the index holds. The requirements of its change print in the order of the words that they share with the task. This order is a guess.";
+    p.append(spec, "\n### Requirement: REQ-TH-010 Newer\nThe newer SHALL work.\n");
+    expect(await line()).toBe(`${guess} Add a [REQ-...] citation.`);
+    for (const f of [spec, "openspec/specs/thing/spec.md"]) p.write(f, p.read(f).replace(/REQ-TH-\d+ /g, ""));
+    expect(await line()).toBe(guess);
+    p.write(spec, "## ADDED Requirements\n\n### Requirement: New\nThe new SHALL work.\n");
+    expect(await line()).toBe(note("009/1.1").replace(" Add a [REQ-...] citation.", ""));
   });
 });

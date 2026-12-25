@@ -1,4 +1,4 @@
-// REQ-QRY-003 REQ-QRY-036 canonical text with one provenance line per block, in a fixed order, within a budget.
+// REQ-QRY-003 REQ-QRY-036 REQ-QRY-043 canonical text with one provenance line per block, in a fixed order, within a budget.
 import { statSync } from "node:fs";
 import { isAbsolute, join, normalize } from "node:path";
 import { canon, poolOf } from "../index/canonical.ts";
@@ -11,6 +11,7 @@ import { deltaReqs, mainIndex, type MainIndex } from "./deltas.ts";
 import { folderOf } from "./links.ts";
 import { runCommand } from "../runcmd.ts";
 import { KIND_RANK, mainVersion, walkFound, type Hit } from "./related.ts";
+import { wordScores } from "./rank.ts";
 
 export class Lines {
   private cache = new Map<string, string[]>();
@@ -136,6 +137,27 @@ function directNote(ids: Map<string, Entry>, task: Entry, run: string): string {
   return task.refs.length ? "" : `note: ${task.id} cites no requirement that the index holds. With --direct-only, only the task prints. Add a [REQ-...] citation.\n`;
 }
 
+/** REQ-QRY-043 the place of each requirement of the change, by the words that it shares with the uncited tasks. Equal scores go by ID. */
+function wordOrder(found: Map<string, Hit>, ids: Map<string, Entry>, uncited: Entry[], files: Lines): Map<string, number> {
+  const own = [...found].filter(([x, h]) => ids.get(x)?.kind === "req" && /^delta (?:in|of) /.test(h.reason)).map(([x]) => ids.get(x)!);
+  const body = (e: Entry): string => blockText(e, files).split("\n").slice(1).join("\n");
+  const scores = wordScores(own.map((e) => ({ title: e.title, text: body(e) })), uncited.map((t) => t.title.split("Verify:")[0]).join("\n"));
+  const sorted = own.map((e, k) => ({ id: e.id, score: scores[k]! })).sort((a, b) => b.score - a.score || cmpStr(a.id, b.id));
+  return new Map(sorted.map((x, k) => [x.id, k]));
+}
+
+/**
+ * REQ-QRY-022 the note of an uncited task. `ranked` is the count of the requirements that REQ-QRY-043 put in order. A
+ * project with no requirement ID has nothing to cite.
+ */
+function uncitedNote(entries: Entry[], task: string, ranked: number): string {
+  const from = ranked > 1
+    ? "The requirements of its change print in the order of the words that they share with the task. This order is a guess."
+    : "The blocks come from its change and the paths it names.";
+  const ask = entries.some((e) => e.kind === "req" && !e.named) ? " Add a [REQ-...] citation." : "";
+  return `note: ${task} cites no requirement that the index holds. ${from}${ask}\n`;
+}
+
 /** REQ-QRY-041 the blocks of the cited requirements of one task, in ID order, all in class 0. */
 function citedBlocks(entries: Entry[], ids: Map<string, Entry>, task: Entry, rules?: ChangeRules): [Entry, string, number][] {
   const cited = [...new Set(task.refs)].filter((r) => ids.get(r)?.kind === "req").sort(cmpStr);
@@ -187,6 +209,9 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
   // 047/D5 the entry that the caller found stands for its ID. It goes last, so canon() holds it.
   const entries = opts.task && canon(entries0).get(opts.task.id) !== opts.task ? [...entries0.filter((e) => e !== opts.task), opts.task] : entries0;
   const ids = canon(entries);
+  const files = new Lines(root);
+  // REQ-QRY-022 REQ-QRY-036 REQ-QRY-043 the requested tasks that cite no requirement that the index holds. Depth 0 adds nothing for them.
+  const uncited = depth < 1 ? [] : wanted.filter((w) => ids.get(w)?.kind === "task" && !ids.get(w)!.refs.some((x) => ids.get(x)?.kind === "req"));
   // block, reason, class. The array is in print order.
   const blocks: [Entry, string, number][] = [];
   for (const i of wanted) {
@@ -226,15 +251,13 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
     for (const c of te.refs) if (citedSet.has(c) && !wanted.includes(c) && !found.has(c)) found.set(c, { reason: `ref from ${t}`, depth: 1 });
   }
   // REQ-QRY-036 a task that cites no indexed requirement gets the main requirements of its change deltas. A card that the walk reached keeps its reason.
-  if (depth >= 1) {
+  if (uncited.length) {
     const reqIds = new Set(entries.filter((e) => e.kind === "req").map((e) => e.id));
     // one lazy read of the main specs for every task of this call
     let mainCache: MainIndex | undefined;
     const main = (): MainIndex => (mainCache ??= mainIndex(root, entries));
-    for (const t of wanted) {
-      const te = ids.get(t);
-      if (te?.kind !== "task" || te.refs.some((x) => reqIds.has(x))) continue;
-      for (const d of deltaReqs(root, entries, te, reqIds, main, opts.rules)) {
+    for (const t of uncited) {
+      for (const d of deltaReqs(root, entries, ids.get(t)!, reqIds, main, opts.rules)) {
         if (!wanted.includes(d) && !found.has(d)) found.set(d, { reason: `delta of ${t.split("/")[0]}`, depth: 1 });
       }
     }
@@ -250,18 +273,20 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
     const cur = found.get(id);
     if (!wanted.includes(id) && (!cur || cur.depth > 1)) found.set(id, hit);
   }
+  const place = uncited.length ? wordOrder(found, ids, uncited.map((t) => ids.get(t)!), files) : new Map<string, number>();
   // scenarios print inside their requirement
   const tail = [...found.keys()].filter((x) => ids.has(x) && ids.get(x)!.kind !== "scn");
-  tail.sort((a, b) => cmpTuple([KIND_RANK[ids.get(a)!.kind] ?? 9, a], [KIND_RANK[ids.get(b)!.kind] ?? 9, b]));
+  const order = (x: string): [number, number, string] => [KIND_RANK[ids.get(x)!.kind] ?? 9, place.get(x) ?? place.size, x];
+  tail.sort((a, b) => cmpTuple(order(a), order(b)));
   for (const r2 of tail) {
     const hit = found.get(r2)!;
     const e = ids.get(r2)!;
     const cls = citedSet.has(r2) ? 0 : budgetClass(e, false, hit);
     blocks.push([e, hit.reason, cls]);
     const m = all ? undefined : mainVersion(entries, r2, opts.rules);
-    if (m) blocks.push([m, `main version of ${r2}`, cls]);
+    // REQ-QRY-043 the task builds the pending text, so the main text of a requirement that only the word order gives comes last
+    if (m) blocks.push([m, `main version of ${r2}`, place.has(r2) && cls ? 3 : cls]);
   }
-  const files = new Lines(root);
   // REQ-QRY-020 one state per block: 0 none, 1 card, 2 full. The fill sets it and the output reads it in print order.
   // REQ-QRY-023 REQ-QRY-024 REQ-QRY-025 the trust columns of each card (062/D1 to D5)
   const trust = new Trust(root, entries);
@@ -357,15 +382,7 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
   const omitted = blk.filter((b) => !b.st).map((b) => b.id);
   const bodyOmitted = blk.filter((b) => b.st === 1).map((b) => b.id);
   // REQ-QRY-022 the note of the first requested task with no requirement that the index holds. It prints after the pinned blocks.
-  let note = "";
-  if (opts.directOnly) note = directNote(ids, ids.get(wanted[0]!)!, opts.run ?? "specctx");
-  else if (depth >= 1) {
-    const t = wanted.find((w) => {
-      const te = ids.get(w);
-      return te?.kind === "task" && !te.refs.some((x) => ids.get(x)?.kind === "req");
-    });
-    if (t) note = `note: ${t} cites no requirement that the index holds. The blocks come from its change and the paths it names. Add a [REQ-...] citation.\n`;
-  }
+  const note = opts.directOnly ? directNote(ids, ids.get(wanted[0]!)!, opts.run ?? "specctx") : uncited.length ? uncitedNote(entries, uncited[0]!, place.size) : "";
   const out = blk.map((b) => render(b));
   let text = out.slice(0, pinned).join("") + note + out.slice(pinned).join("");
   // the budget counts the blocks, so the figure of the over budget line is their length
