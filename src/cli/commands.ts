@@ -84,6 +84,9 @@ export function checkText(r: { findings: { file: string; line: number; rule: str
     + base;
 }
 
+/** REQ-QRY-042 the commands that read the names of requirements with no ID */
+const LOOKUPS = new Set(["query", "related", "bundle", "context"]);
+
 export async function run(p: Parsed, io: Io): Promise<number> {
   const f = p.flags;
   const json = !!f.json;
@@ -306,7 +309,8 @@ export async function run(p: Parsed, io: Io): Promise<number> {
   }
   const { data, rebuilt } = loadIndex(root, cfg);
   if (rebuilt) io.err("index rebuilt\n");
-  const entries = data.entries;
+  // REQ-QRY-042 the lookups also read the requirements with no ID
+  const entries = LOOKUPS.has(cmd) ? (await import("../index/names.ts")).withNames(data) : data.entries;
   if (cmd.includes(" ")) {
     const { runWorkflow } = await import("./workflow.ts");
     return runWorkflow({ root, cfg, data, p, io, json });

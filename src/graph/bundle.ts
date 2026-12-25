@@ -273,7 +273,8 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
     }
     let ev: string | null = null;
     if (e.kind === "task") ev = trust.taskState(e.id);
-    else if (e.kind === "req") ev = trust.reqState(e.id);
+    // REQ-QRY-042 no task can cite a name, so a name has no evidence state
+    else if (e.kind === "req" && !e.named) ev = trust.reqState(e.id);
     return { provenance: prov, evidence: ev };
   };
   const blk: Blk[] = blocks.map(([e, reason, cls]) => {

@@ -37,7 +37,7 @@
 ## Risks / Trade-offs
 
 - The order is a guess, and the note says so. In 2 of 16 tasks the first requirement was a wrong one.
-- A new title gives a new name. An old name then exits 2 and points to `query`.
+- A new title gives a new name. An old name then exits 2 as an unknown ID.
 - Two titles of one capability that differ only in signs share a name. None of the 1,200 main requirements in the trial did.
 - Each upgrade builds the index once, in less than one second.
 - The picture of the README has a `main` URL, so GitHub shows it only after the merge.
