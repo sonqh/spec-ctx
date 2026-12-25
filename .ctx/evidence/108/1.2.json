@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-25T05:44:39.411Z",
+  "bundle_chars": 7510,
+  "diff": [
+    ".agents/skills/specctx-run/SKILL.md",
+    "skills/specctx-run/SKILL.md",
+    "src/assets.generated.ts",
+    "tests/skills/full-run.test.ts",
+    "tests/skills/plan-lanes.test.ts"
+  ],
+  "files": {
+    ".agents/skills/specctx-run/SKILL.md": "060487b4cf497c3040b474fcae223234e4538c7470ca18def04b75dd2e833d1e",
+    "skills/specctx-run/SKILL.md": "060487b4cf497c3040b474fcae223234e4538c7470ca18def04b75dd2e833d1e",
+    "src/assets.generated.ts": "0f5a1a4fd3f04caeaa79e4d23a6df3a4e00681fd5197f946a18124b187280a7d",
+    "tests/init/drift.test.ts": "84d06ffb66ca63b951b4498d51d182aa676d5449703b03d16565c8e2659f206e",
+    "tests/skills/full-run.test.ts": "eaa2aa2f6e5b4e0d041368cadb11083162e37212242353c391211d6e191d6c19",
+    "tests/skills/plan-lanes.test.ts": "c7b31757fd2fb4588efc555ed17a93c8766e059a80f43984ce2fabf532977d88"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-SKL-016",
+    "REQ-SKL-012"
+  ],
+  "started_at": "2026-12-25T05:43:58.166Z",
+  "task": "108/1.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/skills tests/init/drift.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 38 pass\n 0 fail\n 178 expect() calls\nRan 38 tests across 8 files. [317.00ms]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}
