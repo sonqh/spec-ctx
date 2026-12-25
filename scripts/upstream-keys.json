@@ -1,5 +1,5 @@
 {
-  "note": "REQ-GOV-024 the keys that upstream defines, for each file that spec-ctx writes. Change it only with a note in the verification record of a change.",
+  "note": "REQ-GOV-024 the keys that upstream defines, for each file that spec-ctx writes. Change it only with a note in the pull request.",
   "config.yaml": {
     "source": "src/core/project-config.ts ProjectConfigSchema",
     "tag": "v2.2.0",

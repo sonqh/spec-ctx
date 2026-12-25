@@ -15,7 +15,7 @@ git config core.hooksPath .githooks
 
 The engine was first built and used inside [sonqh/agentrc](https://github.com/sonqh/agentrc). The specs of spec-ctx live in `openspec/` and the decisions in `decisions/`. `CLAUDE.md` holds the session loop and the hard rules.
 
-Run `bun run ci:local` before every push. It runs the CI steps on this machine. With the hooks on, `git push` runs it for you.
+Run `bun run ci:local` before every push, except a push that holds only a plan. It runs the CI steps on this machine. With the hooks on, `git push` runs it for you.
 
 ## Layout
 
@@ -70,7 +70,7 @@ A change does not edit `CHANGELOG.md`, `docs/metrics/`, or the numbers in `READM
 
    ```bash
    git diff --name-only --diff-filter=A v0.8.0 HEAD -- 'openspec/changes/archive/*/proposal.md'
-   git log --first-parent --oneline v0.8.0..HEAD
+   git log --merges --grep '^Merge pull request' --oneline v0.8.0..HEAD
    ```
 
 2. Write one entry for each under `## Unreleased` in `CHANGELOG.md`. Start with the steps that a user must take after the upgrade. The pull request names them.

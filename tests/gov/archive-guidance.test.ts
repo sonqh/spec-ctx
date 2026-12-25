@@ -27,7 +27,7 @@ describe("archive guidance of this repository", () => {
     expect(g[0]).toContain("`node dist/cli.js check --strict` before the archive");
     expect(g[1]).toContain("`node dist/cli.js check --strict` again after the archive");
     expect(g[2]).toContain("`bun run ci:local` once");
-    expect(g[2]).toContain("before the push");
+    expect(g[2]).toContain("after the archive commit and before the push");
     for (const s of ["openspec validate", "openspec archive", "CHANGELOG.md", "README.md", "docs/metrics/", "docs/verification/"]) expect(g.join("\n"), s).not.toContain(s);
   });
 
@@ -39,7 +39,7 @@ describe("archive guidance of this repository", () => {
 
   test("SCN-GOV-009-3 the release steps hold the shared files, and the README lists no archived change", () => {
     const release = read("docs/CONTRIBUTING.md").split("\n## Release\n")[1]?.split("\n## ")[0] ?? "";
-    for (const s of ["openspec/changes/archive/", "pull request", "`CHANGELOG.md`", "`node dist/cli.js stats --write`", "`package.json`", "`src/version.ts`", "`release: "]) expect(release, s).toContain(s);
+    for (const s of ["git diff --name-only --diff-filter=A v", "'openspec/changes/archive/*/proposal.md'", "git log --merges --grep '^Merge pull request' --oneline v", "`CHANGELOG.md`", "`node dist/cli.js stats --write`", "`package.json`", "`src/version.ts`", "`release: "]) expect(release, s).toContain(s);
     expect(read("README.md")).not.toContain("Archived:");
   });
 });

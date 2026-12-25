@@ -1,36 +1,55 @@
 {
-  "at": "2026-12-25T05:46:59.054Z",
-  "bundle_chars": 8016,
+  "at": "2026-12-25T06:10:22.375Z",
   "diff": [
+    ".githooks/pre-commit",
     "CLAUDE.md",
     "README.md",
     "decisions/ADR-016-many-agents-one-repo.md",
     "docs/CONTRIBUTING.md",
+    "openspec/changes/108-one-full-run/design.md",
+    "openspec/changes/108-one-full-run/specs/spec-governance/spec.md",
     "openspec/config.yaml",
+    "scripts/upstream-keys.json",
+    "tests/cli/help.test.ts",
     "tests/gov/archive-guidance.test.ts",
+    "tests/gov/ci-parity.test.ts",
+    "tests/gov/governance.test.ts",
     "tests/gov/readme.test.ts"
   ],
   "files": {
-    "CLAUDE.md": "68cd36eb8ea416c568c143ede30684952d38276f7baf5f9c1a30c29034b690e0",
+    ".githooks/pre-commit": "73df0f82eeac437380f570bd084745e3a962af25c1c3c1b4ff8a0cbf4c4045de",
+    "CLAUDE.md": "d442e55c8d36fb43b4d1009649149ad4a6e38f5795164a4689076caf01602288",
     "README.md": "c0fcf9fcd0c17cd073f3a440aaf58f843216c80e39b5ba328a33a878f7e14fdc",
-    "decisions/ADR-016-many-agents-one-repo.md": "417cf985d6445bc468869046d7815611b933cd1f98d6c39be7412f67afc3970d",
-    "docs/CONTRIBUTING.md": "ad4098805234e9e17e02f630e1f4b99271c814d5db2dc27d81ac97a133fdb2de",
+    "decisions/ADR-016-many-agents-one-repo.md": "2a623e3d43c583385ef49bf35b4d36d1debde09b4014dfc7a225128d73967cca",
+    "docs/CONTRIBUTING.md": "c05392198ff413f5f2b29d1588b779dd9422b14e15f32aca7ac67b657ead8e16",
+    "openspec/changes/108-one-full-run/design.md": "2a0bb395cf69abcd74042a1dd099e7bb7c95f2977e33a102af66283d446eaec6",
+    "openspec/changes/108-one-full-run/specs/spec-governance/spec.md": "e5312de0e740f4c352e195a828ec344ab3090a20055d34e37ad8e83894aa9102",
     "openspec/config.yaml": "7e7c51fd820acc1ba08924e74d3bb301865e590d16eb87ed6f6946d44981e6ed",
-    "tests/gov/archive-guidance.test.ts": "04e839f07c3e8816618e9fed121dfe7fbbe62f714ee791ef3ea7eb828db445dd",
-    "tests/gov/ci-parity.test.ts": "a25d96be9af9c8a762c121c42a4435aa931e286a5c2706f923b6afd6d116b90a",
+    "scripts/upstream-keys.json": "c321c2b6a492bd7eb8993916f88da11164e0a9bb516759a1652d236d0e3a68a8",
+    "tests/cli/help.test.ts": "5cbc487e8d7b34374499e5438f2359e736b2fe7ebeba40d191908d99e8970d25",
+    "tests/gov/archive-guidance.test.ts": "a7fae89dd6084daf34e65009c0000d5793800c7fd1c995dfcb24623ab54dfb1a",
+    "tests/gov/ci-parity.test.ts": "5c28203ca4e3288a8a008e6e928e3b0e73fa8e57814f1c48456d8c21f5c334ab",
+    "tests/gov/governance.test.ts": "6f9ccb3167e5af065665a975cb2b51683e5eca6a869716272afeaf15314e6f5b",
     "tests/gov/readme.test.ts": "ef9460888c608323263e7284679f58ac3bca72bceb1c681e250fa26af42134f0"
   },
   "kind": "command",
-  "reqs": [
-    "REQ-GOV-009"
+  "reopens": [
+    {
+      "at": "2026-12-25T06:08:53.416Z",
+      "reason": "review: the push rule contradicts the one full run, the pre-commit hook refuses the proposal commit, and one release command misses merged pull requests"
+    }
   ],
-  "started_at": "2026-12-25T05:44:40.733Z",
+  "reqs": [
+    "REQ-GOV-009",
+    "REQ-GOV-003",
+    "REQ-GOV-004"
+  ],
   "task": "108/1.3",
   "tool_version": "0.8.0",
   "verify": {
-    "command": "node dist/cli.js lint tells --baseline 0 CLAUDE.md README.md docs/CONTRIBUTING.md decisions/ADR-016-many-agents-one-repo.md .claude/agents/engineer.md .claude/agents/architect.md && bun run typecheck && bun test tests/gov/archive-guidance.test.ts tests/gov/readme.test.ts tests/gov/ci-parity.test.ts",
+    "command": "node dist/cli.js lint tells --baseline 0 CLAUDE.md README.md docs/CONTRIBUTING.md decisions/ADR-016-many-agents-one-repo.md .claude/agents/engineer.md .claude/agents/architect.md && bun run typecheck && bun test tests/gov/archive-guidance.test.ts tests/gov/readme.test.ts tests/gov/ci-parity.test.ts tests/gov/governance.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 13 pass\n 0 fail\n 89 expect() calls\nRan 13 tests across 3 files. [601.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 21 pass\n 0 fail\n 122 expect() calls\nRan 21 tests across 4 files. [6.22s]",
     "stdout_sha256": "e11598f5bb2eac8af3f80c546b193d9b5ef0a35850016652d8dc93282513655a"
   }
 }

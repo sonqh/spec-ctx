@@ -218,12 +218,12 @@ Status: accepted on 2026-12-25. The owner approved the order of work, and then t
 
 The owner saw a loop of plan, review, repair, and verification with no clear gain for a user. An independent review found the same. This repository was the product and also almost its only customer, so each nuisance here became a rule or a feature.
 
-- **One full test run.** Changes 105 and 106 took 11 full runs. They also took 51 minutes from the last code commit until both could merge. The skill told each agent to put the full run into the last task, and the `rerun` job then ran it again. Now a Verify runs only the tests of its task. The full run comes once on the machine, after the archive, and once on GitHub.
+- **One full test run.** Changes 105 and 106 took 11 full runs. They also took 51 minutes from the last code commit until both could merge. The skill told each agent to put the full run into the last task, and the `rerun` job then ran it again. Now a Verify runs only the tests of its task. The full run comes once on the machine, after the archive, and once on GitHub. A push that holds only a plan needs `gate --strict` alone.
 - **Shared files wait for a release.** `CHANGELOG.md`, `docs/metrics/`, and the numbers in `README.md` were the only files with a conflict. `docs/CONTRIBUTING.md` has the steps of a release.
 - **A short archive.** `check --strict` stays, before and after. `docs/verification/` gets a file only for a measurement or a known limit.
 - **One review.** It comes before the full run. Only a wrong result opens a task again. The pull request lists the rest.
-- **The proposal stop is green.** `check --strict` and `gate` accept a change that has only its proposal.
-- **The order of work.** Context without IDs comes before 0.9.0, because a repository with no IDs gets almost nothing today. An external repository must not run `adopt` first.
+- **The proposal stop is green.** `check --strict` and `gate` accept a change that has only its proposal. The pre-commit hook no longer starts the OpenSpec CLI, which refuses such a change.
+- **The order of work.** Context without IDs comes before 0.9.0, because a repository with no IDs gets almost nothing today, and `adopt` rewrites its specs.
 - **The product line stays.** The review asked for context first and several agents second. The owner did not decide on that yet, so step 9 asks.
 
 These rules hold until 1.0:

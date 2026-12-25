@@ -84,7 +84,7 @@ describe("CI and the local gate", () => {
 
   test("package.json has ci:local and CLAUDE.md states the rule", () => {
     expect(JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")).scripts["ci:local"]).toBe("bash scripts/ci-local.sh");
-    expect(readFileSync(join(REPO, "CLAUDE.md"), "utf8")).toContain("Run `bun run ci:local` before every push.");
+    expect(readFileSync(join(REPO, "CLAUDE.md"), "utf8")).toContain("Run `bun run ci:local` before every push, except a push that holds only a plan. That one needs `node dist/cli.js gate --strict`.");
   });
 
   test("SCN-GOV-034-1 the workflow section of CLAUDE.md says when to push", () => {

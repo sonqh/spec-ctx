@@ -23,6 +23,7 @@ The 11 full runs are five on the machine and six on GitHub. The `code` jobs and 
 - D4 No rule of `check` looks for a full run in a Verify. The agents wrote it there because the skill said so, and the skill now says the opposite. It creates no ADR.
 - D5 The release notes come from the archived proposals and the pull requests. The pull request names each step that a user must take after the upgrade, because the changelog no longer collects these steps. It changes decision 10 of ADR-016.
 - D6 ADR-016 gets the new order of work in its text, and one amendment with the reasons. The headline of 1.0 stays as it is. The proposal for context without IDs asks the owner about it.
+- D7 The pre-commit hook drops the OpenSpec CLI. That CLI refuses the proposal commit. `check --strict` holds the native validate, and the weekly check compares it with OpenSpec (ADR-014).
 
 ## Lanes
 
