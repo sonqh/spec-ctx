@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-25T14:41:50.834Z",
+  "bundle_chars": 8299,
+  "diff": [
+    "decisions/ADR-002-id-scheme.md",
+    "decisions/ADR-016-many-agents-one-repo.md",
+    "docs/reference.md",
+    "openspec/changes/109-context-without-ids/design.md"
+  ],
+  "files": {
+    "decisions/ADR-002-id-scheme.md": "67816f9ab645dd75e7352b48d0e221eff2f02c7737f28ebe322632ef64b84428",
+    "decisions/ADR-016-many-agents-one-repo.md": "ad2354c7a205735975ef071593495fe537ebc90be55b72cac8fe58c68d76b9ca",
+    "docs/reference.md": "e40a3c40b1561b37f417f80139a25ac4bb448dc48bb7e1e41f9b9c0d42b5a685",
+    "openspec/changes/109-context-without-ids/design.md": "b4fc68d48697b107398ec45087747f64ca9422c036878e42ebf5bba9b19ea0e4",
+    "tests/gov/companion-wording.test.ts": "4eba6e49c477f9c3411ad0e004e9c27f5bad6d6fbc30b2c7ef9a9f5604846352",
+    "tests/gov/reference-flags.test.ts": "0abfc304e2ebb59511f0c4cbdd1fbbb2c72dd9b9298765e6dca5e2a93de45d8f",
+    "tests/gov/reference-moved.test.ts": "f9546d1d50ccf870b6e3dac3e2e594bd71dde9c94599cebe918c30d6a35193d5",
+    "tests/gov/upstream-docs.test.ts": "0cccbe36e000e5b2cd1e9100082327fc73ba6fed297b7ad3251f392f2c3af93a",
+    "tests/index/place.test.ts": "dfa19fc4227c3f0ecb709ea0c5446554f6693edd3592109823cfd8fcfbdd68e4",
+    "tests/query/names.test.ts": "41a8ef40aed6057a824ab4433d80f7af569987db352825d592413744a7b51943",
+    "tests/query/word-order.test.ts": "d60dd42eb779e3d677956ec65f70477e722b852958a5ec89d9c159a3b7dde21e"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-QRY-042",
+    "REQ-QRY-043",
+    "REQ-IDX-031"
+  ],
+  "started_at": "2026-12-25T14:41:49.212Z",
+  "task": "109/1.8",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "node dist/cli.js lint tells --baseline 0 docs/reference.md decisions/ADR-002-id-scheme.md decisions/ADR-016-many-agents-one-repo.md && bun test tests/gov/reference-flags.test.ts tests/gov/reference-moved.test.ts tests/gov/companion-wording.test.ts tests/gov/upstream-docs.test.ts tests/query/names.test.ts tests/query/word-order.test.ts tests/index/place.test.ts",
+    "exit": 0,
+    "stderr_tail": "\n 29 pass\n 0 fail\n 403 expect() calls\nRan 29 tests across 7 files. [1267.00ms]",
+    "stdout_sha256": "e11598f5bb2eac8af3f80c546b193d9b5ef0a35850016652d8dc93282513655a"
+  }
+}

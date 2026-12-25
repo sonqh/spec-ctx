@@ -23,7 +23,7 @@
 - D6 The mark of the index is the version of the package, and no format number. Somebody must remember to raise a number, and pull request #91 shows that nobody did. The parity golden holds a fixed word in its place, so a release does not change it. It creates no ADR.
 - D7 The place of the index follows `.gitignore`, not `spec-ctx.toml`. The problem is the untracked file, and `.gitignore` decides that. `build` keeps its path, because a user asks for that file. It creates no ADR.
 - D8 The run journal takes no name, because a name holds the title of a requirement. ADR-009 allows IDs and counts only.
-- D9 The README keeps its rules on links, limits, and proof. Its figures come from two public projects at a pinned commit, so no release changes them. The table with the numbers of this repository goes, because it says nothing to a new user. It amends decision 10 of ADR-016.
+- D9 The README keeps its rules on links, limits, and proof. Its figures come from two public projects at a pinned commit, so no release changes them. The table with the numbers of this repository goes, because it says nothing to a new user. It replaces the rule of change 108 on the README numbers, in ADR-016.
 - D10 The external measure gets a second pass, on a copy with no config and no IDs. It is the second condition of 0.9.0 in ADR-016. The word order gets a test on this repository without its IDs, so it needs no network.
 - D11 ADR-016 gets the choice of the owner. Context leads the product line of 1.0, and several agents come second.
 

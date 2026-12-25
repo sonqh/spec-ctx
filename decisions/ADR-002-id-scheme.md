@@ -41,6 +41,14 @@ Capability codes for spec-ctx:
 | LOOP | loop |
 | GOV | spec-governance |
 
+## Names are no IDs
+
+Change 109 adds this section. A requirement header with no ID has a name, such as `user-auth#session-timeout`. `query`, `related`, `bundle`, and `context` read it. Only the index holds it, and each build makes it again.
+
+- A name changes with its title. So no task, tag, `Refs:` line, or evidence cites one.
+- `check`, `stats`, `next`, and the gate read IDs only.
+- `adopt` writes an ID into the header, and the name is gone.
+
 ## Why
 
 - OpenSpec identifies requirements by header text. Header text changes when wording improves. An ID does not.
@@ -53,4 +61,4 @@ Capability codes for spec-ctx:
 - Renaming a requirement keeps its ID. Removing one retires the ID in `decisions/retired-ids.md`.
 - `specctx check` fails on a duplicated canonical ID, a reused retired ID, or a `Refs:` target that does not exist.
 
-Refs: REQ-IDS-001, REQ-IDX-001
+Refs: REQ-IDS-001, REQ-IDX-001, REQ-IDX-029
