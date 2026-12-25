@@ -1,0 +1,233 @@
+{
+ "note": "The needed requirements of 16 tasks, chosen by hand from the task line and the titles in its change, before any order was computed. The tasks are a random sample with seed 85, one per change, from archived changes with 5 to 14 added or modified requirements. Two of 18 sampled tasks name no requirement and are left out.",
+ "repos": {
+  "interlock": {
+   "url": "https://github.com/renzrollon/interlock",
+   "commit": "970e55c484dc2bd0f0ccc30330f353c708211212",
+   "tasks": [
+    {
+     "task": "route-prose-spawns-by-role/1.9",
+     "in_change": 14,
+     "needed": [
+      {
+       "capability": "spawn-routing",
+       "title": "Each prose spawn site SHALL read its role's routing before spawning and SHALL say when it could not"
+      },
+      {
+       "capability": "spawn-routing",
+       "title": "The prose spawn roles and their routing SHALL be published, not restated"
+      }
+     ]
+    },
+    {
+     "task": "stop-proof-re-runs-for-unread-inputs/2.4",
+     "in_change": 6,
+     "needed": [
+      {
+       "capability": "review/review-proof",
+       "title": "`interlock review proof` SHALL name the dimensions to re-run under a published cap"
+      },
+      {
+       "capability": "review/review-proof",
+       "title": "`interlock review --rerun-of` SHALL merge a re-run into the draft in the CLI"
+      },
+      {
+       "capability": "review/review-briefs",
+       "title": "`interlock review brief --dimension` SHALL print a re-run's prompt from the draft that names it"
+      }
+     ]
+    },
+    {
+     "task": "remove-the-push-notification/4.3",
+     "in_change": 6,
+     "needed": [
+      {
+       "capability": "distribution/npm-package",
+       "title": "No shipped file SHALL name a credential variable, a credential file or the host's option variables, and the changelog SHALL NOT ship"
+      },
+      {
+       "capability": "distribution/npm-package",
+       "title": "The scan pack SHALL build the bundle onto a local branch and SHALL NOT push"
+      }
+     ]
+    },
+    {
+     "task": "fix-wave-boundary-cost/4.2",
+     "in_change": 7,
+     "needed": [
+      {
+       "capability": "waves",
+       "title": "Inter-wave verification is capped and skippable"
+      }
+     ]
+    },
+    {
+     "task": "add-report-dashboard/1.5",
+     "in_change": 11,
+     "needed": [
+      {
+       "capability": "review/metrics-emission",
+       "title": "The review skills' emission is pinned against silent regression"
+      },
+      {
+       "capability": "review/metrics-emission",
+       "title": "Every gated review path can emit review metrics"
+      }
+     ]
+    },
+    {
+     "task": "emit-wave-steps-from-cli/1.1",
+     "in_change": 8,
+     "needed": [
+      {
+       "capability": "ship/run-program",
+       "title": "A host driver SHALL carry no briefing text and no loop policy"
+      },
+      {
+       "capability": "ship/run-program",
+       "title": "A briefing SHALL be a file whose first line carries its hash, and a host delivering it by reference SHALL fail closed a result that does not acknowledge that hash"
+      }
+     ]
+    },
+    {
+     "task": "clear-the-directory-validation-findings/2.5",
+     "in_change": 6,
+     "needed": [
+      {
+       "capability": "distribution/npm-package",
+       "title": "Every package-manager command a shipped text spells SHALL be readable and exactly pinned"
+      }
+     ]
+    },
+    {
+     "task": "guard-ship-relaunch-in-process/2.2",
+     "in_change": 7,
+     "needed": [
+      {
+       "capability": "distribution/npm-package",
+       "title": "The manifest's type contract SHALL ship in the tarball"
+      },
+      {
+       "capability": "hooks/launch-guard",
+       "title": "The in-process ledger SHALL be session state declared in the plugin's type contract"
+      }
+     ]
+    }
+   ]
+  },
+  "spek": {
+   "url": "https://github.com/spekhq/spek",
+   "commit": "c09d10f12b16cfdc7896d62f76fcec5637a061bb",
+   "tasks": [
+    {
+     "task": "add-ci-and-npm-publish-automation/2.4",
+     "in_change": 14,
+     "needed": [
+      {
+       "capability": "continuous-integration",
+       "title": "Lint is real and enforced"
+      }
+     ]
+    },
+    {
+     "task": "close-v1-14-review-findings/1.7",
+     "in_change": 6,
+     "needed": [
+      {
+       "capability": "custom-schema-artifacts",
+       "title": "Schema-order authority is cached per schema"
+      },
+      {
+       "capability": "custom-schema-artifacts",
+       "title": "An unreadable authority response is a failure, not an absent order"
+      }
+     ]
+    },
+    {
+     "task": "add-sidebar-toggle/1.5",
+     "in_change": 7,
+     "needed": [
+      {
+       "capability": "sidebar-toggle",
+       "title": "Sidebar transition animation"
+      }
+     ]
+    },
+    {
+     "task": "add-change-detail-toc/8.4",
+     "in_change": 6,
+     "needed": [
+      {
+       "capability": "change-browsing",
+       "title": "Change detail TOC updates on tab switch"
+      },
+      {
+       "capability": "change-browsing",
+       "title": "Change detail scrollspy"
+      },
+      {
+       "capability": "change-browsing",
+       "title": "Change detail TOC sidebar"
+      }
+     ]
+    },
+    {
+     "task": "add-spec-detail-toc/4.3",
+     "in_change": 10,
+     "needed": [
+      {
+       "capability": "vscode-sidebar",
+       "title": "Specs TreeView"
+      },
+      {
+       "capability": "vscode-sidebar",
+       "title": "TreeView item navigation"
+      },
+      {
+       "capability": "webview-integration",
+       "title": "Navigation with hash fragment"
+      }
+     ]
+    },
+    {
+     "task": "mermaid-diagrams/3.1",
+     "in_change": 13,
+     "needed": [
+      {
+       "capability": "diagram-rendering",
+       "title": "Diagram source is recognised in the two places OpenSpec content puts it"
+      },
+      {
+       "capability": "openspec-scanner",
+       "title": "Parse change artifacts"
+      }
+     ]
+    },
+    {
+     "task": "fix-refresh-button/1.1",
+     "in_change": 9,
+     "needed": [
+      {
+       "capability": "live-reload",
+       "title": "RefreshContext for frontend refresh coordination"
+      },
+      {
+       "capability": "openspec-api",
+       "title": "Refresh control"
+      }
+     ]
+    },
+    {
+     "task": "add-change-lifecycle-foundation-and-p0/4.5",
+     "in_change": 6,
+     "needed": [
+      {
+       "capability": "change-browsing",
+       "title": "Change detail lifecycle banner"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
