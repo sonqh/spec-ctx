@@ -17,7 +17,7 @@ The 11 full runs are five on the machine and six on GitHub. The `code` jobs and 
 
 ## Decisions
 
-- D1 The skill puts the full run at the `gate` action. That is the last action before the archive question, so a human there sees the result first. In this repository the run comes after the archive commit, because tests here read `openspec/specs/`. It changes decision 5 of ADR-016.
+- D1 The skill puts the full run at the `gate` action, before the command `gate --strict`. A passing gate moves `next` to the archive question. So the tests end first, and a session that stops between the two runs them again. A project whose agent archives with no question can move the run into its archive steps. In this repository the run comes after the archive commit, because tests here read `openspec/specs/`. It changes decision 5 of ADR-016.
 - D2 `src/validate/findings.ts` drops the one finding, and `src/planning/state.ts` says when. The validator keeps its verdict. So `archive` still refuses, and the comparison with OpenSpec in ADR-014 holds.
 - D3 The step `upstream` still fails on a change with only its proposal, because OpenSpec fails there. The reference says so. ADR-014 makes OpenSpec the authority.
 - D4 No rule of `check` looks for a full run in a Verify. The agents wrote it there because the skill said so, and the skill now says the opposite. It creates no ADR.
