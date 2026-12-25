@@ -4,17 +4,13 @@ set -euo pipefail
 [ -f dist/cli.js ] || bun run build >/dev/null
 CTX="node dist/cli.js"
 $CTX build >/dev/null
+# this holds the native validate. The OpenSpec CLI refuses a change with only its proposal (REQ-CHK-029), so the hook does not start it.
 $CTX check --strict
 staged_md=$(git diff --cached --name-only --diff-filter=ACM -- '*.md' || true)
-spec_changed=0
 for f in $staged_md; do
   # lint markdown under openspec/, decisions/, docs/, skills/, and the repository root
   if [[ "$f" == openspec/* || "$f" == decisions/* || "$f" == docs/* || "$f" == skills/* || "$f" != */* ]]; then
     $CTX lint tells --baseline 0 "$f" >/dev/null || { $CTX lint tells --baseline 0 "$f"; exit 1; }
     $CTX lint ste --baseline 0 --disable synonym-rotation "$f" >/dev/null || { $CTX lint ste --baseline 0 --disable synonym-rotation "$f"; exit 1; }
   fi
-  if [[ "$f" == openspec/* ]]; then spec_changed=1; fi
 done
-if [ "$spec_changed" = 1 ] || git diff --cached --name-only -- 'openspec/*' | grep -q .; then
-  npx -y @fission-ai/openspec@latest validate --all --strict --no-interactive
-fi

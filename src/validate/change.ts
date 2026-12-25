@@ -5,7 +5,7 @@ import { fenceMask } from "../check/length.ts";
 import { type Issue, normalize } from "./blocks.ts";
 import { validateDelta } from "./delta.ts";
 
-const NO_DELTAS = "Change must have at least one delta";
+export const NO_DELTAS = "Change must have at least one delta";
 const GUIDE_NO_DELTAS =
   'No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one "#### Scenario:" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set "skip_specs: true" in the change\'s .openspec.yaml instead. Tip: run "openspec change show <change-id> --json --deltas-only" to inspect parsed deltas.';
 const SKIP_CONFLICT = "skip_specs is set in .openspec.yaml but spec files exist under specs/. Remove skip_specs or delete the delta spec files";

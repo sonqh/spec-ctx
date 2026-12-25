@@ -2,6 +2,8 @@
 
 This page is for a repo that uses the OpenSpec CLI and spec-ctx together. spec-ctx works with or without the OpenSpec CLI. OpenSpec is the authority on the grammar of specs. When `specctx` and `openspec` disagree on a repo, spec-ctx has the bug.
 
+One difference is on purpose. `specctx check --strict` and `specctx gate` accept a change that has only its `proposal.md`, because `specctx next` stops there for your approval. `openspec validate` refuses that change until it has a delta.
+
 ## What each CLI does
 
 - OpenSpec owns the spec format, the change folders, and its own commands and skills.

@@ -45,12 +45,12 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
    - Which lanes are independent?
    - Which shared file can one lane own, or can we split it?
    - Is one lane enough? If so, say why.
-5. The CLI scores the plan, and the model improves it. The score names the number of lanes that can start at once, the longest chain, and the files that force a wait. The changelog, the docs, and the full CI run go to one last lane. The human sees the lanes at the plan stop and approves the split with the plan.
+5. The CLI scores the plan, and the model improves it. The score names the number of lanes that can start at once, the longest chain, and the files that force a wait. The docs go to one last lane. No lane holds the full CI run. The human sees the lanes at the plan stop and approves the split with the plan.
 6. Overlap also has a check at the level of the spec. Two active changes that modify one requirement need an order between them. `check` reports the pair.
 7. Each agent sees the others with no message. One command, `specctx lanes`, derives the state of each lane from git and the files: waiting, ready, running, done on a branch, or merged. It reads the worktrees of the clone and the branches that git knows. `task start` prints the running lanes and their files. It refuses a task whose lane runs in another worktree or is done on another branch. `next` gives each worktree a free lane, so no lead has to hand them out. It stops an agent once before a new lane when another agent waits for the work that opens it. The stop names the merge. The run journal tells `next` who waits.
 8. The state comes from facts, not from what an agent says. A lane counts as done when each of its tasks has evidence. For an agent on another machine, the facts arrive with a pushed branch and a `git fetch`.
 9. Each writer has its own file. Two branches with unrelated work merge with no hand edit under `.ctx/`, and no ID has two meanings. A question gets a file of its own. The handoff becomes a view that a command rebuilds. A test holds the rule.
-10. `CLAUDE.md` drops "one OpenSpec change at a time". Several changes can be active. The archive runs one change at a time, because it writes the main specs, the changelog, and the metrics.
+10. `CLAUDE.md` drops "one OpenSpec change at a time". Several changes can be active. The archive runs one change at a time, because it writes the main specs.
 11. spec-ctx never starts, watches, or merges an agent. It holds no lock. The lane code of Spec Kitty has about 6,900 lines, and much of it creates, rebases, recovers, and merges worktrees. That cost is the reason. The facts go out as `--json`, and any orchestrator can use them.
 12. A new feature must serve one of the three jobs, name its measure, and answer a problem that a project reported. This replaces the list "What stops" of ADR-014.
 
@@ -80,14 +80,20 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
 
 ## Order of work
 
+Steps 1 to 8 are complete with change 108.
+
 1. Issue #65, change 093. A second `task start` keeps the diff base. Without this, a worktree can lose work when someone removes it.
 2. State that is safe across branches: IDs, change numbers, questions, and the handoff. Issue #81 leaves this out today, and it must come first.
 3. Lanes that agents can see: the line `After:`, the rules in `check`, `specctx lanes`, the free lane in `next`, and the guard in `task start`. In issue #81 the command is `task ready`. Here `lanes` shows the state in each line, so users learn one command.
    After step 3 comes change 096. `next` names the skills to run, and one step for each change learns from its faults (ADR-017). Then comes change 097, one stop for a merge before a new lane. It is an exception to design decision D12 of change 096, which put the planner first after a missed target. A better plan cannot remove that fault.
 4. A planner that divides the work: the four questions in `specctx-run` and the templates, and the score of the plan.
 5. Questions that hold only what waits for them, and one approval on the proposal (change 104).
-6. Real work. Two agents build issues #61 and #80 at the same time, each as a whole change with its own pull request. Then the same on one consumer project.
-7. Release 0.9.0 as a preview, then 1.0.
+6. Real work here. Two agents build issues #61 and #80 at the same time, each as a whole change with its own pull request (changes 105 and 106).
+7. A question that holds the same work from each worktree of the clone (pull request #90).
+8. One full test run for each change, and a short archive (change 108).
+9. Context without IDs. `context` finds the requirements of a task in a repository that never ran `adopt`. Its proposal also asks the owner which job leads the product line of 1.0.
+10. Real work on one consumer project. Two agents build two changes at the same time. The trial asks which decision the tool helped with.
+11. Release 0.9.0 as a preview, then 1.0.
 
 The worker mode, the lead mode, and the trial with a control run are gone. The amendment of change 104 says why.
 
@@ -99,7 +105,7 @@ The worker mode, the lead mode, and the trial with a control run are gone. The a
 | The checkpoint before a fan-out | Decision 4. The four questions of the planner. |
 | One owner for coupled work | Decision 3. The lane, not the task, goes to an agent. |
 | Judge an agent by its side effects | Decision 8. Evidence and commits, not a status text. |
-| Somebody who did not write the code verifies it | Step 5. The lead checks the merged result. |
+| Somebody who did not write the code verifies it | One review of each finished change, before its full test run. |
 
 We do not take these:
 
@@ -111,10 +117,18 @@ For our own development, single skills such as `architect`, `interrogate`, and `
 
 ## The 1.0 condition
 
-Version 1.0 introduces parallel agents as the main feature. It ships when these hold:
+Version 0.9.0 ships when these hold:
 
-- Two agents built two changes at the same time on this repository and on one consumer project. Nobody edited a `.ctx/` file by hand.
-- The three pinned external repositories of change 085 pass the contract after `adopt`. ADR-014 waited for an external user, and nobody can schedule that.
+- A test opens a project that version 0.8.0 left in the middle of its work, and each state reads right.
+- On the three pinned external repositories of change 085, with no `adopt`, `context` finds at least 95 percent of the labelled requirements. It changes no file that git tracks.
+- Two changes with separate code merge with no conflict.
+- Two agents built two changes at the same time on one consumer project. Nobody edited a `.ctx/` file by hand.
+
+Version 1.0 introduces parallel agents as the main feature. It ships when these also hold:
+
+- The CLI prints one table of each requirement, its scenarios, and their results, from the JUnit reports of the project. A task does not close when all its tests skip.
+- `lint`, `stats`, and the score of the plan are out of the CLI. After 1.0, a promise would hold them there.
+- `adopt` adds no new finding on the three pinned repositories. ADR-014 waited for an external user, and nobody can schedule that.
 - The `--json` output, the exit codes, the config keys, and the `After:` line have a version and a compatibility promise.
 
 ## Measures
@@ -132,7 +146,7 @@ Version 1.0 introduces parallel agents as the main feature. It ships when these 
 
 The review of ADR-014 on 2027-01-30 stays. On 2026-12-23 the repository has 3 stars, 1 fork, 23 unique visitors in 14 days, and no visit from openspec.dev. No issue comes from another person.
 
-Stop rule: when the real work of step 6 shows no benefit, the lanes get no more features. spec-ctx then stays the tool for context and proof.
+Stop rule: when step 10 gives no concrete example of such a decision, the lanes get no more features. spec-ctx then stays the tool for context and proof.
 
 ## Options
 
@@ -197,5 +211,26 @@ Status: accepted on 2026-12-24. The owner approved it with the proposal of chang
 - **Less process.** A bug fix that changes no requirement needs a failing test and a pull request, and no change folder. A plan gets a review only when it touches stored data or work at the same time. Each agent takes a whole change.
 - **The trial and change 099 are gone.** A trial with a control run costs two builds and proves little for one pair of issues. In the old builds the lanes inside one change gave ratios of 0.82, 0.95, and 0.74. So one agent takes one whole change. PR #79 is no condition for 1.0.
 - **The step `learn` is gone.** ADR-017 has the result of its stop rule.
+
+## Amendment of change 108
+
+Status: accepted on 2026-12-25. The owner approved the order of work, and then the proposal of this change in question 204. The change had the number 107 then. Pull request #91 uses that number, so question 205 repeats the answer for 108.
+
+The owner saw a loop of plan, review, repair, and verification with no clear gain for a user. An independent review found the same. This repository was the product and also almost its only customer, so each nuisance here became a rule or a feature.
+
+- **One full test run.** Changes 105 and 106 took 11 full runs. They also took 51 minutes from the last code commit until both could merge. The skill told each agent to put the full run into the last task, and the `rerun` job then ran it again. Now a Verify runs only the tests of its task. The full run comes once on the machine, after the archive, and once on GitHub. A push that holds only a plan needs `gate --strict` alone.
+- **Shared files wait for a release.** `CHANGELOG.md`, `docs/metrics/`, and the numbers in `README.md` were the only files with a conflict. `docs/CONTRIBUTING.md` has the steps of a release.
+- **A short archive.** `check --strict` stays, before and after. `docs/verification/` gets a file only for a measurement or a known limit.
+- **One review.** It comes before the full run. Only a wrong result opens a task again. The pull request lists the rest.
+- **The proposal stop is green.** `check --strict` and `gate` accept a change that has only its proposal. The pre-commit hook no longer starts the OpenSpec CLI, which refuses such a change.
+- **The order of work.** Context without IDs comes before 0.9.0, because a repository with no IDs gets almost nothing today, and `adopt` rewrites its specs.
+- **The product line stays.** The review asked for context first and several agents second. The owner did not decide on that yet, so step 9 asks.
+
+These rules hold until 1.0:
+
+1. The process stays as it is, unless a change cannot merge.
+2. A new feature answers a problem of another project than this one.
+3. When a task opens again a second time, the change loses scope. It gets no further patch.
+4. A main feature of 1.0 leaves the plan when three changes of a consumer project do not use it.
 
 Refs: ADR-003, ADR-006, ADR-007, ADR-010, ADR-011, ADR-014, ADR-015

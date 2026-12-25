@@ -1,7 +1,7 @@
 // Covers: REQ-GOV-001, REQ-GOV-003, REQ-DIST-003, REQ-DIST-007, REQ-QRY-020
 import { afterEach, describe, expect, test } from "vitest";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Project, REPO } from "../helpers.ts";
 
@@ -88,11 +88,29 @@ describe("spec governance", () => {
     expect(specs).toContain("node dist/cli.js gate --strict --markdown");
     for (const g of ["openspec/**/*.md", "decisions/*.md", "docs/**/*.md", "skills/**/*.md", "schemas/**/*.md", "*.md"]) expect(specs).toContain(g);
     const hook = readFileSync(join(REPO, ".githooks/pre-commit"), "utf8");
-    for (const s of ["check --strict", "validate --all --strict", "lint tells --baseline 0", "lint ste --baseline 0 --disable synonym-rotation"]) expect(hook).toContain(s);
+    for (const s of ["check --strict", "lint tells --baseline 0", "lint ste --baseline 0 --disable synonym-rotation"]) expect(hook).toContain(s);
     expect(hook).not.toContain("python3");
     // the gate lints through src/lint/counts.ts since 016
     expect(readFileSync(join(REPO, "src/cli/gate.ts"), "utf8")).toContain("lintCounts");
     expect(readFileSync(join(REPO, "src/lint/counts.ts"), "utf8")).toContain("lintTells");
+  });
+
+  test("SCN-GOV-003-2 the pre-commit hook accepts a commit with only a proposal, and starts no OpenSpec CLI", () => {
+    p = new Project();
+    p.write("openspec/changes/002-ids/.openspec.yaml", "schema: spec-driven\ncreated: 2026-12-25\n");
+    p.write("openspec/changes/002-ids/proposal.md", "## Why\n\nA test change.\n");
+    symlinkSync(join(REPO, "dist"), p.path("dist"));
+    const bin = join(dirname(p.root), "bin");
+    mkdirSync(bin);
+    for (const name of ["npx", "openspec"]) {
+      writeFileSync(join(bin, name), "#!/bin/sh\necho called >&2\nexit 1\n");
+      chmodSync(join(bin, name), 0o755);
+    }
+    execFileSync("git", ["init", "-q"], { cwd: p.root });
+    execFileSync("git", ["add", "openspec"], { cwd: p.root });
+    const r = spawnSync("bash", [join(REPO, ".githooks/pre-commit")], { cwd: p.root, encoding: "utf8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
+    expect(r.stdout + r.stderr).not.toContain("called");
+    expect(r.status, r.stdout + r.stderr).toBe(0);
   });
 
   test("SCN-DIST-003-1 the parity harness is green", () => {

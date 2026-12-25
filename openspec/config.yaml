@@ -24,6 +24,7 @@ rules:
   tasks:
     - 'Every task cites at least one REQ ID in square brackets, e.g. "[REQ-IDX-001]".'
     - 'Every task states its verification as a command in a code span after "Verify:".'
+    - 'A Verify runs only the tests of its task. No Verify holds `bun run ci:local`. That run comes once, before the push.'
 
 operations:
   apply:
@@ -34,12 +35,6 @@ operations:
       - 'Run `node dist/cli.js check` after each task group.'
   archive:
     guidance:
-      - 'Run `node dist/cli.js check --strict`. It runs the native validate and must pass before archive.'
-      - 'Run `node dist/cli.js stats --write`. It keeps the old rows of the file of the day and adds rows for new changes. It also sets the total row under `## Measured` in README.md from the newest file under `docs/metrics/`.'
-      - 'Write a `## Purpose` section of one sentence at the top of each delta spec of a new capability, from the proposal. `specctx archive` copies it into the main spec. `node dist/cli.js check --strict` fails without it.'
-      - 'Update the `Archived:` line in README.md.'
-      - 'Add the change to `## Unreleased` in CHANGELOG.md.'
-      - 'Write `docs/verification/<NNN>.md` like the verification record of the last change.'
-      - 'Run `bun run ci:local`. It must exit 0.'
-      - 'Rebuild the index with `node dist/cli.js build` after archive.'
-      - 'Run `node dist/cli.js check --strict` again after archive and before push. Strict mode fails on a main-spec requirement over 500 characters, and a check on the change alone does not catch that.'
+      - 'Run `node dist/cli.js check --strict` before the archive. It holds the native validate.'
+      - 'Run `node dist/cli.js check --strict` again after the archive. It reads the merged main specs, and a check of the change alone does not.'
+      - 'Run `bun run ci:local` once, after the archive commit and before the push. The `pre-push` hook runs it for you when it is on. After a failure, fix the cause in a new commit.'

@@ -41,7 +41,7 @@ Refs: ADR-006
 - **THEN** `diff -r skills/ .claude/skills/` for every folder under `skills/` is empty
 
 ### Requirement: REQ-SKL-003 Plan and archive steps
-`specctx-run` SHALL take the change name of `plan` from the request in kebab case and read requirements with `specctx bundle` or `specctx query`, never `openspec show`. The plan stop SHALL run the command that `next` prints. `archive` SHALL run the steps of `operations.archive.guidance`, then the `command` field, then the post-archive checks. The skill SHALL name no OpenSpec command.
+`specctx-run` SHALL take the change name of `plan` from the request in kebab case and read requirements with `specctx bundle` or `specctx query`, never `openspec show`. The plan stop SHALL run the command that `next` prints. `archive` SHALL run the steps of `operations.archive.guidance`, then the `command` field, then the post-archive checks. A step that names a later moment SHALL wait for it. The skill SHALL name no OpenSpec command.
 
 Refs: REQ-SKL-001, REQ-LOOP-005, REQ-LOOP-009
 
@@ -51,7 +51,7 @@ Refs: REQ-SKL-001, REQ-LOOP-005, REQ-LOOP-009
 
 #### Scenario: SCN-SKL-003-2 Archive steps
 - **WHEN** the test reads `skills/specctx-run/SKILL.md`
-- **THEN** it names `operations.archive.guidance`, the `command` field, and `specctx archive`, and it does not name `openspec-archive-change` or `fission-ai`
+- **THEN** it names `operations.archive.guidance`, the `command` field, and `specctx archive`, and it says that a step with a later moment waits. It does not name `openspec-archive-change` or `fission-ai`
 
 ### Requirement: REQ-SKL-004 Gate at the plan step and the archive approval
 The `plan` step of `specctx-run` SHALL run `specctx gate --strict` before the plan stop. The skill SHALL name `specctx id new --count <n>` for several IDs of one kind. The `archive` step SHALL run `specctx handoff ask --change <c> "archive <c>?"` when `human` is true, and SHALL run the archive steps when `human` is false after an approval. The skill SHALL stay under 60 lines and pass both linters.
@@ -136,13 +136,13 @@ Refs: REQ-LOOP-033, REQ-LOOP-034, REQ-SKL-005
 - **THEN** it names `merge_first`, and says that the agent never runs `next` again by itself after a stop
 
 ### Requirement: REQ-SKL-012 Divide the plan
-The planning part of `specctx-run` SHALL say to run `specctx lanes` before the proposal and after `tasks.md`. It SHALL ask what must finish first, which groups are independent, who owns a shared file, and whether one group is enough. The answers go into `## Lanes` of `design.md`. The docs and the full CI run go into one last group. With a chain over two thirds, the agent splits again or writes why. It SHALL show the lanes with the plan question.
+The planning part of `specctx-run` SHALL say to run `specctx lanes` before the proposal and after `tasks.md`. It SHALL ask what must finish first, which groups are independent, who owns a shared file, and whether one group is enough. The answers go into `## Lanes` of `design.md`. The docs go into one last group. With a chain over two thirds, the agent splits again or writes why. It SHALL show the lanes with the plan question.
 
 Refs: ADR-016, REQ-LOOP-037
 
 #### Scenario: SCN-SKL-012-1 The planning part
 - **WHEN** the test reads the skill
-- **THEN** it names `specctx lanes` before the proposal, and again after `tasks.md` and after each new split. It has the four questions and two thirds. The last group holds the changelog, the docs, and the full CI run. The `ask` bullet shows the lanes with the plan question. The skill stays under 60 lines
+- **THEN** it names `specctx lanes` before the proposal, and again after `tasks.md` and after each new split. It has the four questions and two thirds. The last group holds the docs. The `ask` bullet shows the lanes with the plan question. The skill stays under 60 lines
 
 #### Scenario: SCN-SKL-012-2 The template
 - **WHEN** the test reads `design.md` of the templates
@@ -169,3 +169,16 @@ Refs: ADR-016, REQ-LOOP-041, REQ-LOOP-042, REQ-HND-009
 #### Scenario: SCN-SKL-015-1 The rule
 - **WHEN** the test reads the skill
 - **THEN** the `plan` bullet asks with the proposal alone, and the rules name `specctx handoff ask --task`, `before the edit`, and the list of the choices at the end. The skill stays under 60 lines
+
+### Requirement: REQ-SKL-016 One full test run
+`specctx-run` SHALL say that a Verify runs the tests of its task, and never the full tests of the project. With `state: gate_due`, it SHALL run the full tests once, and then `gate --strict`. So `next` still asks for the gate when that run did not end. With `[loop] archive = "auto"`, an archive step of the project can hold that run instead. When a test fails there, the agent SHALL reopen the task that caused it.
+
+Refs: ADR-016, REQ-SKL-012, REQ-GOV-009
+
+#### Scenario: SCN-SKL-016-1 The plan
+- **WHEN** the test reads the `tasks.md` bullet of the skill
+- **THEN** it says that a Verify never runs the full tests, and it puts only the docs into the last group
+
+#### Scenario: SCN-SKL-016-2 The gate
+- **WHEN** the test reads the `gate` bullet of the skill
+- **THEN** it has the one full run before `gate --strict`, the exception for an archive step with `auto`, and `task reopen` for a failure

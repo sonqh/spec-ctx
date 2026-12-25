@@ -101,6 +101,14 @@ export function planningState(root: string, folder: string): Planning {
   return { ok: true, schema, artifacts, complete: ARTIFACTS.every((a) => done.has(a.id)), next: first === undefined ? null : { id: first.id, path } };
 }
 
+/** REQ-CHK-029 the change has its proposal, and no spec and no task yet. The owner decides on the proposal alone (REQ-LOOP-042). */
+export function proposalOnly(root: string, folder: string): boolean {
+  const st = planningState(root, folder);
+  if (!st.ok) return false;
+  const done = st.artifacts.filter((a) => a.status === "done").map((a) => a.id);
+  return done.includes("proposal") && !done.includes("specs") && !done.includes("tasks");
+}
+
 /** REQ-LOOP-024 the command text of the plan action while planning is open. */
 export function stepText(change: string, next: { id: string; path: string }): string {
   return `Write ${next.path} of ${change}, the ${next.id} artifact. See the plan action of specctx-run.`;

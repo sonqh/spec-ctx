@@ -32,7 +32,7 @@ describe("the division of a plan in specctx-run", () => {
   test("SCN-SKL-012-1 the tasks.md bullet has the last group, the second run of lanes, and the limit", () => {
     const tasks = bullet("tasks.md");
     const last = tasks.split(". ").find((l) => l.includes("one last group")) ?? "";
-    for (const part of ["changelog", "docs", "full CI run"]) expect(last, part).toContain(part);
+    expect(last).toContain("docs");
     inOrder(tasks, ["After you write `tasks.md`, and after each new split, run `specctx lanes`", "two thirds", "split again", "`## Lanes`"]);
     // a plan with an order that cannot work has no score
     expect(tasks).toContain("`bad-after`");
