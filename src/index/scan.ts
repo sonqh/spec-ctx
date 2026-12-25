@@ -49,18 +49,22 @@ export interface KindScan {
   full: RegExp;
   /** null means every scanned markdown file */
   files: RegExp[] | null;
+  /** REQ-IDX-027 a citation in a code or test file links to the ID */
+  code: boolean;
 }
 
 // REQ-IDX-016 a candidate ID in a header: no whitespace, no colon, no comma, no square bracket.
 const TOKEN = `[^ \\t\\n\\r\\f\\v:,\\[\\]]+`;
 // REQ-IDX-018 a candidate ID after `Refs:` in a design decision
 const REF_TOKEN = /[^ \t\n\r\f\v,;()[\]]+/g;
+// REQ-IDX-027 a candidate ID in a source line: a whole run of letters, digits, `_`, and `-`
+const CITE_TOKEN = /[A-Za-z0-9_-]+/g;
 
 /** REQ-IDX-017 the header pattern of a declared kind. The header takes any token, and `full` tests it alone. */
 function kindScan(k: IdKind): KindScan {
   const label = k.label === null ? "" : `(?:${k.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${S}*)?`;
   const header = new RegExp(`^#{${k.level}}${S}+${label}(?:(?<__a>${TOKEN})|\\[(?<__b>${TOKEN})\\](?=${S}|$))(?=${S}|:|$)${S}*:?${S}*(?<__t>.*)$`, "s");
-  return { name: k.name, site: k.site, level: k.level, header, full: new RegExp(`^(?:${k.pattern})$`), files: k.files.length ? k.files.map(globRe) : null };
+  return { name: k.name, site: k.site, level: k.level, header, full: new RegExp(`^(?:${k.pattern})$`), files: k.files.length ? k.files.map(globRe) : null, code: k.code === true };
 }
 
 const BUILTIN_FULL = new RegExp(`^(?:${ANY})$`);
@@ -304,7 +308,17 @@ function entry(e: Omit<Entry, "canonical" | "text"> & { text?: string }): Pendin
   return { text: "", canonical: false, ...e } as Pending;
 }
 
-/** REQ-IDX-017 the first declared kind whose site this line is. A `title` site is a level 1 header in the first 3 lines. */
+/**
+ * REQ-IDX-026 the count of lines in the YAML front matter, or 0. It opens on line 1, line 2 is not blank, and it needs a close.
+ * A `---` line with no block after it is a horizontal rule.
+ */
+export function frontMatter(lines: string[]): number {
+  if (!/^---[ \t]*$/.test(lines[0] ?? "") || !pyStrip(lines[1] ?? "")) return 0;
+  const end = lines.findIndex((l, n) => n > 0 && /^---[ \t]*$/.test(l));
+  return end < 0 ? 0 : end + 1;
+}
+
+/** REQ-IDX-017 the first declared kind whose site this line is. `i` counts from the end of the front matter. */
 function kindHeader(sc: Scanner, rpath: string, line: string, i: number): { k: KindScan; m: RegExpExecArray } | null {
   if (!line.startsWith("#")) return null;
   // REQ-IDX-021 no declared kind defines an ID under openspec/, by its path or its symlink target (ADR-014)
@@ -337,7 +351,9 @@ export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], probl
   let decision: Pending | null = null;
   const decisions: Pending[] = [];
   const blocks: Pending[] = [];
-  for (let n = 0; n < lines.length; n++) {
+  // REQ-IDX-026 the front matter is data, not markdown. The first 3 lines count from its end.
+  const front = frontMatter(lines);
+  for (let n = front; n < lines.length; n++) {
     const line = lines[n]!;
     const i = n + 1;
     if (fenceToggle(line)) {
@@ -354,7 +370,7 @@ export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], probl
       decision = null;
     }
     // REQ-IDX-017 a header of a declared kind. The built-in headers above win.
-    const ks = sc.kinds.length ? kindHeader(sc, rpath, line, i) : null;
+    const ks = sc.kinds.length ? kindHeader(sc, rpath, line, i - front) : null;
     if (ks) {
       const id = ks.m.groups!.__a ?? ks.m.groups!.__b!;
       curReq = null;
@@ -430,7 +446,7 @@ export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], probl
       continue;
     }
     m = ADR_HDR.exec(line);
-    if (m && i <= 3) {
+    if (m && i - front <= 3) {
       curEntry = entry({ id: m[1]!, kind: "adr", file: rpath, line: i, title: pyStrip(m[2]!), change: "main", status: "active", refs: [] });
       entries.push(curEntry);
       blocks.push(curEntry);
@@ -439,6 +455,8 @@ export function scanMarkdown(sc: Scanner, rpath: string, entries: Entry[], probl
     m = REFS_RE.exec(pyStrip(line));
     if (m && curEntry !== null) {
       for (const ref of pyStrip(m[1]!).split(COMMA)) {
+        // REQ-IDX-028 `Refs: none` names no ID
+        if (ref === "none" && pyStrip(m[1]!) === "none") continue;
         if (isId(sc, ref)) curEntry.refs.push(ref);
         else problems.push([rpath, i, "bad-ref", ref]);
       }
@@ -516,9 +534,19 @@ export function scanSource(sc: Scanner, rpath: string, entries: Entry[], scnName
   // REQ-CHK-002 a scenario is tested when a test file names it
   if (isTest) for (const m of content.matchAll(SCN_RE)) scnNamed.add(m[0]);
   const lines = splitLines(content);
+  const citing = sc.kinds.filter((k) => k.code);
+  // REQ-IDX-027 one entry for each file and ID, at the first line that cites it
+  const cited = new Set<string>();
   for (let n = 0; n < lines.length; n++) {
     const line = lines[n]!;
     const i = n + 1;
+    if (citing.length) {
+      for (const [id] of line.matchAll(CITE_TOKEN)) {
+        if (cited.has(id) || sc.reserved.test(id) || !citing.some((k) => k.full.test(id))) continue;
+        cited.add(id);
+        entries.push(entry({ id: `${rpath}:${i}`, kind: isTest ? "test" : "code", file: rpath, line: i, title: pyStrip(line), change: "main", status: "active", refs: [id] }));
+      }
+    }
     if (isTest) {
       const m = COVER_TAG.exec(line);
       if (m) {

@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-25T06:43:45.196Z",
+  "bundle_chars": 4437,
+  "diff": [],
+  "files": {
+    "src/config.ts": "55a8122dd6fe7243ad671af788cb757523d449bfabb5181c1c0636e9cd53f1c4",
+    "src/index/scan.ts": "d157c9a6d386f2b0c4475251fc6a931f88dc8ca853cef277aac953ff9a2c395a",
+    "tests/index/records.test.ts": "c9aaadc495d22a421ba7605156f4dbce8652fc2cb98b026decfa14072415478d",
+    "tests/parity/run.sh": "2ea533ad3fd1b834e72a78ec4e60e1d9172cf6546846e232ffe556e27dec9b4b"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-IDX-026",
+    "REQ-IDX-027",
+    "REQ-IDX-028"
+  ],
+  "started_at": "2026-12-25T06:43:31.487Z",
+  "task": "107/1.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun run build && bun test tests/index/records.test.ts tests/index tests/check --timeout 30000 && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 255 pass\n 0 fail\n 1077 expect() calls\nRan 255 tests across 37 files. [4.81s]",
+    "stdout_sha256": "f429f1d5758472151f05733182c332cab61fcf66cd72929bcda3fa4fb54d8993"
+  }
+}

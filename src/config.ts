@@ -14,6 +14,8 @@ export interface IdKind {
   label: string | null;
   /** globs of the files that define the kind. Empty means every scanned markdown file. */
   files: string[];
+  /** REQ-IDX-027 a citation in a code or test file links to the ID. Absent means off. */
+  code?: true;
 }
 
 /** REQ-IDX-016 the kinds that the index knows. A declared name never equals one of them, in any case. */
@@ -74,7 +76,7 @@ function strList(v: unknown, key: string): string[] {
   throw new ConfigError(`${CONFIG_FILE}: ${key} must be a string or a list of strings.`);
 }
 
-const KIND_KEYS = ["name", "pattern", "site", "level", "label", "files"];
+const KIND_KEYS = ["name", "pattern", "site", "level", "label", "files", "code"];
 
 /**
  * REQ-IDX-021 a path or glob under `openspec/`, after a leading `./`, `..` steps, and backslashes are resolved.
@@ -139,7 +141,9 @@ function idKinds(v: unknown): IdKind[] {
     for (const g of files) {
       if (underOpenspec(g)) throw new ConfigError(`${CONFIG_FILE}: ${at}.files ${g} is under openspec/. A declared kind cannot define an ID under openspec/.`);
     }
-    out.push({ name, pattern: t.pattern, site: t.site, level: t.site === "title" ? 1 : level, label, files });
+    if ("code" in t && typeof t.code !== "boolean") throw new ConfigError(`${CONFIG_FILE}: ${at}.code must be true or false.`);
+    // REQ-IDX-027 the key is absent when it is off, so the index of a repo that does not set it stays as it was
+    out.push({ name, pattern: t.pattern, site: t.site, level: t.site === "title" ? 1 : level, label, files, ...(t.code === true ? { code: true as const } : {}) });
   });
   return out;
 }
