@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../config.ts";
+import type { StoredQuestion } from "../handoff/questions.ts";
 import type { Index } from "../index/types.ts";
 import type { Stop } from "../lanes/state.ts";
 import type { Io } from "../main.ts";
@@ -67,14 +68,21 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       const { activeChanges, pickTask } = await import("../tasks/tasks.ts");
       const { approved, changeOrder, decideNext } = await import("../loop/next.ts");
       const { matchesChange } = await import("../index/scan.ts");
+      const { cloneQuestions } = await import("../lanes/questions.ts");
+      const told = new Set<string>();
+      const warn = (line: string): void => {
+        if (!told.has(line)) c.io.err(line + "\n");
+        told.add(line);
+      };
+      const questions = cloneQuestions(c.root, warn);
       const want = f.change as string | undefined;
       // REQ-TASK-001 the pick of next. A change with no free lane gives way to a later one with an approved plan.
       const withTasks = new Set(activeChanges(entries).filter((x) => !want || matchesChange(x, want)));
       let t: import("../tasks/tasks.ts").Task | null = null;
       let busy: string | null = null;
       for (const folder of changeOrder(c.root, [...withTasks])) {
-        if (busy !== null && !approved(c.root, c.data, folder)) continue;
-        const pick = pickTask(c.root, c.cfg, entries, folder, (line) => c.io.err(line + "\n"));
+        if (busy !== null && !approved(c.root, c.data, folder, questions)) continue;
+        const pick = pickTask(c.root, c.cfg, entries, folder, questions, warn);
         if (!pick) continue;
         if ("task" in pick) {
           t = pick.task;
@@ -245,15 +253,17 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       if (r.timedOut || r.exit !== 0) {
         const msg = r.timedOut ? `verify timed out after ${c.cfg.verify.timeout_s}s` : `verify failed with exit ${r.exit}`;
         // REQ-LOOP-002 the fail file is the retry record. At the cap, one question stops the loop (024/D4, 024/D5).
-        const { writeFail, openQuestionFor, capQuestion, blockedLine } = await import("../loop/fails.ts");
+        const { writeFail, capQuestion, blockedLine } = await import("../loop/fails.ts");
         const { addQuestion, printName, readQuestions } = await import("../handoff/questions.ts");
+        const { questionsHere } = await import("../lanes/questions.ts");
         // REQ-HND-002 an old handoff.md keeps its questions when the cap question is the first write (069/D4)
         (await import("../handoff/handoff.ts")).ensureMigrated(c.root);
         // REQ-TASK-008 the fail file and the cap question hold no machine path. The printed tail stays as it is (056/D5).
         const { redactPaths } = await import("../util/redact.ts");
         const kept = redactPaths(outTail, c.root);
-        const fail = writeFail(c.root, t.id, { command: t.verify.command, exit: r.timedOut ? null : r.exit }, kept);
-        let asked = openQuestionFor(c.root, t.id) ?? null;
+        const questions = questionsHere(c.root, (line) => c.io.err(line + "\n"));
+        const fail = writeFail(c.root, t.id, { command: t.verify.command, exit: r.timedOut ? null : r.exit }, kept, questions);
+        let asked: StoredQuestion | null = questions.find((q) => q.status === "open" && q.task === t.id) ?? null;
         if (asked === null && fail.file.attempt >= c.cfg.loop.max_attempts) {
           asked = addQuestion(c.root, t.id, capQuestion(t.id, fail.file.attempt, kept), "cap");
         }
@@ -287,8 +297,10 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       clearCurrent(c.root, t.id);
       // REQ-LOOP-014 a pass closes the attempt-cap question of the task. Plan, design, and archive questions stay (044/D3).
       const { isCapQuestion } = await import("../loop/fails.ts");
-      const { fullName, readQuestions, resolveQuestion } = await import("../handoff/questions.ts");
-      for (const q of readQuestions(c.root)) {
+      const { fullName, resolveQuestion } = await import("../handoff/questions.ts");
+      const { questionsHere } = await import("../lanes/questions.ts");
+      // REQ-LOOP-041 one with an answer in another worktree stays as it is. A second answer gives a conflict in the merge.
+      for (const q of questionsHere(c.root, (line) => c.io.err(line + "\n"))) {
         if (isCapQuestion(q, t.id)) resolveQuestion(c.root, fullName(q), "Verify passed. Resolved by task done.");
       }
       const commit = await taskCommit(c, t, rel, tf);
@@ -307,12 +319,13 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         else c.io.out(reverifyText(r));
         return 0;
       }
+      (await import("../handoff/handoff.ts")).ensureMigrated(c.root);
+      const questions = (await import("../lanes/questions.ts")).questionsHere(c.root, (line) => c.io.err(line + "\n"));
       // REQ-LOOP-025 a failed batch is one attempt of the change. An integrity stop writes no fail file (089/D7).
       if (r.outcome !== "integrity") {
         const { writeReverifyFail, reverifyCapQuestion, blockedLine } = await import("../loop/fails.ts");
         const { addQuestion, printName, readQuestions } = await import("../handoff/questions.ts");
         const { changeKey } = await import("../index/scan.ts");
-        (await import("../handoff/handoff.ts")).ensureMigrated(c.root);
         const bad = r.groups.filter((g) => g.timed_out || g.exit !== 0);
         const last = bad.at(-1)?.tail ?? r.paths.map((p) => `${r.outcome} ${p}`).join("\n");
         const written = writeReverifyFail(c.root, changeKey(folder), folder, {
@@ -320,10 +333,10 @@ export async function runWorkflow(c: Ctx): Promise<number> {
           reason: r.paths.length ? `${r.outcome} ${r.paths.join(" ")}` : r.outcome,
           stderr_tail: last,
           tasks: r.selected,
-        });
+        }, questions);
         const fail = written.rel;
         const attempt = written.file.attempt;
-        let asked = readQuestions(c.root).find((q) => q.status === "open" && q.task === folder) ?? null;
+        let asked: StoredQuestion | null = questions.find((q) => q.status === "open" && q.task === folder) ?? null;
         if (asked === null && attempt >= c.cfg.loop.max_attempts) {
           asked = addQuestion(c.root, folder, reverifyCapQuestion(folder, attempt, last), "reverify");
         }
@@ -337,8 +350,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       }
       // REQ-LOOP-028 a drift keeps the evidence and asks a human, once per task (089/D13)
       const { driftQuestions } = await import("../tasks/reverify.ts");
-      (await import("../handoff/handoff.ts")).ensureMigrated(c.root);
-      const drift = driftQuestions(c.root, r);
+      const drift = driftQuestions(c.root, r, questions);
       if (c.json) print(c, { ...summary(r), attempt: null, fail: null, question: drift[0]?.n ?? null, questions: drift.map((q) => q.n) });
       else {
         c.io.out(reverifyText(r));

@@ -6,7 +6,7 @@ import type { Config } from "../config.ts";
 import { changeKey, matchesChange, resolveTaskId } from "../index/scan.ts";
 import { REQ } from "../ids/grammar.ts";
 import type { Entry } from "../index/types.ts";
-import { readQuestions } from "../handoff/questions.ts";
+import { inPlace, type CloneQuestion } from "../lanes/questions.ts";
 import { heldBy, holdersOf, readLanes, stateOf, stopsOf, type Lane, type LaneFacts } from "../lanes/state.ts";
 import { runCommand } from "../runcmd.ts";
 import { changedSinceStart, type Cur } from "./files.ts";
@@ -166,20 +166,20 @@ function busyReason(cfg: Config, facts: LaneFacts, folder: string, lanes: Lane[]
  * The current task comes first. With no other place and no `After:` line it is the pick of nextTask. When the facts
  * cannot be read, it is that pick too, and `warn` says so.
  */
-export function pickTask(root: string, cfg: Config, entries: Entry[], folder: string, warn: (line: string) => void): Pick | null {
+export function pickTask(root: string, cfg: Config, entries: Entry[], folder: string, questions: CloneQuestion[], warn: (line: string) => void): Pick | null {
   const first = nextTask(root, entries, folder);
   if (!first) return null;
   const cur = currentWork(root, entries);
-  const asked = readQuestions(root).filter((q) => q.status === "open" && q.task.startsWith(`${changeKey(folder)}/`));
+  const asked = questions.filter((q) => q.status === "open" && q.task.startsWith(`${changeKey(folder)}/`));
   // REQ-LOOP-041 a current task that waits for an answer gives way, unless its files changed
   if (cur?.task.change === folder && (!asked.some((q) => q.task === cur.task.id) || cur.changed())) return { task: toTask(root, cur.task) };
   let facts: LaneFacts;
   try {
-    facts = readLanes(root, cfg, warn);
+    facts = readLanes(root, cfg, warn, questions);
   } catch (e) {
     warn(`specctx: cannot read the lanes: ${(e as Error).message}. The other places are not checked.`);
     // REQ-LOOP-041 with no lanes, nobody can tell what waits for the answer
-    if (asked.length) return { busy: `no free lane in ${folder}. Question ${asked[0]!.n} is open.` };
+    if (asked.length) return { busy: `no free lane in ${folder}. Question ${asked[0]!.name} is open${inPlace(asked[0]!)}.` };
     return { task: first };
   }
   const all = facts.lanes.filter((l) => l.here && l.change === folder);
