@@ -30,13 +30,17 @@ A removed ID SHALL be added to `decisions/retired-ids.md` with date and reason. 
 - **THEN** `check` reports `reused-id` for it, and none for the main spec or an archived delta
 
 ### Requirement: REQ-GOV-003 Writing style and gates
-Every markdown file SHALL pass `specctx lint tells --baseline 0` and `specctx lint ste --baseline 0 --disable synonym-rotation`. The pre-commit hook and CI SHALL run both through `specctx gate`, `specctx check --strict`, and `openspec validate --all --strict`.
+Every markdown file SHALL pass `specctx lint tells --baseline 0` and `specctx lint ste --baseline 0 --disable synonym-rotation`. CI SHALL run both through `specctx gate --strict`. The pre-commit hook SHALL run both on each staged file, and `specctx check --strict`, which holds the native validate. It SHALL not start the OpenSpec CLI, because that CLI refuses a change with only its proposal.
 
-Refs: ADR-005
+Refs: ADR-005, REQ-CHK-029
 
 #### Scenario: SCN-GOV-003-1 CI gate
 - **WHEN** a push adds a markdown file with a semicolon
 - **THEN** the `specs` CI job fails
+
+#### Scenario: SCN-GOV-003-2 Hook at the proposal stop
+- **WHEN** the pre-commit hook runs on a commit that adds only the `proposal.md` of a change and its `.openspec.yaml`
+- **THEN** the hook exits 0 and starts no `npx` and no `openspec`
 
 ### Requirement: REQ-GOV-006 README order
 `README.md` SHALL open with a headline of at most 25 words that names `task`. It SHALL show a task context example, an existing project quickstart, and other context lookups before the optional workflow. The six demo clips remain under `docs/demo/clips/`.
@@ -64,7 +68,7 @@ Refs: REQ-GOV-003
 - **THEN** the example uses `context` and shows a requirement, a scenario, and tagged code and test locations
 
 ### Requirement: REQ-GOV-004 Local gate before push
-`.githooks/pre-push` SHALL run `scripts/ci-local.sh`, which runs the same steps as the CI workflow: `specctx gate --strict`, `bun run typecheck`, `bun run test`, `bun run test:node`, and the help text lint. A failing step SHALL block the push. `SPECCTX_SKIP_PUSH_GATE=1` SHALL skip the hook and print `push gate skipped` so the skip is visible in the terminal. `CLAUDE.md` SHALL state the rule: run `bun run ci:local` before every push.
+`.githooks/pre-push` SHALL run `scripts/ci-local.sh`, which runs the same steps as the CI workflow. A failing step SHALL block the push. `SPECCTX_SKIP_PUSH_GATE=1` SHALL skip the hook and print `push gate skipped` so the skip is visible in the terminal. `CLAUDE.md` SHALL state the rule: run `bun run ci:local` before every push, except a push that holds only a plan. That one needs `gate --strict`.
 
 Refs: REQ-GOV-003, REQ-CLI-004
 
@@ -122,13 +126,21 @@ Refs: REQ-GOV-003, REQ-TASK-002, REQ-TASK-003, REQ-CLI-008
 - **THEN** it links the transcript in `docs/demo/loop.txt`
 
 ### Requirement: REQ-GOV-009 Archive guidance of this repository
-`openspec/config.yaml` of this repository SHALL list under `operations.archive.guidance` every pre-archive step. The steps are `node dist/cli.js stats --write` and its README total row, a `## Purpose` in a new capability delta, the README `Archived:` line, the change in `## Unreleased` of `CHANGELOG.md`, `docs/verification/<NNN>.md`, and `bun run ci:local`. The rebuild line SHALL name `node dist/cli.js build`. No line SHALL name the OpenSpec CLI.
+`operations.archive.guidance` in `openspec/config.yaml` of this repository SHALL hold three steps: `check --strict` before the archive, `check --strict` after it, and one `bun run ci:local` before the push. A rule for tasks SHALL say that no Verify holds that run. `CHANGELOG.md`, `docs/metrics/`, and the numbers in `README.md` SHALL change only for a release, as `docs/CONTRIBUTING.md` says. No line SHALL name the OpenSpec CLI.
 
-Refs: REQ-SKL-003, REQ-GOV-004, REQ-STAT-010
+Refs: REQ-SKL-003, REQ-SKL-016, REQ-GOV-004, REQ-STAT-010
 
 #### Scenario: SCN-GOV-009-1 Guidance names every step
 - **WHEN** the test reads `operations.archive.guidance` in `openspec/config.yaml`
-- **THEN** it finds each of the steps, and it finds the lines that name `check --strict` and `Rebuild the index`, and it finds no line that names `openspec validate`. The `Rebuild the index` line names `node dist/cli.js build`
+- **THEN** it finds the three steps in this order and no other line. No line names `openspec validate`, `CHANGELOG.md`, `README.md`, `docs/metrics/`, or `docs/verification/`
+
+#### Scenario: SCN-GOV-009-2 The rule for tasks
+- **WHEN** the test reads `rules.tasks` in `openspec/config.yaml`
+- **THEN** one rule says that a Verify runs only the tests of its task, and that no Verify holds `bun run ci:local`
+
+#### Scenario: SCN-GOV-009-3 The release steps
+- **WHEN** the test reads `## Release` in `docs/CONTRIBUTING.md`
+- **THEN** it has a command for the archived proposals and one for the merged pull requests. It names `CHANGELOG.md`, `node dist/cli.js stats --write`, `package.json`, `src/version.ts`, and the subject `release:`. `README.md` has no `Archived:` line
 
 ### Requirement: REQ-GOV-010 CI rerun job
 `.github/workflows/ci.yml` SHALL have a job `rerun` that runs on `pull_request` only, with `permissions: contents: read`. It SHALL check out with `fetch-depth: 0`, install and build, then run the local action with `rerun: true`, `base: origin/${{ github.base_ref }}`, and `specctx: node dist/cli.js`.

@@ -1,6 +1,8 @@
 // REQ-CHK-018 REQ-CHK-011 the validator as findings of `check --strict`. One fault prints once, under one rule (D6).
 import type { Finding } from "../check/check.ts";
+import { proposalOnly } from "../planning/state.ts";
 import type { Issue } from "./blocks.ts";
+import { NO_DELTAS } from "./change.ts";
 import { M } from "./messages.ts";
 import { validateRepo } from "./run.ts";
 
@@ -33,6 +35,8 @@ export function validatorFindings(root: string): Leveled[] {
   for (const item of validateRepo(root, true)) {
     for (const i of item.issues) {
       if (i.level === "INFO" || lengthOwned(i)) continue;
+      // REQ-CHK-029 the owner reads the proposal first, so a missing delta is no fault yet. The validator keeps its verdict for `archive` and `upstream`.
+      if (item.type === "change" && i.message.startsWith(NO_DELTAS) && proposalOnly(root, item.id)) continue;
       const file = fileOf(item.type, item.id, i.path);
       if (item.type === "spec" && i.message === M.PURPOSE_IS_PLACEHOLDER) {
         out.push({ level: "WARNING", finding: { file, line: i.line ?? 1, rule: "placeholder-purpose", id: item.id } });

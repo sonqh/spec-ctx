@@ -7,7 +7,7 @@ import { commandPage, HELP, TABLE } from "../../src/cli/help.ts";
 import { lintSte } from "../../src/lint/ste.ts";
 import { Project, REPO } from "../helpers.ts";
 
-// The help golden. SPECCTX_HELP_RECORD=1 rewrites it. A new record needs a note in the verification record.
+// The help golden. SPECCTX_HELP_RECORD=1 rewrites it. A new record needs a note in the pull request.
 const GOLDEN = join(REPO, "tests/fixtures/help-golden");
 
 function section(help: string, name: string): string[] {

@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-25T06:07:30.811Z",
+  "diff": [
+    "docs/reference.md",
+    "docs/upstream.md",
+    "openspec/changes/108-one-full-run/specs/check/spec.md",
+    "src/planning/state.ts",
+    "src/validate/change.ts",
+    "src/validate/findings.ts",
+    "tests/check/proposal-stage.test.ts"
+  ],
+  "files": {
+    "docs/reference.md": "fd9e73c04c95b8910bf94fb69c91fd27456d97613b0a7969569c52c5c98e3b32",
+    "docs/upstream.md": "c930c25fffb9390a72cf36ad0d116ead4265f24bf70757c7d4cfc24d03298eb9",
+    "openspec/changes/108-one-full-run/specs/check/spec.md": "76894b370d61a901dda71cb755600cbfadfb92b6beab57382c057c216c1eb119",
+    "src/planning/state.ts": "03db39e9494470a62bd90a7d3456fe56d8145a6f064e9352fdacbd9296dcd4b1",
+    "src/validate/change.ts": "ea7ffd0ffc5131335abfa65dff11d9ecc85565130674d146ecccdfd3c64d4057",
+    "src/validate/findings.ts": "35cb8c4a33755b5f129d0dd6e34296ba6647af9c7180a4bee2283cc68511096d",
+    "tests/archive/plan.test.ts": "854766b5da730b6c4d6170cb8cb5c5a5bfe8386f77c66a187cd9caa021b4fe3f",
+    "tests/check/proposal-stage.test.ts": "5bbb2888c0a658940f2e521dade7e413bd543a8869054aa9844a778380bd3a13",
+    "tests/cli/gate.test.ts": "a73fcf9df497f59275abf5b83f2d9c8feab9ae616e0abfdaeb3e287c02f8b51a",
+    "tests/gate/upstream-gate.test.ts": "b420dc1c912b9db50273d766f5342a444461726ea3e298a54e0625a4f2d80119",
+    "tests/loop/proposal-stop.test.ts": "8a3921fe381f4b65a65580c4b848263afc0045b159c5a0539e5bfaf0c258d030"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-25T06:07:16.115Z",
+      "reason": "review: reference.md and upstream.md call each difference from OpenSpec a bug, and the proposal stop is a known one. No test had a design.md at that stop"
+    }
+  ],
+  "reqs": [
+    "REQ-CHK-029",
+    "REQ-CHK-018"
+  ],
+  "task": "108/1.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/check tests/validate tests/archive/plan.test.ts tests/cli/gate.test.ts tests/gate/upstream-gate.test.ts tests/loop/proposal-stop.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 232 pass\n 0 fail\n 1226 expect() calls\nRan 232 tests across 30 files. [4.32s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

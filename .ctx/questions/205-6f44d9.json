@@ -1,0 +1,11 @@
+{
+  "n": 205,
+  "asked_at": "2026-12-25T05:41:06.831Z",
+  "task": "108-one-full-run",
+  "text": "proposal ready for 108-one-full-run. Approve to write the spec and the tasks, and to build?",
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "approved",
+  "answer": "Đồng ý, build 107 rồi mở PR (the owner, in the answer to question 204). The proposal is the same. Only the number changed, because pull request #91 uses 107.",
+  "resolved_at": "2026-12-25T05:41:06.993Z"
+}

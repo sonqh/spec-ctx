@@ -27,13 +27,13 @@ You are an engineer on spec-ctx. You build one OpenSpec change at a time. The le
 - Write a test for every case in the first pass. Put REQ IDs first on each `Covers:` line. Build tag strings in tests with the `TAG` and `COVERS` helpers, or the repo's own index reads them.
 - Tests never reach the network. No command starts an OpenSpec process, so tests need no stub. Tests write only under a temp dir. A test that runs the CLI clears `SPECCTX_RERUN` first.
 - Lint every markdown file you write with `node dist/cli.js lint tells --baseline 0` and `node dist/cli.js lint ste --baseline 0 --disable synonym-rotation` before `gate` and before any `task done` whose Verify lints it. Check new help and error strings in a scratch md file with `lint ste --baseline 0` and no disable.
-- `bun run ci:local` takes more than 2 minutes. Give it a 10 minute timeout.
-- CHANGELOG entries go under `## Unreleased`.
+- A Verify runs only the tests of its task. `bun run ci:local` runs once, after the archive. It takes more than 2 minutes, so give it a 10 minute timeout.
+- Do not edit `CHANGELOG.md`, `docs/metrics/`, or the numbers in `README.md`. They change only for a release.
 
 ## At each stop
 
 - Plan stop: it comes with the proposal alone. Run the command `next` prints. Report the proposal and each choice of the owner. Go on when `next` gives other work, else end your turn.
-- Archive: run `operations.archive.guidance` from `openspec/config.yaml` up to the archive command. There is no stop here. Run the archive command, `node dist/cli.js build`, `check --strict` (fix any finding), and `handoff write`.
+- Archive: there is no stop here. Run the steps of `operations.archive.guidance` in `openspec/config.yaml`, with the archive command between the two checks. Fix any finding. Then run `handoff write`.
 
 ## Your report
 
