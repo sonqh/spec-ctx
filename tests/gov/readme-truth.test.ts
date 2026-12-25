@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { defaults } from "../../src/config.ts";
 import { REPO } from "../helpers.ts";
 
 const readme = readFileSync(join(REPO, "README.md"), "utf8");
@@ -44,8 +45,15 @@ describe("REQ-GOV-016 README leads with outcomes", () => {
 
   test("SCN-GOV-016-2 the workflow is optional and the file stays short", () => {
     const workflow = section("## Add proof when you want it").join("\n");
-    for (const w of ["check", "task done", "stale evidence", "handoff write"]) expect(workflow, w).toContain(w);
+    for (const w of ["check --strict", "task done", "stale evidence", "handoff write"]) expect(workflow, w).toContain(w);
     expect(lines.length).toBeLessThanOrEqual(180);
+  });
+
+  test("REQ-GOV-016 the quickstart names the folders that the scan reads for tags, and where to add more", () => {
+    const start = section("## Start in two minutes").join("\n");
+    const { code, tests } = defaults().scan;
+    for (const glob of [...code, ...tests]) expect(start, glob).toContain(`\`${glob.replace("**", "")}\``);
+    expect(start).toContain("`[scan]` in `spec-ctx.toml`");
   });
 });
 

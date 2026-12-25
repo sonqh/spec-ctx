@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-25T14:40:04.158Z",
-  "bundle_chars": 8415,
+  "at": "2026-12-25T15:19:23.599Z",
+  "bundle_chars": 8441,
   "diff": [
     "CLAUDE.md",
     "README.md",
@@ -16,7 +16,7 @@
   ],
   "files": {
     "CLAUDE.md": "b57eb54e90a4b4ea889fb860d0b723c267ca310cad46b4e10c006c01ce31fae2",
-    "README.md": "71a3dc95ac719c77b3fd7dfda957752c45b265eae4a63fda836275bb12a76ef6",
+    "README.md": "a79c66af3160e24007017ca2111fc3ab6b8664ae3e1d5bfddf8de0183f9cb066",
     "docs/CONTRIBUTING.md": "b10785f99751bb85dad450ba64fb9b6db9df0d6c58a9ccaa9d124ca6e41ed7fe",
     "docs/assets/less-to-read.svg": "82d3005614733f8ee30829a57c3f8bd8e1a318fa4e3e093dd84170dbb2b414eb",
     "docs/verification/109-context-without-ids.md": "1c2f0e52d33dd1985b0f95b07a659feaf0a9531dd3dbb5d59d859fcf4567a635",
@@ -27,23 +27,29 @@
     "tests/gov/governance.test.ts": "6f9ccb3167e5af065665a975cb2b51683e5eca6a869716272afeaf15314e6f5b",
     "tests/gov/own-repo.test.ts": "0ca894531267ad22b677b1482ebb5af1b92d1b857a7b907df62d811f2195b358",
     "tests/gov/readme-links.test.ts": "6ee741f31d3ed27ae767dfa30d9cc0e895c87b727eae8c1690ba8ba63166d168",
-    "tests/gov/readme-truth.test.ts": "a75e5fbeb3f2dfa44a0c15a8ad8384e1544a58f919e512dec9f795390cd6aa3c",
+    "tests/gov/readme-truth.test.ts": "6fe071162b5cc5fa7964920834f4fb137649e09bbdd1f28e6a9aa87fa79485ce",
     "tests/gov/readme.test.ts": "6685db336f1bcf0abdea3b03396de6a69669e77e4e67c946256720e032063911"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-25T15:18:43.381Z",
+      "reason": "The review found two README sentences that are false for release 0.8.0"
+    }
+  ],
   "reqs": [
     "REQ-GOV-006",
     "REQ-GOV-009",
     "REQ-GOV-016",
     "REQ-GOV-019"
   ],
-  "started_at": "2026-12-25T14:39:59.102Z",
+  "started_at": "2026-12-25T15:19:18.402Z",
   "task": "109/1.7",
   "tool_version": "0.8.0",
   "verify": {
     "command": "node dist/cli.js lint tells --baseline 0 README.md CLAUDE.md docs/CONTRIBUTING.md && bun test tests/gov/readme.test.ts tests/gov/readme-truth.test.ts tests/gov/readme-links.test.ts tests/gov/own-repo.test.ts tests/gov/demo.test.ts tests/gov/archive-guidance.test.ts tests/gov/governance.test.ts tests/gov/ci-parity.test.ts",
     "exit": 0,
-    "stderr_tail": "\n 40 pass\n 0 fail\n 238 expect() calls\nRan 40 tests across 8 files. [4.72s]",
+    "stderr_tail": "\n 41 pass\n 0 fail\n 242 expect() calls\nRan 41 tests across 8 files. [4.84s]",
     "stdout_sha256": "e11598f5bb2eac8af3f80c546b193d9b5ef0a35850016652d8dc93282513655a"
   }
 }

@@ -83,7 +83,7 @@ No link yet? `context` then shows the requirements of the whole change, and tell
 - When you need a text that it marks as omitted, run `npx -y spec-ctx bundle <ID>`.
 ```
 
-That is the whole setup. Later, put `// REQ-UA-002` in the code and `// Covers: REQ-UA-002` in the test, and `context` shows those files too.
+That is the whole setup. Later, put `// REQ-UA-002` in the code and `// Covers: REQ-UA-002` in the test, and `context` shows those files too. It looks in `src/` and `tests/`. Name other folders under `[scan]` in `spec-ctx.toml`.
 
 Do you have no project at hand? [Try the toy project](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#try-it-on-a-toy-project).
 
@@ -107,7 +107,7 @@ You can stop here. If you also want a check on the work, add the skill for your 
 npx -y spec-ctx init --skills
 ```
 
-Your agent then picks the next task, reads its context, writes the code, and closes the task with `task done`. That command runs the `Verify:` command of the task and keeps the result as evidence. `check` finds broken links and stale evidence. `handoff write` saves the state for the next session. A GitHub Action runs `specctx gate` on each pull request.
+Your agent then picks the next task, reads its context, writes the code, and closes the task with `task done`. That command runs the `Verify:` command of the task and keeps the result as evidence. `check --strict` finds broken links and stale evidence. `handoff write` saves the state for the next session. You can also add the GitHub Action. It runs the `Verify:` commands of the closed tasks again on each pull request.
 
 A passing Verify shows that the configured check passed. It does not prove that the code is correct.
 
