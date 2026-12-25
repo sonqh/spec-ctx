@@ -1,17 +1,19 @@
 ## ADDED Requirements
 
 ### Requirement: REQ-IDX-029 Names for requirements with no ID
-`build` SHALL give a name to each requirement header with no ID in a `specs/<cap>/spec.md` file outside the archive. The name is `<cap>#<title>`. `<cap>` can be a nested folder. The title part is in lower case, with `-` between the words. Over 40 characters, it ends at a word, then `~` and four hex digits of its hash. The index SHALL hold these requirements in a list `names`, each with `named: true`. No command SHALL write a name into a project file.
+`build` SHALL give a name to each requirement header with no ID in a `specs/<cap>/spec.md` file outside the archive. The name is `<cap>#<title>`. The title part is in lower case, with `-` between the words. Over 40 characters, it ends at a word, then `~` and four hex digits of its hash. Titles that differ only in signs get the digits too. The index SHALL hold these requirements in a list `names`. No command SHALL write a name into a project file.
 
 Refs: ADR-002, REQ-IDX-003
 
 #### Scenario: SCN-IDX-029-1 Name and record
 - **WHEN** `openspec/specs/user-auth/spec.md` holds `### Requirement: Session timeout` with no ID
-- **THEN** `names` holds `user-auth#session-timeout` with the kind `req`, its file, line, title, and text, and `entries` holds no such record
+- **THEN** `names` holds `user-auth#session-timeout` with the kind `req`, `named: true`, its file, line, title, and text, and `entries` holds no such record
+- **AND** a capability folder called `archive` under `openspec/specs/` holds current specs, and its headers get names
 
 #### Scenario: SCN-IDX-029-2 Nested folder and long titles
 - **WHEN** `openspec/specs/core/auth/spec.md` holds two titles that share their first 50 characters
 - **THEN** both names start with `core/auth#` and end with `~` and four hex digits, and the two names differ
+- **AND** the titles `Support C` and `Support C++` of one capability get two names that end the same way
 - **AND** the index holds a `cap/core/auth` entry
 
 #### Scenario: SCN-IDX-029-3 Pending version
@@ -43,6 +45,10 @@ Refs: REQ-IDX-001, REQ-JRN-003
 #### Scenario: SCN-IDX-031-2 After init
 - **WHEN** `.gitignore` lists `.ctx/index.json`, or that file exists
 - **THEN** the command reads and writes `.ctx/index.json` and makes no `.ctx/local/index.json`
+
+#### Scenario: SCN-IDX-031-3 Archive with no spec to write
+- **WHEN** `archive` moves a change whose delta the main specs already hold
+- **THEN** the next command rebuilds the index, and no output names the old folder
 
 ## MODIFIED Requirements
 

@@ -75,6 +75,22 @@ describe("the place of the index", () => {
     expect((await p.run("query", "x")).err).toContain("index rebuilt");
   });
 
+  test("SCN-IDX-031-3 archive drops the index, also when it only moves the folder", async () => {
+    const block = "### Requirement: Backup codes\nThe system SHALL accept a backup code.\n\n#### Scenario: Code\n- **WHEN** a\n- **THEN** b\n";
+    p = new Project(null);
+    p.write("openspec/specs/user-auth/spec.md", `# user-auth\n\n## Purpose\nIt says who can log in, and with which factor.\n\n## Requirements\n\n${block}`);
+    p.write("openspec/changes/001-sync/proposal.md", "## Why\nThe main spec already holds it.\n");
+    p.write("openspec/changes/001-sync/specs/user-auth/spec.md", `## MODIFIED Requirements\n\n${block}`);
+    p.write("openspec/changes/001-sync/tasks.md", "# Tasks\n\n- [x] 1.1 Accept backup codes\n");
+    expect((await p.run("query", "backup")).out).toContain("openspec/changes/001-sync/tasks.md:3");
+    const a = await p.run("archive", "001-sync", "--yes");
+    expect([a.code, a.out], a.err).toEqual([0, expect.stringContaining("no files were changed")]);
+    const r = await p.run("query", "backup", "--all");
+    expect(r.err).toContain("index rebuilt");
+    expect(r.out).not.toContain("openspec/changes/001-sync/");
+    expect((await p.run("context", "001/1.1")).code).toBe(0);
+  });
+
   test("REQ-IDX-031 a local index sees an edit in its own clock tick", async () => {
     p = new Project();
     for (let i = 0; i < 20; i++) {
