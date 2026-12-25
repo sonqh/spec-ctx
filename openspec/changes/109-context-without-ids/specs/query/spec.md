@@ -57,7 +57,7 @@ Refs: REQ-QRY-012, REQ-QRY-022, REQ-QRY-036
 - **AND** the first requirement is a cited one in at least 70 percent of the tasks
 
 ### Requirement: REQ-QRY-044 Own change first
-For a requested task of an active change, `bundle`, `context`, `task start`, and `related` SHALL take each requirement and scenario that its change holds from that change. This holds also when another active change holds the same ID. With several requested tasks, the change of the first one wins.
+This rule holds for a requested change that is active, and for a requested task or decision of one. `bundle`, `context`, `task start`, and `related` SHALL take each requirement and scenario that this change holds from it. The version of another active change SHALL NOT print. With several requested IDs, the first change that holds the requirement wins.
 
 Refs: REQ-IDX-003, REQ-QRY-010
 
@@ -68,6 +68,14 @@ Refs: REQ-IDX-003, REQ-QRY-010
 #### Scenario: SCN-QRY-044-2 Related
 - **WHEN** `related 001/1.1` and `related 002/1.1` run on that project
 - **THEN** each output names the file of its own change for REQ-TH-001
+
+#### Scenario: SCN-QRY-044-3 Change, decision, and two tasks
+- **WHEN** `context 002`, `context 002/D1`, and `bundle 002/1.1 001/1.1` run on that project
+- **THEN** each output takes REQ-TH-001 from `002-b`
+
+#### Scenario: SCN-QRY-044-4 Removed requirement
+- **WHEN** `002-b` removes REQ-TH-001 instead, and `context 002/1.1` runs
+- **THEN** the output holds the main text of REQ-TH-001 and no text of `001-a`
 
 ## MODIFIED Requirements
 

@@ -1,7 +1,7 @@
 // REQ-QRY-003 REQ-QRY-036 REQ-QRY-043 canonical text with one provenance line per block, in a fixed order, within a budget.
 import { statSync } from "node:fs";
 import { isAbsolute, join, normalize } from "node:path";
-import { canon, poolOf } from "../index/canonical.ts";
+import { canon, ownChangeFirst, poolOf } from "../index/canonical.ts";
 import { blockRange, readText } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
 import { Trust, provenanceClass, taggedReq } from "./trust.ts";
@@ -207,7 +207,8 @@ export function bundle(root: string, entries0: Entry[], wanted: string[], budget
   // REQ-QRY-041 depth 0 turns off the walk and its additions. The cited requirements come in below.
   const depth = opts.directOnly ? 0 : depth0;
   // 047/D5 the entry that the caller found stands for its ID. It goes last, so canon() holds it.
-  const entries = opts.task && canon(entries0).get(opts.task.id) !== opts.task ? [...entries0.filter((e) => e !== opts.task), opts.task] : entries0;
+  const picked = opts.task && canon(entries0).get(opts.task.id) !== opts.task ? [...entries0.filter((e) => e !== opts.task), opts.task] : entries0;
+  const entries = ownChangeFirst(picked, wanted, opts.rules);
   const ids = canon(entries);
   const files = new Lines(root);
   // REQ-QRY-022 REQ-QRY-036 REQ-QRY-043 the requested tasks that cite no requirement that the index holds. Depth 0 adds nothing for them.

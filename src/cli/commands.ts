@@ -355,11 +355,11 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       return 0;
     }
     case "related": {
-      const { canon } = await import("../index/canonical.ts");
+      const { canon, ownChangeFirst } = await import("../index/canonical.ts");
       const { related, mainVersion } = await import("../graph/related.ts");
       const { changeRules } = await import("../index/changepath.ts");
       const rules = changeRules(cfg.scan.changes);
-      const ids = canon(entries);
+      let ids = canon(entries);
       let id = p.positional[0]!;
       let isPath = false;
       if (!ids.has(id) && !(all && entries.some((e) => e.id === id))) {
@@ -377,15 +377,18 @@ export async function run(p: Parsed, io: Io): Promise<number> {
           isPath = true;
         }
       }
+      // REQ-QRY-044 the change of the start decides which version of a requirement is the canonical one
+      const own = ownChangeFirst(entries, [id], rules);
+      ids = canon(own);
       const rows: [(typeof entries)[number], string][] = [];
-      for (const [i, reason] of related(entries, id, (f.depth as number | undefined) ?? 1, all, rules)) {
+      for (const [i, reason] of related(own, id, (f.depth as number | undefined) ?? 1, all, rules)) {
         // REQ-QRY-010 the pair of a main version stands for the non-canonical copy in the main spec
         if (!all && reason === `main version of ${i}`) {
-          const m = mainVersion(entries, i, rules);
+          const m = mainVersion(own, i, rules);
           if (m) rows.push([m, reason]);
           continue;
         }
-        const copies = all ? entries.filter((e) => e.id === i) : ids.has(i) ? [ids.get(i)!] : [];
+        const copies = all ? own.filter((e) => e.id === i) : ids.has(i) ? [ids.get(i)!] : [];
         // canonical copy first, the rest in index order
         copies.sort((a, b) => Number(!a.canonical) - Number(!b.canonical));
         for (const e of copies) rows.push([e, reason]);

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-25T14:31:32.408Z",
+  "bundle_chars": 7649,
+  "diff": [
+    "openspec/changes/109-context-without-ids/specs/query/spec.md",
+    "src/cli/commands.ts",
+    "src/graph/bundle.ts",
+    "src/index/canonical.ts",
+    "tests/query/own-change.test.ts"
+  ],
+  "files": {
+    "openspec/changes/109-context-without-ids/specs/query/spec.md": "cc05163e646e7307c48eb0b0f5c2ac6fef1ea6f0f4ca3879fe3f5a47ac00abe5",
+    "src/cli/commands.ts": "ce8adaf575d76768fe7ff10c53ff4db0cbd806f238845b0d8093bb2acebb0fea",
+    "src/graph/bundle.ts": "e324c69950d767ac41de4e628d99ed2ad22b1efe391f8acaab29c01ffe2611a3",
+    "src/index/canonical.ts": "0bddbf10a010180e5fbee71bc495c73c4942025a531fcbf55cf30ed24ea64e47",
+    "tests/query/own-change.test.ts": "c8ac86facc375c78908771a6aa376a44db559414971232faade5ed7b1f38c4fb",
+    "tests/tasks/start.test.ts": "2c7dbd6ba981f8ef09eb9378a1a9779aae04c0c8260787574ab72181734da83f"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-QRY-044"
+  ],
+  "started_at": "2026-12-25T14:29:14.205Z",
+  "task": "109/1.5",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/query tests/tasks/start.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 212 pass\n 0 fail\n 1204 expect() calls\nRan 212 tests across 30 files. [3.75s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}
