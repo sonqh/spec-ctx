@@ -8,7 +8,7 @@ import { hintOf } from "../check/hints.ts";
 import { coversByFile, oracleFinding, oracleFindings } from "../check/oracle.ts";
 import { staleOf } from "../check/evidence.ts";
 import type { Config } from "../config.ts";
-import { newestQuestion, printName, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
+import { newestQuestion, type StoredQuestion } from "../handoff/questions.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
 import { type Moment, readRan } from "./ran.ts";
 import type { Entry, Index } from "../index/types.ts";
@@ -18,8 +18,9 @@ import { currentWork, evidenceRel, hasEvidence, pickTask, tasksOf } from "../tas
 import { cmpStr, cmpTuple } from "../util/pystr.ts";
 import { capQuestion, failLine, failsInWindow, reverifyFailsInWindow } from "./fails.ts";
 import { parsePlan } from "../lanes/plan.ts";
+import { cloneQuestions, inPlace, type CloneQuestion } from "../lanes/questions.ts";
 import { scorePlan, scoreText } from "../lanes/score.ts";
-import { mergeFirst, questionElsewhere, readLanes, type MergeFirst } from "../lanes/state.ts";
+import { mergeFirst, readLanes, type MergeFirst } from "../lanes/state.ts";
 import { runCommand } from "../runcmd.ts";
 import { parseVerify } from "../verify/parse.ts";
 import { planningState, stepText } from "../planning/state.ts";
@@ -178,8 +179,8 @@ function newestOf(root: string, folder: string): string {
 }
 
 /** REQ-LOOP-009 REQ-LOOP-015 a change may start when its newest plan question approved it, or when a task of it started and none rejected it. */
-export function approved(root: string, data: Index, folder: string): boolean {
-  const newest = newestQuestion(readQuestions(root).filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
+export function approved(root: string, data: Index, folder: string, qs: StoredQuestion[]): boolean {
+  const newest = newestQuestion(qs.filter((q) => q.stage === "plan" && q.task === folder && q.status === "resolved"));
   if (newest?.verdict === "rejected") return false;
   if (newest?.verdict === "approved") return true;
   const cur = readCurrent(root)?.task?.split("/")[0];
@@ -192,20 +193,11 @@ export function changeOrder(root: string, folders: string[] = activeFolders(root
   return folders.sort((a, b) => Number(changeKey(b) === key) - Number(changeKey(a) === key) || cmpStr(a, b));
 }
 
-/** REQ-LOOP-041 the open question of another worktree on this change. Null with none, or when git gives no facts. */
-function askedElsewhere(root: string, cfg: Config, folder: string): ReturnType<typeof questionElsewhere> {
-  try {
-    return questionElsewhere(readLanes(root, cfg, () => {}), folder);
-  } catch {
-    return null;
-  }
-}
-
 /** REQ-LOOP-034 the worktrees that have a change which is not here, so no agent plans it again. Null with none. */
-function elsewhere(root: string, cfg: Config, want?: string): string | null {
+function elsewhere(root: string, cfg: Config, qs: CloneQuestion[], want?: string): string | null {
   const at = new Map<string, string>();
   try {
-    for (const [change, place] of readLanes(root, cfg, () => {}).foreign) {
+    for (const [change, place] of readLanes(root, cfg, () => {}, qs).foreign) {
       if (place.startsWith("worktree ") && (want === undefined || matchesChange(change, want))) at.set(change, place);
     }
   } catch {
@@ -216,42 +208,64 @@ function elsewhere(root: string, cfg: Config, want?: string): string | null {
 }
 
 /** REQ-LOOP-041 true when plain `next` must stay with the open question of this change, although other work is free. */
-function staysWith(root: string, data: Index, folder: string | null): boolean {
+function staysWith(root: string, data: Index, qs: CloneQuestion[], folder: string | null): boolean {
   // an edit for another change makes the evidence stale, and that voids the approval of the archive
-  if (readQuestions(root).some((q) => q.status === "open" && q.stage === "archive" && q.task === folder)) return true;
+  if (qs.some((q) => q.status === "open" && q.stage === "archive" && q.task === folder)) return true;
   return currentWork(root, data.entries)?.changed() ?? false;
 }
 
 /** REQ-LOOP-041 the reason, then one sentence for each open question of a change here. */
-function withQuestions(root: string, d: Decision): Decision {
+function withQuestions(root: string, qs: CloneQuestion[], d: Decision): Decision {
   const folders = activeFolders(root);
-  const open = readQuestions(root).filter((q) => q.status === "open" && folders.some((f) => q.task === f || q.task.split("/")[0] === changeKey(f)));
+  const open = qs.filter((q) => q.status === "open" && folders.some((f) => q.task === f || q.task.split("/")[0] === changeKey(f)));
   if (!open.length) return d;
-  const lines = open.map((q) => `Question ${printName(q, open)} on ${q.task} is open: ${q.text}`);
+  const lines = open.map((q) => `Question ${q.name} on ${q.task} is open${inPlace(q)}: ${q.text}`);
   return { ...d, reason: [...(d.reason ? [d.reason] : []), ...lines].join(" ") };
 }
 
+/** REQ-LOOP-041 the answers for this change that no file here has yet. Without the text, the agent goes on and guesses. */
+const answersThere = (qs: CloneQuestion[], folder: string): string[] =>
+  qs.filter((q) => q.status === "resolved" && q.place !== null && (q.task === folder || q.task.split("/")[0] === changeKey(folder)))
+    .map((q) => `Question ${q.name} on ${q.task} has an answer${inPlace(q)}: ${(q.answer ?? "").replace(/\.$/, "")}.`);
+
+/** REQ-LOOP-041 where to answer a question of another worktree. Its file is not here, so `handoff resolve` cannot take it here. */
+const answerThere = (q: CloneQuestion): string =>
+  `Question ${q.name} is open${inPlace(q)}: ${q.text} Answer it there and merge that work here. When nobody works there any more, git worktree remove ends this stop.`;
+
+/** REQ-LOOP-001 the next action. It reads the files and git, and it writes nothing. The reason names each place that it cannot read. */
+export function decideNext(root: string, cfg: Config, data: Index, want?: string): Decision {
+  const unread: string[] = [];
+  const warn = (line: string): void => {
+    if (!unread.includes(line)) unread.push(line);
+  };
+  // REQ-LOOP-041 one list for all steps. A step that reads only the files here misses the question of another worktree.
+  const qs = cloneQuestions(root, warn);
+  const d = decide(root, cfg, data, qs, warn, want);
+  const lines = [...(d.change === null ? [] : answersThere(qs, d.change)), ...unread];
+  return lines.length ? { ...d, reason: [...(d.reason ? [d.reason] : []), ...lines].join(" ") } : d;
+}
+
 /**
- * REQ-LOOP-001 REQ-LOOP-034 the decision of 024/D2 for one change. It reads the files and git, and it writes nothing.
+ * REQ-LOOP-034 the decision of 024/D2 for one change.
  * Plain `next` leaves a change with no free lane or with an open question for the next one with an approved plan
  * (095/D10, REQ-LOOP-041). With no other work, the first question comes before the reason of the busy lanes.
  */
-export function decideNext(root: string, cfg: Config, data: Index, want?: string): Decision {
-  const first = decideChange(root, cfg, data, want);
-  const leaves = want === undefined && (first.state === "lanes_busy" || (first.state === "question_open" && !staysWith(root, data, first.change)));
-  if (!leaves) return first.action === "start" ? withQuestions(root, first) : first;
+function decide(root: string, cfg: Config, data: Index, qs: CloneQuestion[], warn: (line: string) => void, want?: string): Decision {
+  const first = decideChange(root, cfg, data, qs, warn, want);
+  const leaves = want === undefined && (first.state === "lanes_busy" || first.state === "question_open") && !staysWith(root, data, qs, first.change);
+  if (!leaves) return first.action === "start" ? withQuestions(root, qs, first) : first;
   let question = first.state === "question_open" ? first : null;
   const waiting: string[] = [];
   for (const folder of changeOrder(root).filter((f) => f !== first.change)) {
-    if (!approved(root, data, folder)) {
-      const asks = readQuestions(root).some((q) => q.status === "open" && q.task === folder);
-      if (asks) question ??= decideChange(root, cfg, data, folder);
+    if (!approved(root, data, folder, qs)) {
+      const asks = qs.some((q) => q.status === "open" && q.task === folder);
+      if (asks) question ??= decideChange(root, cfg, data, qs, warn, folder);
       else waiting.push(`${changeKey(folder)} waits for its plan approval.`);
       continue;
     }
-    const d = decideChange(root, cfg, data, folder);
-    if (d.state === "question_open" && !staysWith(root, data, folder)) question ??= d;
-    else if (d.state !== "lanes_busy") return d.state === "question_open" ? d : withQuestions(root, d);
+    const d = decideChange(root, cfg, data, qs, warn, folder);
+    if (d.state === "question_open" && !staysWith(root, data, qs, folder)) question ??= d;
+    else if (d.state !== "lanes_busy") return d.state === "question_open" ? d : withQuestions(root, qs, d);
   }
   const last = question ?? first;
   return waiting.length ? { ...last, reason: `${last.reason} ${waiting.join(" ")}` } : last;
@@ -276,7 +290,7 @@ function planQuestion(root: string, cfg: Config, folder: string): string {
   return `plan ready for ${folder}. ${score ? `${scoreText(score)} ` : ""}Approve to start the tasks?`;
 }
 
-function decideChange(root: string, cfg: Config, data: Index, want?: string): Decision {
+function decideChange(root: string, cfg: Config, data: Index, qs: CloneQuestion[], warn: (line: string) => void, want?: string): Decision {
   // REQ-CLI-010 every printed command goes through the run prefix (043/D1)
   const rc = (args: string): string => runCommand(cfg.cli.run, args);
   const d: Decision = { action: "stop", attempt: 0, change: null, command: null, human: false, max_attempts: cfg.loop.max_attempts, reason: null, state: "unknown", task: null, tasks: [] };
@@ -292,7 +306,7 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   if (folder === undefined) {
     const name = want ?? "<name>";
     const none: Partial<Decision> = { action: "plan", change: want ?? null, command: rc(`new change ${name}`), human: true, reason: `no change ${name}`, state: "no_change" };
-    const place = elsewhere(root, cfg, want);
+    const place = elsewhere(root, cfg, qs, want);
     if (place !== null) return done({ ...none, reason: place });
     return done(want === undefined ? { ...none, reason: "no active change" } : none);
   }
@@ -300,16 +314,15 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
   const key = changeKey(folder);
   const entries = data.entries;
   const ofChange = (t: Entry): boolean => t.change === folder && !t.file.includes("/archive/");
-  // REQ-HND-006 a damaged question file fails next, so no open question and no rejection is skipped
-  const qs = readQuestions(root);
 
   // step 2: an open question on the change blocks it. One on a task holds only what waits for it (REQ-LOOP-041).
-  const asking = (q: StoredQuestion): Decision => {
+  const asking = (q: CloneQuestion): Decision => {
+    if (q.place !== null) return done({ action: "stop", reason: answerThere(q), state: "lanes_busy" });
     const task = q.task.includes("/") ? q.task : null;
     const attempt = task ? failsInWindow(root, task, qs).length : 0;
     // REQ-LOOP-015 REQ-LOOP-028 a plan, archive, or drift question shows the verdict form (048/D6)
     const form = q.stage === "plan" || q.stage === "archive" || q.stage === "drift" ? "<--approve|--reject> " : "";
-    return done({ action: "ask", attempt, command: rc(`handoff resolve ${printName(q, qs)} ${form}"<answer>"`), human: true, reason: q.text, state: "question_open", task });
+    return done({ action: "ask", attempt, command: rc(`handoff resolve ${q.name} ${form}"<answer>"`), human: true, reason: q.text, state: "question_open", task });
   };
   const blocking = qs.find((q) => q.status === "open" && (q.task === folder || q.task === key));
   if (blocking) return asking(blocking);
@@ -400,20 +413,17 @@ function decideChange(root: string, cfg: Config, data: Index, want?: string): De
     return done({ action: "repair", command: `${rc(`task reopen ${broken.id} "evidence-invalid"`)} && ${rc(`task done ${broken.id}`)}`, reason: `evidence-invalid ${broken.id}`, state: "evidence_invalid", task: broken.id });
   }
 
-  // step 7: the first task of a free lane (095/D9). A warning about a place that git cannot read goes into the reason.
-  const unread: string[] = [];
-  const open = pickTask(root, cfg, entries, folder, (line) => unread.push(line));
-  // REQ-LOOP-041 with no other work the first question comes, also before the review, the gate, and the archive
-  if (asked.length && (!open || "busy" in open)) return asking(asked[0]!);
-  if (open && "busy" in open) return done({ action: "stop", reason: [open.busy, ...unread].join(" "), state: "lanes_busy" });
+  // step 7: the first task of a free lane (095/D9)
+  const open = pickTask(root, cfg, entries, folder, qs, warn);
+  // REQ-LOOP-041 with no other work the first question comes, also before the review, the gate, and the archive. One of
+  // another worktree comes after the reason of each busy lane, because a merge can free a lane before the answer.
+  const question = asked[0];
+  if (question && (!open || ("busy" in open && question.place === null))) return asking(question);
+  if (open && "busy" in open) return done({ action: "stop", reason: question ? `${open.busy} ${answerThere(question)}` : open.busy, state: "lanes_busy" });
   // REQ-LOOP-036 step 7 with an agent that waits for this work: one stop before the new lane (097/D1)
   const first = open?.free ? mergeFirst(root, cfg, open.free.facts, open.free.lane) : null;
-  if (first) return done({ action: "stop", reason: [mergeReason(cfg, first), ...unread].join(" "), state: "merge_first" });
-  if (open) return done({ action: "start", command: rc(`task start ${open.task.id}`), reason: unread.join(" ") || null, state: "task_open", task: open.task.id });
-
-  // REQ-LOOP-041 a question of another worktree can open this work again, so it comes before the review, the gate, and the archive
-  const there = askedElsewhere(root, cfg, folder);
-  if (there) return done({ action: "stop", reason: `Question ${there.n} is open in ${there.label}: ${there.text} Answer it there and merge that work here. When nobody works there any more, git worktree remove ends this stop.`, state: "lanes_busy" });
+  if (first) return done({ action: "stop", reason: mergeReason(cfg, first), state: "merge_first" });
+  if (open) return done({ action: "start", command: rc(`task start ${open.task.id}`), state: "task_open", task: open.task.id });
 
   // REQ-LOOP-021 step 7a: a ticked task whose Verify runs no test of a cited REQ opens again before the gate (072/D6)
   const miss = applyBaseline(root, oracleFindings(entries, folder), []).findings[0];

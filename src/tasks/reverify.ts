@@ -4,7 +4,7 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import type { Config } from "../config.ts";
 import type { Entry } from "../index/types.ts";
 import { integrityOf, type Integrity } from "../check/integrity.ts";
-import { addQuestion, readQuestions, type StoredQuestion } from "../handoff/questions.ts";
+import { addQuestion, type StoredQuestion } from "../handoff/questions.ts";
 import { staleAgainst } from "../check/evidence.ts";
 import { groupRuns } from "../gate/rerun.ts";
 import { resolveChange } from "../index/scan.ts";
@@ -191,8 +191,7 @@ export function summary(r: ReverifyResult): Record<string, unknown> {
  * REQ-LOOP-028 a drift, or invalid evidence with no Verify command, needs a human. One open `stage: drift` question per
  * task. The evidence stays. Returns the questions that block, new or open.
  */
-export function driftQuestions(root: string, r: ReverifyResult): StoredQuestion[] {
-  const qs = readQuestions(root);
+export function driftQuestions(root: string, r: ReverifyResult, qs: StoredQuestion[]): StoredQuestion[] {
   const out: StoredQuestion[] = [];
   for (const i of r.integrity) {
     if (i.finding.rule === "evidence-invalid" && i.runs) continue;

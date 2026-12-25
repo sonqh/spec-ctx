@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { planFiles, Project } from "../helpers.ts";
 import { git, proof, put, repo, type Repo } from "../git/repo.ts";
+import { UsageExit } from "../../src/cli/errors.ts";
+import { cloneQuestions } from "../../src/lanes/questions.ts";
 
 const cleanups: (() => void)[] = [];
 afterEach(() => {
@@ -288,6 +290,153 @@ describe("a question of another worktree", () => {
     expect((await lanes(m))["001/2"]!.why).toMatch(/^waits for the answer to question 7 in worktree /);
   });
 
+  test("SCN-LOOP-041-3 an edited task is not left for another change, and an untouched one is", async () => {
+    const m = make((root) => {
+      plan(root, "001-a", CHAIN);
+      plan(root, "002-b", TWO.replaceAll("src/", "src/b/"));
+    });
+    const w = tree(m, "w");
+    put(w, ".ctx/questions/7-aaaaaa.json", q("001/1.1"));
+    await m.ok("task", "start", "001/1.1");
+    const d = await m.next();
+    expect(d).toMatchObject({ action: "start", change: "002-b", task: "002/1.1" });
+    expect(d.reason).toBe(`Question 7 on 001/1.1 is open in worktree ${w}: Is it wrong?`);
+    put(m.r.top, "src/one.ts", "x\n");
+    expect(await m.next()).toMatchObject({ action: "stop", state: "lanes_busy", change: "001-a", human: false });
+  });
+
+  test("with no free lane, the reason holds each lane and the question", async () => {
+    const m = make((root) => plan(root, "001-a", CHAIN));
+    const w = tree(m, "w");
+    put(w, ".ctx/questions/7-aaaaaa.json", q("001/1.1"));
+    const d = await m.next();
+    expect(d).toMatchObject({ action: "stop", state: "lanes_busy" });
+    expect(d.reason).toBe(`no free lane in 001-a. Lane 001/1 waits for the answer to question 7 in worktree ${w}. Lane 001/2 waits for 001/1. Question 7 is open in worktree ${w}: Is it wrong? Answer it there and merge that work here. When nobody works there any more, git worktree remove ends this stop.`);
+    const res = await m.p.runIn(m.r.top, "task", "next");
+    expect(res).toMatchObject({ code: 1, out: `${String(d.reason)}\n`, err: "" });
+  });
+
+  test("one approval of a plan or an archive starts one agent", async () => {
+    const yes = { status: "resolved", verdict: "approved", answer: "yes", resolved_at: "2026-02-02T00:00:00Z" };
+    const planned = make((root) => plan(root, "001-a", TWO, "open"));
+    const file = ".ctx/questions/101-abcdef.json";
+    put(tree(planned, "w"), file, JSON.stringify({ ...JSON.parse(readFileSync(join(planned.r.top, file), "utf8")) as object, ...yes }));
+    expect(await planned.next()).toMatchObject({ ...ASK, change: "001-a", reason: "plan 001-a?" });
+
+    const m = closed();
+    const w = tree(m, "w");
+    // the archive question of another worktree is about the work there
+    put(w, ".ctx/questions/7-aaaaaa.json", q("001-a", { stage: "archive" }));
+    expect((await m.next()).action).toBe("gate");
+    put(m.r.top, ".ctx/questions/7-aaaaaa.json", q("001-a", { stage: "archive" }));
+    put(w, ".ctx/questions/7-aaaaaa.json", q("001-a", { stage: "archive", ...yes }));
+    expect(await m.next()).toMatchObject({ ...ASK, change: "001-a", reason: "Is it wrong?" });
+  });
+
+  test("each decision names the worktree whose questions it cannot read", async () => {
+    const m = make((root) => plan(root, "001-a", TWO));
+    const w = tree(m, "w");
+    await m.ok("task", "start", "001/1.1");
+    put(w, ".ctx/questions/9-bbbbbb.json", "{");
+    const line = `specctx: cannot read the questions of worktree ${w}: .ctx/questions/9-bbbbbb.json is not valid JSON.`;
+    expect(await m.next()).toMatchObject({ action: "work", task: "001/1.1", reason: line });
+    await m.ok("handoff", "ask", "--change", "001", "Which store?");
+    expect(await m.next()).toMatchObject({ ...ASK, reason: `Which store? ${line}` });
+    // the lanes of two changes give the line once
+    expect((await m.p.runIn(m.r.top, "task", "next")).err).toBe(`${line}\n`);
+  });
+
+  describe("a command that asks takes the answer of another worktree, as next does", () => {
+    const json = async (m: Made, ...args: string[]): Promise<Record<string, unknown>> => JSON.parse((await m.p.runIn(m.r.top, ...args, "--json")).out) as Record<string, unknown>;
+    /** worktree w has question 102 from a merge, and a human answers it there */
+    const answerIn = async (m: Made, w: string, ...args: string[]): Promise<{ file: string; open: string }> => {
+      const file = join(".ctx/questions", readdirSync(join(m.r.top, ".ctx/questions")).find((f) => f.startsWith("102-"))!);
+      const open = readFileSync(join(m.r.top, file), "utf8");
+      put(w, file, open);
+      const res = await m.p.runIn(w, "handoff", "resolve", "102", ...args);
+      expect(res.code, res.out + res.err).toBe(0);
+      return { file, open };
+    };
+    const ONE = lane(1, null, line("1.1", "src/one.ts").replace("README.md", "src/one.ts"));
+
+    test("task done at the cap", async () => {
+      const m = make((root) => plan(root, "001-a", ONE));
+      const w = tree(m, "w");
+      await m.ok("task", "start", "001/1.1");
+      // nobody can answer the question of w here, so task done does not name it
+      put(w, ".ctx/questions/7-aaaaaa.json", q("001/1.1", { stage: "cap" }));
+      for (const attempt of [1, 2, 3]) expect(await json(m, "task", "done", "001/1.1")).toMatchObject({ attempt, question: attempt === 3 ? 102 : null });
+      rmSync(join(w, ".ctx/questions/7-aaaaaa.json"));
+      const { file, open } = await answerIn(m, w, "Write the file.");
+      expect(await m.next()).toMatchObject({ action: "work", attempt: 0, reason: `Question 102 on 001/1.1 has an answer in worktree ${w}: Write the file.` });
+      expect(await json(m, "task", "done", "001/1.1")).toMatchObject({ attempt: 1, question: null });
+      put(m.r.top, "src/one.ts", "x\n");
+      await m.ok("task", "done", "001/1.1");
+      // a second answer here would give a conflict in the merge
+      expect(readFileSync(join(m.r.top, file), "utf8")).toBe(open);
+    });
+
+    test("task reverify at the cap, and after a second drift", async () => {
+      const m = make((root) => plan(root, "001-a", ONE));
+      const w = tree(m, "w");
+      await m.ok("task", "start", "001/1.1");
+      put(m.r.top, "src/one.ts", "x\n");
+      await m.ok("task", "done", "001/1.1");
+      rmSync(join(m.r.top, "src/one.ts"));
+      for (const attempt of [1, 2, 3]) expect(await json(m, "task", "reverify", "001")).toMatchObject({ attempt, question: attempt === 3 ? 102 : null });
+      const { file } = await answerIn(m, w, "Write it again.");
+      expect(await json(m, "task", "reverify", "001")).toMatchObject({ attempt: 1, question: null });
+
+      for (const dir of [m.r.top, w]) rmSync(join(dir, file));
+      // with no Purpose, `next` asks for one before it looks at the drift
+      const notes = "openspec/changes/001-a/specs/notes/spec.md";
+      put(m.r.top, notes, `## Purpose\nNotes.\n\n${readFileSync(join(m.r.top, notes), "utf8")}`);
+      const tasks = "openspec/changes/001-a/tasks.md";
+      const verify = (command: string): void => put(m.r.top, tasks, readFileSync(join(m.r.top, tasks), "utf8").replace(/Verify: `.*`/, `Verify: \`${command}\``));
+      verify("test -d src");
+      expect(await json(m, "task", "reverify", "001")).toMatchObject({ question: 102 });
+      await answerIn(m, w, "--approve", "yes");
+      expect(await m.next()).toMatchObject({ action: "repair", state: "verify_drift", command: expect.stringContaining("task reopen 001/1.1") as string });
+      // the approval is for the first new command only
+      verify("test -d .");
+      expect(await m.next()).toMatchObject({ action: "repair", state: "verify_drift", command: expect.stringContaining("task reverify") as string });
+      expect(await json(m, "task", "reverify", "001")).toMatchObject({ question: 103 });
+      expect(await m.next()).toMatchObject({ ...ASK, task: "001/1.1" });
+    });
+  });
+
+  test("a branch with no worktree holds nothing before the merge", async () => {
+    const m = make((root) => plan(root, "001-a", CHAIN));
+    m.r.branch("b", { ".ctx/questions/7-aaaaaa.json": q("001/1.1") });
+    expect(await m.next()).toMatchObject({ action: "start", task: "001/1.1", reason: null });
+    git(m.r.top, "merge", "-q", "b");
+    expect(await m.next()).toMatchObject({ ...ASK, task: "001/1.1" });
+  });
+
+  test("two other worktrees: one entry for one question, and the newest answer counts", () => {
+    const m = make(() => {});
+    const dirs = ["here", "x", "y"].map((n) => join(m.r.tmp, "q", n));
+    const [here, x, y] = dirs as [string, string, string];
+    const trees = [{ label: "worktree x", dir: x }, { label: "worktree y", dir: y }];
+    const list = (): string[] => cloneQuestions(here, (l) => expect(l).toBe(""), trees).map((c) => `${c.name} ${c.status} ${c.answer ?? "-"} ${c.place ?? "here"}`);
+    for (const dir of [x, y]) put(dir, ".ctx/questions/7-aaaaaa.json", q("001/1.1"));
+    expect(list()).toEqual(["7 open - worktree x"]);
+    // the name is the one that `handoff resolve` takes there
+    put(x, ".ctx/questions/7-bbbbbb.json", q("001/2.1"));
+    expect(list()).toEqual(["7-aaaaaa open - worktree x", "7-bbbbbb open - worktree x"]);
+    rmSync(join(x, ".ctx/questions/7-bbbbbb.json"));
+    put(here, ".ctx/questions/7-aaaaaa.json", q("001/1.1"));
+    put(x, ".ctx/questions/7-aaaaaa.json", q("001/1.1", { status: "resolved", answer: "new", resolved_at: "2026-02-03T00:00:00Z" }));
+    put(y, ".ctx/questions/7-aaaaaa.json", q("001/1.1", { status: "resolved", answer: "old", resolved_at: "2026-02-02T00:00:00Z" }));
+    expect(list()).toEqual(["7 resolved new worktree x"]);
+    // after the merge the answer is here
+    put(here, ".ctx/questions/7-aaaaaa.json", q("001/1.1", { status: "resolved", answer: "new", resolved_at: "2026-02-03T00:00:00Z" }));
+    expect(list()).toEqual(["7 resolved new here"]);
+    // REQ-HND-006 a damaged file here stops the command
+    put(here, ".ctx/questions/8-cccccc.json", "{");
+    expect(list).toThrow(UsageExit);
+  });
+
   test("two open questions with one number print their full names", async () => {
     const m = make((root) => plan(root, "001-a", TWO + lane(3, "none", line("3.1", "src/three.ts"))));
     put(m.r.top, ".ctx/questions/7-aaaaaa.json", q("001/1.1"));
@@ -304,6 +453,92 @@ describe("a question of another worktree", () => {
       rmSync(join(root, ".ctx/questions/102-abcdef.json"));
     });
     expect(await m.next()).toMatchObject({ ...ASK, change: "001-a", reason: "plan 001-a? 002 waits for its plan approval." });
+  });
+});
+
+/**
+ * One row for each state of the agent here. `free` is what `next` gives with no open question on `on`, and `held` what it
+ * gives while the question is open. The worktree of the question must not matter, so a new step of `next` gets a row.
+ */
+describe("a question holds the same work from each worktree", () => {
+  const Q = ".ctx/questions/7-aaaaaa.json";
+  const PLAN = lane(1, null, line("1.1", "src/one.ts"), line("1.2", "src/one.ts")) + lane(2, "1", line("2.1", "src/two.ts")) + lane(3, "none", line("3.1", "src/three.ts"));
+  const ALL = ["1.1", "1.2", "2.1", "3.1"];
+  const tick = (text: string, nums: string[]): string => nums.reduce((t, n) => t.replace(`- [ ] ${n}`, `- [x] ${n}`), text);
+  const start = (m: Made): Promise<string> => m.ok("task", "start", "001/1.1");
+
+  interface Row {
+    /** the subject of the question */
+    on: string;
+    free: string;
+    held: string;
+    /** the closed tasks of 001, with their evidence */
+    done?: string[];
+    /** the `After:` line of the only lane of 002. Then `next` gets --change 002 */
+    after?: string;
+    plan?: string;
+    evidence?: string;
+    act?: (m: Made) => Promise<unknown>;
+  }
+  const rows: [string, Row][] = [
+    ["a task that nobody started", { on: "001/1.1", free: "start 001/1.1", held: "start 001/3.1, question 7" }],
+    ["the current task", { on: "001/1.1", act: start, free: "work 001/1.1", held: "start 001/3.1, question 7" }],
+    ["the current task with an edit", { on: "001/1.1", act: async (m) => { await start(m); put(m.r.top, "src/one.ts", "x\n"); }, free: "work 001/1.1", held: "wait, question 7" }],
+    ["the current task after a failed Verify", {
+      on: "001/1.1", plan: PLAN.replace("test -f README.md", "test -f never"), free: "fix 001/1.1", held: "start 001/3.1, question 7",
+      act: async (m) => { await start(m); expect((await m.p.runIn(m.r.top, "task", "done", "001/1.1")).code).toBe(1); },
+    }],
+    ["a closed task of a lane that goes on", { on: "001/1.1", done: ["1.1"], free: "start 001/1.2", held: "start 001/3.1, question 7" }],
+    ["a closed task of a lane that another lane waits for", { on: "001/1.1", done: ["1.1", "1.2"], free: "start 001/2.1", held: "start 001/3.1, question 7" }],
+    ["a closed task of a finished change", { on: "001/1.1", done: ALL, free: "gate", held: "wait, question 7" }],
+    ["the change", { on: "001-a", free: "start 001/1.1", held: "wait, question 7" }],
+    ["the change of the current task", { on: "001-a", act: start, free: "work 001/1.1", held: "wait, question 7" }],
+    ["a closed task that another change waits for", { on: "001/1.1", done: ["1.1", "1.2"], after: "001/1", free: "start 002/1.1", held: "wait, question 7" }],
+    ["a finished change that another change waits for", { on: "001-a", done: ALL, after: "001", free: "start 002/1.1", held: "wait, question 7" }],
+    ["a ticked task with no evidence", { on: "001/1.1", plan: tick(PLAN, ["1.1"]), free: "repair 001/1.1", held: "start 001/3.1, question 7" }],
+    ["a ticked task with damaged evidence", { on: "001/1.1", plan: tick(PLAN, ["1.1"]), evidence: '{"task":"001/1.1","kind":"command"}', free: "repair 001/1.1", held: "start 001/3.1, question 7" }],
+    ["a task with no Verify", { on: "001/1.1", plan: PLAN.replace(" Verify: `test -f README.md`", ""), free: "cite 001/1.1", held: "start 001/3.1, question 7" }],
+    // the work that is next does not wait for these
+    ["a later task", { on: "001/1.2", free: "start 001/1.1", held: "start 001/1.1, question 7" }],
+    ["a task after the current one", { on: "001/1.2", act: start, free: "work 001/1.1", held: "work 001/1.1" }],
+    ["another lane than the current one", { on: "001/3.1", act: start, free: "work 001/1.1", held: "work 001/1.1" }],
+  ];
+
+  test.each(rows)("SCN-LOOP-041-9 a question on %s", async (_, row) => {
+    const m = make((root) => {
+      put(root, "README.md", "x\n");
+      plan(root, "001-a", tick(row.plan ?? PLAN, row.done ?? []));
+      for (const n of row.done ?? []) put(root, `.ctx/evidence/001/${n}.json`, proof(`001/${n}`));
+      if (row.evidence) put(root, ".ctx/evidence/001/1.1.json", row.evidence);
+      if (row.after) plan(root, "002-b", lane(1, row.after, line("1.1", "src/four.ts")));
+    });
+    const w = join(m.r.tmp, "w");
+    git(m.r.top, "worktree", "add", "-q", "-b", "w", w);
+    await row.act?.(m);
+    const text = (over: object): string => JSON.stringify({ n: 7, asked_at: "2026-02-01T00:00:00Z", task: row.on, text: "Is it wrong?", ...over });
+    const open = text({ status: "open" });
+    const answer = text({ status: "resolved", answer: "no", resolved_at: "2026-02-02T00:00:00Z" });
+    /** what `next` gives with this file here and that one in the other worktree */
+    const cell = async (here: string | null, there: string | null): Promise<string> => {
+      for (const [root, file] of [[m.r.top, here], [w, there]] as const) {
+        if (file === null) rmSync(join(root, Q), { force: true });
+        else put(root, Q, file);
+      }
+      const d = await m.next(...(row.after ? ["--change", "002"] : []));
+      const waits = d.action === "ask" || d.action === "stop";
+      const lost = !waits && (await lanes(m))[String(d.task).replace(/\..*/, "")]?.state === "waiting";
+      const answered = String(d.reason).endsWith(`Question 7 on ${row.on} has an answer in worktree ${w}: no.`);
+      const named = !answered && (/question 7/i.test(String(d.reason)) || d.reason === "Is it wrong?");
+      return [waits ? "wait" : `${d.action} ${d.task ?? ""}`.trim(), ...(named ? ["question 7"] : []), ...(answered ? ["answer 7"] : []), ...(lost ? ["and lanes shows this lane as waiting"] : [])].join(", ");
+    };
+    expect({
+      none: await cell(null, null), "open here": await cell(open, null), "open there": await cell(null, open),
+      "open there, answer here": await cell(answer, open), "open here, answer there": await cell(open, answer),
+    }).toEqual({
+      none: row.free, "open here": row.held, "open there": row.held, "open there, answer here": row.free,
+      // the text of the answer is not in the files here, so the reason holds it. 002 does not need the answer of 001.
+      "open here, answer there": row.after ? row.free : `${row.free}, answer 7`,
+    });
   });
 });
 
