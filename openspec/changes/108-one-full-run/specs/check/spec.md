@@ -8,7 +8,7 @@
 Refs: REQ-CHK-017, REQ-CHK-018, REQ-LOOP-042, ADR-016
 
 #### Scenario: SCN-CHK-029-1 The proposal stop
-- **WHEN** `next` returns `plan_stop` for a change that has only `proposal.md`, and `check --strict`, `gate`, and `gate --strict` run
+- **WHEN** `next` returns `plan_stop` for a change that has only `proposal.md`, or `proposal.md` and `design.md`, and `check --strict`, `gate`, and `gate --strict` run
 - **THEN** each exits 0 and prints no `invalid-spec`
 
 #### Scenario: SCN-CHK-029-2 A later file with no delta

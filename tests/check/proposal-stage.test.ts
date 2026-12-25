@@ -31,11 +31,14 @@ async function runs(): Promise<{ name: string; code: number; out: string }[]> {
 
 describe("a change with only its proposal", () => {
   test("SCN-CHK-029-1 check and gate accept it, while next waits for the owner", async () => {
-    await p.build();
-    expect(JSON.parse((await p.run("next", "--json", "--change", C)).out)).toMatchObject({ state: "plan_stop", human: true });
-    for (const r of await runs()) {
-      expect(r.code, `${r.name}: ${r.out}`).toBe(0);
-      expect(r.out, r.name).not.toContain("invalid-spec");
+    for (const design of [false, true]) {
+      if (design) p.write(`${DIR}/design.md`, "# Design\n");
+      await p.build();
+      expect(JSON.parse((await p.run("next", "--json", "--change", C)).out)).toMatchObject({ state: "plan_stop", human: true });
+      for (const r of await runs()) {
+        expect(r.code, `design ${design}, ${r.name}: ${r.out}`).toBe(0);
+        expect(r.out, `design ${design}, ${r.name}`).not.toContain("invalid-spec");
+      }
     }
   });
 
