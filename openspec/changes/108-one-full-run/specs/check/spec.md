@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: REQ-CHK-029 A change with only its proposal
-`check --strict` and `gate` SHALL accept a change that has `proposal.md`, no `tasks.md`, and no file under `specs/`. `next` stops there for the owner (REQ-LOOP-042), so the missing delta SHALL be no finding. With a spec file or a task file, it SHALL be an `invalid-spec` finding again. `archive` SHALL still refuse such a change. The step `upstream` SHALL keep the verdict of OpenSpec.
+`check --strict` and `gate` SHALL accept a `spec-driven` change that has `proposal.md`, no `tasks.md`, and no markdown file under `specs/`. `next` stops there for the owner (REQ-LOOP-042), so the missing delta SHALL be no finding. With a spec file or a task file, it SHALL be an `invalid-spec` finding again. `archive` SHALL still refuse such a change. The step `upstream` SHALL keep the verdict of OpenSpec.
 
 Refs: REQ-CHK-017, REQ-CHK-018, REQ-LOOP-042, ADR-016
 
@@ -16,12 +16,12 @@ Refs: REQ-CHK-017, REQ-CHK-018, REQ-LOOP-042, ADR-016
 - **THEN** `check --strict` and `gate` exit 1 and print `Change must have at least one delta`
 
 #### Scenario: SCN-CHK-029-3 No proposal
-- **WHEN** the change folder has no `proposal.md`
+- **WHEN** the change folder has no `proposal.md`, or the schema of the change is not `spec-driven`
 - **THEN** `check --strict` and `gate` exit 1 with the same message
 
-#### Scenario: SCN-CHK-029-4 Archive
-- **WHEN** `archive` runs on a change that has only `proposal.md`
-- **THEN** it exits 1, names the missing delta, and moves nothing
+#### Scenario: SCN-CHK-029-4 Archive and upstream
+- **WHEN** `archive` runs on a change that has only `proposal.md`, and `gate` runs with an `upstream` command that refuses this change
+- **THEN** `archive` exits 1, names the missing delta, and moves nothing. `gate` prints `upstream: fail` and no difference from the native verdict
 
 #### Scenario: SCN-CHK-029-5 Another fault
 - **WHEN** a change that has only `proposal.md` also has an unknown key in `.openspec.yaml`
