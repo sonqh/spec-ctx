@@ -14,10 +14,11 @@ Context (ADR-016, job 1). A project that never ran `adopt` got no requirement fr
 | --- | --- | --- | --- |
 | `interlock` | 0 of 298 | 298 of 298 | 49 |
 | `spek` | 0 of 149 | 149 of 149 | 66 |
+| `fyllocode` | 0 of 259 | 259 of 259 | 79 |
 
-Git lists no changed file after the runs. These tasks have 15 and 7 labels on average, so the default budget holds the full text of a part.
+Git lists no changed file after the runs. These tasks have 15, 7, and 13 labels on average, so the default budget holds the full text of a part.
 
-The third project, `fyllocode`, has no result. This run had no access to that repository. The second condition of 0.9.0 stays open until its result is here.
+The change had no access to `fyllocode`. Its row comes from a run on 2026-12-26, on `main` at commit `257de64`. The same run gave the same numbers again for the other two projects. The total is 706 of 706, so the second condition of 0.9.0 is met.
 
 ## The order
 

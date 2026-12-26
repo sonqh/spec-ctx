@@ -238,7 +238,7 @@ These rules hold until 1.0:
 Status: accepted on 2026-12-25. The owner approved it with the proposal of change 109, in question 206. The text above holds it.
 
 - **Context leads.** The product line starts with context, and several agents come second. A new user can try context with one command and no setup. Several agents need a project that already works with spec-ctx.
-- **One number of step 9 is open.** With no `adopt`, `context` finds 447 of 447 labelled requirements in two of the three external projects. The third one has no result yet, so the second condition of 0.9.0 is not met. `docs/verification/109-context-without-ids.md` has the numbers.
+- **Step 9 meets its condition.** With no `adopt`, `context` finds 706 of 706 labelled requirements in the three external projects. The third project got its result on 2026-12-26, after the merge of this change. The second condition of 0.9.0 is met. `docs/verification/109-context-without-ids.md` has the numbers.
 - **The README promises what the last release does.** Today that is context with IDs. The release of 0.9.0 lets its quickstart start with `context`, with no `init` and no `adopt`, and lets it name several agents.
 - **The figures of the README need no release.** They come from two public projects at a pinned commit. This replaces the rule of change 108 on the numbers in `README.md`.
 
