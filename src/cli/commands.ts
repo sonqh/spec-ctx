@@ -84,6 +84,9 @@ export function checkText(r: { findings: { file: string; line: number; rule: str
     + base;
 }
 
+/** REQ-QRY-042 the commands that read the names of requirements with no ID */
+const LOOKUPS = new Set(["query", "related", "bundle", "context"]);
+
 export async function run(p: Parsed, io: Io): Promise<number> {
   const f = p.flags;
   const json = !!f.json;
@@ -111,8 +114,9 @@ export async function run(p: Parsed, io: Io): Promise<number> {
   const print = (v: unknown): void => io.out(dumps(v) + "\n");
   if (cmd === "build") {
     if (p.positional.length) throw new UsageExit("build takes no arguments");
-    const { buildIndex, INDEX_PATH } = await import("../index/build.ts");
-    const data = buildIndex(root, cfg);
+    const { buildIndex } = await import("../index/build.ts");
+    const { INDEX_PATH } = await import("../index/place.ts");
+    const data = buildIndex(root, cfg, { path: INDEX_PATH });
     if (json) print({ entries: data.entries.length, index: INDEX_PATH, problems: data.problems.length });
     else io.out(`indexed ${data.entries.length} entries, ${data.problems.length} problem(s) -> ${INDEX_PATH}\n`);
     return 0;
@@ -305,7 +309,8 @@ export async function run(p: Parsed, io: Io): Promise<number> {
   }
   const { data, rebuilt } = loadIndex(root, cfg);
   if (rebuilt) io.err("index rebuilt\n");
-  const entries = data.entries;
+  // REQ-QRY-042 the lookups also read the requirements with no ID
+  const entries = LOOKUPS.has(cmd) ? (await import("../index/names.ts")).withNames(data) : data.entries;
   if (cmd.includes(" ")) {
     const { runWorkflow } = await import("./workflow.ts");
     return runWorkflow({ root, cfg, data, p, io, json });
@@ -350,11 +355,11 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       return 0;
     }
     case "related": {
-      const { canon } = await import("../index/canonical.ts");
+      const { canon, ownChangeFirst } = await import("../index/canonical.ts");
       const { related, mainVersion } = await import("../graph/related.ts");
       const { changeRules } = await import("../index/changepath.ts");
       const rules = changeRules(cfg.scan.changes);
-      const ids = canon(entries);
+      let ids = canon(entries);
       let id = p.positional[0]!;
       let isPath = false;
       if (!ids.has(id) && !(all && entries.some((e) => e.id === id))) {
@@ -372,15 +377,18 @@ export async function run(p: Parsed, io: Io): Promise<number> {
           isPath = true;
         }
       }
+      // REQ-QRY-044 the change of the start decides which version of a requirement is the canonical one
+      const own = ownChangeFirst(entries, [id], rules);
+      ids = canon(own);
       const rows: [(typeof entries)[number], string][] = [];
-      for (const [i, reason] of related(entries, id, (f.depth as number | undefined) ?? 1, all, rules)) {
+      for (const [i, reason] of related(own, id, (f.depth as number | undefined) ?? 1, all, rules)) {
         // REQ-QRY-010 the pair of a main version stands for the non-canonical copy in the main spec
         if (!all && reason === `main version of ${i}`) {
-          const m = mainVersion(entries, i, rules);
+          const m = mainVersion(own, i, rules);
           if (m) rows.push([m, reason]);
           continue;
         }
-        const copies = all ? entries.filter((e) => e.id === i) : ids.has(i) ? [ids.get(i)!] : [];
+        const copies = all ? own.filter((e) => e.id === i) : ids.has(i) ? [ids.get(i)!] : [];
         // canonical copy first, the rest in index order
         copies.sort((a, b) => Number(!a.canonical) - Number(!b.canonical));
         for (const e of copies) rows.push([e, reason]);

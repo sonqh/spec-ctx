@@ -72,7 +72,7 @@ const clockMs = (q: Project): number => {
 };
 
 describe("the index mtime", () => {
-  test("SCN-IDX-014-1 two builds give the same bytes, with no new field, and the mtime is not after a later write", async () => {
+  test("SCN-IDX-014-1 two builds give the same bytes, with no clock reading, and the mtime is not after a later write", async () => {
     p.write(TASKS, OPEN);
     await p.build();
     const first = p.read(".ctx/index.json");
@@ -82,7 +82,8 @@ describe("the index mtime", () => {
     p.write(TASKS, DONE);
     expect(indexMs(p)).toBeLessThanOrEqual(Number(statSync(p.path(TASKS), { bigint: true }).mtimeNs / 1000000n));
     expect(p.read(".ctx/index.json")).toBe(first);
-    expect(Object.keys(JSON.parse(first)).sort()).toEqual(["entries", "problems", "scanned", "scn_named"]);
+    expect(Object.keys(JSON.parse(first)).sort()).toEqual(["engine", "entries", "problems", "scanned", "scn_named"]);
+    expect(first).not.toContain(String(at));
   });
 
   test("SCN-IDX-014-2 a newest file at the index mtime rebuilds once", async () => {

@@ -7,7 +7,8 @@ import { changeKey, resolveChange } from "../index/scan.ts";
 
 export type FileInput = { rel: string } | { error: string };
 
-const ID_SHAPE = new RegExp(`^(?:${INPUT_REQ_SCN}|${ADR}|[^/\\s]+/(?:\\d+\\.\\d+|D\\d+)|(?:change|cap)/[^/\\s]+)$`);
+// REQ-QRY-042 a capability can be nested, and a name of REQ-IDX-029 holds one `#`
+const ID_SHAPE = new RegExp(`^(?:${INPUT_REQ_SCN}|${ADR}|[^/\\s]+/(?:\\d+\\.\\d+|D\\d+)|change/[^/\\s]+|cap/\\S+|[^\\s#]+#[^\\s#]+)$`);
 
 /**
  * REQ-QRY-011 a change key or a folder name that is no ID resolves to `change/<key>`.

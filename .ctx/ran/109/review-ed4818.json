@@ -1,0 +1,7 @@
+{
+  "at": "2026-12-25T15:20:55.835Z",
+  "change": "109-context-without-ids",
+  "moment": "review",
+  "name": "architect",
+  "result": "Approve with changes. 6 wrong results, all fixed with tests: the index after archive, equal names of titles that differ in signs, lost requirements with CRLF, a custom specs folder, or a rename, a capability called archive, and two README sentences. 3 notes, one fixed in the spec text, two listed in the pull request. 20,336 fuzz runs after the fixes found no fault."
+}

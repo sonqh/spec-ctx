@@ -4,6 +4,7 @@ import { poolOf } from "../index/canonical.ts";
 import { matchesChange } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
 import { cmpTuple, pySplit } from "../util/pystr.ts";
+import { bm25 } from "./rank.ts";
 
 export interface QueryOpts {
   kind?: string;
@@ -20,9 +21,6 @@ export interface QueryResult {
   fallback: boolean;
 }
 
-const K1 = 1.2;
-const B = 0.75;
-
 /** The count of non-overlapping copies of `t` in `s`. */
 function tf(s: string, t: string): number {
   let n = 0;
@@ -38,23 +36,9 @@ interface Cand {
 }
 
 /** REQ-QRY-033 BM25 with the weights 3, 2, and 1 as boosts of the term count (087/D4). The length is the weighted length of id and title. */
-function bm25(cands: Cand[], terms: string[]): [number, Cand][] {
-  const n = cands.length;
-  const lens = cands.map((c) => 3 * c.idl.length + 2 * c.tl.length);
-  const sum = lens.reduce((a, x) => a + x, 0);
-  const avg = n === 0 || sum === 0 ? 1 : sum / n;
-  const idf = terms.map((t) => {
-    const df = cands.filter((c) => c.idl.includes(t) || c.tl.includes(t) || c.xl.includes(t)).length;
-    return Math.log(1 + (n - df + 0.5) / (df + 0.5));
-  });
-  return cands.map((c, i) => {
-    let score = 0;
-    terms.forEach((t, j) => {
-      const w = 3 * tf(c.idl, t) + 2 * tf(c.tl, t) + tf(c.xl, t);
-      if (w) score += (idf[j]! * (w * (K1 + 1))) / (w + K1 * (1 - B + (B * lens[i]!) / avg));
-    });
-    return [Math.round(score * 1e9) / 1e9, c];
-  });
+function rank(cands: Cand[], terms: string[]): [number, Cand][] {
+  const scores = bm25(cands.map((c) => terms.map((t) => 3 * tf(c.idl, t) + 2 * tf(c.tl, t) + tf(c.xl, t))), cands.map((c) => 3 * c.idl.length + 2 * c.tl.length));
+  return cands.map((c, i) => [scores[i]!, c]);
 }
 
 export function queryRanked(entries: Entry[], args: string[], o: QueryOpts = {}): QueryResult {
@@ -88,7 +72,7 @@ export function queryRanked(entries: Entry[], args: string[], o: QueryOpts = {})
   }
   // 017/D6 no term and a change filter: every entry matches with score 0
   const uniq = [...new Set(terms)];
-  const ranked = bm25(cands, uniq);
+  const ranked = rank(cands, uniq);
   const all = ranked.filter(([, c]) => uniq.every((t) => holds(c, t)));
   if (all.length || !uniq.length) return { hits: cut(all), fallback: false };
   // REQ-QRY-034 no entry holds every term: the entries with at least one term

@@ -1,6 +1,7 @@
 // Covers: REQ-IDX-002
 import { afterEach, describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
+import { VERSION } from "../../src/version.ts";
 import { Project } from "../helpers.ts";
 
 let p: Project;
@@ -28,7 +29,7 @@ describe("record shape", () => {
     p = new Project();
     const raw = (await p.build(), p.read(".ctx/index.json"));
     expect(raw.endsWith("}\n")).toBe(true);
-    expect(raw.split("\n")[1]).toBe('  "entries": [');
+    expect(raw.split("\n").slice(1, 3)).toEqual([`  "engine": "${VERSION}",`, '  "entries": [']);
     const idx = JSON.parse(raw);
     const keys = ["id", "kind", "file", "line", "title", "text", "change", "status", "canonical", "refs"];
     for (const e of idx.entries) {
@@ -60,8 +61,9 @@ describe("record shape", () => {
       const { rmSync } = await import("node:fs");
       rmSync(pr.path(".ctx/index.json"), { force: true });
       await pr.build();
-      const golden = readFileSync(new URL("../fixtures/parity-golden/index.json", import.meta.url));
-      expect(readFileSync(pr.path(".ctx/index.json")).equals(golden)).toBe(true);
+      const golden = readFileSync(new URL("../fixtures/parity-golden/index.json", import.meta.url), "utf8");
+      // the golden holds a fixed word for the version, as tests/parity/run.sh writes it
+      expect(pr.read(".ctx/index.json").replace(`"engine": "${VERSION}"`, '"engine": "VERSION"') === golden).toBe(true);
     } finally {
       pr.cleanup();
     }

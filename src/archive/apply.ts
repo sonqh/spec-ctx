@@ -1,6 +1,7 @@
 // REQ-CLI-013 REQ-CLI-015 the write phase of an archive. It writes every spec and moves the folder, or it restores every file.
 import { existsSync, mkdirSync, renameSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { dropIndex } from "../index/place.ts";
 import type { Plan } from "./plan.ts";
 
 /** The file operations of the write phase. A test replaces one to make a step fail. */
@@ -94,6 +95,8 @@ export function applyArchive(plan: Plan, ops: Ops = realOps): string[] {
     const first = e instanceof Error ? e.message : String(e);
     throw new Error(`${first}\nRollback also failed: ${failed.join("; ")}`);
   }
+  // REQ-IDX-031 a move keeps the count and the times of the files, so the stale check cannot see it
+  dropIndex(plan.root);
   return summary(plan);
 }
 

@@ -1,0 +1,73 @@
+{
+  "at": "2026-12-25T15:15:23.087Z",
+  "bundle_chars": 8685,
+  "diff": [
+    "openspec/changes/109-context-without-ids/specs/index/spec.md",
+    "src/adopt/write.ts",
+    "src/cli/commands.ts",
+    "src/ids/ids.ts",
+    "src/index/build.ts",
+    "src/index/place.ts",
+    "src/index/types.ts",
+    "src/init/next.ts",
+    "src/journal/journal.ts",
+    "src/tasks/tasks.ts",
+    "src/util/localdir.ts",
+    "tests/adopt/write.test.ts",
+    "tests/fixtures/parity-golden/index.json",
+    "tests/handoff/question-files.test.ts",
+    "tests/helpers.ts",
+    "tests/index/determinism.test.ts",
+    "tests/index/place.test.ts",
+    "tests/index/same-tick.test.ts",
+    "tests/loop/next.test.ts",
+    "tests/parity/run.sh"
+  ],
+  "files": {
+    "openspec/changes/109-context-without-ids/specs/index/spec.md": "b199edc1f7ee16d941fe86b1044749a85df9188adf25bf18f68004f7ddac743d",
+    "src/adopt/write.ts": "4756e03a2ce2f17af6b95f6b930dea33100b7fab7913550138a99774da0dbd3b",
+    "src/archive/apply.ts": "139df7f442fad983698c4d9358a846f6f4b015b59ded4894d6d6f79982657de9",
+    "src/cli/commands.ts": "ce8adaf575d76768fe7ff10c53ff4db0cbd806f238845b0d8093bb2acebb0fea",
+    "src/ids/ids.ts": "4948eadd13cd64416b6dcf957204d59714c6aa8239430ff79dffcb68ebbb8a81",
+    "src/index/build.ts": "d8107ce52a3f642c22cd5f9b57a70a5fecac80c8abfeb4af78653d2f6a8cce06",
+    "src/index/place.ts": "7a8c9186abf5cd8dd1be05f68c3256ebaa39b8b145e9f1075547a55526e5825a",
+    "src/index/types.ts": "b50b10e2a5c207d51fb1149613c709e7d7d9ab304ce801a7858c058b8206b86c",
+    "src/init/next.ts": "9226eae57eadafba6d7d0e6a713a88f9b50a54d87b6cffa6bc79ffea706f15e2",
+    "src/journal/journal.ts": "c4ddfdba1fdae7b26116de3a9ea5f3d46fe0136202651cd5f8dc53f481b05d6f",
+    "src/tasks/tasks.ts": "10fb57112b87518946fc40dd4ac0681ad70eb233cc063baf4e7319fd18881b1a",
+    "src/util/localdir.ts": "a703ec83ace6d450d7ecb8a976b801be870eb8a971f736e2004247e4644f3a08",
+    "tests/adopt/write.test.ts": "34f6e0a2cd087e46b609b22888b96691a0ec19128a10c7d7b1695c335933c52b",
+    "tests/archive/apply.test.ts": "f476d04ba060cd7b35be9ed8f8697d9c2181412b7e78f85cbd959ba1b26a6f1d",
+    "tests/archive/cli.test.ts": "b8e90b215ba4da534cb22d0c05c93c9e810570286d9bc7d9128e471f3ac0647d",
+    "tests/fixtures/parity-golden/index.json": "37c07ce68ec962122db920e776227950709486856c868acf7755e3f8f05437c4",
+    "tests/handoff/question-files.test.ts": "81db5cb4a811c3ddc7e8a7edeaf423b17d2dba194398d31466b15f8734b216a7",
+    "tests/helpers.ts": "01b041fe4363dd17164ad5a5c69d295bcaaa4a6482ad923c3f355a067418edc5",
+    "tests/index/determinism.test.ts": "8bea6706d044bfa243ebe14dc9923b84b397e52475765afb996d9778b14591a5",
+    "tests/index/place.test.ts": "5e821f819e488eac79a4602848c2314b4c84e7e2156c1b0eaa763d4370d5bcbf",
+    "tests/index/same-tick.test.ts": "e103e887cc83e310462508ac10551ee6d195b228c105b65d94bded4891bd4cf0",
+    "tests/loop/next.test.ts": "660f8d050bc4080c07ae205cf51bd4d1f51ff8741cc1dd665b0c2a9a5f2fbd78",
+    "tests/parity/run.sh": "17ef9c6aba054ba538abd52f4654b83a96bd586cf8adb356cb110529ce22c3c3",
+    "tests/tasks/verify-log.test.ts": "4043d1a9de68d5f29162b8a2f097bfda693e01e254b74a26f9577af3fac6c217"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-25T15:15:02.531Z",
+      "reason": "The review found that archive keeps the index when only the folder moves"
+    }
+  ],
+  "reqs": [
+    "REQ-IDX-030",
+    "REQ-IDX-031",
+    "REQ-IDX-014"
+  ],
+  "started_at": "2026-12-25T15:15:07.722Z",
+  "task": "109/1.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bash tests/parity/run.sh && bun test tests/index tests/init tests/adopt tests/ids tests/handoff tests/loop/next.test.ts tests/tasks/verify-log.test.ts tests/archive/apply.test.ts tests/archive/cli.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 334 pass\n 0 fail\n 2117 expect() calls\nRan 334 tests across 49 files. [7.26s]",
+    "stdout_sha256": "e48ed2bfc3de0426d58344369e011daae51c5b21184233a9837693b97ca1f78b"
+  }
+}

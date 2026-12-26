@@ -49,7 +49,7 @@ Tick no checkbox by hand. Allocate IDs with `node dist/cli.js id new`. Do not op
 - A task closes when `task done` ran its `Verify:` command with exit 0 and wrote the evidence under `.ctx/evidence/`. A Verify runs only the tests of its task.
 - Before archive: `check --strict` must exit 0. It holds the native validate. Run it again after archive, before push.
 - Run `bun run ci:local` before every push, except a push that holds only a plan. That one needs `node dist/cli.js gate --strict`. The script runs the same steps as CI on this machine and saves GitHub Actions minutes. It is the one full run of a change here, so it comes after the archive. The `pre-push` hook runs it for you. `SPECCTX_SKIP_PUSH_GATE=1` skips the hook and says so.
-- `CHANGELOG.md`, `docs/metrics/`, and the numbers in `README.md` change only for a release. `docs/CONTRIBUTING.md` has the steps. The pull request names each step that a user must take after the upgrade.
+- `CHANGELOG.md` and `docs/metrics/` change only for a release. `README.md` promises only what the last release does. `docs/CONTRIBUTING.md` has the steps. The pull request names each step that a user must take after the upgrade.
 - Write a file in `docs/verification/` only for a measurement or a known limit. The pull request holds the other results.
 - With an open pull request, push at a stop for the owner, not after each task. Do not push while CI runs, because each push starts all jobs again. Push earlier only when an agent on another machine waits for the work.
 - Run `node dist/cli.js handoff write` before you stop. Commit `.ctx/` with the work. Git ignores the handoff, the index, and the files of one session.

@@ -4,7 +4,7 @@ import { chmodSync, existsSync, readdirSync, readFileSync, rmSync, statSync, ren
 import { join } from "node:path";
 import { ACTIONS, KEYS } from "../../src/loop/next.ts";
 import { lintSte } from "../../src/lint/ste.ts";
-import { NO_ID_FIXTURE, Project } from "../helpers.ts";
+import { INDEX_FILES, NO_ID_FIXTURE, Project } from "../helpers.ts";
 import { asked } from "../handoff/asked.ts";
 
 // The walk goes through every state of 024/D2 in order on one copy of the no-ID fixture.
@@ -34,7 +34,7 @@ function ctxSnapshot(): Map<string, string> {
       const q = join(abs, n);
       const r = rel ? `${rel}/${n}` : n;
       if (statSync(q).isDirectory()) walk(q, r);
-      else if (r !== "index.json") out.set(r, readFileSync(q).toString("base64"));
+      else if (!INDEX_FILES.includes(`.ctx/${r}`)) out.set(r, readFileSync(q).toString("base64"));
     }
   };
   try {

@@ -1,17 +1,12 @@
 // REQ-QRY-009 REQ-QRY-010 REQ-QRY-011 structural edges. They come from the change, file, and status fields and from the
 // design links of tasks, at query time. The index stores no copy of them (046/D4).
-import { changeFolder, DEFAULT_RULES, type ChangeRules } from "../index/changepath.ts";
+import { capNameOf, changeFolder, DEFAULT_RULES, type ChangeRules } from "../index/changepath.ts";
 import type { Entry } from "../index/types.ts";
 import { cmpStr } from "../util/pystr.ts";
-
-const CAP_SPEC = /(?:^|\/)specs\/([^/]+)\/spec\.md$/;
 
 /** The change folder that holds a file, or undefined. */
 // REQ-IDX-015 the rules come from the config of the caller (065/D4)
 export const folderOf = (file: string, rules: ChangeRules = DEFAULT_RULES): string | undefined => changeFolder(file, rules)?.dir;
-
-/** The capability name of a `specs/<cap>/spec.md` path, or undefined. */
-export const capNameOf = (file: string): string | undefined => CAP_SPEC.exec(file)?.[1];
 
 export interface Structure {
   rules: ChangeRules;

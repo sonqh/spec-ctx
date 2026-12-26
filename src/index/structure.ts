@@ -1,10 +1,9 @@
 // REQ-IDX-010 REQ-IDX-012 REQ-IDX-013 change entries, capability entries, and the design links of tasks.
 import { cmpStr } from "../util/pystr.ts";
-import { changeFolder, DEFAULT_RULES, type ChangeRules } from "./changepath.ts";
+import { capNameOf, changeFolder, DEFAULT_RULES, type ChangeRules } from "./changepath.ts";
 import { changeKey, resolveChange, taskPaths, type ScanFile } from "./scan.ts";
 import type { Entry } from "./types.ts";
 
-const CAP_SPEC = /(?:^|\/)specs\/([^/]+)\/spec\.md$/;
 // REQ-IDX-012 a full name `<key>/D<n>` or a bare `D<n>`. A bare D follows no letter, digit, slash, or hyphen.
 const FULL_DESIGN = /(?<![\w/-])([\w-]+)\/D(\d+)(?!\w)/g;
 const BARE_DESIGN = /(?<![\w/-])D(\d+)(?!\w)/g;
@@ -39,10 +38,10 @@ function structureEntries(files: ScanFile[], rules: ChangeRules): Entry[] {
       if (!fo) folders.set(m.dir, (fo = { dir: m.dir, change: m.name, archived: m.archived, date: m.date, files: [] }));
       fo.files.push(f.path);
     }
-    const c = CAP_SPEC.exec(f.path);
+    const c = capNameOf(f.path);
     if (c) {
-      let l = caps.get(c[1]!);
-      if (!l) caps.set(c[1]!, (l = []));
+      let l = caps.get(c);
+      if (!l) caps.set(c, (l = []));
       l.push(f.path);
     }
   }

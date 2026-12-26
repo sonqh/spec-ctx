@@ -25,7 +25,7 @@ Install the skill alone with `npx skills add sonqh/spec-ctx` or `specctx init --
 - It adds the spec-ctx `rules` and `operations` to `openspec/config.yaml`. Upstream OpenSpec injects the rules into every artifact instruction.
 - It installs the `specctx-run` skill and its three aliases into `.claude/skills/` and `.agents/skills/`.
 - It makes `openspec/specs/`, `openspec/changes/archive/`, and `openspec/config.yaml` when they are missing. It runs no OpenSpec program. spec-ctx works with or without the OpenSpec CLI, and OpenSpec stays the authority on the grammar.
-- It adds five lines to `.gitignore`: `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, `.ctx/gate-log.jsonl`, and `.ctx/handoff.md`. The rest of `.ctx/` is meant for git, the question files included. `.ctx/local/` holds the run journal and `verify.log`, and its own `.gitignore` keeps it out of git.
+- It adds five lines to `.gitignore`: `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, `.ctx/gate-log.jsonl`, and `.ctx/handoff.md`. The rest of `.ctx/` is meant for git, the question files included. `.ctx/local/` holds the run journal and `verify.log`, and its own `.gitignore` keeps it out of git. When `.gitignore` does not list `.ctx/index.json`, a new index goes to `.ctx/local/` too.
 
 ## Two paths
 
@@ -41,6 +41,8 @@ specctx gate --strict
 `init --all` asks no question. It merges the ID rules into an existing `rules` key of `openspec/config.yaml` item by item and prints `merged openspec/config.yaml rules (<n> added)`.
 
 ### Existing OpenSpec project
+
+You can look first. `context`, `query`, `related`, and `bundle` work before `init` and `adopt`, and they change no file that git tracks. See [A project with no IDs](#a-project-with-no-ids).
 
 ```bash
 npx spec-ctx init                       # prints `next: specctx adopt` when headers need an ID
@@ -99,6 +101,7 @@ test  tests/login.test.ts:1  active  tests/login.test.ts:1  covers REQ-UA-004
 
 - A task gets the requirements it cites and the code and test lines that tag them. It also gets the decisions that name them, and the deltas and designs of its change. `task start` prints this same answer.
 - A file gets the requirements it tags and the code and test lines of those requirements, so its own tests appear.
+- When two active changes modify one requirement, the text of the change that you ask about prints, and then the main version. The text of the other change does not print.
 - Words are no input. `specctx context "how does login work"` exits 2. It prints `to search by words, run: specctx query how does login work` on stderr. A missing path such as `src/missing.ts` and an unknown ID get no such line.
 
 This is the output for task `045/2.1` of this repository, with the text of each block left out:
@@ -119,6 +122,34 @@ $ specctx context 045/2.1
 -- tests/query/bundle.test.ts | tests/query/bundle.test.ts | active | named by 045/2.1 | declared
 -- tests/query/related.test.ts | tests/query/related.test.ts | active | named by 045/2.1 | declared
 ```
+
+### A project with no IDs
+
+This needs version 0.9.0 or later. A requirement with no ID gets a name from its folder and its title:
+
+```text
+$ specctx query timeout
+user-auth#session-timeout  req  modified  openspec/changes/add-mfa/specs/user-auth/spec.md:23  Session timeout
+add-mfa/1.2  task  done  openspec/changes/add-mfa/tasks.md:6  Shorten the session timeout to 15 minutes
+```
+
+- A name works where `context`, `bundle`, and `related` take an ID, such as `specctx context user-auth#session-timeout`.
+- A name follows its title. After a new title, the old name is an unknown ID.
+- A long title gives a name of at most 40 characters, then `~` and four hex digits. Two titles that differ only in signs, such as `Support C` and `Support C++`, get the digits too.
+- No file of the project holds a name. Each build of the index makes the names again.
+- Citations, evidence, `check`, `stats`, `next`, and the gate need IDs. `adopt` writes them.
+
+### A task with no citation
+
+`context` cannot know which requirement such a task needs. So it guesses. The requirements of the change print by the words that they share with the task line. One line after the task says so:
+
+`note: <task> cites no requirement that the index holds. The requirements of its change print in the order of the words that they share with the task. This order is a guess. Add a [REQ-...] citation.`
+
+- A word in a title counts three times, and a rare word counts more. The text from `Verify:` on does not count.
+- With no shared word, the requirements print in the order of their IDs or names.
+- The main version of these requirements prints last, when there is room.
+- With fewer than two requirements, the note says that the blocks come from the change and the paths that the task names.
+- In a project with no ID, the note does not ask for a citation.
 
 ### Only what the task cites
 
@@ -145,7 +176,7 @@ Then the archived decisions and the entries two steps away print whole or not at
 
 A card whose body did not fit ends with `| body omitted`. Run `bundle <ID>` to get that body. The cards of a repeat line of one file and the `named by` cards fill after the bodies of cited requirements. They can go to `truncated:`. The `truncated:` line names only the entries that lost their card, and is not in the budget. The input itself never drops. Its block prints also when it is longer than the budget, and then the output ends with `over budget: <used> of <budget> characters`.
 
-For a task, `bundle` also prints one card for each file that the task line names in backticks. The reason is `named by <task>`. These cards print after the `implements` and `covers` lines. A path that is no file, or that already has a line, prints no card. A task that cites no requirement that the index holds gets one line after its block: `note: <task> cites no requirement that the index holds. The blocks come from its change and the paths it names. Add a [REQ-...] citation.` The note is outside the budget. That task also gets the main requirements of the deltas of its change, with the reason `delta of <key>`. A delta header with no ID resolves by its capability and its folded title. A tie, a miss, and a REMOVED header give none.
+For a task, `bundle` also prints one card for each file that the task line names in backticks. The reason is `named by <task>`. These cards print after the `implements` and `covers` lines. A path that is no file, or that already has a line, prints no card. The note of [a task with no citation](#a-task-with-no-citation) is outside the budget. Such a task also gets the main requirements of the deltas of its change, with the reason `delta of <key>`. A delta header with no ID resolves by its capability and its folded title. A tie, a miss, and a REMOVED header give none.
 
 Do not take the output as a full answer when the `truncated:` line or a marker is there. With `--json`, the fields `omitted`, `body_omitted`, `chars`, `budget`, and `complete` give the same facts. `omitted` lists the entries with no card. `body_omitted` lists the entries with the marker. `complete` is true when both lists are empty.
 
@@ -201,7 +232,7 @@ A task reaches the same delta entries and the design decisions that its line nam
 
 | Command | Use |
 | --- | --- |
-| `build` | Write `.ctx/index.json`. Every other command rebuilds a stale index first. |
+| `build` | Write `.ctx/index.json`. Every other command rebuilds a stale index first, and also the index of another version of spec-ctx. |
 | `status` | Active changes with task counts, the current task, and open questions. The current task comes from `.ctx/current.json`, which `task start` writes, as in `next`. |
 | `next` | The next action of the loop from the files on disk: `plan`, `cite`, `start`, `work`, `fix`, `repair`, `gate`, `archive`, `ask`, `stop`, or `skill`. `--json` prints one object. For `skill`, see [Skills of your project](#skills-of-your-project). For an open question, see [Questions](#questions). When no task is open and a ticked task has a `verify-misses-req` finding, `next` returns `repair` with the state `oracle_missing` and a `task reopen` command, before the gate. After that, damaged evidence gives `repair` with the state `evidence_invalid`. A changed Verify gives the state `verify_drift`. Stale evidence of a command task gives `repair` with the state `evidence_stale` and the command `task reverify <c>`. At the `archive` action the command is `<run> archive <c> -y`, the native command. Flag: `--change`. The planning state comes from the files of the change, for the schema `spec-driven`. While a file is missing, `plan` prints the file to write. After `proposal.md` it first asks for your approval. Another schema gives `stop` with the state `planning_unsupported`. |
 | `query <term...>` | Entries that hold every term, ranked by BM25. When no entry holds every term, it ranks the entries that hold some and prints a `note:` on stderr. `--exact` keeps the old rule: every term, the score 3, 2, and 1, and no fallback. Flags: `--kind`, `--change`, `--limit`, `--all`, `--exact`. |

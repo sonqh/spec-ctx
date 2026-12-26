@@ -43,21 +43,22 @@ Refs: ADR-005, REQ-CHK-029
 - **THEN** the hook exits 0 and starts no `npx` and no `openspec`
 
 ### Requirement: REQ-GOV-006 README order
-`README.md` SHALL open with a headline of at most 25 words that names `task`. It SHALL show a task context example, an existing project quickstart, and other context lookups before the optional workflow. The six demo clips remain under `docs/demo/clips/`.
+`README.md` SHALL open with a headline of at most 25 words that names `task`. It SHALL show a task context example, a quickstart for an existing project, and the other lookups before the optional workflow. It SHALL promise only what the last release does. Its figures SHALL need no edit for a release. The six demo clips remain under `docs/demo/clips/`.
 
 Refs: REQ-GOV-003
 
 #### Scenario: SCN-GOV-006-1 First screen
 - **WHEN** a reader opens `README.md`
-- **THEN** line 3 has at most 25 words and contains `task`. The context example, quickstart, lookup table, metrics, and optional workflow appear in that order
+- **THEN** line 3 has at most 25 words and contains `task`. The picture, the context example, the quickstart, the lookup table, and the optional workflow appear in that order
 
 #### Scenario: SCN-GOV-006-2 Maintainer content moved
 - **WHEN** `grep -c "^## Develop" README.md` runs
 - **THEN** it prints 0 and `docs/CONTRIBUTING.md` has that section
 
 #### Scenario: SCN-GOV-006-3 Current ratio
-- **WHEN** the test reads `## Measured` and lists `docs/metrics/`
-- **THEN** the section holds a line that starts `The newest file is` and names the newest metrics file. It holds a `| total |` row equal to the total row of that file. No line before `## Measured` matches `docs/metrics/`
+- **WHEN** the test reads the picture of `README.md` and its text for a screen reader
+- **THEN** both hold the same three figures, and the figure for `context` equals the default budget of the engine
+- **AND** `README.md` names no file of `docs/metrics/`
 
 #### Scenario: SCN-GOV-006-4 Graph and life cycle
 - **WHEN** the test reads `docs/reference.md`
@@ -126,7 +127,7 @@ Refs: REQ-GOV-003, REQ-TASK-002, REQ-TASK-003, REQ-CLI-008
 - **THEN** it links the transcript in `docs/demo/loop.txt`
 
 ### Requirement: REQ-GOV-009 Archive guidance of this repository
-`operations.archive.guidance` in `openspec/config.yaml` of this repository SHALL hold three steps: `check --strict` before the archive, `check --strict` after it, and one `bun run ci:local` before the push. A rule for tasks SHALL say that no Verify holds that run. `CHANGELOG.md`, `docs/metrics/`, and the numbers in `README.md` SHALL change only for a release, as `docs/CONTRIBUTING.md` says. No line SHALL name the OpenSpec CLI.
+`operations.archive.guidance` in `openspec/config.yaml` of this repository SHALL hold three steps: `check --strict` before the archive, `check --strict` after it, and one `bun run ci:local` before the push. A rule for tasks SHALL say that no Verify holds that run. `CHANGELOG.md` and `docs/metrics/` SHALL change only for a release, as `docs/CONTRIBUTING.md` says. No line SHALL name the OpenSpec CLI.
 
 Refs: REQ-SKL-003, REQ-SKL-016, REQ-GOV-004, REQ-STAT-010
 
@@ -140,7 +141,7 @@ Refs: REQ-SKL-003, REQ-SKL-016, REQ-GOV-004, REQ-STAT-010
 
 #### Scenario: SCN-GOV-009-3 The release steps
 - **WHEN** the test reads `## Release` in `docs/CONTRIBUTING.md`
-- **THEN** it has a command for the archived proposals and one for the merged pull requests. It names `CHANGELOG.md`, `node dist/cli.js stats --write`, `package.json`, `src/version.ts`, and the subject `release:`. `README.md` has no `Archived:` line
+- **THEN** it has a command for the archived proposals and one for the merged pull requests. It names `CHANGELOG.md`, `README.md`, `node dist/cli.js stats --write`, `package.json`, `src/version.ts`, and the subject `release:`. `README.md` has no `Archived:` line
 
 ### Requirement: REQ-GOV-010 CI rerun job
 `.github/workflows/ci.yml` SHALL have a job `rerun` that runs on `pull_request` only, with `permissions: contents: read`. It SHALL check out with `fetch-depth: 0`, install and build, then run the local action with `rerun: true`, `base: origin/${{ github.base_ref }}`, and `specctx: node dist/cli.js`.
@@ -250,13 +251,13 @@ Refs: ADR-011, REQ-GOV-004, REQ-DIST-021
 - **THEN** both files name `scripts/no-openspec.sh`, and no other file runs `npx` or `openspec` against OpenSpec except the four recorder scripts, `scripts/upstream-lib.mjs`, and `scripts/upstream-check.mjs`
 
 ### Requirement: REQ-GOV-016 README leads with outcomes
-The README SHALL have at most 180 lines. It SHALL introduce task context and stable IDs before the first section. It SHALL say that retrieval works with or without the OpenSpec CLI. Verification, evidence, and handoff belong in the optional workflow section.
+The README SHALL have at most 180 lines. It SHALL introduce task context before the first section, and stable IDs as a benefit before the quickstart. It SHALL say that spec-ctx works with or without the OpenSpec CLI. Verification, evidence, and handoff belong in the optional workflow section.
 
 Refs: REQ-GOV-006
 
 #### Scenario: SCN-GOV-016-1 Tagline and CLI line
 - **WHEN** the test reads `README.md`
-- **THEN** the introduction names a task and stable IDs. The context example section says retrieval works with or without the OpenSpec CLI
+- **THEN** the introduction names a task and no Verify command. The benefits name a stable ID, and one line says that spec-ctx works with or without the OpenSpec CLI
 
 #### Scenario: SCN-GOV-016-2 Optional workflow and length
 - **WHEN** the test reads the optional workflow section and counts the lines of `README.md`
@@ -276,13 +277,13 @@ Refs: REQ-GOV-006
 - **THEN** it holds the link to OpenSpec#1967 and no reference to OpenSpec#2157
 
 ### Requirement: REQ-GOV-019 README states the limits of its evidence
-The README SHALL say that the numbers of `## Measured` come from this repository and are self-reported. They are no independent benchmark and no claim about tokens, cost, or accuracy. A passing Verify command proves that the configured check passed. It does not prove that the implementation is correct.
+The README SHALL say where its figures come from, and that they are self-reported. They are no independent benchmark and no claim about tokens, cost, or accuracy. A passing Verify command proves that the configured check passed. It does not prove that the implementation is correct.
 
 Refs: REQ-GOV-016
 
 #### Scenario: SCN-GOV-019-1 Measured caveats
-- **WHEN** the test reads `## Measured`
-- **THEN** it holds `this repository`, `self-reported`, `independent benchmark`, `token`, `cost`, and `accuracy`
+- **WHEN** the test reads the answer about the figures under `## Questions`
+- **THEN** it holds `public projects`, `self-reported`, `independent benchmark`, `token`, `cost`, and `accuracy`
 
 #### Scenario: SCN-GOV-019-2 Verify caveat
 - **WHEN** the test reads `README.md`

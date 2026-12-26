@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { defaults } from "../../src/config.ts";
 import { REPO } from "../helpers.ts";
 
 const readme = readFileSync(join(REPO, "README.md"), "utf8");
@@ -32,19 +33,27 @@ function slugs(text: string): string[] {
 }
 
 describe("REQ-GOV-016 README leads with outcomes", () => {
-  test("SCN-GOV-016-1 the introduction names task context and stable IDs", () => {
+  test("SCN-GOV-016-1 the introduction names a task, and a stable ID is a benefit before the quickstart", () => {
     const first = lines.slice(0, lines.findIndex((l) => l.startsWith("## "))).join("\n");
     expect(first).toContain("task");
-    expect(first).toContain("stable IDs");
     expect(first).not.toContain("Verify");
-    expect(section("## See what your agent gets").join("\n")).toContain("with or without the OpenSpec CLI");
+    expect(section("## Why use it").join("\n")).toContain("stable ID");
+    expect(lines.indexOf("## Why use it")).toBeLessThan(lines.indexOf("## Start in two minutes"));
+    expect(lines.some((l) => l.includes("works with or without the OpenSpec CLI"))).toBe(true);
     expect(readme).not.toContain("No OpenSpec CLI required");
   });
 
   test("SCN-GOV-016-2 the workflow is optional and the file stays short", () => {
-    const workflow = section("## Optional task workflow and CI").join("\n");
-    for (const w of ["check", "task done", "stale evidence", "handoff write"]) expect(workflow, w).toContain(w);
+    const workflow = section("## Add proof when you want it").join("\n");
+    for (const w of ["check --strict", "task done", "stale evidence", "handoff write"]) expect(workflow, w).toContain(w);
     expect(lines.length).toBeLessThanOrEqual(180);
+  });
+
+  test("REQ-GOV-016 the quickstart names the folders that the scan reads for tags, and where to add more", () => {
+    const start = section("## Start in two minutes").join("\n");
+    const { code, tests } = defaults().scan;
+    for (const glob of [...code, ...tests]) expect(start, glob).toContain(`\`${glob.replace("**", "")}\``);
+    expect(start).toContain("`[scan]` in `spec-ctx.toml`");
   });
 });
 
@@ -64,9 +73,9 @@ describe("REQ-GOV-017 README upstream references", () => {
 });
 
 describe("REQ-GOV-019 README states the limits of its evidence", () => {
-  test("SCN-GOV-019-1 Measured says where the numbers come from and what they do not show", () => {
-    const body = section("## Measured").join("\n");
-    for (const w of ["this repository", "self-reported", "independent benchmark", "token", "cost", "accuracy"]) expect(body, w).toContain(w);
+  test("SCN-GOV-019-1 one answer says where the figures come from and what they do not show", () => {
+    const answer = section("## Questions").find((l) => l.startsWith("**Where do the numbers come from?**")) ?? "";
+    for (const w of ["public projects", "self-reported", "independent benchmark", "token", "cost", "accuracy"]) expect(answer, w).toContain(w);
   });
 
   test("SCN-GOV-019-2 one line says that a passing Verify proves the configured check only", () => {

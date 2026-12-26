@@ -145,7 +145,7 @@ Refs: REQ-JRN-009, REQ-JRN-001
 - **THEN** the writer drops `omit` first, keeps `ask` while the line fits, and `q.cut` is true
 
 ### Requirement: REQ-JRN-011 IDs and counts only
-A list in `q` SHALL hold only IDs of kind `req`, `scn`, or `adr`. It SHALL NOT hold a task or decision ID, because those carry the change folder name. It SHALL NOT hold a code entry, a test entry, a path, a change name, a free-text query, or spec text. `q.n` counts every kind. `SPECCTX_JOURNAL=0` switches `q` off with the rest.
+A list in `q` SHALL hold only IDs of kind `req`, `scn`, or `adr`. It SHALL NOT hold a task or decision ID, because those carry the change folder name. It SHALL NOT hold a name of REQ-IDX-029, because a name carries a title. It SHALL NOT hold a code entry, a test entry, a path, a change name, a free-text query, or spec text. `q.n` counts every kind. `SPECCTX_JOURNAL=0` switches `q` off with the rest.
 
 Refs: REQ-JRN-003, ADR-009
 
@@ -160,6 +160,10 @@ Refs: REQ-JRN-003, ADR-009
 #### Scenario: SCN-JRN-011-3 No change name
 - **WHEN** `task start` runs for a task of the change folder `add-mfa`, and its bundle omits that task's decisions
 - **THEN** no list in `q` holds a task or decision ID, and the text `add-mfa` is not in the line
+
+#### Scenario: SCN-JRN-011-4 No name
+- **WHEN** `context` runs on a name and on a task in a project with no ID, and bodies drop
+- **THEN** no list in `q` holds a name, and `q.n` still counts them
 
 ### Requirement: REQ-JRN-012 Bundle record
 A `bundle` run, with or without `--block`, SHALL add `q` with `ask` and `n.ask` only. `ask` follows REQ-JRN-010 and REQ-JRN-011. `--block` runs return early and still record it. No command other than `context`, `task start`, and `bundle` adds `q`.

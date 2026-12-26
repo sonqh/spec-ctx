@@ -29,7 +29,8 @@ find "$repo" -exec env TZ=UTC touch -h -t 202601010000 {} +
 for i in "${!cmds[@]}"; do
   # shellcheck disable=SC2086
   (cd "$repo" && $ts ${cmds[$i]} >"$out/${names[$i]}.out" 2>"$out/${names[$i]}.err"; echo $? >"$out/${names[$i]}.code") || true
-  if [ "${names[$i]}" = build ]; then cp "$repo/.ctx/index.json" "$out/index.json"; fi
+  # REQ-IDX-030 the index names the version that wrote it. The golden holds a fixed word, so a release does not change it.
+  if [ "${names[$i]}" = build ]; then sed 's/^  "engine": "[^"]*"/  "engine": "VERSION"/' "$repo/.ctx/index.json" >"$out/index.json"; fi
 done
 
 if [ "$record" = 1 ]; then

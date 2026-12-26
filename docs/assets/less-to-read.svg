@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-labelledby="t d">
+  <title id="t">What an agent reads to start one task</title>
+  <desc id="d">Characters of text. Without spec-ctx the agent reads the whole change: 48,716 in the project interlock and 14,612 in the project spek, both medians. With spec-ctx the default limit is 8,000.</desc>
+  <style>
+    .card{fill:#ffffff;stroke:#0b0b0b;stroke-opacity:.10}
+    .h{fill:#191919;font-size:30px;font-weight:600}
+    .s{fill:#666666;font-size:20px}
+    .l{fill:#191919;font-size:22px}
+    .v{fill:#191919;font-size:22px;font-weight:600}
+    .axis{stroke:#c2c2c2}
+    .rest{fill:#b9b9b9}
+    .us{fill:#257de0}
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+    @media (prefers-color-scheme:dark){
+      .card{fill:#191919;stroke:#ffffff}
+      .h,.l,.v{fill:#efefef}
+      .s{fill:#9c9c9c}
+      .axis{stroke:#474747}
+      .rest{fill:#5f5f5f}
+      .us{fill:#338ced}
+    }
+  </style>
+  <rect class="card" x="1" y="1" width="1198" height="418" rx="14"/>
+  <text class="h" x="40" y="58">What an agent reads to start one task</text>
+  <text class="s" x="40" y="90">Characters of text. Less is better.</text>
+  <g>
+    <text class="l" x="40" y="146">Without spec-ctx</text>
+    <text class="s" x="40" y="172">whole change, project interlock</text>
+    <path class="rest" d="M400 139h676a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H400z"/>
+    <text class="v" x="1094" y="159">48,716</text>
+    <text class="l" x="40" y="218">Without spec-ctx</text>
+    <text class="s" x="40" y="244">whole change, project spek</text>
+    <path class="rest" d="M400 211h200a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H400z"/>
+    <text class="v" x="618" y="231">14,612</text>
+    <text class="v" x="40" y="290">With spec-ctx</text>
+    <text class="s" x="40" y="316">default limit for one task</text>
+    <path class="us" d="M400 283h108a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H400z"/>
+    <text class="v" x="526" y="303">8,000</text>
+    <path class="axis" d="M400 124V322" stroke-width="1.5"/>
+  </g>
+  <text class="s" x="40" y="366">A whole change is the plan for one piece of work: the proposal, the design, the tasks, and the specs.</text>
+  <text class="s" x="40" y="392">interlock and spek are public OpenSpec projects. The grey bars are medians of 105 and 110 finished changes.</text>
+</svg>

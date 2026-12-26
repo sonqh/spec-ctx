@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { existsSync } from "node:fs";
 import { parse } from "smol-toml";
-import { NO_ID_FIXTURE, Project } from "../helpers.ts";
+import { INDEX_FILES, NO_ID_FIXTURE, Project } from "../helpers.ts";
 
 let p: Project;
 afterEach(() => p?.cleanup());
@@ -45,8 +45,8 @@ describe("adopt write", () => {
     expect(r.out).toContain("duplicate-id  REQ-UA-001");
     expect(r.err).toContain("adopt restored every file");
     const after = p.snapshot();
-    after.delete(".ctx/index.json");
-    before.delete(".ctx/index.json");
+    for (const f of INDEX_FILES) after.delete(f);
+    for (const f of INDEX_FILES) before.delete(f);
     expect(after).toEqual(before);
     expect(existsSync(p.path("spec-ctx.toml"))).toBe(false);
     expect(existsSync(p.path("adopt-report.md"))).toBe(false);

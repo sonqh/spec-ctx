@@ -1,4 +1,4 @@
-// Covers: REQ-QRY-036, SCN-QRY-036-1, SCN-QRY-036-2, SCN-QRY-036-3, SCN-QRY-036-4, SCN-QRY-036-5, SCN-QRY-036-6
+// Covers: REQ-QRY-036, SCN-QRY-036-1, SCN-QRY-036-2, SCN-QRY-036-3, SCN-QRY-036-4, SCN-QRY-036-5, SCN-QRY-036-6, SCN-QRY-036-7
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -74,6 +74,18 @@ describe("REQ-QRY-036 delta fallback", () => {
     expect(reasonOf(b, "REQ-AL-002")).toEqual(["delta of 001"]);
     expect(b.text).toContain("-- REQ-AL-001 | openspec/specs/alpha/spec.md:");
     expect(b.text).toContain("| delta of 001 | structural");
+  });
+
+  test("SCN-QRY-036-7 a change that only renames gives the main requirement by its old name, with or without a bullet", async () => {
+    for (const dash of ["- ", ""]) {
+      p = project();
+      p.write("openspec/changes/005-rename/tasks.md", "## 1. R\n\n- [ ] 1.1 Give it the new title\n");
+      p.write("openspec/changes/005-rename/specs/beta/spec.md", `## RENAMED Requirements\n\n${dash}FROM: \`### Requirement: Beta only\`\n${dash}TO: \`### Requirement: Beta first\`\n`);
+      await p.build();
+      const b = await context(p, "005/1.1");
+      expect(b.blocks.filter((x) => x.id.startsWith("REQ-")), dash).toMatchObject([{ id: "REQ-BE-001", reason: "delta of 005" }]);
+      p.cleanup();
+    }
   });
 
   test("SCN-QRY-036-2 a tie, another capability, a REMOVED header give none, and a RENAMED TO name resolves", async () => {

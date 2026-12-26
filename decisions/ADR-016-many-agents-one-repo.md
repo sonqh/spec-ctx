@@ -34,7 +34,7 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
 
 ## Decision
 
-1. The product line: "Run several agents on one OpenSpec repository. spec-ctx gives each agent the context of its task, says which work can run together, and proves each result."
+1. The product line: "One command gives your coding agent the specs for its task. spec-ctx also says which work several agents can do at the same time, and proves each result."
 2. spec-ctx has three jobs. They replace the two layers of ADR-007.
    - Context. `context <task>` gives an agent with an empty window what the task needs. This stays the base, because each parallel agent starts with an empty window.
    - Coordination. The plan declares the order, and its task lines name the files. The CLI checks both and hands out the work that can start.
@@ -80,7 +80,7 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
 
 ## Order of work
 
-Steps 1 to 8 are complete with change 108.
+Steps 1 to 9 are complete with change 109.
 
 1. Issue #65, change 093. A second `task start` keeps the diff base. Without this, a worktree can lose work when someone removes it.
 2. State that is safe across branches: IDs, change numbers, questions, and the handoff. Issue #81 leaves this out today, and it must come first.
@@ -91,7 +91,7 @@ Steps 1 to 8 are complete with change 108.
 6. Real work here. Two agents build issues #61 and #80 at the same time, each as a whole change with its own pull request (changes 105 and 106).
 7. A question that holds the same work from each worktree of the clone (pull request #90).
 8. One full test run for each change, and a short archive (change 108).
-9. Context without IDs. `context` finds the requirements of a task in a repository that never ran `adopt`. Its proposal also asks the owner which job leads the product line of 1.0.
+9. Context without IDs (change 109). `context` finds the requirements of a task in a repository that never ran `adopt`.
 10. Real work on one consumer project. Two agents build two changes at the same time. The trial asks which decision the tool helped with.
 11. Release 0.9.0 as a preview, then 1.0.
 
@@ -124,7 +124,7 @@ Version 0.9.0 ships when these hold:
 - Two changes with separate code merge with no conflict.
 - Two agents built two changes at the same time on one consumer project. Nobody edited a `.ctx/` file by hand.
 
-Version 1.0 introduces parallel agents as the main feature. It ships when these also hold:
+Version 1.0 leads with context and introduces parallel agents. It ships when these also hold:
 
 - The CLI prints one table of each requirement, its scenarios, and their results, from the JUnit reports of the project. A task does not close when all its tests skip.
 - `lint`, `stats`, and the score of the plan are out of the CLI. After 1.0, a promise would hold them there.
@@ -161,7 +161,7 @@ Stop rule: when step 10 gives no concrete example of such a decision, the lanes 
 - Git shows a lane on another machine only after a push and a fetch. Until then the plan is the protection, because its lanes share no file.
 - Two agents that start one task in the same moment never both pass the guard. Both can lose, and then each runs `next` again.
 - `task start` output now depends on the other worktrees. `context` does not change, so the same files still give the same bytes there.
-- Retrieval loses its fixed priority. The `body_recall` measure protects it.
+- Retrieval loses its fixed priority in the order of work. The `body_recall` measure protects it.
 - The evidence comes from one owner and this repository. The trial on a consumer project is the first real test.
 - OpenSpec may add its own dependency labels. The `After:` line stays a preview until 1.0, so it can change.
 
@@ -232,5 +232,14 @@ These rules hold until 1.0:
 2. A new feature answers a problem of another project than this one.
 3. When a task opens again a second time, the change loses scope. It gets no further patch.
 4. A main feature of 1.0 leaves the plan when three changes of a consumer project do not use it.
+
+## Amendment of change 109
+
+Status: accepted on 2026-12-25. The owner approved it with the proposal of change 109, in question 206. The text above holds it.
+
+- **Context leads.** The product line starts with context, and several agents come second. A new user can try context with one command and no setup. Several agents need a project that already works with spec-ctx.
+- **One number of step 9 is open.** With no `adopt`, `context` finds 447 of 447 labelled requirements in two of the three external projects. The third one has no result yet, so the second condition of 0.9.0 is not met. `docs/verification/109-context-without-ids.md` has the numbers.
+- **The README promises what the last release does.** Today that is context with IDs. The release of 0.9.0 lets its quickstart start with `context`, with no `init` and no `adopt`, and lets it name several agents.
+- **The figures of the README need no release.** They come from two public projects at a pinned commit. This replaces the rule of change 108 on the numbers in `README.md`.
 
 Refs: ADR-003, ADR-006, ADR-007, ADR-010, ADR-011, ADR-014, ADR-015

@@ -366,9 +366,9 @@ Refs: REQ-QRY-006, REQ-QRY-012, REQ-IDX-009
 - **THEN** the output lists only the active task, with the reason `mentions, in task line`
 
 ### Requirement: REQ-QRY-022 Uncited task label
-When a requested task cites no requirement that the index holds, `bundle` and `context` SHALL print one line after the blocks of REQ-QRY-018. The line is for the first such task: `note: <task> cites no requirement that the index holds. The blocks come from its change and the paths it names. Add a [REQ-...] citation.` The note is no block. It does not count toward the budget and is no entry of `omitted`.
+When a requested task cites no requirement that the index holds, `bundle` and `context` SHALL print one `note:` line after the blocks of REQ-QRY-018. The line is for the first such task. It says where the blocks come from, and that the word order of REQ-QRY-043 is a guess. It asks for a `[REQ-...]` citation only when the index holds a requirement ID. The note is no block. It does not count toward the budget and is no entry of `omitted`.
 
-Refs: REQ-QRY-016, REQ-QRY-018
+Refs: REQ-QRY-016, REQ-QRY-018, REQ-QRY-043
 
 #### Scenario: SCN-QRY-022-1 Uncited task
 - **WHEN** a task line has no `[REQ-...]` citation, and `context` runs on it
@@ -385,6 +385,12 @@ Refs: REQ-QRY-016, REQ-QRY-018
 #### Scenario: SCN-QRY-022-4 Several tasks
 - **WHEN** `bundle` runs for two uncited tasks
 - **THEN** the output has one `note:` line, and it names the first task
+
+#### Scenario: SCN-QRY-022-5 Guessed order
+- **WHEN** the change of the task holds two requirements with an ID
+- **THEN** the line is `note: <task> cites no requirement that the index holds. The requirements of its change print in the order of the words that they share with the task. This order is a guess. Add a [REQ-...] citation.`
+- **AND** with one requirement or none, the middle part is `The blocks come from its change and the paths it names.`
+- **AND** in a project with no requirement ID, the last sentence is absent
 
 ### Requirement: REQ-QRY-023 Provenance class
 Each card of `bundle`, `context`, and `task start` SHALL carry a fifth column: `declared`, `tagged`, `structural`, or `verified`. `declared` is a written link: requested, ref, citation, task line, or named path. `tagged` is a `// REQ` or `Covers:` tag. `structural` is a derived edge of a change, a capability, or a main version. `verified` is a tagged line whose file sits in the evidence of a done task that cites its requirement, with the same hash.
@@ -590,7 +596,7 @@ Refs: REQ-QRY-015, REQ-QRY-005
 - **THEN** the pointer line holds `query 'don'\''t' use '$HOME'`, which a shell runs as written
 
 ### Requirement: REQ-QRY-036 Delta fallback
-When a requested task cites no requirement that the index holds, `bundle` and `context` SHALL add the main requirements of every `.md` file under `specs/` in its change folder. A header whose ID the index holds gives that ID. Any other header gives the one main requirement of the same capability with the same folded title. ADDED, MODIFIED, and RENAMED TO count. REMOVED does not. The reason is `delta of <key>`. An entry with another reason keeps it.
+When a requested task cites no requirement that the index holds, `bundle` and `context` SHALL add the main requirements of every `.md` file under `specs/` in its change folder. A header whose ID the index holds gives that ID. Any other header gives the one main requirement of its capability with the same folded title. ADDED, MODIFIED, and both RENAMED names count. REMOVED does not. The reason is `delta of <key>`. An entry with another reason keeps it.
 
 Refs: REQ-QRY-009, REQ-QRY-016, REQ-QRY-022
 
@@ -619,6 +625,10 @@ Refs: REQ-QRY-009, REQ-QRY-016, REQ-QRY-022
 #### Scenario: SCN-QRY-036-6 Unknown header ID
 - **WHEN** a delta header holds an ID that the index lacks, and its folded title equals one main header of the capability
 - **THEN** the task prints that main requirement with the reason `delta of <key>`
+
+#### Scenario: SCN-QRY-036-7 Rename in an active change
+- **WHEN** an active change only renames a main requirement, and a task of it cites nothing
+- **THEN** `context` on the task prints the main requirement by its old name, with the reason `delta of <key>`
 
 ### Requirement: REQ-QRY-041 Direct only context
 For a task, `context --direct-only` SHALL print only the task and the indexed requirements that its line cites. It selects them before the budget of REQ-QRY-012. Each requirement prints once. The active change of the task comes first, then the main spec, then the canonical copy. A note SHALL name the cited IDs that the index lacks, else say that the task cites no requirement. With an input that is no task, or with `--depth`, it SHALL exit 2.
@@ -658,3 +668,81 @@ Refs: REQ-QRY-015, REQ-QRY-022
 - **WHEN** a task cites requirement IDs that the index lacks, with or with no indexed one, and `context` runs with `--direct-only`
 - **THEN** one line after the task block names each missing ID: `note: <task> cites <IDs>, which the index does not hold. Run <cli> check --strict.`
 - **AND** the output has no other `note:` line, `omitted` is empty, and `complete` is true when the selected blocks fit
+
+### Requirement: REQ-QRY-042 Retrieval without IDs
+`query`, `related`, `bundle`, `context`, and `task start` SHALL read the names of REQ-IDX-029 as they read requirement IDs. A name SHALL work as an input. The card of a name SHALL have no evidence state, because no task can cite a name. `check`, `stats`, `status`, `next`, `impact`, and the gate SHALL NOT read names.
+
+Refs: REQ-IDX-029, REQ-QRY-010, REQ-QRY-025
+
+#### Scenario: SCN-QRY-042-1 Project that never ran adopt
+- **WHEN** `context add-mfa/1.1` runs on the no-ID fixture
+- **THEN** the output holds each requirement of the delta by its name, with its scenarios, and no file of the project changes
+
+#### Scenario: SCN-QRY-042-2 Name as an input
+- **WHEN** `query timeout` runs on that fixture, and then `bundle` and `related` run on the name that it prints
+- **THEN** `bundle` prints the block of the requirement, and `related` prints its capability
+- **AND** a name that the index lacks exits 2
+
+#### Scenario: SCN-QRY-042-3 Nested capability
+- **WHEN** the delta of a change sits in `specs/core/auth/spec.md`
+- **THEN** `context` on a task of the change holds its requirements, and `related cap/core/auth` lists the main requirements of that folder
+
+#### Scenario: SCN-QRY-042-4 Archived task
+- **WHEN** an archived delta header equals one main header of its capability, and neither has an ID
+- **THEN** `context` on a task of that change prints the main requirement with the reason `delta of <key>`
+- **AND** the same holds for files with CRLF line ends, and for a custom `[scan] specs` folder
+
+#### Scenario: SCN-QRY-042-5 Commands that need an ID
+- **WHEN** `check`, `stats`, `status`, and `next` run on a project with no ID
+- **THEN** `check` reports `missing-id` for each header, and no output holds a name
+
+### Requirement: REQ-QRY-043 Word order for an uncited task
+This rule holds for a requested task that cites no requirement of the index. `bundle`, `context`, and `task start` SHALL print the requirements of its change by the words that they share with the task line. The text from `Verify:` on does not count. A word in a title counts three times, and a rare word counts more. Equal scores keep the ID order. The main version of such a requirement goes to class 3 of REQ-QRY-012.
+
+Refs: REQ-QRY-012, REQ-QRY-022, REQ-QRY-036
+
+#### Scenario: SCN-QRY-043-1 Needed requirement first
+- **WHEN** a change holds six requirements, the task shares words only with the last one by ID, and the budget holds one body
+- **THEN** that requirement prints first with its text, and each other one keeps its card
+
+#### Scenario: SCN-QRY-043-2 No shared word
+- **WHEN** the task shares no word with a requirement of its change
+- **THEN** the requirements print in the order of their IDs
+
+#### Scenario: SCN-QRY-043-3 Cited task
+- **WHEN** the task cites the first requirement and shares words with the last one
+- **THEN** the requirements print in the order of their IDs
+
+#### Scenario: SCN-QRY-043-4 Text with no spaces
+- **WHEN** the task and the requirements are in Chinese or Japanese
+- **THEN** the requirement that shares pairs of letters with the task prints first
+
+#### Scenario: SCN-QRY-043-5 Pending text before main text
+- **WHEN** the change modifies two requirements, and the budget holds two texts
+- **THEN** both pending texts print with their bodies, and `omitted` lists both main versions
+
+#### Scenario: SCN-QRY-043-6 This repository without its IDs
+- **WHEN** a temp copy of this repository loses each ID and each citation, and `bundle` runs on a sample of its archived tasks
+- **THEN** at least 95 percent of the requirements that the tasks cited have a card, and at least 70 percent have their text
+- **AND** the first requirement is a cited one in at least 70 percent of the tasks
+
+### Requirement: REQ-QRY-044 Own change first
+This rule holds for a requested change that is active, and for a requested task or decision of one. `bundle`, `context`, `task start`, and `related` SHALL take each requirement and scenario that this change holds from it. The version of another active change SHALL NOT print for them. With several requested IDs, the first change that holds the requirement wins.
+
+Refs: REQ-IDX-003, REQ-QRY-010
+
+#### Scenario: SCN-QRY-044-1 Two changes on one requirement
+- **WHEN** the changes `001-a` and `002-b` both modify REQ-TH-001, and `context 002/1.1` runs
+- **THEN** the block of REQ-TH-001 holds the text and the path of `002-b`, the main version follows, and no text of `001-a` prints
+
+#### Scenario: SCN-QRY-044-2 Related
+- **WHEN** `related 001/1.1` and `related 002/1.1` run on that project
+- **THEN** each output names the file of its own change for REQ-TH-001
+
+#### Scenario: SCN-QRY-044-3 Change, decision, and two tasks
+- **WHEN** `context 002`, `context 002/D1`, and `bundle 002/1.1 001/1.1` run on that project
+- **THEN** each output takes REQ-TH-001 from `002-b`
+
+#### Scenario: SCN-QRY-044-4 Removed requirement
+- **WHEN** `002-b` removes REQ-TH-001 instead, and `context 002/1.1` runs
+- **THEN** the output holds the main text of REQ-TH-001 and no text of `001-a`

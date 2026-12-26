@@ -14,7 +14,7 @@ export interface Query {
   cut?: true;
 }
 
-/** REQ-JRN-011 the IDs of the kinds req, scn, and adr, once each, in order. Other kinds carry a change name or a path. */
+/** REQ-JRN-011 the IDs of the kinds req, scn, and adr, once each, in order. Other kinds carry a change name or a path, and a name carries a title. */
 function listable(ids: Map<string, Entry>, list: readonly string[]): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
@@ -22,7 +22,7 @@ function listable(ids: Map<string, Entry>, list: readonly string[]): string[] {
     if (seen.has(id)) continue;
     seen.add(id);
     const e = ids.get(id);
-    if (e && SPEC_KINDS.has(e.kind)) out.push(id);
+    if (e && SPEC_KINDS.has(e.kind) && !e.named) out.push(id);
   }
   return out;
 }

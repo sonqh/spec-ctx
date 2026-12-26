@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { afterEach, describe, expect, test } from "vitest";
-import { planFiles, Project } from "../helpers.ts";
+import { INDEX_FILES, planFiles, Project } from "../helpers.ts";
 
 let p: Project;
 afterEach(() => {
@@ -105,8 +105,8 @@ describe("the old question file", () => {
         expect(r.err).toContain(rel);
       }
       const after = p.snapshot();
-      after.delete(".ctx/index.json");
-      before.delete(".ctx/index.json");
+      for (const f of INDEX_FILES) after.delete(f);
+      for (const f of INDEX_FILES) before.delete(f);
       expect(after).toEqual(before);
       p.cleanup();
     }

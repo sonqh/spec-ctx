@@ -123,7 +123,7 @@ describe("fixed text", () => {
     expect(r.out).toBe(
       "-- 009/1.1 | openspec/changes/009-add-x/tasks.md:3 | open | requested | declared | no evidence\n" +
         "- [ ] 1.1 Edit `src/a.ts` and `src/zz.ts`. Verify: `true`\n\n" +
-        "note: 009/1.1 cites no requirement that the index holds. The blocks come from its change and the paths it names. Add a [REQ-...] citation.\n" +
+        "note: 009/1.1 cites no requirement that the index holds. The blocks come from its change and the paths it names.\n" +
         "-- src/a.ts | src/a.ts | active | named by 009/1.1 | declared\n",
     );
   });

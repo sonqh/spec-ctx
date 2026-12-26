@@ -1,8 +1,9 @@
 // REQ-TASK-001 REQ-TASK-002 REQ-TASK-003 REQ-TASK-005 the task state machine over tasks.md.
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { UsageExit } from "../cli/errors.ts";
 import type { Config } from "../config.ts";
+import { dropIndex } from "../index/place.ts";
 import { changeKey, matchesChange, resolveTaskId } from "../index/scan.ts";
 import { REQ } from "../ids/grammar.ts";
 import type { Entry } from "../index/types.ts";
@@ -207,15 +208,7 @@ export function setBox(root: string, t: Task, done: boolean): void {
   const box = done ? "[x]" : "[ ]";
   raw[i] = m[1] + box + line.slice(m[0].length);
   writeFileSync(p, raw.join(""));
-  invalidateIndex(root);
-}
-
-/**
- * REQ-IDX-004 a write by specctx itself drops the index, so the next command rebuilds it
- * even when the edit lands in the same millisecond as the last build.
- */
-export function invalidateIndex(root: string): void {
-  rmSync(join(root, ".ctx/index.json"), { force: true });
+  dropIndex(root);
 }
 
 export function evidenceRel(t: { id: string }): string {

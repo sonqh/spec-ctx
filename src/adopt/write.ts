@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { UsageExit } from "../cli/errors.ts";
 import { CONFIG_FILE, ConfigError, type Config } from "../config.ts";
 import { loadConfigOrExit } from "../cli/config.ts";
+import { dropIndex } from "../index/place.ts";
 import type { Io } from "../main.ts";
 import { runCommand } from "../runcmd.ts";
 import { dumps } from "../util/json.ts";
@@ -102,7 +103,7 @@ export async function applyAdopt(root: string, cfg: Config, plan: Plan, io: Io, 
       if (text === null) rmSync(p, { force: true });
       else writeFileSync(p, text);
     }
-    rmSync(join(root, ".ctx/index.json"), { force: true });
+    dropIndex(root);
   };
   try {
     for (const [file, text] of next) writeFileSync(join(root, file), text);
@@ -121,7 +122,7 @@ export async function applyAdopt(root: string, cfg: Config, plan: Plan, io: Io, 
     restore();
     throw e;
   }
-  rmSync(join(root, ".ctx/index.json"), { force: true });
+  dropIndex(root);
   const files = new Set(plan.edits.map((e) => e.file)).size;
   const report = plan.edits.length ? REPORT_FILE : null;
   if (json) io.out(dumps({ adopted: plan.edits.length, caps: plan.caps, families: plan.families, files, report, unmatched: plan.unmatched }) + "\n");

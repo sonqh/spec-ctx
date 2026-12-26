@@ -1,20 +1,17 @@
 // REQ-QRY-036 the delta fallback of `bundle` (087/D2, D3). A task that cites no indexed requirement gets the main requirements of its change deltas.
 // The rule copies the label walk of scripts/recall-labels.mjs. The engine does not import from scripts/, and a test compares the two.
-import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
+// The labels are for archived tasks. An active change can also rename a requirement that the main spec still holds under its old name.
+import { existsSync, lstatSync, readdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import type { ChangeRules } from "../index/changepath.ts";
+import { capNameOf, type ChangeRules } from "../index/changepath.ts";
 import { LOOSE_REQ } from "../ids/grammar.ts";
+import { fold, ID_PREFIX } from "../index/names.ts";
+import { readText } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
+import { splitLines } from "../util/pystr.ts";
 import { folderOf } from "./links.ts";
 
-// The loose form on purpose: a delta title may hold an ID that the index does not take (105/D3).
-const ID_PREFIX = new RegExp(`^\\[?${LOOSE_REQ}\\]?\\s*`);
 const ID_IN = new RegExp(LOOSE_REQ);
-
-/** 085/D3 fold a requirement title: no ID prefix, NFC, lower case with no locale, no markup, one space. */
-export function fold(title: string): string {
-  return title.replace(ID_PREFIX, "").normalize("NFC").toLowerCase().replace(/[`*_]/g, "").replace(/\s+/g, " ").trim();
-}
 
 const headerTitle = (line: string): string | null => /^###\s+Requirement:\s*(.*)$/.exec(line)?.[1] ?? null;
 
@@ -30,19 +27,21 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/** The folder of a file under `specs/`, for any file name, so a custom `[scan] specs` works too. */
+const capOf = (file: string): string => capNameOf(`${dirname(file)}/spec.md`) ?? "";
+
 interface Header {
   cap: string;
   title: string;
 }
 
-/** The delta titles of a change folder. ADDED, MODIFIED, and the TO name of RENAMED count. REMOVED gives none. */
+/** The delta titles of a change folder. ADDED, MODIFIED, and both names of a RENAMED entry count. REMOVED gives none. */
 function deltaHeaders(root: string, folder: string): Header[] {
-  const base = join(root, folder, "specs");
   const out: Header[] = [];
-  for (const file of walk(base)) {
-    const cap = dirname(relative(base, file)).split("\\").join("/");
+  for (const file of walk(join(root, folder, "specs"))) {
+    const cap = capOf(relative(root, file).split("\\").join("/"));
     let section = "";
-    for (const line of readFileSync(file, "utf8").split("\n")) {
+    for (const line of splitLines(readText(file))) {
       const h = /^##\s+(ADDED|MODIFIED|REMOVED|RENAMED)\b/.exec(line);
       if (h) {
         section = h[1]!;
@@ -52,7 +51,7 @@ function deltaHeaders(root: string, folder: string): Header[] {
         const t = headerTitle(line);
         if (t !== null) out.push({ cap, title: t });
       } else if (section === "RENAMED") {
-        const m = /^\s*-\s*TO:\s*`?(?:###\s+Requirement:\s*)?([^`]*?)`?\s*$/.exec(line);
+        const m = /^\s*[-*+]?\s*(?:FROM|TO):\s*`?(?:###\s+Requirement:\s*)?([^`]*?)`?\s*$/.exec(line);
         if (m) out.push({ cap, title: m[1]! });
       }
     }
@@ -60,7 +59,7 @@ function deltaHeaders(root: string, folder: string): Header[] {
   return out;
 }
 
-/** The main requirement IDs by capability folder and folded title. The capability is the folder under openspec/specs. */
+/** The main requirement IDs by capability folder and folded title. */
 export type MainIndex = Map<string, Map<string, string[]>>;
 
 export function mainIndex(root: string, entries: Entry[]): MainIndex {
@@ -68,10 +67,10 @@ export function mainIndex(root: string, entries: Entry[]): MainIndex {
   const files = new Map<string, string[]>();
   for (const e of entries) {
     if (e.kind !== "req" || e.change !== "main") continue;
-    if (!files.has(e.file)) files.set(e.file, readFileSync(join(root, e.file), "utf8").split("\n"));
+    if (!files.has(e.file)) files.set(e.file, splitLines(readText(join(root, e.file))));
     const t = headerTitle(files.get(e.file)![e.line - 1] ?? "");
     if (t === null) continue;
-    const cap = dirname(e.file).replace(/^openspec\/specs\/?/, "");
+    const cap = capOf(e.file);
     let m = byCap.get(cap);
     if (!m) byCap.set(cap, (m = new Map()));
     const k = fold(t);

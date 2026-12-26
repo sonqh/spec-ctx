@@ -1,4 +1,5 @@
 // REQ-IDX-015 the change folder of a path, from the fixed prefix of the `[scan] changes` globs (065/D1 to D3).
+// REQ-IDX-029 the capability of a path.
 import { globBase, globRe } from "../util/glob.ts";
 
 export interface ChangeRule {
@@ -26,6 +27,9 @@ export function changeRules(globs: string[]): ChangeRules {
 }
 
 export const DEFAULT_RULES: ChangeRules = changeRules(["openspec/changes/**/*.md"]);
+
+/** REQ-IDX-010 REQ-IDX-029 the folder between `specs/` and `/spec.md`, or undefined. It can be nested, such as `core/auth`. */
+export const capNameOf = (path: string): string | undefined => /^(?:.*\/)?specs\/(.+)\/spec\.md$/.exec(path)?.[1];
 
 /**
  * The first glob in list order that matches the path and yields a folder wins. A glob with no prefix yields none.
