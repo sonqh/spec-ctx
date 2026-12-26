@@ -161,8 +161,13 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         const { buildQuery, safeNote } = await import("../journal/query.ts");
         safeNote(c.io, () => buildQuery(ids, [t.id], b));
       }
-      // REQ-TASK-002 a task that cites no REQ gets one hint line, so the agent knows what to add
-      const hint = t.reqs.length ? null : `task ${t.id} cites no REQ. Run ${rc(c, `query --change ${t.change} --kind req`)} to list its requirements, then add [REQ-<CAP>-NNN] to the task line.`;
+      // REQ-TASK-002 a task that cites no REQ gets one hint line, so the agent knows what to add. With no ID in the change there is none to add yet.
+      const list = rc(c, `query --change ${t.change} --kind req`);
+      const ofChange = (e: { kind: string; change: string }): boolean => e.kind === "req" && e.change === t.change;
+      const bare = c.data.names?.some(ofChange) && !entries.some(ofChange);
+      const hint = t.reqs.length ? null : bare
+        ? `task ${t.id} cites no REQ, and no requirement of ${t.change} has an ID. Run ${rc(c, "adopt")} to write the IDs. Then run ${list} and add the ID to the task line.`
+        : `task ${t.id} cites no REQ. Run ${list} to list its requirements, then add [REQ-<CAP>-NNN] to the task line.`;
       if (c.json) print(c, { bundle: b, hint, task: t.id });
       else c.io.out(b.text + (hint ? hint + "\n" : "") + footer(cpLen(b.text), (await import("../stats/stats.ts")).specCharsOf(all)));
       return 0;
