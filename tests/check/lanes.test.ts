@@ -1,4 +1,5 @@
 // Covers: REQ-CHK-027, REQ-CHK-028, SCN-CHK-027-1, SCN-CHK-027-2, SCN-CHK-027-3, SCN-CHK-027-4, SCN-CHK-028-1, SCN-CHK-028-2, SCN-CHK-028-3
+import { rmSync } from "node:fs";
 import { afterEach, describe, expect, test } from "vitest";
 import { COVERS, Project } from "../helpers.ts";
 
@@ -147,6 +148,18 @@ describe("overlap before the build", () => {
     expect(human.out).toContain("shared-req  1  ");
     change("003-c", true, group(1, "002", task("1.1", "src/c.ts")));
     expect((await check("--strict")).warnings).toEqual([]);
+  });
+
+  test("REQ-CHK-028 one requirement of a capability with the name archive in two changes", async () => {
+    make();
+    p.write("openspec/specs/archive/spec.md", p.read("openspec/specs/search/spec.md"));
+    rmSync(p.path("openspec/specs/search"), { recursive: true });
+    for (const [name, path] of [["002-b", "src/a.ts"], ["003-c", "src/c.ts"]] as const) {
+      change(name, false, group(1, null, task("1.1", path)));
+      p.write(`openspec/changes/${name}/.openspec.yaml`, "schema: spec-driven\n");
+      p.write(`openspec/changes/${name}/specs/archive/spec.md`, `## MODIFIED Requirements\n\n${BLOCK}`);
+    }
+    expect((await check("--strict")).warnings).toEqual([`shared-req ${REQ} openspec/changes/003-c/specs/archive/spec.md:3 002-b 003-c`]);
   });
 
   test("an order for only one lane of the later change is no order between the changes", async () => {

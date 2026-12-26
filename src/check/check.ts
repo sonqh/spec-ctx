@@ -97,7 +97,8 @@ export function retitleFindings(root: string, entries: Entry[]): Finding[] {
   const targets = new Map<string, [string | null, string][]>();
   const out: Finding[] = [];
   for (const e of entries) {
-    if (e.kind !== "req" || (e.status !== "modified" && e.status !== "removed") || e.file.includes("/archive/")) continue;
+    // only an active change gives these two states, so a capability with the name `archive` counts too
+    if (e.kind !== "req" || (e.status !== "modified" && e.status !== "removed")) continue;
     const m = main.get(e.id);
     if (!m || m.title === e.title) continue;
     if (!targets.has(e.file)) targets.set(e.file, renamedTargets(root, e.file));

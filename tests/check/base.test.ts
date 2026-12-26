@@ -215,4 +215,11 @@ describe("retitle-needs-renamed", () => {
     p.touchForward("openspec/changes/002-y/specs/alpha/spec.md");
     expect((await check()).out).not.toContain("retitle-needs-renamed");
   });
+
+  test("REQ-CHK-001 a capability with the name archive is no archived change", async () => {
+    p = new Project();
+    p.write("openspec/specs/archive/spec.md", "## Requirements\n\n### Requirement: REQ-AR-001 Old name\nText.\n\n#### Scenario: SCN-AR-001-1 S\n- a\n");
+    p.write("openspec/changes/002-y/specs/archive/spec.md", "## REMOVED Requirements\n\n### Requirement: REQ-AR-001 New name\n**Reason**: gone.\n");
+    expect((await check()).out).toContain('openspec/changes/002-y/specs/archive/spec.md:3  retitle-needs-renamed  REQ-AR-001  "Old name" -> "New name"');
+  });
 });
