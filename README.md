@@ -2,37 +2,58 @@
 
 **One command gives your coding agent the specs for its task.**
 
-The usual apply step of [OpenSpec](https://openspec.dev) loads the whole change: the proposal, the design, the task list, and every new requirement. Your agent reads all of it before it works on one checkbox, and then it still has to find the code.
+With [OpenSpec](https://openspec.dev), you and your coding agent agree on a plan before you write code. OpenSpec calls this plan a *change*. It is a folder of text files. The specs hold the rules that your app must follow. The other files hold the design and a list of small tasks.
 
-spec-ctx starts from the checkbox. It prints the requirements of that task, the design decisions behind them, and the code and tests that belong to them. Each block says where it comes from and why it is there.
+When the coding starts, the usual OpenSpec step loads the whole change, even for one small task. And your agent still has to find the right code.
 
-![Bar chart of the characters that an agent reads to start one task. The whole change holds 48,716 in interlock and 14,612 in spek. The default limit of spec-ctx context is 8,000.](https://raw.githubusercontent.com/sonqh/spec-ctx/main/docs/assets/less-to-read.svg)
+spec-ctx gives your agent only the part for its task. It prints the rules of that task, the design decisions behind them, and the code and tests that belong to them. Each part says where it comes from and why it is there.
+
+![Bar chart of the characters that an agent reads to start one task. Without spec-ctx it reads the whole change: 48,716 in the project interlock and 14,612 in the project spek. The default limit of spec-ctx context is 8,000.](https://raw.githubusercontent.com/sonqh/spec-ctx/main/docs/assets/less-to-read.svg)
 
 Listed in the OpenSpec Community ([page](https://openspec.dev/docs/community))
 
 ## See what your agent gets
 
+Imagine an online shop. Delivery is free for orders of 50 dollars or more, and the owner wants a lower limit. The change for this work has the name `free-delivery`. Its first task, number 1.1, says:
+
+> Lower the limit for free delivery
+
+Lower it to what? And which file holds the limit? The task does not say. Your agent can read the whole change and search the code, or it can guess.
+
+With spec-ctx, your agent runs one command. It needs the name of the change and the number of the task:
+
 ```bash
-npx -y spec-ctx context add-mfa/1.1
+npx -y spec-ctx context free-delivery/1.1
 ```
+
+The output answers both questions:
 
 ```text
--- add-mfa/1.1 | openspec/changes/add-mfa/tasks.md:3 | open | requested
-- [ ] 1.1 Add the TOTP prompt to the login form [REQ-UA-002]
+-- free-delivery/1.1 | openspec/changes/free-delivery/tasks.md:3
+- [ ] 1.1 Lower the limit for free delivery [REQ-ORD-002]
 
--- REQ-UA-002 | openspec/changes/add-mfa/specs/user-auth/spec.md:3 | ref from add-mfa/1.1
-### Requirement: REQ-UA-002 TOTP second factor
-The system SHALL ask for a TOTP code after a correct password.
+-- REQ-ORD-002 | openspec/changes/free-delivery/specs/orders/spec.md:3
+### Requirement: REQ-ORD-002 Free delivery
+The shop SHALL deliver for free when the goods cost 35 dollars or more.
 
-#### Scenario: SCN-UA-002-1 Correct code
-- **WHEN** a user enters a correct TOTP code
-- **THEN** the user is logged in
+#### Scenario: SCN-ORD-002-1 Order at the limit
+- **WHEN** a customer orders goods for 35 dollars
+- **THEN** the delivery is free
 
--- src/login.ts:1 | implements REQ-UA-002 | tagged
--- tests/login.test.ts:1 | covers REQ-UA-002 | tagged
+-- src/delivery.ts:1 | implements REQ-ORD-002
+-- tests/delivery.test.ts:1 | covers REQ-ORD-002
 ```
 
-Your agent now has the rule, the case that proves it, and the two files to open. This output comes from an example project, and we trimmed it.
+| In the output | What it tells your agent |
+| --- | --- |
+| Lines with `--` | Where each part comes from: the file and the line |
+| **Requirement** | The rule. The new limit is 35 dollars. |
+| **Scenario** | A case to test. Delivery is free for an order of 35 dollars. |
+| `src/delivery.ts` | The code that holds the limit |
+| `tests/delivery.test.ts` | The test for this rule |
+| `REQ-ORD-002` | The ID of the rule. The task, the code, and the test name the same ID. That is how spec-ctx finds them. |
+
+This is real output from a small example project. We left out the status labels and the old text of the rule, which the command prints too.
 
 ## Why use it
 
@@ -58,20 +79,26 @@ npx -y spec-ctx adopt
 
 Do you want to look first? Run `npx -y spec-ctx adopt --dry-run`. `adopt --dry-run` exits 1 when headers need IDs.
 
-**2. Link one task.** Find the ID of its requirement with a word from the title, and put the ID on the task line.
+**2. Link one task.** Here is the shop again. Search for the requirement with a word from its title. The line with `req` starts with the ID.
 
 ```bash
-npx -y spec-ctx query totp
+npx -y spec-ctx query free
 ```
+
+```text
+REQ-ORD-002  req  modified  openspec/changes/free-delivery/specs/orders/spec.md:3  Free delivery
+```
+
+Put the ID at the end of the task line in `tasks.md`.
 
 ```markdown
-- [ ] 1.1 Add the TOTP prompt to the login form [REQ-UA-002]
+- [ ] 1.1 Lower the limit for free delivery [REQ-ORD-002]
 ```
 
-**3. Get its context.** Use your own change name and task number.
+**3. Get its context.** Use the name of your change and the number of your task.
 
 ```bash
-npx -y spec-ctx context add-mfa/1.1
+npx -y spec-ctx context free-delivery/1.1
 ```
 
 No link yet? `context` then shows the requirements of the whole change, and tells you that the link is missing.
@@ -83,7 +110,7 @@ No link yet? `context` then shows the requirements of the whole change, and tell
 - When you need a text that it marks as omitted, run `npx -y spec-ctx bundle <ID>`.
 ```
 
-That is the whole setup. Later, put `// REQ-UA-002` in the code and `// Covers: REQ-UA-002` in the test, and `context` shows those files too. It looks in `src/` and `tests/`. Name other folders under `[scan]` in `spec-ctx.toml`.
+That is the whole setup. Later, put `// REQ-ORD-002` in the code and `// Covers: REQ-ORD-002` in the test, and `context` shows those files too. It looks in `src/` and `tests/`. Name other folders under `[scan]` in `spec-ctx.toml`.
 
 Do you have no project at hand? [Try the toy project](https://github.com/sonqh/spec-ctx/blob/main/docs/getting-started.md#try-it-on-a-toy-project).
 
@@ -91,11 +118,11 @@ Do you have no project at hand? [Try the toy project](https://github.com/sonqh/s
 
 | You have | Run |
 | --- | --- |
-| A task | `npx -y spec-ctx context add-mfa/1.1` |
-| A requirement | `npx -y spec-ctx context REQ-UA-002` |
-| A file that you want to change | `npx -y spec-ctx context src/login.ts` |
-| A whole change | `npx -y spec-ctx context add-mfa` |
-| Only a word | `npx -y spec-ctx query totp` |
+| A task | `npx -y spec-ctx context free-delivery/1.1` |
+| A requirement | `npx -y spec-ctx context REQ-ORD-002` |
+| A file that you want to change | `npx -y spec-ctx context src/delivery.ts` |
+| A whole change | `npx -y spec-ctx context free-delivery` |
+| Only a word | `npx -y spec-ctx query delivery` |
 
 For daily use, run `npm install -D spec-ctx`. A local call takes 0.1 to 0.3 seconds. [How it finds the context](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md#how-it-finds-the-context)
 
@@ -125,7 +152,7 @@ A passing Verify shows that the configured check passed. It does not prove that 
 
 **Why IDs?** OpenSpec finds a requirement by its title, so a new title breaks the link. An ID stays. The idea has a proposal in [OpenSpec#1967](https://github.com/Fission-AI/OpenSpec/issues/1967#issuecomment-6414314730).
 
-**Where do the numbers come from?** We counted the characters of the proposal, the design, the tasks, and the specs in each finished change of two public projects. An agent that builds a whole change in one session reads them once, not once for each task. The numbers are self-reported. They are no independent benchmark, and they say nothing about tokens, cost, or accuracy.
+**Where do the numbers come from?** We counted the characters of the proposal, the design, the tasks, and the specs in each finished change of two public projects, [interlock](https://github.com/renzrollon/interlock) and [spek](https://github.com/spekhq/spek). An agent that builds a whole change in one session reads them once, not once for each task. The numbers are self-reported. They are no independent benchmark, and they say nothing about tokens, cost, or accuracy.
 
 ## Documentation
 

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 372" role="img" aria-labelledby="t d">
-  <title id="t">What an agent reads to start one OpenSpec task</title>
-  <desc id="d">Characters. The whole change: 48,716 in interlock and 14,612 in spek, both medians. The default limit of spec-ctx context: 8,000.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-labelledby="t d">
+  <title id="t">What an agent reads to start one task</title>
+  <desc id="d">Characters of text. Without spec-ctx the agent reads the whole change: 48,716 in the project interlock and 14,612 in the project spek, both medians. With spec-ctx the default limit is 8,000.</desc>
   <style>
     .card{fill:#ffffff;stroke:#0b0b0b;stroke-opacity:.10}
     .h{fill:#191919;font-size:30px;font-weight:600}
@@ -20,21 +20,24 @@
       .us{fill:#338ced}
     }
   </style>
-  <rect class="card" x="1" y="1" width="1198" height="370" rx="14"/>
+  <rect class="card" x="1" y="1" width="1198" height="418" rx="14"/>
   <text class="h" x="40" y="58">What an agent reads to start one task</text>
-  <text class="s" x="40" y="90">Characters of text</text>
+  <text class="s" x="40" y="90">Characters of text. Less is better.</text>
   <g>
-    <text class="l" x="40" y="153">Whole change, interlock</text>
-    <path class="rest" d="M400 134h676a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H400z"/>
-    <text class="v" x="1094" y="154">48,716</text>
-    <text class="l" x="40" y="209">Whole change, spek</text>
-    <path class="rest" d="M400 190h200a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H400z"/>
-    <text class="v" x="618" y="210">14,612</text>
-    <text class="v" x="40" y="265">spec-ctx context</text>
-    <path class="us" d="M400 246h108a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H400z"/>
-    <text class="v" x="526" y="266">8,000</text>
-    <path class="axis" d="M400 122V282" stroke-width="1.5"/>
+    <text class="l" x="40" y="146">Without spec-ctx</text>
+    <text class="s" x="40" y="172">whole change, project interlock</text>
+    <path class="rest" d="M400 139h676a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H400z"/>
+    <text class="v" x="1094" y="159">48,716</text>
+    <text class="l" x="40" y="218">Without spec-ctx</text>
+    <text class="s" x="40" y="244">whole change, project spek</text>
+    <path class="rest" d="M400 211h200a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H400z"/>
+    <text class="v" x="618" y="231">14,612</text>
+    <text class="v" x="40" y="290">With spec-ctx</text>
+    <text class="s" x="40" y="316">default limit for one task</text>
+    <path class="us" d="M400 283h108a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H400z"/>
+    <text class="v" x="526" y="303">8,000</text>
+    <path class="axis" d="M400 124V322" stroke-width="1.5"/>
   </g>
-  <text class="s" x="40" y="322">A whole change is its proposal, design, tasks, and specs. The bars show the median of 105 and 110 finished changes.</text>
-  <text class="s" x="40" y="348">interlock and spek are public OpenSpec projects. 8,000 is the default limit of the context command.</text>
+  <text class="s" x="40" y="366">A whole change is the plan for one piece of work: the proposal, the design, the tasks, and the specs.</text>
+  <text class="s" x="40" y="392">interlock and spek are public OpenSpec projects. The grey bars are medians of 105 and 110 finished changes.</text>
 </svg>

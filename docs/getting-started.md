@@ -18,7 +18,9 @@ The rest of this guide writes `npx -y spec-ctx@latest` as `specctx`. `npm instal
 
 ## Try it on a toy project
 
-Paste this block in a shell. It builds a toy OpenSpec project, gives each requirement an ID, and asks for the context of one task. It needs Node 22, `git`, and `npx`. It runs on any spec-ctx version, including the 0.6.0 that `npx` installs today.
+The toy project is an app with a login form. Its change, `add-mfa`, adds a second step after the password. The user types a short code from an app on the phone. This is multi-factor authentication, or MFA. The code works once and changes every 30 seconds, and its technical name is TOTP.
+
+Paste this block in a shell. It builds the project, gives each requirement an ID, and asks for the context of one task. It needs Node 22, `git`, and `npx`.
 
 <!-- try:begin -->
 ```bash

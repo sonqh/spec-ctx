@@ -27,9 +27,9 @@ describe("REQ-GOV-014 README block for an own repo", () => {
   test("SCN-GOV-014-1 the quickstart shows setup, citation, and context in order", () => {
     const body = quickstart();
     expect(bashAfter(body, 0)).toEqual(["npx -y spec-ctx init", "npx -y spec-ctx adopt"]);
-    const citation = body.indexOf("[REQ-UA-002]");
+    const citation = body.indexOf("[REQ-ORD-002]");
     expect(citation).toBeGreaterThan(body.indexOf("npx -y spec-ctx adopt"));
-    expect(body.indexOf("npx -y spec-ctx context add-mfa/1.1")).toBeGreaterThan(citation);
+    expect(body.indexOf("npx -y spec-ctx context free-delivery/1.1")).toBeGreaterThan(citation);
   });
 
   test("SCN-GOV-014-3 the quickstart lists the setup files and how to undo adoption", () => {
