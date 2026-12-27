@@ -45,7 +45,7 @@ Refs: REQ-GOV-008, REQ-GOV-003
 
 #### Scenario: SCN-GOV-012-3 Two notes under the block
 - **WHEN** the test reads the lines after `<!-- try:end -->`
-- **THEN** one line says that the bundle footer on a toy project can pass 100 percent of the spec text
+- **THEN** one line says that `context` prints the rule of the task and names its code and its test
 - **AND** one line says that the block uses no loop command and points to `## The specctx-run skill` in `docs/reference.md`
 
 #### Scenario: SCN-GOV-012-4 No npx call in the test

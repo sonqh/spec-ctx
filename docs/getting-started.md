@@ -18,63 +18,74 @@ The rest of this guide writes `npx -y spec-ctx@latest` as `specctx`. `npm instal
 
 ## Try it on a toy project
 
-The toy project is an app with a login form. Its change, `add-mfa`, adds a second step after the password. The user types a short code from an app on the phone. This is multi-factor authentication, or MFA. The code works once and changes every 30 seconds, and its technical name is TOTP.
+The toy project is the online shop from the README. Delivery is free for orders of 50 dollars or more. The change `free-delivery` lowers this limit to 35 dollars. Its only task says "Lower the limit for free delivery", but it does not say how far or in which file.
 
-Paste this block in a shell. It builds the project, gives each requirement an ID, and asks for the context of one task. It needs Node 22, `git`, and `npx`.
+Paste this block in a shell. It builds the project, gives each requirement an ID, and asks for the context of the task. It needs Node 22, `git`, and `npx`.
 
 <!-- try:begin -->
 ```bash
 set -e
 mkdir -p spec-ctx-try && cd spec-ctx-try && git init -q
-mkdir -p openspec/specs/user-auth openspec/changes/add-mfa/specs/user-auth src tests
-cat > openspec/specs/user-auth/spec.md <<'MD'
-# user-auth
+mkdir -p openspec/specs/orders openspec/changes/free-delivery/specs/orders src tests
+cat > openspec/specs/orders/spec.md <<'MD'
+# orders
+
+## Purpose
+How a customer orders goods in the shop, and what an order costs.
 
 ## Requirements
 
-### Requirement: Login with a password
-The system SHALL let a user log in with a username and a password.
+### Requirement: Delivery fee
+The shop SHALL add a delivery fee of 5 dollars to an order.
 
-#### Scenario: Correct password
-- **WHEN** a user enters a correct password
-- **THEN** the user is logged in
+#### Scenario: Small order
+- **WHEN** a customer orders goods for 20 dollars
+- **THEN** the customer pays 25 dollars
+
+### Requirement: Free delivery
+The shop SHALL deliver for free when the goods cost 50 dollars or more.
+
+#### Scenario: Order at the limit
+- **WHEN** a customer orders goods for 50 dollars
+- **THEN** the delivery is free
 MD
-cat > openspec/changes/add-mfa/proposal.md <<'MD'
+cat > openspec/changes/free-delivery/proposal.md <<'MD'
 ## Why
-Passwords alone are weak.
+Many customers leave just below the limit.
 
 ## What Changes
-- Ask for a TOTP code after the password.
+- Lower the limit for free delivery to 35 dollars.
 MD
-cat > openspec/changes/add-mfa/specs/user-auth/spec.md <<'MD'
-## ADDED Requirements
+cat > openspec/changes/free-delivery/specs/orders/spec.md <<'MD'
+## MODIFIED Requirements
 
-### Requirement: TOTP second factor
-The system SHALL ask for a TOTP code after a correct password.
+### Requirement: Free delivery
+The shop SHALL deliver for free when the goods cost 35 dollars or more.
 
-#### Scenario: Correct code
-- **WHEN** a user enters a correct TOTP code
-- **THEN** the user is logged in
+#### Scenario: Order at the limit
+- **WHEN** a customer orders goods for 35 dollars
+- **THEN** the delivery is free
 MD
-cat > openspec/changes/add-mfa/tasks.md <<'MD'
-## 1. Login
+cat > openspec/changes/free-delivery/tasks.md <<'MD'
+## 1. Free delivery
 
-- [ ] 1.1 Add the TOTP prompt to the login form
+- [ ] 1.1 Lower the limit for free delivery
 MD
-printf '## Context\nThe login form has one step.\n' > openspec/changes/add-mfa/design.md
-printf '// REQ-UA-002\nexport const prompt = "password";\n' > src/login.ts
-printf '// Covers: REQ-UA-002\n' > tests/login.test.ts
+printf '## Context\nOne line of code holds the limit.\n' > openspec/changes/free-delivery/design.md
+# The code and the test name the ID that adopt gives to "Free delivery".
+printf '// REQ-ORD-002\nexport const fee = (goods: number) => (goods >= 50 ? 0 : 5);\n' > src/delivery.ts
+printf '// Covers: REQ-ORD-002\n' > tests/delivery.test.ts
 npx -y spec-ctx init --all
 npx -y spec-ctx adopt
-sed -i.bak 's/^- \[ \] 1.1 Add the TOTP prompt to the login form$/- [ ] 1.1 Add the TOTP prompt to the login form [REQ-UA-002] Verify: `grep -q totp src\/login.ts`/' openspec/changes/add-mfa/tasks.md && rm openspec/changes/add-mfa/tasks.md.bak
-npx -y spec-ctx query totp
-npx -y spec-ctx bundle REQ-UA-002
-npx -y spec-ctx context add-mfa/1.1
-npx -y spec-ctx context src/login.ts
+sed -i.bak 's/^- \[ \] 1.1 .*$/& [REQ-ORD-002]/' openspec/changes/free-delivery/tasks.md && rm openspec/changes/free-delivery/tasks.md.bak
+npx -y spec-ctx query free
+npx -y spec-ctx bundle REQ-ORD-002
+npx -y spec-ctx context free-delivery/1.1
+npx -y spec-ctx context src/delivery.ts
 ```
 <!-- try:end -->
 
-On a toy project the bundle footer can show more than 100 percent of the spec text, because the tree is tiny. On a real repo the share is small.
+The `sed` line writes the ID at the end of the task, as you do by hand in a real project. `context free-delivery/1.1` then prints the rule with the new limit, and it names the code and the test. The last command goes the other way, from the file to its rule.
 
 The block uses no loop command. `## The specctx-run skill` in [the reference](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md) shows the loop.
 
@@ -103,7 +114,7 @@ What this did:
 - `[gate] markdown = []`. The gate lints no markdown until you set the globs.
 - `openspec/config.yaml` keeps `schema: spec-driven`. Its new `rules` tell the agent to take IDs from `specctx id new` and name the templates path. Its `operations.apply` guidance says that a task closes only with `specctx task done`. A `rules` key that existed keeps its items and gains the ones it lacked.
 - `.gitignore` gets `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, and `.ctx/gate-log.jsonl`. The rest of `.ctx/` is meant for git.
-- The `specctx-run` skill under `.claude/skills/` and `.agents/skills/` runs the loop below. The three older skill names stay as aliases for one release.
+- The `specctx-run` skill under `.claude/skills/` and `.agents/skills/` runs the loop below.
 
 Create a change and allocate IDs.
 

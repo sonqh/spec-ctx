@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-27T03:10:17.366Z",
+  "bundle_chars": 8156,
+  "diff": [
+    "docs/getting-started.md",
+    "openspec/changes/110-ready-for-0-9/specs/spec-governance/spec.md",
+    "tests/gov/guide.ts",
+    "tests/gov/readme.test.ts",
+    "tests/gov/try-readme.test.ts"
+  ],
+  "files": {
+    "docs/getting-started.md": "35f2a021d50a16cc05c6f78bbc44c7cd7626eabc78a4181e0b07922ab573b55e",
+    "openspec/changes/110-ready-for-0-9/specs/spec-governance/spec.md": "ad930bb90735f9cbfc5fce7d987c44a479b561efafbf1e732c41b4b2a59cadcd",
+    "tests/gov/getting-started.test.ts": "a9d2020dfb532e68e96cf118164aa857298b369cd96eaff665efe011e1e0aa08",
+    "tests/gov/guide.ts": "a059cd71e14723a9270e1a3668e7fec322b42b40a0d07c2e1328282350b3dcb4",
+    "tests/gov/readme.test.ts": "d4e6849e556aa51c8d0d55022997f9df5ad9ab0451289120d718f364511a8c4a",
+    "tests/gov/try-readme.test.ts": "1d13dfc4ff31a8708054d6e8fdad4517adda08780d5955e7a4581c0822bc28e1"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-012",
+    "REQ-GOV-006"
+  ],
+  "started_at": "2026-12-27T03:08:16.685Z",
+  "task": "110/1.4",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun test tests/gov/try-readme.test.ts tests/gov/readme.test.ts tests/gov/getting-started.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 12 pass\n 0 fail\n 100 expect() calls\nRan 12 tests across 3 files. [609.00ms]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}
