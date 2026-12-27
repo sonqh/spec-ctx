@@ -62,11 +62,12 @@ Refs: REQ-GOV-003
 
 #### Scenario: SCN-GOV-006-4 Graph and life cycle
 - **WHEN** the test reads `docs/reference.md`
-- **THEN** its `## How it finds the context` holds a fenced `mermaid` block that names `REQ-UA-004` and `Covers`, and its `## The specctx-run skill` names `specctx-bootstrap`, `specctx-next`, `specctx-done`, and `handoff write`
+- **THEN** its `## How it finds the context` holds a fenced `mermaid` block that names `REQ-UA-004` and `Covers`, and its `## The specctx-run skill` names `specctx-run` and `handoff write`
 
 #### Scenario: SCN-GOV-006-5 Task context example
 - **WHEN** the test reads `## See what your agent gets`
 - **THEN** the example uses `context` and shows a requirement, a scenario, and tagged code and test locations
+- **AND** each line of it is in the output of that command on the toy project of `docs/getting-started.md`, in the same order
 
 ### Requirement: REQ-GOV-004 Local gate before push
 `.githooks/pre-push` SHALL run `scripts/ci-local.sh`, which runs the same steps as the CI workflow. A failing step SHALL block the push. `SPECCTX_SKIP_PUSH_GATE=1` SHALL skip the hook and print `push gate skipped` so the skip is visible in the terminal. `CLAUDE.md` SHALL state the rule: run `bun run ci:local` before every push, except a push that holds only a plan. That one needs `gate --strict`.
@@ -170,15 +171,15 @@ Refs: REQ-GOV-006, REQ-ADOPT-001
 - **THEN** one short sentence next to it says the exit code is 1 when headers need IDs, and `adopt --dry-run` still exits 1 in that case
 
 ### Requirement: REQ-GOV-012 README try-it block
-`docs/getting-started.md` SHALL hold `## Try it on a toy project`, and the README SHALL link it. Its bash block sits between `<!-- try:begin -->` and `<!-- try:end -->`. It runs `init --all`, `adopt`, `query`, `bundle`, and `context` with `npx -y spec-ctx` and `sed -i.bak`, runs no `task` command, and exits 0 in an empty directory under bash 3.2 and bash 5. A test SHALL run it with the local `dist/cli.js` in a temp dir.
+`docs/getting-started.md` SHALL hold `## Try it on a toy project`, and the README SHALL link it. Its bash block sits between `<!-- try:begin -->` and `<!-- try:end -->`. It runs `init --all`, `adopt`, `query`, `bundle`, and `context` with `npx -y spec-ctx` and `sed -i.bak`, runs no `task` command, and exits 0 in an empty directory under bash 3.2 and bash 5. A test SHALL run it with the local `dist/cli.js` in a temp dir. Its project is the shop of the README.
 
 Refs: REQ-GOV-008, REQ-GOV-003
 
 #### Scenario: SCN-GOV-012-1 The block runs
 - **WHEN** the test replaces `npx -y spec-ctx` in the marked block with `node <root>/dist/cli.js` and runs it with bash in an empty temp dir
 - **THEN** it exits 0, and the block holds no `task start`, `task done`, or `handoff` line
-- **AND** the output of `context add-mfa/1.1` holds `REQ-UA-002`, `SCN-UA-002-1`, and `src/login.ts`
-- **AND** the output of `context src/login.ts` holds `REQ-UA-002`
+- **AND** the output of `context free-delivery/1.1` holds `REQ-ORD-002`, `SCN-ORD-002-1`, and `src/delivery.ts`
+- **AND** the output of `context src/delivery.ts` holds `REQ-ORD-002`
 - **AND** the same holds under `/bin/bash` when that file exists and is not the bash on the PATH
 
 #### Scenario: SCN-GOV-012-2 Place and markers
@@ -187,12 +188,16 @@ Refs: REQ-GOV-008, REQ-GOV-003
 
 #### Scenario: SCN-GOV-012-3 Two notes under the block
 - **WHEN** the test reads the lines after `<!-- try:end -->`
-- **THEN** one line says that the bundle footer on a toy project can pass 100 percent of the spec text
+- **THEN** one line says that `context` prints the rule of the task and names its code and its test
 - **AND** one line says that the block uses no loop command and points to `## The specctx-run skill` in `docs/reference.md`
 
 #### Scenario: SCN-GOV-012-4 No npx call in the test
 - **WHEN** the test runs the block with a recording `npx` first on the `PATH`
 - **THEN** the recording `npx` gets no call
+
+#### Scenario: SCN-GOV-012-5 A paste into zsh
+- **WHEN** the test reads the block without the text of its files
+- **THEN** no line holds a `#` comment, because an interactive zsh takes a pasted one as a command and the block stops
 
 ### Requirement: REQ-GOV-013 try.sh story
 `scripts/try.sh` SHALL run the story of the six clips under `docs/demo/clips/` against the local `dist/cli.js` in a temp dir. It copies `tests/fixtures/no-id-repo` and `docs/demo/specs/`, prints a `== ` heading before each step, runs `context add-mfa/1.3` after the passing `task done`, removes the temp dir on exit, and exits 0. It needs no network and no asciinema.
@@ -463,3 +468,20 @@ Refs: REQ-GOV-005, REQ-VER-005, ADR-016
 #### Scenario: SCN-GOV-034-1 The rule
 - **WHEN** an agent reads the workflow section of `CLAUDE.md`
 - **THEN** it finds both rules
+
+### Requirement: REQ-GOV-035 Upgrade in the middle of the work
+A test SHALL open a project that release 0.8.0 left, at each recorded moment of one change. `next` SHALL give what 0.8.0 gave there, and the test SHALL name the requirement behind each difference. From each moment between the proposal and the archive, the test SHALL act on `next` until the archive. It SHALL need no network and no old release. `scripts/record-upgrade.sh <version>` SHALL record the moments of a release.
+
+Refs: ADR-016, REQ-LOOP-001, REQ-LOOP-042
+
+#### Scenario: SCN-GOV-035-1 The next action
+- **WHEN** the test unpacks each recorded moment and runs `next --json`
+- **THEN** `action`, `state`, `task`, and `human` equal the recorded values. Only the moment with a proposal and no other plan file differs, because the plan question comes earlier (REQ-LOOP-042)
+
+#### Scenario: SCN-GOV-035-2 The rest of the work
+- **WHEN** the test acts on each `next` from a moment between the proposal and the approved archive
+- **THEN** the change reaches the archive, the main spec holds its new text, and `check --strict` exits 0
+
+#### Scenario: SCN-GOV-035-3 The recorded states
+- **WHEN** the test reads the recorded values
+- **THEN** they hold a plan question, a started task, a failed Verify, a question on a task, stale evidence, and an approved archive

@@ -3,7 +3,9 @@ import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "no
 import { join } from "node:path";
 import { underOpenspec, type Config, type IdKind } from "../config.ts";
 import { changeFolder, changeRules, DEFAULT_RULES, type ChangeRules } from "./changepath.ts";
+import { msOf } from "./clock.ts";
 import { anyMatch, globBase, globRe } from "../util/glob.ts";
+import { sha256 } from "../util/hash.ts";
 import { ADR, ANY, REQ, SCN } from "../ids/grammar.ts";
 import { cmpStr, pyStrip, splitLines, squash } from "../util/pystr.ts";
 import { nameOf } from "./names.ts";
@@ -182,18 +184,25 @@ export function walk(sc: Scanner): ScanFile[] {
   return [...seen.keys()].sort(cmpStr).map((path) => (links.has(path) ? { path, kind: seen.get(path)!, link: true as const } : { path, kind: seen.get(path)! }));
 }
 
-/** REQ-IDX-004 count and newest mtime in integer milliseconds, from stat calls only. */
-export function scannedOf(root: string, files: ScanFile[]): Scanned {
+/**
+ * REQ-IDX-004 REQ-IDX-032 the scan record, from stat calls only. The digest covers the scan globs, the task pattern, and
+ * the path, size, and mtime of each file, with the target of a symlink. So it also sees a renamed folder, a restored old
+ * file, and a glob that gives a file another role (110/D1, 110/D2).
+ */
+export function scannedOf(root: string, cfg: Config, files: ScanFile[]): Scanned {
   let newest = 0;
+  const facts = [JSON.stringify([cfg.scan, cfg.ids.task_pattern])];
   for (const f of files) {
     try {
-      const ms = Number(statSync(join(root, f.path), { bigint: true }).mtimeNs / 1000000n);
+      const st = statSync(join(root, f.path), { bigint: true });
+      const ms = msOf(st.mtimeNs);
       if (ms > newest) newest = ms;
+      facts.push([f.path, st.size, ms, f.link ? realpathSync(join(root, f.path)) : ""].join("\0"));
     } catch {
       // a file removed during the walk does not count
     }
   }
-  return { count: files.length, newest_mtime_ms: newest };
+  return { count: files.length, digest: sha256(facts.join("\n")), newest_mtime_ms: newest };
 }
 
 /** REQ-IDX-004 a resolved path from the real root, with `/`. A path outside the root stays absolute. */

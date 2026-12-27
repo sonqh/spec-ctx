@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-27T03:06:42.756Z",
+  "bundle_chars": 7740,
+  "diff": [
+    "decisions/ADR-016-many-agents-one-repo.md",
+    "scripts/record-upgrade.sh",
+    "tests/fixtures/upgrade/0.8.0.fast-export",
+    "tests/gov/upgrade.test.ts"
+  ],
+  "files": {
+    "decisions/ADR-016-many-agents-one-repo.md": "1e3351f114477dd42ccc54553d7955ba4e20bf9ba5091a9b634f8f168f2d2339",
+    "scripts/record-upgrade.sh": "34707fee466699e38b29881acd22eaa67ccf396ddd80d66180e0ed4094a5f400",
+    "tests/fixtures/upgrade/0.8.0.fast-export": "1f0c9a1133682f7aa80801e30d5f8bfca64685c7c7669e2377f0e57423237398",
+    "tests/gov/upgrade.test.ts": "c3f889d7c208465d8ce63a0a80f9fd657fc056f8805930d7835dcf42e3ff01f8"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-035"
+  ],
+  "started_at": "2026-12-27T03:02:15.173Z",
+  "task": "110/1.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun test tests/gov/upgrade.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 21 pass\n 0 fail\n 129 expect() calls\nRan 21 tests across 1 file. [6.38s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}

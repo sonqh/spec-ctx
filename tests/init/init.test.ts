@@ -58,7 +58,7 @@ describe("init", () => {
     expect(filesUnder(p.path("openspec/templates/spec-driven-ids"))).toEqual(["design.md", "proposal.md", "spec.md", "tasks.md"]);
     expect(existsSync(p.path("openspec/templates/spec-driven-ids/config-fragment.yaml"))).toBe(false);
     for (const d of [".claude/skills", ".agents/skills"]) {
-      for (const s of ["specctx-run", "specctx-bootstrap", "specctx-next", "specctx-done"]) expect(existsSync(p.path(`${d}/${s}/SKILL.md`))).toBe(true);
+      expect(filesUnder(p.path(d))).toEqual(["specctx-run/SKILL.md"]);
     }
     const cfg = p.read("openspec/config.yaml");
     expect(cfg.startsWith("schema: spec-driven\n")).toBe(true);
@@ -203,14 +203,21 @@ describe("init", () => {
     expect((await p.run("init", "--skills")).code).toBe(0);
     const src = join(REPO, "skills");
     for (const d of [".claude/skills", ".agents/skills"]) {
-      for (const s of ["specctx-run", "specctx-bootstrap", "specctx-next", "specctx-done"]) {
-        expect(filesUnder(p.path(`${d}/${s}`))).toEqual(filesUnder(join(src, s)));
-        for (const f of filesUnder(join(src, s))) {
-          expect(readFileSync(p.path(`${d}/${s}/${f}`)).equals(readFileSync(join(src, s, f))), `${d}/${s}/${f}`).toBe(true);
-        }
-      }
+      expect(filesUnder(p.path(d))).toEqual(filesUnder(src));
+      for (const f of filesUnder(src)) expect(readFileSync(p.path(`${d}/${f}`)).equals(readFileSync(join(src, f))), `${d}/${f}`).toBe(true);
     }
     expect(existsSync(p.path("openspec/templates"))).toBe(false);
+  });
+
+  test("SCN-SKL-002-2 the alias folders of release 0.8.0 stay", async () => {
+    p = new Project(null);
+    const dirs = [".claude/skills", ".agents/skills"];
+    const old = dirs.flatMap((d) => ["specctx-bootstrap", "specctx-next", "specctx-done"].map((s) => `${d}/${s}/SKILL.md`));
+    for (const f of old) p.write(f, `the text of ${f}\n`);
+    const r = await p.run("init", "--skills", "--force");
+    expect(r.code, r.err).toBe(0);
+    for (const d of dirs) expect(r.out).toContain(`wrote ${d}/specctx-run/SKILL.md\n`);
+    for (const f of old) expect(p.read(f)).toBe(`the text of ${f}\n`);
   });
 
   test("an existing spec-ctx.toml stays with or without --force", async () => {
@@ -221,7 +228,7 @@ describe("init", () => {
     expect(r.out).toContain("kept spec-ctx.toml\n");
     expect(r.out).toContain("next: specctx status");
     expect(p.read("spec-ctx.toml")).toBe("# mine\n");
-    expect(existsSync(p.path(".claude/skills/specctx-done/SKILL.md"))).toBe(true);
+    expect(existsSync(p.path(".claude/skills/specctx-run/SKILL.md"))).toBe(true);
     const f = await p.run("init", "--all", "--force");
     expect(f.code, f.err).toBe(0);
     expect(f.out).toContain("kept spec-ctx.toml");
@@ -234,21 +241,21 @@ describe("init", () => {
   test("SCN-DIST-002-4 init keeps files with other content, lists them, and names --force", async () => {
     p = freshOpenspec();
     p.write("spec-ctx.toml", "# mine\n");
-    p.write(".claude/skills/specctx-done/SKILL.md", "my own\n");
+    p.write(".claude/skills/specctx-run/SKILL.md", "my own\n");
     const r = await p.run("init", "--all");
     expect(r.code, r.err).toBe(0);
     expect(p.read("spec-ctx.toml")).toBe("# mine\n");
-    expect(p.read(".claude/skills/specctx-done/SKILL.md")).toBe("my own\n");
+    expect(p.read(".claude/skills/specctx-run/SKILL.md")).toBe("my own\n");
     expect(r.out).toContain("kept spec-ctx.toml\n");
-    expect(r.out).toContain("kept .claude/skills/specctx-done/SKILL.md (other content)\n");
-    expect(existsSync(p.path(".claude/skills/specctx-next/SKILL.md"))).toBe(true);
+    expect(r.out).toContain("kept .claude/skills/specctx-run/SKILL.md (other content)\n");
+    expect(existsSync(p.path(".agents/skills/specctx-run/SKILL.md"))).toBe(true);
     expect(existsSync(p.path("openspec/templates/spec-driven-ids/spec.md"))).toBe(true);
     expect(r.out.trimEnd().split("\n").at(-1)).toBe("next: specctx init --all --force");
     const j = JSON.parse((await p.run("init", "--skills", "--json")).out);
-    expect(j.changed).toEqual([".claude/skills/specctx-done/SKILL.md"]);
+    expect(j.changed).toEqual([".claude/skills/specctx-run/SKILL.md"]);
     const f = await p.run("init", "--skills", "--force");
     expect(f.code).toBe(0);
-    expect(p.read(".claude/skills/specctx-done/SKILL.md")).toBe(readFileSync(join(REPO, "skills/specctx-done/SKILL.md"), "utf8"));
+    expect(p.read(".claude/skills/specctx-run/SKILL.md")).toBe(readFileSync(join(REPO, "skills/specctx-run/SKILL.md"), "utf8"));
     expect(p.read("spec-ctx.toml")).toBe("# mine\n");
   });
 

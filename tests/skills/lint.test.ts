@@ -7,17 +7,13 @@ import { REPO } from "../helpers.ts";
 
 const CLI = join(REPO, "dist/cli.js");
 const RUN = "specctx-run";
-const ALIASES = ["specctx-bootstrap", "specctx-next", "specctx-done"];
-const SKILLS = [RUN, ...ALIASES];
+const SKILLS = readdirSync(join(REPO, "skills"));
 const file = (s: string): string => join(REPO, "skills", s, "SKILL.md");
 
 describe("skills", () => {
-  test("the run skill and the three aliases exist and nothing else", () => {
-    expect(readdirSync(join(REPO, "skills")).sort()).toEqual([...SKILLS].sort());
-    for (const s of SKILLS) {
-      const text = readFileSync(file(s), "utf8");
-      expect(text.startsWith(`---\nname: ${s}\ndescription: `)).toBe(true);
-    }
+  test("SCN-SKL-001-4 the run skill is the only one, with no alias", () => {
+    expect(SKILLS).toEqual([RUN]);
+    expect(readFileSync(file(RUN), "utf8").startsWith(`---\nname: ${RUN}\ndescription: `)).toBe(true);
   });
 
   test("SCN-SKL-001-1 every SKILL.md is under 60 lines", () => {
@@ -83,15 +79,6 @@ describe("skills", () => {
     const archive = bullet(text, "archive");
     for (const c of ['specctx handoff ask --change <c> "archive <c>?"', "When `human` is false, the user approved"]) expect(archive, c).toContain(c);
     expect(bullet(text, "repair")).toContain("the command in the `command` field");
-  });
-
-  test("SCN-SKL-001-4 each old skill is a six line alias that names specctx-run", () => {
-    for (const s of ALIASES) {
-      const text = readFileSync(file(s), "utf8");
-      expect(text.split("\n").length - 1, s).toBe(6);
-      expect(text, s).toContain(`name: ${s}\n`);
-      expect(text, s).toContain("This skill is now `specctx-run`. Run it.");
-    }
   });
 
   test("SCN-SKL-001-5 the run skill forbids the four bypasses", () => {

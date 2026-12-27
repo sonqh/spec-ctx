@@ -87,7 +87,7 @@ Command flags:
   `handoff resolve --reject`   Reject a plan, archive, or drift question. The stop stays.
   `ran --change <name>`        Record it for this change. The key or the full folder name works.
   `init --schema`              Also install the ID templates and add the spec-ctx rules to openspec/config.yaml.
-  `init --skills`              Also install the specctx-run skill and its aliases in .claude/skills and .agents/skills.
+  `init --skills`              Also install the specctx-run skill in .claude/skills and .agents/skills.
   `init --all`                 Do all three.
   `init --force`               Replace the files that have other content. spec-ctx.toml stays.
   `adopt --dry-run`            Show the ID that each header without an ID gets. Write nothing.

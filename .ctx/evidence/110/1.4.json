@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-27T03:39:19.678Z",
+  "bundle_chars": 8187,
+  "diff": [
+    "docs/getting-started.md",
+    "openspec/changes/110-ready-for-0-9/specs/spec-governance/spec.md",
+    "tests/gov/guide.ts",
+    "tests/gov/readme.test.ts",
+    "tests/gov/try-readme.test.ts"
+  ],
+  "files": {
+    "docs/getting-started.md": "b0679a509562413574f2426dacb7d6ff43418362133e41f22cb0f81808029241",
+    "openspec/changes/110-ready-for-0-9/specs/spec-governance/spec.md": "17e658cc0180fa1162da9c85a72fc3e509d1f64f4f67af2fe9996324b91a7030",
+    "tests/gov/getting-started.test.ts": "a9d2020dfb532e68e96cf118164aa857298b369cd96eaff665efe011e1e0aa08",
+    "tests/gov/guide.ts": "a059cd71e14723a9270e1a3668e7fec322b42b40a0d07c2e1328282350b3dcb4",
+    "tests/gov/readme.test.ts": "d4e6849e556aa51c8d0d55022997f9df5ad9ab0451289120d718f364511a8c4a",
+    "tests/gov/try-readme.test.ts": "b6f7e827e0351179cfb31c6b34bc8b032ca6abbb0dc6edbb9f999446486a209a"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-27T03:38:12.898Z",
+      "reason": "The review found that the block stops in an interactive zsh, because zsh takes a pasted comment line as a command"
+    }
+  ],
+  "reqs": [
+    "REQ-GOV-012",
+    "REQ-GOV-006"
+  ],
+  "started_at": "2026-12-27T03:38:13.563Z",
+  "task": "110/1.4",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun test tests/gov/try-readme.test.ts tests/gov/readme.test.ts tests/gov/getting-started.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 13 pass\n 0 fail\n 102 expect() calls\nRan 13 tests across 3 files. [631.00ms]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}

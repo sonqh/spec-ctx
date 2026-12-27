@@ -1,0 +1,7 @@
+{
+  "at": "2026-12-27T03:39:20.905Z",
+  "change": "110-ready-for-0-9",
+  "moment": "review",
+  "name": "architect",
+  "result": "2 faults, both fixed with a test: a comment line stopped the block of the guide in zsh, and a file that changed during a build left a stale index. Of 5 notes, 3 fixed. 2 on the coverage of the upgrade test go into the pull request."
+}

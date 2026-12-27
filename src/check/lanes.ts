@@ -180,7 +180,7 @@ function ordered(g: Graph, later: string, first: string): boolean {
 function sharedReqs(g: Graph, entries: readonly Entry[]): string[] {
   const sites = new Map<string, Map<string, Entry>>();
   for (const e of entries) {
-    if (e.kind !== "req" || (e.status !== "modified" && e.status !== "removed") || !g.plans.has(e.change) || e.file.includes("/archive/")) continue;
+    if (e.kind !== "req" || (e.status !== "modified" && e.status !== "removed") || !g.plans.has(e.change)) continue;
     const of = sites.get(e.id) ?? new Map<string, Entry>();
     sites.set(e.id, of);
     if (!of.has(e.change)) of.set(e.change, e);

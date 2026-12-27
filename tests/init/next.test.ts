@@ -84,7 +84,7 @@ describe("REQ-DIST-017 init names the next command", () => {
     expect(lastLine(r.out)).toBe("next: bunx spec-ctx adopt");
     p.cleanup();
     p = new Project(NO_ID_FIXTURE);
-    p.write(".claude/skills/specctx-done/SKILL.md", "my own\n");
+    p.write(".claude/skills/specctx-run/SKILL.md", "my own\n");
     const k = await p.run("init", "--all");
     expect(k.code, k.err).toBe(0);
     expect(k.out).toContain("specs: 20 headers");

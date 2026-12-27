@@ -25,9 +25,9 @@ describe("REQ-GOV-006 detail moved from the README to the reference", () => {
     expect(body).toContain("$ specctx related REQ-UA-004");
   });
 
-  test("SCN-GOV-006-4 the skill section names the skills, the handoff, and the stops", () => {
+  test("SCN-GOV-006-4 the skill section names the skill, the handoff, and the stops", () => {
     const body = section("## The specctx-run skill");
-    for (const w of ["specctx-bootstrap", "specctx-next", "specctx-done", "handoff write", ".claude/skills", ".agents/skills", "task start", "task done"]) expect(body, w).toContain(w);
+    for (const w of ["specctx-run", "handoff write", ".claude/skills", ".agents/skills", "task start", "task done"]) expect(body, w).toContain(w);
   });
 
   test("the journal section says what the journal holds and how to turn it off", () => {

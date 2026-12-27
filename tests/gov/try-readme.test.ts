@@ -1,42 +1,25 @@
 // Covers: REQ-GOV-012
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { cleanEnv, recordingNpx, REPO } from "../helpers.ts";
+import { BEGIN, END, guide, markedBlock, NPX } from "./guide.ts";
 
 const SPAWN_MS = 45_000;
 const TEST_MS = 60_000;
-const BEGIN = "<!-- try:begin -->";
-const END = "<!-- try:end -->";
-const NPX = "npx -y spec-ctx";
 
 // The `context` commands of the block, and the text that the output of each must hold. A new `context` line in the block is one entry here.
 const CONTEXT_CHECKS = [
-  { command: "context add-mfa/1.1", has: ["REQ-UA-002", "SCN-UA-002-1", "src/login.ts"] },
-  { command: "context src/login.ts", has: ["REQ-UA-002"] },
+  { command: "context free-delivery/1.1", has: ["REQ-ORD-002", "SCN-ORD-002-1", "src/delivery.ts"] },
+  { command: "context src/delivery.ts", has: ["REQ-ORD-002"] },
 ];
 
-// REQ-GOV-012 the block lives in the guide, and the README links it (tests/gov/readme-truth.test.ts checks the link).
-const readme = readFileSync(join(REPO, "docs/getting-started.md"), "utf8");
-
-/** The text between the two markers, without the fence lines. */
-function markedBlock(text: string): string {
-  const a = text.indexOf(BEGIN);
-  const b = text.indexOf(END);
-  if (a < 0 || b < a) return "";
-  return text
-    .slice(a + BEGIN.length, b)
-    .split("\n")
-    .filter((l) => !/^\s*```/.test(l))
-    .join("\n");
-}
-
 /** The block with the local CLI, and an echo line before each `context` command so the test can split the output. */
-function localScript(block: string): string {
+function localScript(): string {
   const cli = `node ${join(REPO, "dist/cli.js")}`;
-  return block
+  return markedBlock()
     .split("\n")
     .map((l) => {
       const m = l.match(/^npx -y spec-ctx (context \S+)/);
@@ -46,8 +29,8 @@ function localScript(block: string): string {
     .join("\n");
 }
 
-function sectionAfterEnd(text: string): string[] {
-  const rest = text.slice(text.indexOf(END) + END.length).split("\n");
+function sectionAfterEnd(): string[] {
+  const rest = guide.slice(guide.indexOf(END) + END.length).split("\n");
   const stop = rest.findIndex((l) => l.startsWith("## "));
   return stop < 0 ? rest : rest.slice(0, stop);
 }
@@ -71,10 +54,10 @@ const results: Result[] = [];
 let work = "";
 const npx = recordingNpx();
 
-describe("README try-it block", () => {
+describe("the try-it block of the guide", () => {
   beforeAll(() => {
     work = mkdtempSync(join(tmpdir(), "specctx-readme-"));
-    const script = localScript(markedBlock(readme));
+    const script = localScript();
     for (const [i, shell] of shells().entries()) {
       const dir = join(work, `run${i}`);
       spawnSync("mkdir", ["-p", dir]);
@@ -92,12 +75,12 @@ describe("README try-it block", () => {
     npx.cleanup();
   });
 
-  test("SCN-GOV-012-1 the block exits 0 under each bash, runs retrieval only, and context shows the requirement, its scenario, and src/login.ts", () => {
-    expect(markedBlock(readme)).toContain(NPX);
-    expect(markedBlock(readme)).toContain("sed -i.bak");
+  test("SCN-GOV-012-1 the block exits 0 under each bash, runs retrieval only, and context shows the requirement, its scenario, and src/delivery.ts", () => {
+    expect(markedBlock()).toContain(NPX);
+    expect(markedBlock()).toContain("sed -i.bak");
     // retrieval only: the block runs no task, status, or handoff command
-    for (const loop of ["task start", "task done", "task next", "handoff", "status"]) expect(markedBlock(readme), loop).not.toContain(`spec-ctx ${loop}`);
-    for (const r of ["query", "bundle", "context"]) expect(markedBlock(readme), r).toContain(`spec-ctx ${r} `);
+    for (const loop of ["task start", "task done", "task next", "handoff", "status"]) expect(markedBlock(), loop).not.toContain(`spec-ctx ${loop}`);
+    for (const r of ["query", "bundle", "context"]) expect(markedBlock(), r).toContain(`spec-ctx ${r} `);
     expect(results.length).toBeGreaterThanOrEqual(1);
     for (const r of results) {
       expect(r.code, `${r.shell}: ${r.err}`).toBe(0);
@@ -112,18 +95,27 @@ describe("README try-it block", () => {
     }
   }, TEST_MS);
 
+  test("SCN-GOV-012-5 no line of the block is a comment, because zsh runs a pasted one as a command", () => {
+    // the text of each file sits between `<<'MD'` and `MD`, and its headings are no comments
+    const commands = markedBlock().replace(/<<'MD'\n[\s\S]*?\nMD(?=\n)/g, "");
+    expect(commands).toContain("adopt");
+    expect(commands.split("\n").filter((l) => /(^|\s)#/.test(l))).toEqual([]);
+  });
+
   test("SCN-GOV-012-2 the guide holds the heading and the markers once each", () => {
-    expect(readme.split("\n")).toContain("## Try it on a toy project");
-    expect(readme.split(BEGIN)).toHaveLength(2);
-    expect(readme.split(END)).toHaveLength(2);
-    expect(readme.indexOf(BEGIN)).toBeLessThan(readme.indexOf(END));
+    expect(guide.split("\n")).toContain("## Try it on a toy project");
+    expect(guide.split(BEGIN)).toHaveLength(2);
+    expect(guide.split(END)).toHaveLength(2);
+    expect(guide.indexOf(BEGIN)).toBeLessThan(guide.indexOf(END));
     // the marked block sits inside that section
-    expect(readme.indexOf(BEGIN)).toBeGreaterThan(readme.indexOf("## Try it on a toy project"));
+    expect(guide.indexOf(BEGIN)).toBeGreaterThan(guide.indexOf("## Try it on a toy project"));
   }, TEST_MS);
 
-  test("SCN-GOV-012-3 two notes follow the block: the footer share and the loop pointer", () => {
-    const after = sectionAfterEnd(readme);
-    expect(after.some((l) => l.includes("100 percent"))).toBe(true);
+  test("SCN-GOV-012-3 two notes follow the block: what context shows, and the loop pointer", () => {
+    const after = sectionAfterEnd();
+    expect(after.some((l) => ["`context free-delivery/1.1`", "the rule", "the code and the test"].every((w) => l.includes(w)))).toBe(true);
+    // only `task start` prints the footer with the share of the spec text, and the block does not run it
+    expect(after.join("\n")).not.toContain("100 percent");
     expect(after.some((l) => l.includes("no loop command") && l.includes("## The specctx-run skill") && l.includes("docs/reference.md"))).toBe(true);
   }, TEST_MS);
 

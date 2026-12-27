@@ -95,7 +95,7 @@ export function applyArchive(plan: Plan, ops: Ops = realOps): string[] {
     const first = e instanceof Error ? e.message : String(e);
     throw new Error(`${first}\nRollback also failed: ${failed.join("; ")}`);
   }
-  // REQ-IDX-031 a move keeps the count and the times of the files, so the stale check cannot see it
+  // REQ-IDX-031 a write by spec-ctx drops the index
   dropIndex(plan.root);
   return summary(plan);
 }

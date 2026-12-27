@@ -130,6 +130,17 @@ describe("task start", () => {
     expect(j.hint).toBe(hint);
   });
 
+  test("REQ-TASK-002 with no ID in the change, the hint line names adopt first and asks for no made-up ID", async () => {
+    p = new Project(NO_ID_FIXTURE);
+    expect((await p.run("init")).code).toBe(0);
+    const r = await p.run("task", "start", "add-mfa/1.3");
+    expect(r.code, r.err).toBe(0);
+    const hint = "task add-mfa/1.3 cites no REQ, and no requirement of add-mfa has an ID. Run specctx adopt to write the IDs. Then run specctx query --change add-mfa --kind req and add the ID to the task line.";
+    expect(r.out.trimEnd().split("\n").at(-2)).toBe(hint);
+    expect(r.out).not.toContain("REQ-<CAP>-NNN");
+    expect(JSON.parse((await p.run("task", "start", "add-mfa/1.3", "--json")).out).hint).toBe(hint);
+  });
+
   test("SCN-TASK-002-3 the footer ends task start on the fixture task add-mfa/1.3, and bundle has none", async () => {
     p = new Project(NO_ID_FIXTURE);
     expect((await p.run("init")).code).toBe(0);

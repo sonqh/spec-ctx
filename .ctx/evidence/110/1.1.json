@@ -1,0 +1,52 @@
+{
+  "at": "2026-12-27T03:38:05.469Z",
+  "bundle_chars": 8345,
+  "diff": [
+    "openspec/changes/110-ready-for-0-9/design.md",
+    "openspec/changes/110-ready-for-0-9/specs/index/spec.md",
+    "src/archive/apply.ts",
+    "src/index/build.ts",
+    "src/index/scan.ts",
+    "src/index/types.ts",
+    "tests/fixtures/parity-golden/index.json",
+    "tests/index/determinism.test.ts",
+    "tests/index/digest.test.ts",
+    "tests/index/same-tick.test.ts",
+    "tests/index/stale.test.ts"
+  ],
+  "files": {
+    "openspec/changes/110-ready-for-0-9/design.md": "73882359854e588ad8ea7b104b6e27c7cbf8ec0669768603cb0ac9ad0f8e210c",
+    "openspec/changes/110-ready-for-0-9/specs/index/spec.md": "a8708d6194b11a045d2a88fc24fdffd535ed27e4e8a8b518493b0d0524a8dd42",
+    "src/archive/apply.ts": "97a1f89ce2dfdcad9c5762874a3ebb796098cdb51d1ad83a50d8fbee78a7028a",
+    "src/index/build.ts": "0479eb8693a196e0a11487e9abd36185615914459eb6c8caa6ff6a537d0d67a2",
+    "src/index/scan.ts": "250d2c97b613e260e46adae3526fe468a87c2815bb4673b1f29c7c272799d54d",
+    "src/index/types.ts": "23ad68a5ae4f95f170f2a314c99cf94b3e180e6d435ddcf7cbf36257523c3df3",
+    "tests/fixtures/parity-golden/index.json": "83b6c5bba97d3d0acf76a068e7b900f82606b17b165f9d7b279bcd68a9449cdd",
+    "tests/index/determinism.test.ts": "fb1c7b901662f1d6b076afb1f16ebf379977b6d3fd25cdaa7e2182476a33557b",
+    "tests/index/digest.test.ts": "19e91d81a7867f75c5c4009b1b2084dfd582ea11f88c5543377ba1365d1e46bc",
+    "tests/index/same-tick.test.ts": "24570fbaf4398dec7aebccbacfbf9b53d45d54677b66338c9a4c9260466dba96",
+    "tests/index/stale.test.ts": "204ece3da519db222f753449eec5b23d7a20f06950b93a430b3e84faa551433b",
+    "tests/parity/run.sh": "17ef9c6aba054ba538abd52f4654b83a96bd586cf8adb356cb110529ce22c3c3"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-27T03:37:13.926Z",
+      "reason": "The review found a stale index: a file that changes during a build passes as current, because the record comes after the reads"
+    }
+  ],
+  "reqs": [
+    "REQ-IDX-032",
+    "REQ-IDX-002",
+    "REQ-IDX-014"
+  ],
+  "started_at": "2026-12-27T03:37:14.773Z",
+  "task": "110/1.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/index tests/archive && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 179 pass\n 0 fail\n 1199 expect() calls\nRan 179 tests across 27 files. [2.28s]",
+    "stdout_sha256": "f429f1d5758472151f05733182c332cab61fcf66cd72929bcda3fa4fb54d8993"
+  }
+}

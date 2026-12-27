@@ -95,16 +95,14 @@ describe("the index mtime", () => {
     expect((await p.run("query", "x")).err).not.toContain("index rebuilt");
   });
 
-  test("SCN-IDX-014-3 an old mtime with the same count is not seen, and a new file is", async () => {
+  test("SCN-IDX-014-3 a restored file with an old mtime is seen, and so is a new file", async () => {
     p.write(TASKS, OPEN);
-    // a later file holds the newest mtime. On a file system with fine mtimes, TASKS is otherwise the newest file,
-    // and its old mtime would change the newest mtime of the walk.
+    // a later file holds the newest mtime, so the restored file changes neither the count nor the newest mtime
     p.write("openspec/changes/001-x/proposal.md", "# Proposal\n");
     await p.build();
     p.write(TASKS, DONE);
     utimesSync(p.path(TASKS), 1000, 1000);
-    expect(readFileSync(p.path(TASKS), "utf8")).toBe(DONE);
-    // the file was already counted. Its old mtime is not newer than the recorded newest, so the load keeps the index.
+    expect((await p.run("query", "x")).err).toContain("index rebuilt");
     expect((await p.run("query", "x")).err).not.toContain("index rebuilt");
     p.write("openspec/changes/002-y/tasks.md", OPEN);
     expect((await p.run("query", "x")).err).toContain("index rebuilt");
