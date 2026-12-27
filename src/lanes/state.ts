@@ -161,7 +161,8 @@ function read(path: string): string | null {
   }
 }
 
-function folders(dir: string): string[] {
+/** The folders in `openspec/changes/` or its archive, by name. An entry that nobody can read is no folder. */
+export function folders(dir: string): string[] {
   let names: string[];
   try {
     names = readdirSync(dir).sort(cmpStr);

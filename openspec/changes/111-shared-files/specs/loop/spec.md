@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: REQ-LOOP-043 Files that keep lanes apart
-`specctx lanes` SHALL end with a list of the paths that keep two open lanes of the changes here from running at the same time. The two lanes have no order between them, and a task of each names the path. A line SHALL hold one path and these tasks, in plan order. A folder stands for the paths in it. A last line names the lanes with no path. With `--change`, one of the two lanes is in that change. Without such lanes, and with `--json`, there is no list.
+`specctx lanes` SHALL end with a list of the paths that keep two open lanes of the changes here from running at the same time. The two have no order that still holds, and a task of each names the path. A line SHALL hold one path and these tasks. For a folder, the tasks that name it come first, then `with`, then those with a path in it. A last line names the lanes with no path. With `--change`, one of the two is in that change. `--json` has no list.
 
 Refs: ADR-016, REQ-LOOP-030, REQ-LOOP-035
 
@@ -14,8 +14,8 @@ Refs: ADR-016, REQ-LOOP-030, REQ-LOOP-035
 - **THEN** 2 lanes can start now, and there is no list
 
 #### Scenario: SCN-LOOP-043-3 A folder
-- **WHEN** a task of 001 names `src/**`, tasks of 002 name `src/a.ts` and `src/b.ts`, and a task of 003 names `*.md`
-- **THEN** one line has `src` with its three tasks, and one line has `the whole project` with all four tasks
+- **WHEN** a task of 001 names `src/a.ts`, a task of 002 names `src/b.ts`, a task of 003 names `src/**`, and then a task of 004 names `*.md`
+- **THEN** one line is `src  003/1.1 with 001/1.1, 002/1.1`, because 001 and 002 can run at the same time. The line of 004 has `the whole project`, its task, `with`, and the other tasks
 
 #### Scenario: SCN-LOOP-043-4 No path
 - **WHEN** one open lane names no path, and then a second one
@@ -28,3 +28,7 @@ Refs: ADR-016, REQ-LOOP-030, REQ-LOOP-035
 #### Scenario: SCN-LOOP-043-6 One change
 - **WHEN** two lanes of 003 with `After: none` share a file, lanes of 001 and 002 share another one, and `lanes --change 003` runs
 - **THEN** the list has only the file of 003. With `--change 002` it has only the other file, with the task of 001
+
+#### Scenario: SCN-LOOP-043-7 A closed lane
+- **WHEN** lane 3 waits for lane 2, and lane 2 waits for lane 1. Lane 2 has no open task, a task of lane 1 is open again, and lanes 1 and 3 share a file
+- **THEN** the list has that file with the tasks of lanes 1 and 3. `check --strict` reports nothing, because the plan has its order
