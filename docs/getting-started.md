@@ -72,7 +72,6 @@ cat > openspec/changes/free-delivery/tasks.md <<'MD'
 - [ ] 1.1 Lower the limit for free delivery
 MD
 printf '## Context\nOne line of code holds the limit.\n' > openspec/changes/free-delivery/design.md
-# The code and the test name the ID that adopt gives to "Free delivery".
 printf '// REQ-ORD-002\nexport const fee = (goods: number) => (goods >= 50 ? 0 : 5);\n' > src/delivery.ts
 printf '// Covers: REQ-ORD-002\n' > tests/delivery.test.ts
 npx -y spec-ctx init --all
@@ -85,7 +84,7 @@ npx -y spec-ctx context src/delivery.ts
 ```
 <!-- try:end -->
 
-The `sed` line writes the ID at the end of the task, as you do by hand in a real project. `context free-delivery/1.1` then prints the rule with the new limit, and it names the code and the test. The last command goes the other way, from the file to its rule.
+`adopt` gives the rule the ID `REQ-ORD-002`. The code and the test already name this ID, and the `sed` line writes it at the end of the task. In a real project you do that by hand. `context free-delivery/1.1` then prints the rule with the new limit, and it names the code and the test. The last command goes the other way, from the file to its rule.
 
 The block uses no loop command. `## The specctx-run skill` in [the reference](https://github.com/sonqh/spec-ctx/blob/main/docs/reference.md) shows the loop.
 
@@ -113,7 +112,7 @@ What this did:
 - `openspec/specs/`, `openspec/changes/archive/`, and `openspec/config.yaml` with `schema: spec-driven` are the OpenSpec layout. `init` makes each one that is missing. spec-ctx runs no OpenSpec program there.
 - `[gate] markdown = []`. The gate lints no markdown until you set the globs.
 - `openspec/config.yaml` keeps `schema: spec-driven`. Its new `rules` tell the agent to take IDs from `specctx id new` and name the templates path. Its `operations.apply` guidance says that a task closes only with `specctx task done`. A `rules` key that existed keeps its items and gains the ones it lacked.
-- `.gitignore` gets `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, and `.ctx/gate-log.jsonl`. The rest of `.ctx/` is meant for git.
+- `.gitignore` gets `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, `.ctx/gate-log.jsonl`, and `.ctx/handoff.md`. The rest of `.ctx/` is meant for git.
 - The `specctx-run` skill under `.claude/skills/` and `.agents/skills/` runs the loop below.
 
 Create a change and allocate IDs.

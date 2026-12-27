@@ -95,6 +95,13 @@ describe("the try-it block of the guide", () => {
     }
   }, TEST_MS);
 
+  test("SCN-GOV-012-5 no line of the block is a comment, because zsh runs a pasted one as a command", () => {
+    // the text of each file sits between `<<'MD'` and `MD`, and its headings are no comments
+    const commands = markedBlock().replace(/<<'MD'\n[\s\S]*?\nMD(?=\n)/g, "");
+    expect(commands).toContain("adopt");
+    expect(commands.split("\n").filter((l) => /(^|\s)#/.test(l))).toEqual([]);
+  });
+
   test("SCN-GOV-012-2 the guide holds the heading and the markers once each", () => {
     expect(guide.split("\n")).toContain("## Try it on a toy project");
     expect(guide.split(BEGIN)).toHaveLength(2);

@@ -52,6 +52,10 @@ Refs: REQ-GOV-008, REQ-GOV-003
 - **WHEN** the test runs the block with a recording `npx` first on the `PATH`
 - **THEN** the recording `npx` gets no call
 
+#### Scenario: SCN-GOV-012-5 A paste into zsh
+- **WHEN** the test reads the block without the text of its files
+- **THEN** no line holds a `#` comment, because an interactive zsh takes a pasted one as a command and the block stops
+
 ## ADDED Requirements
 
 ### Requirement: REQ-GOV-035 Upgrade in the middle of the work
