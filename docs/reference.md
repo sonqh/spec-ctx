@@ -23,7 +23,7 @@ Install the skill alone with `npx skills add sonqh/spec-ctx` or `specctx init --
 - It writes `spec-ctx.toml`.
 - It copies the templates with ID placeholders to `openspec/templates/spec-driven-ids/`. The project keeps the stock `schema: spec-driven`.
 - It adds the spec-ctx `rules` and `operations` to `openspec/config.yaml`. Upstream OpenSpec injects the rules into every artifact instruction.
-- It installs the `specctx-run` skill and its three aliases into `.claude/skills/` and `.agents/skills/`.
+- It installs the `specctx-run` skill into `.claude/skills/` and `.agents/skills/`.
 - It makes `openspec/specs/`, `openspec/changes/archive/`, and `openspec/config.yaml` when they are missing. It runs no OpenSpec program. spec-ctx works with or without the OpenSpec CLI, and OpenSpec stays the authority on the grammar.
 - It adds five lines to `.gitignore`: `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, `.ctx/gate-log.jsonl`, and `.ctx/handoff.md`. The rest of `.ctx/` is meant for git, the question files included. `.ctx/local/` holds the run journal and `verify.log`, and its own `.gitignore` keeps it out of git. When `.gitignore` does not list `.ctx/index.json`, a new index goes to `.ctx/local/` too.
 
@@ -365,7 +365,9 @@ Two environment variables change the engine:
 2. It runs the exact commands of that action.
 3. It runs `specctx handoff write` and repeats.
 
-It stops for a human at the plan and before archive. A Verify command that fails three times writes a question and stops too. The agent never opens `openspec/specs/` by hand, never ticks a checkbox, and never runs `/opsx:apply`. `specctx-bootstrap`, `specctx-next`, and `specctx-done` stay for one release as aliases of `specctx-run`. The skill is in [`skills/`](https://github.com/sonqh/spec-ctx/blob/main/skills/).
+It stops for a human at the plan and before archive. A Verify command that fails three times writes a question and stops too. The agent never opens `openspec/specs/` by hand, never ticks a checkbox, and never runs `/opsx:apply`. The skill is in [`skills/`](https://github.com/sonqh/spec-ctx/blob/main/skills/).
+
+Release 0.8.0 also installed three short skills that only name `specctx-run`. They are `specctx-bootstrap`, `specctx-next`, and `specctx-done`. `init` leaves them in place, and you can delete them.
 
 You can run the same commands by hand:
 
