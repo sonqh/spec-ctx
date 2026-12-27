@@ -546,9 +546,9 @@ What the agents do with the lanes:
 - `next` gives each worktree a free lane. With none, it returns `stop` with `state: lanes_busy`. The reason names each worktree, and each `git merge` command to run. This is no failure. When the change is only in another worktree, `next` says to commit it there.
 - `next` can also stop once with `state: merge_first`. It means that you can put another agent to work. Two or more lanes can start here, and an agent in another worktree asked for work and got none. The reason gives one `git -C <path> merge <branch>` for each such worktree. When work has no commit yet, the reason says where to commit it first. Run the merge and say "run" there. Then say "run" here. The agent here goes on, also when you merged nothing.
 - `next` sees that an agent waits in the run journal of its worktree. With `SPECCTX_JOURNAL=0`, the stop `merge_first` never comes. A worktree that nobody uses any more can look like an agent that waits. Merge into it, or run `git worktree remove <path>`.
-- `task start` exits 1 when another place holds the lane, or when a running lane shares a file with it. Run `next` again. When two agents start at the same moment, at most one gets the lane.
+- `task start` exits 1 when another place holds the lane, or when a running lane shares a file with it. Run `next` again. The lane of your own current task counts too. Finish that task first, or add `--here`. When two agents start at the same moment, at most one gets the lane.
 - `task done` exits 1 for a task that another place runs or closed. When you want it here, run `specctx task start <task> --here` first.
-- An agent that stopped for good can hold a lane. Then a human merges its finished commits, or removes the worktree. When it was on its first task, `specctx task start <task> --here` in another worktree is enough. When it left an open question on that task, answer the question too.
+- An agent that stopped for good can hold a lane. Then a human merges its finished commits and removes the worktree. Each step alone can leave the lane held. When it was on its first task, `specctx task start <task> --here` in another worktree is enough. When it left an open question on that task, answer the question too.
 - After a reopen, an old branch can still look like the holder of the lane. Merge it, delete it, or use `--here`.
 - A lane has no holder until the first `task start` in it.
 - `task start` checks neither the order of the lanes nor an open question. Use `next`, which checks both.
@@ -576,7 +576,7 @@ What the agents do with the lanes:
 ### Move an existing project
 
 1. Upgrade spec-ctx everywhere at the same time: each clone, the CI, and a pinned `npx` version. Version 0.8.0 and older do not see the new question files. Their `next` can then pass an open question or a rejection.
-2. Run `specctx init`. It adds `.ctx/handoff.md` to `.gitignore` and keeps your other files.
+2. Run `specctx init`. It adds `.ctx/handoff.md` to `.gitignore` and keeps your other files. When you use the `specctx-run` skill, also run `specctx init --skills --force`. An older skill does not know each new answer of `next`.
 3. Run `git rm --cached .ctx/handoff.md` and commit. `status` prints a note until a commit holds this.
 4. Leave `.ctx/questions.json` as it is. spec-ctx reads it and adds no question to it.
 

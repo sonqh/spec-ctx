@@ -93,7 +93,8 @@ describe("who holds a lane", () => {
       close(w, "1.1");
       r.commit(w);
       git(r.top, "merge", "-q", how, "w");
-      if (how === "--squash") r.commit();
+      // a message of its own, or the squash commit is the very commit of the branch and holds nothing
+      if (how === "--squash") git(r.top, "commit", "-q", "-m", "squash");
       // task reopen: the box opens, the evidence goes, and the local record keeps the time
       open(r.top, "1.1");
       rmSync(join(r.top, ".ctx/evidence/001/1.1.json"));

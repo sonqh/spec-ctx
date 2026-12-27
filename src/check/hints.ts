@@ -47,7 +47,7 @@ export const RULES: Record<string, { level: "hard" | "advisory"; hint: string }>
   "unseen-after": { level: "advisory", hint: "This worktree does not have that change. Run git fetch and check the key. The lane waits until the change is here." },
   // REQ-CHK-028 overlap before the build
   "lane-overlap": { level: "advisory", hint: "Add an After: line to one of the two lanes, or name the path in one lane only." },
-  "shared-req": { level: "advisory", hint: "Add After: <first change> under each group heading of the later change." },
+  "shared-req": { level: "advisory", hint: "Add After: <first change> under the first group heading of the later change, and in place of each After: none." },
   // REQ-CHK-001 the hint is the block to paste. The finding line carries the ID and both titles (021/D3).
   // REQ-ADOPT-010 FROM copies the main header and TO copies the delta header, each in its own form (027/D4).
   "retitle-needs-renamed": {

@@ -130,7 +130,9 @@ export function parsePlan(text: string, taskPattern: string = DEFAULT_TASK_PATTE
     const m = taskRe.exec(line);
     if (!m) return;
     open = false;
-    const [, box, num, body] = m as unknown as [string, string, string, string];
+    const [, box, num] = m as unknown as [string, string, string];
+    // the task pattern can hold groups of its own, so the text is the last group, as in the scan
+    const body = m[m.length - 1]!;
     const group = num.split(".")[0]!;
     let lane = lanes.get(group);
     if (!lane) lanes.set(group, (lane = { group, title: "", tasks: [], files: [], after: null }));

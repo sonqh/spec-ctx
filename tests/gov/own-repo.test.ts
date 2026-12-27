@@ -24,12 +24,15 @@ function quickstart(): string {
 }
 
 describe("REQ-GOV-014 README block for an own repo", () => {
-  test("SCN-GOV-014-1 the quickstart shows setup, citation, and context in order", () => {
-    const body = quickstart();
-    expect(bashAfter(body, 0)).toEqual(["npx -y spec-ctx init", "npx -y spec-ctx adopt"]);
-    const citation = body.indexOf("[REQ-ORD-002]");
-    expect(citation).toBeGreaterThan(body.indexOf("npx -y spec-ctx adopt"));
-    expect(body.indexOf("npx -y spec-ctx context free-delivery/1.1")).toBeGreaterThan(citation);
+  test("SCN-GOV-014-1 the step with IDs shows setup, citation, and context in order", () => {
+    const at = quickstart().indexOf("\n**3. Add IDs");
+    expect(at).toBeGreaterThan(-1);
+    const step = quickstart().slice(at);
+    // the search for the ID follows the setup in the same block
+    expect(bashAfter(step, 0).slice(0, 2)).toEqual(["npx -y spec-ctx init", "npx -y spec-ctx adopt"]);
+    const citation = step.indexOf("[REQ-ORD-002]");
+    expect(citation).toBeGreaterThan(step.indexOf("npx -y spec-ctx adopt"));
+    expect(step.indexOf("npx -y spec-ctx context free-delivery/1.1")).toBeGreaterThan(citation);
   });
 
   test("SCN-GOV-014-3 the quickstart lists the setup files and how to undo adoption", () => {

@@ -30,4 +30,11 @@ describe("the skills and the questions in specctx-run", () => {
     // the learn step is gone (ADR-017)
     expect(SKILL).not.toMatch(/\blearn\b/);
   });
+
+  test("REQ-SKL-015 a proposal that waits for its approval stays out of the commit of another change", () => {
+    // task done lists each untracked file, so it also lists the proposal of a change that waits while other work goes on
+    const work = line("- `work`");
+    expect(work).toContain("look for files of this task in the list. Name each of them in the task line.");
+    expect(work).toContain("A file of another change stays out, such as a proposal that waits for its approval.");
+  });
 });
