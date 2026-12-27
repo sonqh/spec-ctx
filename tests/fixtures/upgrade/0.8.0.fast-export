@@ -1,0 +1,1341 @@
+blob
+mark :1
+data 81
+# spec-ctx
+.ctx/index.json
+adopt-report.md
+.ctx/current.json
+.ctx/gate-log.jsonl
+
+blob
+mark :2
+data 20
+schema: spec-driven
+
+blob
+mark :3
+data 597
+# orders
+
+## Purpose
+How a customer orders goods in the shop, and what an order costs in the end.
+
+## Requirements
+
+### Requirement: REQ-ORD-001 Delivery fee
+The shop SHALL add a delivery fee of 5 dollars to an order.
+
+#### Scenario: SCN-ORD-001-1 Small order
+- **WHEN** a customer orders goods for 20 dollars
+- **THEN** the customer pays 25 dollars
+
+### Requirement: REQ-ORD-002 Free delivery
+The shop SHALL deliver for free when the goods cost 50 dollars or more.
+
+#### Scenario: SCN-ORD-002-1 Order at the limit
+- **WHEN** a customer orders goods for 50 dollars
+- **THEN** the delivery is free
+
+blob
+mark :4
+data 2038
+# spec-ctx configuration. Every key is optional. A missing key takes its default.
+
+[scan]
+# Main specs. Markdown files with requirement and scenario headers.
+specs = ["openspec/specs/**/*.md"]
+# Active and archived OpenSpec changes.
+changes = ["openspec/changes/**/*.md"]
+# Decision records.
+decisions = ["decisions/*.md"]
+# Source files that carry code tags. A code tag is a comment with a REQ ID.
+code = ["src/**"]
+# Test files that carry Covers tags and scenario IDs.
+tests = ["tests/**"]
+# Paths that the scan skips.
+ignore = []
+
+[ids]
+# Capability codes. check reports a REQ whose code is not in this list. id new accepts only these codes.
+# An empty list turns the rule off, and id new accepts any code of 2 to 6 upper case letters.
+caps = ["ORD"]
+# Pattern of the task number in a tasks.md checkbox.
+task_pattern = '\d+\.\d+'
+# true makes adopt and id new write the ID in square brackets, [REQ-UA-001], as OpenSpec PR #1979 reads it.
+# false writes the bare form, REQ-UA-001. The scan reads both forms.
+brackets = false
+
+[bundle]
+# Default character budget of a bundle.
+budget = 8000
+# Default depth of related entries in a bundle.
+depth = 1
+
+[verify]
+# Seconds before task done stops a Verify command.
+timeout_s = 600
+
+[gate]
+# Markdown globs that gate lints with the tells and STE linters. Empty means no lint.
+# To turn it on, set markdown = ["openspec/**/*.md", "decisions/*.md", "docs/**/*.md", "*.md"]. The spec-ctx repository opts in.
+markdown = []
+# The ref whose merge base with HEAD holds the baseline that gate compares with. New entries fail the gate.
+base = "origin/main"
+
+[loop]
+# Verify failures on one task before task done writes a question and the loop stops.
+max_attempts = 3
+# "ask" stops before archive for a human. "auto" lets the loop archive when the gate passes.
+archive = "ask"
+# "task" makes task done write one git commit per task. "off" writes no commit.
+commit = "off"
+
+[ids.paths]
+# Capability path of each code. adopt wrote the derived ones. Rename a code here before the IDs spread.
+ORD = "orders"
+
+blob
+mark :5
+data 80
+// REQ-ORD-001 REQ-ORD-002
+export const fee = (goods) => (goods >= 50 ? 0 : 5);
+
+blob
+mark :6
+data 244
+// Covers: REQ-ORD-001, REQ-ORD-002
+// SCN-ORD-001-1 SCN-ORD-002-1
+import { fee } from "../src/delivery.mjs";
+const same = fee(20) === 5 && fee(50) === 0;
+console.log(same ? "the fee is right" : "the fee is wrong");
+process.exit(same ? 0 : 1);
+
+reset refs/moments/01-no-change
+commit refs/moments/01-no-change
+mark :7
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 9
+the shop
+M 100644 :1 .gitignore
+M 100644 :2 openspec/config.yaml
+M 100644 :3 openspec/specs/orders/spec.md
+M 100644 :4 spec-ctx.toml
+M 100644 :5 src/delivery.mjs
+M 100644 :6 tests/delivery.test.mjs
+
+blob
+mark :8
+data 333
+# Handoff
+change: free-delivery
+current: none
+base: none
+as_of: none
+done:
+reopened:
+open_questions:
+resolved:
+- Q1 plan free-delivery: 3 tasks. Approve? (task free-delivery, 2026-12-27) answer: yes
+next: free-delivery/1.1  Lower the limit in `src/delivery.mjs` and `tests/delivery.test.mjs`
+evidence: 0 task(s), 0 command, 0 manual
+
+blob
+mark :9
+data 291
+[
+  {
+    "n": 1,
+    "asked_at": "2026-12-27T03:04:44.637Z",
+    "task": "free-delivery",
+    "text": "plan free-delivery: 3 tasks. Approve?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "yes",
+    "resolved_at": "2026-12-27T03:04:44.837Z"
+  }
+]
+
+blob
+mark :10
+data 40
+schema: spec-driven
+created: 2026-12-27
+
+blob
+mark :11
+data 140
+## Context
+One function holds the limit.
+
+## Decisions
+- D1 The limit is one constant in `src/delivery.mjs`.
+
+## Risks / Trade-offs
+- None.
+
+blob
+mark :12
+data 227
+## Why
+Many customers leave just below the limit for free delivery.
+
+## What Changes
+- Lower the limit for free delivery from 50 to 35 dollars.
+- Show the missing amount in the cart.
+
+## Out of scope
+- The delivery fee itself.
+
+blob
+mark :13
+data 551
+## MODIFIED Requirements
+
+### Requirement: REQ-ORD-002 Free delivery
+The shop SHALL deliver for free when the goods cost 35 dollars or more.
+
+#### Scenario: SCN-ORD-002-1 Order at the limit
+- **WHEN** a customer orders goods for 35 dollars
+- **THEN** the delivery is free
+
+## ADDED Requirements
+
+### Requirement: REQ-ORD-003 Hint below the limit
+The cart SHALL show how many dollars are missing for free delivery.
+
+#### Scenario: SCN-ORD-003-1 Order below the limit
+- **WHEN** the goods in the cart cost 30 dollars
+- **THEN** the cart shows 5 dollars
+
+blob
+mark :14
+data 381
+## 1. Limit
+
+- [ ] 1.1 Lower the limit in `src/delivery.mjs` and `tests/delivery.test.mjs` [REQ-ORD-002] Verify: `node tests/delivery.test.mjs`
+- [ ] 1.2 Show the missing amount with `src/hint.mjs` and `tests/hint.test.mjs` [REQ-ORD-003] Verify: `node tests/hint.test.mjs`
+
+## 2. Page
+
+- [ ] 2.1 Name the new limit in `docs/shop.md` [REQ-ORD-002] Verify: `grep -q 35 docs/shop.md`
+
+commit refs/heads/main
+mark :15
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 5
+plan
+from :7
+M 100644 :8 .ctx/handoff.md
+M 100644 :9 .ctx/questions.json
+M 100644 :10 openspec/changes/free-delivery/.openspec.yaml
+M 100644 :11 openspec/changes/free-delivery/design.md
+M 100644 :12 openspec/changes/free-delivery/proposal.md
+M 100644 :13 openspec/changes/free-delivery/specs/orders/spec.md
+M 100644 :14 openspec/changes/free-delivery/tasks.md
+
+blob
+mark :16
+data 14
+*.fail-*.json
+
+blob
+mark :17
+data 692
+{
+  "at": "2026-12-27T03:04:46.292Z",
+  "bundle_chars": 1569,
+  "diff": [
+    "src/delivery.mjs",
+    "tests/delivery.test.mjs"
+  ],
+  "files": {
+    "src/delivery.mjs": "5b236a6c2d34ca48ec9692e409f9e1052e71973bd89b4b07117c72e9a79fb375",
+    "tests/delivery.test.mjs": "7628adbb0c3e6afe0b0f780b72aeba3eebf2c296c4b288f9d6b18d757c5ff427"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-ORD-002"
+  ],
+  "started_at": "2026-12-27T03:04:45.076Z",
+  "task": "free-delivery/1.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "node tests/delivery.test.mjs",
+    "exit": 0,
+    "stderr_tail": "",
+    "stdout_sha256": "61fc697ea55733f3232e97cd6e022d3f43df89037d0fc30de513d0a8821c8b68"
+  }
+}
+
+blob
+mark :18
+data 672
+{
+  "at": "2026-12-27T03:04:47.053Z",
+  "bundle_chars": 1381,
+  "diff": [
+    "src/hint.mjs",
+    "tests/hint.test.mjs"
+  ],
+  "files": {
+    "src/hint.mjs": "43f2e63ddf4dddcb2d0bcaa69f405ed20e827b21fde901b63a3ba382edd07c09",
+    "tests/hint.test.mjs": "f136f1f5c50ea3818bd7e062f14f558526e3012f4ccb1c043fb475e3029e4663"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-ORD-003"
+  ],
+  "started_at": "2026-12-27T03:04:46.539Z",
+  "task": "free-delivery/1.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "node tests/hint.test.mjs",
+    "exit": 0,
+    "stderr_tail": "",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
+
+blob
+mark :19
+data 602
+# Handoff
+change: free-delivery
+current: none
+base: none
+as_of: none
+done:
+reopened:
+open_questions:
+resolved:
+- Q1 plan free-delivery: 3 tasks. Approve? (task free-delivery, 2026-12-27) answer: yes
+- Q2 task free-delivery/1.1 failed Verify 3 times. Last: the fee is wrong. What should change? (task free-delivery/1.1, 2026-12-27) answer: the code still had the old limit
+- Q3 Does the hint also show on the start page? (task free-delivery/1.2, 2026-12-27) answer: no
+next: free-delivery/1.1  Lower the limit in `src/delivery.mjs` and `tests/delivery.test.mjs`
+evidence: 0 task(s), 0 command, 0 manual
+
+blob
+mark :20
+data 884
+[
+  {
+    "n": 1,
+    "asked_at": "2026-12-27T03:04:44.637Z",
+    "task": "free-delivery",
+    "text": "plan free-delivery: 3 tasks. Approve?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "yes",
+    "resolved_at": "2026-12-27T03:04:44.837Z"
+  },
+  {
+    "n": 2,
+    "asked_at": "2026-12-27T03:04:45.826Z",
+    "task": "free-delivery/1.1",
+    "text": "task free-delivery/1.1 failed Verify 3 times. Last: the fee is wrong. What should change?",
+    "status": "resolved",
+    "stage": "cap",
+    "answer": "the code still had the old limit",
+    "resolved_at": "2026-12-27T03:04:46.050Z"
+  },
+  {
+    "n": 3,
+    "asked_at": "2026-12-27T03:04:46.639Z",
+    "task": "free-delivery/1.2",
+    "text": "Does the hint also show on the start page?",
+    "status": "resolved",
+    "answer": "no",
+    "resolved_at": "2026-12-27T03:04:46.819Z"
+  }
+]
+
+blob
+mark :21
+data 381
+## 1. Limit
+
+- [x] 1.1 Lower the limit in `src/delivery.mjs` and `tests/delivery.test.mjs` [REQ-ORD-002] Verify: `node tests/delivery.test.mjs`
+- [x] 1.2 Show the missing amount with `src/hint.mjs` and `tests/hint.test.mjs` [REQ-ORD-003] Verify: `node tests/hint.test.mjs`
+
+## 2. Page
+
+- [ ] 2.1 Name the new limit in `docs/shop.md` [REQ-ORD-002] Verify: `grep -q 35 docs/shop.md`
+
+blob
+mark :22
+data 80
+// REQ-ORD-001 REQ-ORD-002
+export const fee = (goods) => (goods >= 35 ? 0 : 5);
+
+blob
+mark :23
+data 118
+// REQ-ORD-003
+import { fee } from "./delivery.mjs";
+export const missing = (goods) => (fee(goods) ? 35 - goods : 0);
+
+blob
+mark :24
+data 244
+// Covers: REQ-ORD-001, REQ-ORD-002
+// SCN-ORD-001-1 SCN-ORD-002-1
+import { fee } from "../src/delivery.mjs";
+const same = fee(20) === 5 && fee(35) === 0;
+console.log(same ? "the fee is right" : "the fee is wrong");
+process.exit(same ? 0 : 1);
+
+blob
+mark :25
+data 124
+// Covers: REQ-ORD-003
+// SCN-ORD-003-1
+import { missing } from "../src/hint.mjs";
+process.exit(missing(30) === 5 ? 0 : 1);
+
+commit refs/heads/main
+mark :26
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 10
+two tasks
+from :15
+M 100644 :16 .ctx/evidence/.gitignore
+M 100644 :17 .ctx/evidence/free-delivery/1.1.json
+M 100644 :18 .ctx/evidence/free-delivery/1.2.json
+M 100644 :19 .ctx/handoff.md
+M 100644 :20 .ctx/questions.json
+M 100644 :21 openspec/changes/free-delivery/tasks.md
+M 100644 :22 src/delivery.mjs
+M 100644 :23 src/hint.mjs
+M 100644 :24 tests/delivery.test.mjs
+M 100644 :25 tests/hint.test.mjs
+
+blob
+mark :27
+data 203
+{
+  "at": "2026-12-27T03:04:45.446Z",
+  "attempt": 1,
+  "stderr_tail": "the fee is wrong",
+  "task": "free-delivery/1.1",
+  "verify": {
+    "command": "node tests/delivery.test.mjs",
+    "exit": 1
+  }
+}
+
+blob
+mark :28
+data 203
+{
+  "at": "2026-12-27T03:04:45.688Z",
+  "attempt": 2,
+  "stderr_tail": "the fee is wrong",
+  "task": "free-delivery/1.1",
+  "verify": {
+    "command": "node tests/delivery.test.mjs",
+    "exit": 1
+  }
+}
+
+blob
+mark :29
+data 203
+{
+  "at": "2026-12-27T03:04:45.825Z",
+  "attempt": 3,
+  "stderr_tail": "the fee is wrong",
+  "task": "free-delivery/1.1",
+  "verify": {
+    "command": "node tests/delivery.test.mjs",
+    "exit": 1
+  }
+}
+
+blob
+mark :30
+data 737
+{
+  "at": "2026-12-27T03:04:46.292Z",
+  "bundle_chars": 1569,
+  "diff": [
+    "src/delivery.mjs",
+    "tests/delivery.test.mjs"
+  ],
+  "files": {
+    "src/delivery.mjs": "cb4cdc368c5ec783115d6c9a065ed8b940ea4428f15cd7531a3e20cdcb18378d",
+    "tests/delivery.test.mjs": "7628adbb0c3e6afe0b0f780b72aeba3eebf2c296c4b288f9d6b18d757c5ff427"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-ORD-002"
+  ],
+  "started_at": "2026-12-27T03:04:45.076Z",
+  "task": "free-delivery/1.1",
+  "tool_version": "0.8.0",
+  "verified_at": "2026-12-27T03:04:47.656Z",
+  "verify": {
+    "command": "node tests/delivery.test.mjs",
+    "exit": 0,
+    "stderr_tail": "",
+    "stdout_sha256": "61fc697ea55733f3232e97cd6e022d3f43df89037d0fc30de513d0a8821c8b68"
+  }
+}
+
+blob
+mark :31
+data 549
+{
+  "at": "2026-12-27T03:04:47.409Z",
+  "bundle_chars": 1533,
+  "diff": [
+    "docs/shop.md"
+  ],
+  "files": {
+    "docs/shop.md": "ba314ea85b2b1bb8ea64c7eefb8cb5e0752b946010e2748876d5ae5370b818a3"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-ORD-002"
+  ],
+  "started_at": "2026-12-27T03:04:47.328Z",
+  "task": "free-delivery/2.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "grep -q 35 docs/shop.md",
+    "exit": 0,
+    "stderr_tail": "",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
+
+blob
+mark :32
+data 170
+{"at":"2026-12-27T03:04:47.894Z","duration_s":0,"failed_step":null,"ok":true,"steps":["check","baseline","lint tells","lint ste","validate","spec-length"],"strict":true}
+
+blob
+mark :33
+data 681
+# Handoff
+change: free-delivery
+current: none
+base: none
+as_of: 2026-12-27T03:04:47.409Z
+done:
+- free-delivery/1.1
+- free-delivery/1.2
+- free-delivery/2.1
+reopened:
+open_questions:
+resolved:
+- Q1 plan free-delivery: 3 tasks. Approve? (task free-delivery, 2026-12-27) answer: yes
+- Q2 task free-delivery/1.1 failed Verify 3 times. Last: the fee is wrong. What should change? (task free-delivery/1.1, 2026-12-27) answer: the code still had the old limit
+- Q3 Does the hint also show on the start page? (task free-delivery/1.2, 2026-12-27) answer: no
+- Q4 archive free-delivery? (task free-delivery, 2026-12-27) answer: yes
+next: no open task
+evidence: 3 task(s), 3 command, 0 manual
+
+blob
+mark :34
+data 2
+*
+
+blob
+mark :35
+data 0
+
+blob
+mark :36
+data 1160
+[
+  {
+    "n": 1,
+    "asked_at": "2026-12-27T03:04:44.637Z",
+    "task": "free-delivery",
+    "text": "plan free-delivery: 3 tasks. Approve?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "yes",
+    "resolved_at": "2026-12-27T03:04:44.837Z"
+  },
+  {
+    "n": 2,
+    "asked_at": "2026-12-27T03:04:45.826Z",
+    "task": "free-delivery/1.1",
+    "text": "task free-delivery/1.1 failed Verify 3 times. Last: the fee is wrong. What should change?",
+    "status": "resolved",
+    "stage": "cap",
+    "answer": "the code still had the old limit",
+    "resolved_at": "2026-12-27T03:04:46.050Z"
+  },
+  {
+    "n": 3,
+    "asked_at": "2026-12-27T03:04:46.639Z",
+    "task": "free-delivery/1.2",
+    "text": "Does the hint also show on the start page?",
+    "status": "resolved",
+    "answer": "no",
+    "resolved_at": "2026-12-27T03:04:46.819Z"
+  },
+  {
+    "n": 4,
+    "asked_at": "2026-12-27T03:04:48.110Z",
+    "task": "free-delivery",
+    "text": "archive free-delivery?",
+    "status": "resolved",
+    "stage": "archive",
+    "verdict": "approved",
+    "answer": "yes",
+    "resolved_at": "2026-12-27T03:04:48.288Z"
+  }
+]
+
+blob
+mark :37
+data 854
+# Adopt report
+
+`specctx adopt` gave these headers an ID. Review the diff in the pull request, then delete this file.
+
+## Capability codes
+
+Rename a code in `spec-ctx.toml` before the IDs spread.
+
+| Code | Path | Source |
+| --- | --- | --- |
+| ORD | orders | derived |
+
+## Headers
+
+| File | Line | Old header | New header |
+| --- | --- | --- | --- |
+| openspec/specs/orders/spec.md | 8 | `### Requirement: Delivery fee` | `### Requirement: REQ-ORD-001 Delivery fee` |
+| openspec/specs/orders/spec.md | 11 | `#### Scenario: Small order` | `#### Scenario: SCN-ORD-001-1 Small order` |
+| openspec/specs/orders/spec.md | 15 | `### Requirement: Free delivery` | `### Requirement: REQ-ORD-002 Free delivery` |
+| openspec/specs/orders/spec.md | 18 | `#### Scenario: Order at the limit` | `#### Scenario: SCN-ORD-002-1 Order at the limit` |
+
+## Unmatched
+
+None.
+
+blob
+mark :38
+data 34
+Delivery is free from 35 dollars.
+
+blob
+mark :39
+data 381
+## 1. Limit
+
+- [x] 1.1 Lower the limit in `src/delivery.mjs` and `tests/delivery.test.mjs` [REQ-ORD-002] Verify: `node tests/delivery.test.mjs`
+- [x] 1.2 Show the missing amount with `src/hint.mjs` and `tests/hint.test.mjs` [REQ-ORD-003] Verify: `node tests/hint.test.mjs`
+
+## 2. Page
+
+- [x] 2.1 Name the new limit in `docs/shop.md` [REQ-ORD-002] Verify: `grep -q 35 docs/shop.md`
+
+blob
+mark :40
+data 853
+# orders
+
+## Purpose
+How a customer orders goods in the shop, and what an order costs in the end.
+
+## Requirements
+
+### Requirement: REQ-ORD-001 Delivery fee
+The shop SHALL add a delivery fee of 5 dollars to an order.
+
+#### Scenario: SCN-ORD-001-1 Small order
+- **WHEN** a customer orders goods for 20 dollars
+- **THEN** the customer pays 25 dollars
+
+### Requirement: REQ-ORD-002 Free delivery
+The shop SHALL deliver for free when the goods cost 35 dollars or more.
+
+#### Scenario: SCN-ORD-002-1 Order at the limit
+- **WHEN** a customer orders goods for 35 dollars
+- **THEN** the delivery is free
+
+### Requirement: REQ-ORD-003 Hint below the limit
+The cart SHALL show how many dollars are missing for free delivery.
+
+#### Scenario: SCN-ORD-003-1 Order below the limit
+- **WHEN** the goods in the cart cost 30 dollars
+- **THEN** the cart shows 5 dollars
+
+blob
+mark :41
+data 124
+// REQ-ORD-001 REQ-ORD-002
+export const fee = (goods) => (goods >= 35 ? 0 : 5);
+// The shop looks at the limit once a year.
+
+commit refs/moments/21-archived
+mark :42
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 63
+{"action":"plan","state":"no_change","task":null,"human":true}
+from :26
+M 100644 :27 .ctx/evidence/free-delivery/1.1.fail-1.json
+M 100644 :28 .ctx/evidence/free-delivery/1.1.fail-2.json
+M 100644 :29 .ctx/evidence/free-delivery/1.1.fail-3.json
+M 100644 :30 .ctx/evidence/free-delivery/1.1.json
+M 100644 :31 .ctx/evidence/free-delivery/2.1.json
+M 100644 :32 .ctx/gate-log.jsonl
+M 100644 :33 .ctx/handoff.md
+M 100644 :34 .ctx/local/.gitignore
+M 100644 :35 .ctx/local/verify.log
+M 100644 :36 .ctx/questions.json
+M 100644 :37 adopt-report.md
+M 100644 :38 docs/shop.md
+M 100644 :10 openspec/changes/archive/2026-12-27-free-delivery/.openspec.yaml
+M 100644 :11 openspec/changes/archive/2026-12-27-free-delivery/design.md
+M 100644 :12 openspec/changes/archive/2026-12-27-free-delivery/proposal.md
+M 100644 :13 openspec/changes/archive/2026-12-27-free-delivery/specs/orders/spec.md
+M 100644 :39 openspec/changes/archive/2026-12-27-free-delivery/tasks.md
+D openspec/changes/free-delivery/.openspec.yaml
+D openspec/changes/free-delivery/design.md
+D openspec/changes/free-delivery/proposal.md
+D openspec/changes/free-delivery/specs/orders/spec.md
+D openspec/changes/free-delivery/tasks.md
+M 100644 :40 openspec/specs/orders/spec.md
+M 100644 :41 src/delivery.mjs
+
+blob
+mark :43
+data 675
+# Handoff
+change: free-delivery
+current: none
+base: none
+as_of: none
+done:
+reopened:
+open_questions:
+resolved:
+- Q1 plan free-delivery: 3 tasks. Approve? (task free-delivery, 2026-12-27) answer: yes
+- Q2 task free-delivery/1.1 failed Verify 3 times. Last: the fee is wrong. What should change? (task free-delivery/1.1, 2026-12-27) answer: the code still had the old limit
+- Q3 Does the hint also show on the start page? (task free-delivery/1.2, 2026-12-27) answer: no
+- Q4 archive free-delivery? (task free-delivery, 2026-12-27) answer: yes
+next: free-delivery/1.1  Lower the limit in `src/delivery.mjs` and `tests/delivery.test.mjs`
+evidence: 0 task(s), 0 command, 0 manual
+
+commit refs/moments/20-archive-approved
+mark :44
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 69
+{"action":"archive","state":"gate_passed","task":null,"human":false}
+from :26
+M 100644 :27 .ctx/evidence/free-delivery/1.1.fail-1.json
+M 100644 :28 .ctx/evidence/free-delivery/1.1.fail-2.json
+M 100644 :29 .ctx/evidence/free-delivery/1.1.fail-3.json
+M 100644 :30 .ctx/evidence/free-delivery/1.1.json
+M 100644 :31 .ctx/evidence/free-delivery/2.1.json
+M 100644 :32 .ctx/gate-log.jsonl
+M 100644 :43 .ctx/handoff.md
+M 100644 :34 .ctx/local/.gitignore
+M 100644 :35 .ctx/local/verify.log
+M 100644 :36 .ctx/questions.json
+M 100644 :37 adopt-report.md
+M 100644 :38 docs/shop.md
+M 100644 :39 openspec/changes/free-delivery/tasks.md
+M 100644 :41 src/delivery.mjs
+
+blob
+mark :45
+data 663
+# Handoff
+change: free-delivery
+current: none
+base: none
+as_of: none
+done:
+reopened:
+open_questions:
+- Q4 archive free-delivery? (task free-delivery, 2026-12-27)
+resolved:
+- Q1 plan free-delivery: 3 tasks. Approve? (task free-delivery, 2026-12-27) answer: yes
+- Q2 task free-delivery/1.1 failed Verify 3 times. Last: the fee is wrong. What should change? (task free-delivery/1.1, 2026-12-27) answer: the code still had the old limit
+- Q3 Does the hint also show on the start page? (task free-delivery/1.2, 2026-12-27) answer: no
+next: free-delivery/1.1  Lower the limit in `src/delivery.mjs` and `tests/delivery.test.mjs`
+evidence: 0 task(s), 0 command, 0 manual
+
+blob
+mark :46
+data 1061
+[
+  {
+    "n": 1,
+    "asked_at": "2026-12-27T03:04:44.637Z",
+    "task": "free-delivery",
+    "text": "plan free-delivery: 3 tasks. Approve?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "yes",
+    "resolved_at": "2026-12-27T03:04:44.837Z"
+  },
+  {
+    "n": 2,
+    "asked_at": "2026-12-27T03:04:45.826Z",
+    "task": "free-delivery/1.1",
+    "text": "task free-delivery/1.1 failed Verify 3 times. Last: the fee is wrong. What should change?",
+    "status": "resolved",
+    "stage": "cap",
+    "answer": "the code still had the old limit",
+    "resolved_at": "2026-12-27T03:04:46.050Z"
+  },
+  {
+    "n": 3,
+    "asked_at": "2026-12-27T03:04:46.639Z",
+    "task": "free-delivery/1.2",
+    "text": "Does the hint also show on the start page?",
+    "status": "resolved",
+    "answer": "no",
+    "resolved_at": "2026-12-27T03:04:46.819Z"
+  },
+  {
+    "n": 4,
+    "asked_at": "2026-12-27T03:04:48.110Z",
+    "task": "free-delivery",
+    "text": "archive free-delivery?",
+    "status": "open",
+    "stage": "archive"
+  }
+]
+
+commit refs/moments/19-archive-question
+mark :47
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 66
+{"action":"ask","state":"question_open","task":null,"human":true}
+from :26
+M 100644 :27 .ctx/evidence/free-delivery/1.1.fail-1.json
+M 100644 :28 .ctx/evidence/free-delivery/1.1.fail-2.json
+M 100644 :29 .ctx/evidence/free-delivery/1.1.fail-3.json
+M 100644 :30 .ctx/evidence/free-delivery/1.1.json
+M 100644 :31 .ctx/evidence/free-delivery/2.1.json
+M 100644 :32 .ctx/gate-log.jsonl
+M 100644 :45 .ctx/handoff.md
+M 100644 :34 .ctx/local/.gitignore
+M 100644 :35 .ctx/local/verify.log
+M 100644 :46 .ctx/questions.json
+M 100644 :37 adopt-report.md
+M 100644 :38 docs/shop.md
+M 100644 :39 openspec/changes/free-delivery/tasks.md
+M 100644 :41 src/delivery.mjs
+
+commit refs/moments/18-gate-passed
+mark :48
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 68
+{"action":"archive","state":"gate_passed","task":null,"human":true}
+from :26
+M 100644 :27 .ctx/evidence/free-delivery/1.1.fail-1.json
+M 100644 :28 .ctx/evidence/free-delivery/1.1.fail-2.json
+M 100644 :29 .ctx/evidence/free-delivery/1.1.fail-3.json
+M 100644 :30 .ctx/evidence/free-delivery/1.1.json
+M 100644 :31 .ctx/evidence/free-delivery/2.1.json
+M 100644 :32 .ctx/gate-log.jsonl
+M 100644 :34 .ctx/local/.gitignore
+M 100644 :35 .ctx/local/verify.log
+M 100644 :37 adopt-report.md
+M 100644 :38 docs/shop.md
+M 100644 :39 openspec/changes/free-delivery/tasks.md
+M 100644 :41 src/delivery.mjs
+
+commit refs/moments/17-reverified
+mark :49
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 63
+{"action":"gate","state":"gate_due","task":null,"human":false}
+from :26
+M 100644 :27 .ctx/evidence/free-delivery/1.1.fail-1.json
+M 100644 :28 .ctx/evidence/free-delivery/1.1.fail-2.json
+M 100644 :29 .ctx/evidence/free-delivery/1.1.fail-3.json
+M 100644 :30 .ctx/evidence/free-delivery/1.1.json
+M 100644 :31 .ctx/evidence/free-delivery/2.1.json
+M 100644 :34 .ctx/local/.gitignore
+M 100644 :35 .ctx/local/verify.log
+M 100644 :37 adopt-report.md
+M 100644 :38 docs/shop.md
+M 100644 :39 openspec/changes/free-delivery/tasks.md
+M 100644 :41 src/delivery.mjs
+
+commit refs/moments/16-evidence-stale
+mark :50
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 86
+{"action":"repair","state":"evidence_stale","task":"free-delivery/1.1","human":false}
+from :26
+M 100644 :27 .ctx/evidence/free-delivery/1.1.fail-1.json
+M 100644 :28 .ctx/evidence/free-delivery/1.1.fail-2.json
+M 100644 :29 .ctx/evidence/free-delivery/1.1.fail-3.json
+M 100644 :31 .ctx/evidence/free-delivery/2.1.json
+M 100644 :34 .ctx/local/.gitignore
+M 100644 :35 .ctx/local/verify.log
+M 100644 :37 adopt-report.md
+M 100644 :38 docs/shop.md
+M 100644 :39 openspec/changes/free-delivery/tasks.md
+M 100644 :41 src/delivery.mjs
+
+commit refs/moments/15-two-done
+mark :51
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 80
+{"action":"start","state":"task_open","task":"free-delivery/2.1","human":false}
+from :15
+M 100644 :16 .ctx/evidence/.gitignore
+M 100644 :27 .ctx/evidence/free-delivery/1.1.fail-1.json
+M 100644 :28 .ctx/evidence/free-delivery/1.1.fail-2.json
+M 100644 :29 .ctx/evidence/free-delivery/1.1.fail-3.json
+M 100644 :17 .ctx/evidence/free-delivery/1.1.json
+M 100644 :18 .ctx/evidence/free-delivery/1.2.json
+M 100644 :19 .ctx/handoff.md
+M 100644 :34 .ctx/local/.gitignore
+M 100644 :35 .ctx/local/verify.log
+M 100644 :20 .ctx/questions.json
+M 100644 :37 adopt-report.md
+M 100644 :21 openspec/changes/free-delivery/tasks.md
+M 100644 :22 src/delivery.mjs
+M 100644 :23 src/hint.mjs
+M 100644 :24 tests/delivery.test.mjs
+M 100644 :25 tests/hint.test.mjs
+
+blob
+mark :52
+data 430
+{
+  "base": {
+    "files": {
+      "src/delivery.mjs": "5b236a6c2d34ca48ec9692e409f9e1052e71973bd89b4b07117c72e9a79fb375",
+      "tests/delivery.test.mjs": "7628adbb0c3e6afe0b0f780b72aeba3eebf2c296c4b288f9d6b18d757c5ff427"
+    },
+    "head": "2b707716557797c0a8a1a9dbe9a5dfc6481b0500"
+  },
+  "bundle_chars": 1381,
+  "started_at": "2026-12-27T03:04:46.539Z",
+  "task": "free-delivery/1.2",
+  "verify": "node tests/hint.test.mjs"
+}
+
+blob
+mark :53
+data 17
+the fee is right
+
+blob
+mark :54
+data 381
+## 1. Limit
+
+- [x] 1.1 Lower the limit in `src/delivery.mjs` and `tests/delivery.test.mjs` [REQ-ORD-002] Verify: `node tests/delivery.test.mjs`
+- [ ] 1.2 Show the missing amount with `src/hint.mjs` and `tests/hint.test.mjs` [REQ-ORD-003] Verify: `node tests/hint.test.mjs`
+
+## 2. Page
+
+- [ ] 2.1 Name the new limit in `docs/shop.md` [REQ-ORD-002] Verify: `grep -q 35 docs/shop.md`
+
+commit refs/moments/14-question-answered
+mark :55
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 82
+{"action":"work","state":"task_started","task":"free-delivery/1.2","human":false}
+from :15
+M 100644 :52 .ctx/current.json
+M 100644 :16 .ctx/evidence/.gitignore
+M 100644 :27 .ctx/evidence/free-delivery/1.1.fail-1.json
+M 100644 :28 .ctx/evidence/free-delivery/1.1.fail-2.json
+M 100644 :29 .ctx/evidence/free-delivery/1.1.fail-3.json
+M 100644 :17 .ctx/evidence/free-delivery/1.1.json
+M 100644 :19 .ctx/handoff.md
+M 100644 :34 .ctx/local/.gitignore
+M 100644 :53 .ctx/local/verify.log
+M 100644 :20 .ctx/questions.json
+M 100644 :37 adopt-report.md
+M 100644 :54 openspec/changes/free-delivery/tasks.md
+M 100644 :22 src/delivery.mjs
+M 100644 :23 src/hint.mjs
+M 100644 :24 tests/delivery.test.mjs
+
+blob
+mark :56
+data 591
+# Handoff
+change: free-delivery
+current: none
+base: none
+as_of: none
+done:
+reopened:
+open_questions:
+- Q3 Does the hint also show on the start page? (task free-delivery/1.2, 2026-12-27)
+resolved:
+- Q1 plan free-delivery: 3 tasks. Approve? (task free-delivery, 2026-12-27) answer: yes
+- Q2 task free-delivery/1.1 failed Verify 3 times. Last: the fee is wrong. What should change? (task free-delivery/1.1, 2026-12-27) answer: the code still had the old limit
+next: free-delivery/1.1  Lower the limit in `src/delivery.mjs` and `tests/delivery.test.mjs`
+evidence: 0 task(s), 0 command, 0 manual
+
+blob
+mark :57
+data 813
+[
+  {
+    "n": 1,
+    "asked_at": "2026-12-27T03:04:44.637Z",
+    "task": "free-delivery",
+    "text": "plan free-delivery: 3 tasks. Approve?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "yes",
+    "resolved_at": "2026-12-27T03:04:44.837Z"
+  },
+  {
+    "n": 2,
+    "asked_at": "2026-12-27T03:04:45.826Z",
+    "task": "free-delivery/1.1",
+    "text": "task free-delivery/1.1 failed Verify 3 times. Last: the fee is wrong. What should change?",
+    "status": "resolved",
+    "stage": "cap",
+    "answer": "the code still had the old limit",
+    "resolved_at": "2026-12-27T03:04:46.050Z"
+  },
+  {
+    "n": 3,
+    "asked_at": "2026-12-27T03:04:46.639Z",
+    "task": "free-delivery/1.2",
+    "text": "Does the hint also show on the start page?",
+    "status": "open"
+  }
+]
+
+commit refs/moments/13-task-question
+mark :58
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 81
+{"action":"ask","state":"question_open","task":"free-delivery/1.2","human":true}
+from :15
+M 100644 :52 .ctx/current.json
+M 100644 :16 .ctx/evidence/.gitignore
+M 100644 :27 .ctx/evidence/free-delivery/1.1.fail-1.json
+M 100644 :28 .ctx/evidence/free-delivery/1.1.fail-2.json
+M 100644 :29 .ctx/evidence/free-delivery/1.1.fail-3.json
+M 100644 :17 .ctx/evidence/free-delivery/1.1.json
+M 100644 :56 .ctx/handoff.md
+M 100644 :34 .ctx/local/.gitignore
+M 100644 :53 .ctx/local/verify.log
+M 100644 :57 .ctx/questions.json
+M 100644 :37 adopt-report.md
+M 100644 :54 openspec/changes/free-delivery/tasks.md
+M 100644 :22 src/delivery.mjs
+M 100644 :23 src/hint.mjs
+M 100644 :24 tests/delivery.test.mjs
+
+blob
+mark :59
+data 506
+# Handoff
+change: free-delivery
+current: none
+base: none
+as_of: none
+done:
+reopened:
+open_questions:
+resolved:
+- Q1 plan free-delivery: 3 tasks. Approve? (task free-delivery, 2026-12-27) answer: yes
+- Q2 task free-delivery/1.1 failed Verify 3 times. Last: the fee is wrong. What should change? (task free-delivery/1.1, 2026-12-27) answer: the code still had the old limit
+next: free-delivery/1.1  Lower the limit in `src/delivery.mjs` and `tests/delivery.test.mjs`
+evidence: 0 task(s), 0 command, 0 manual
+
+blob
+mark :60
+data 636
+[
+  {
+    "n": 1,
+    "asked_at": "2026-12-27T03:04:44.637Z",
+    "task": "free-delivery",
+    "text": "plan free-delivery: 3 tasks. Approve?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "yes",
+    "resolved_at": "2026-12-27T03:04:44.837Z"
+  },
+  {
+    "n": 2,
+    "asked_at": "2026-12-27T03:04:45.826Z",
+    "task": "free-delivery/1.1",
+    "text": "task free-delivery/1.1 failed Verify 3 times. Last: the fee is wrong. What should change?",
+    "status": "resolved",
+    "stage": "cap",
+    "answer": "the code still had the old limit",
+    "resolved_at": "2026-12-27T03:04:46.050Z"
+  }
+]
+
+commit refs/moments/12-one-done
+mark :61
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 80
+{"action":"start","state":"task_open","task":"free-delivery/1.2","human":false}
+from :15
+M 100644 :16 .ctx/evidence/.gitignore
+M 100644 :27 .ctx/evidence/free-delivery/1.1.fail-1.json
+M 100644 :28 .ctx/evidence/free-delivery/1.1.fail-2.json
+M 100644 :29 .ctx/evidence/free-delivery/1.1.fail-3.json
+M 100644 :17 .ctx/evidence/free-delivery/1.1.json
+M 100644 :59 .ctx/handoff.md
+M 100644 :34 .ctx/local/.gitignore
+M 100644 :53 .ctx/local/verify.log
+M 100644 :60 .ctx/questions.json
+M 100644 :37 adopt-report.md
+M 100644 :54 openspec/changes/free-delivery/tasks.md
+M 100644 :22 src/delivery.mjs
+M 100644 :24 tests/delivery.test.mjs
+
+blob
+mark :62
+data 235
+{
+  "base": {
+    "files": {},
+    "head": "2b707716557797c0a8a1a9dbe9a5dfc6481b0500"
+  },
+  "bundle_chars": 1569,
+  "started_at": "2026-12-27T03:04:45.076Z",
+  "task": "free-delivery/1.1",
+  "verify": "node tests/delivery.test.mjs"
+}
+
+blob
+mark :63
+data 17
+the fee is wrong
+
+commit refs/moments/11-failure-answered
+mark :64
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 82
+{"action":"work","state":"task_started","task":"free-delivery/1.1","human":false}
+from :15
+M 100644 :62 .ctx/current.json
+M 100644 :16 .ctx/evidence/.gitignore
+M 100644 :27 .ctx/evidence/free-delivery/1.1.fail-1.json
+M 100644 :28 .ctx/evidence/free-delivery/1.1.fail-2.json
+M 100644 :29 .ctx/evidence/free-delivery/1.1.fail-3.json
+M 100644 :59 .ctx/handoff.md
+M 100644 :34 .ctx/local/.gitignore
+M 100644 :63 .ctx/local/verify.log
+M 100644 :60 .ctx/questions.json
+M 100644 :37 adopt-report.md
+M 100644 :22 src/delivery.mjs
+M 100644 :24 tests/delivery.test.mjs
+
+blob
+mark :65
+data 535
+[
+  {
+    "n": 1,
+    "asked_at": "2026-12-27T03:04:44.637Z",
+    "task": "free-delivery",
+    "text": "plan free-delivery: 3 tasks. Approve?",
+    "status": "resolved",
+    "stage": "plan",
+    "verdict": "approved",
+    "answer": "yes",
+    "resolved_at": "2026-12-27T03:04:44.837Z"
+  },
+  {
+    "n": 2,
+    "asked_at": "2026-12-27T03:04:45.826Z",
+    "task": "free-delivery/1.1",
+    "text": "task free-delivery/1.1 failed Verify 3 times. Last: the fee is wrong. What should change?",
+    "status": "open",
+    "stage": "cap"
+  }
+]
+
+commit refs/moments/10-failed-three-times
+mark :66
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 81
+{"action":"ask","state":"question_open","task":"free-delivery/1.1","human":true}
+from :15
+M 100644 :62 .ctx/current.json
+M 100644 :16 .ctx/evidence/.gitignore
+M 100644 :27 .ctx/evidence/free-delivery/1.1.fail-1.json
+M 100644 :28 .ctx/evidence/free-delivery/1.1.fail-2.json
+M 100644 :29 .ctx/evidence/free-delivery/1.1.fail-3.json
+M 100644 :34 .ctx/local/.gitignore
+M 100644 :63 .ctx/local/verify.log
+M 100644 :65 .ctx/questions.json
+M 100644 :37 adopt-report.md
+M 100644 :24 tests/delivery.test.mjs
+
+commit refs/moments/09-verify-failed
+mark :67
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 80
+{"action":"fix","state":"task_failed","task":"free-delivery/1.1","human":false}
+from :15
+M 100644 :62 .ctx/current.json
+M 100644 :16 .ctx/evidence/.gitignore
+M 100644 :27 .ctx/evidence/free-delivery/1.1.fail-1.json
+M 100644 :34 .ctx/local/.gitignore
+M 100644 :63 .ctx/local/verify.log
+M 100644 :37 adopt-report.md
+M 100644 :24 tests/delivery.test.mjs
+
+commit refs/moments/08-test-changed
+mark :68
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 82
+{"action":"work","state":"task_started","task":"free-delivery/1.1","human":false}
+from :15
+M 100644 :62 .ctx/current.json
+M 100644 :37 adopt-report.md
+M 100644 :24 tests/delivery.test.mjs
+
+commit refs/moments/07-task-started
+mark :69
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 82
+{"action":"work","state":"task_started","task":"free-delivery/1.1","human":false}
+from :15
+M 100644 :62 .ctx/current.json
+M 100644 :37 adopt-report.md
+
+commit refs/moments/06-plan-approved
+mark :70
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 80
+{"action":"start","state":"task_open","task":"free-delivery/1.1","human":false}
+from :7
+M 100644 :8 .ctx/handoff.md
+M 100644 :9 .ctx/questions.json
+M 100644 :37 adopt-report.md
+M 100644 :10 openspec/changes/free-delivery/.openspec.yaml
+M 100644 :11 openspec/changes/free-delivery/design.md
+M 100644 :12 openspec/changes/free-delivery/proposal.md
+M 100644 :13 openspec/changes/free-delivery/specs/orders/spec.md
+M 100644 :14 openspec/changes/free-delivery/tasks.md
+
+blob
+mark :71
+data 321
+# Handoff
+change: free-delivery
+current: none
+base: none
+as_of: none
+done:
+reopened:
+open_questions:
+- Q1 plan free-delivery: 3 tasks. Approve? (task free-delivery, 2026-12-27)
+resolved:
+next: free-delivery/1.1  Lower the limit in `src/delivery.mjs` and `tests/delivery.test.mjs`
+evidence: 0 task(s), 0 command, 0 manual
+
+blob
+mark :72
+data 192
+[
+  {
+    "n": 1,
+    "asked_at": "2026-12-27T03:04:44.637Z",
+    "task": "free-delivery",
+    "text": "plan free-delivery: 3 tasks. Approve?",
+    "status": "open",
+    "stage": "plan"
+  }
+]
+
+commit refs/moments/05-plan-question
+mark :73
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 66
+{"action":"ask","state":"question_open","task":null,"human":true}
+from :7
+M 100644 :71 .ctx/handoff.md
+M 100644 :72 .ctx/questions.json
+M 100644 :37 adopt-report.md
+M 100644 :10 openspec/changes/free-delivery/.openspec.yaml
+M 100644 :11 openspec/changes/free-delivery/design.md
+M 100644 :12 openspec/changes/free-delivery/proposal.md
+M 100644 :13 openspec/changes/free-delivery/specs/orders/spec.md
+M 100644 :14 openspec/changes/free-delivery/tasks.md
+
+commit refs/moments/04-planned
+mark :74
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 62
+{"action":"ask","state":"plan_stop","task":null,"human":true}
+from :7
+M 100644 :37 adopt-report.md
+M 100644 :10 openspec/changes/free-delivery/.openspec.yaml
+M 100644 :11 openspec/changes/free-delivery/design.md
+M 100644 :12 openspec/changes/free-delivery/proposal.md
+M 100644 :13 openspec/changes/free-delivery/specs/orders/spec.md
+M 100644 :14 openspec/changes/free-delivery/tasks.md
+
+commit refs/moments/03-proposal
+mark :75
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 62
+{"action":"plan","state":"planning","task":null,"human":true}
+from :7
+M 100644 :37 adopt-report.md
+M 100644 :10 openspec/changes/free-delivery/.openspec.yaml
+M 100644 :12 openspec/changes/free-delivery/proposal.md
+
+commit refs/moments/02-new-change
+mark :76
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 62
+{"action":"plan","state":"planning","task":null,"human":true}
+from :7
+M 100644 :37 adopt-report.md
+M 100644 :10 openspec/changes/free-delivery/.openspec.yaml
+
+commit refs/moments/01-no-change
+mark :77
+author Shop <shop@example.com> 1767225600 +0000
+committer Shop <shop@example.com> 1767225600 +0000
+data 63
+{"action":"plan","state":"no_change","task":null,"human":true}
+from :7
+M 100644 :37 adopt-report.md
+

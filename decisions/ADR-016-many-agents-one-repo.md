@@ -119,7 +119,7 @@ For our own development, single skills such as `architect`, `interrogate`, and `
 
 Version 0.9.0 ships when these hold:
 
-- A test opens a project that version 0.8.0 left in the middle of its work, and each state reads right.
+- A test opens a project that version 0.8.0 left in the middle of its work, and each state reads right. This is `tests/gov/upgrade.test.ts`.
 - On the three pinned external repositories of change 085, with no `adopt`, `context` finds at least 95 percent of the labelled requirements. It changes no file that git tracks.
 - Two changes with separate code merge with no conflict.
 - Two agents built two changes at the same time on one consumer project. Nobody edited a `.ctx/` file by hand.
