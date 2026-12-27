@@ -171,6 +171,20 @@ describe("overlap before the build", () => {
     expect(lanesOf(await check("--strict"), "shared-req")).toEqual([]);
   });
 
+  test("REQ-CHK-028 the hint keeps the order of the groups in the later change", async () => {
+    make();
+    change("002-b", true, group(1, null, task("1.1", "src/a.ts")));
+    const later = (first: string | null, second: string | null, third: string): void =>
+      change("003-c", true, group(1, first, task("1.1", "src/table.ts")), group(2, second, task("2.1", "src/table.ts")), group(3, third, task("3.1", "src/docs.ts")));
+    later(null, null, "none");
+    expect((await p.run("check", "--strict")).out).toContain("shared-req  1  Add After: <first change> under the first group heading of the later change, and in place of each After: none.\n");
+    later("002", null, "002");
+    expect((await check("--strict")).warnings).toEqual([]);
+    // a line under each heading takes the place of the default order, so groups 1 and 2 have no order
+    later("002", "002", "002");
+    expect(lanesOf(await check("--strict"), "lane-overlap")).toHaveLength(1);
+  });
+
   test("SCN-CHK-028-3 a closed lane gives no finding", async () => {
     make();
     free("x");
