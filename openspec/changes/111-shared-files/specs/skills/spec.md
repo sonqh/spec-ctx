@@ -28,4 +28,4 @@ Refs: ADR-016, REQ-LOOP-037
 
 #### Scenario: SCN-SKL-012-3 A file of another change
 - **WHEN** the test reads the `tasks.md` part of the skill
-- **THEN** it says to move a task that `lanes` lists with another change into a later group, with the lane of that change in its `After:` line. It says to write the name of any other file without a code span
+- **THEN** it says to move a task that `lanes` lists with another change into a later group. The `After:` line of that group has the lane of that change and its own earlier groups. The part says to write the name of any other file without a code span. It also says what `with` means in the line of a folder

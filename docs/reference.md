@@ -534,8 +534,9 @@ Lanes that share a file do not run at the same time. The shared files and their 
 Lane 003/1 names no file, so it runs alone.
 ```
 
-- Here one agent works on change 001, and the agent for change 002 waits. When you want both to work, move task 002/1.1 into a later group of 002. Give that group the line `After: 1, 001/1`. The file then leaves the list, because the plan has an order.
+- Here one agent works on change 001, and the agent for change 002 waits. When you want both to work, move task 002/1.1 into a later group of 002. Give that group the line `After: 1, 001/1`. The `1` is there because an `After:` line replaces the default order. The file then leaves the list, because the plan has an order.
 - When the wait does no harm, leave the plan as it is. `next` and `task start` keep the two lanes apart.
+- A folder has one line, such as `src  003/1.1 with 001/1.1, 002/1.1`. Here task 003/1.1 names the whole folder, as in `src/**`. The tasks after `with` name files in it. Each of them meets 003/1.1, and this line does not keep them apart from each other.
 - Each path in a code span counts, also in "Do not edit `src/cart.ts`". Write such a name without a code span.
 - The list compares the changes of this worktree. A change that only another place has is not in it.
 - An empty list does not prove that a merge has no conflict. A task can change a file that its line does not name.
