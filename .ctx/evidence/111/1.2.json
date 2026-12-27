@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-27T08:29:40.777Z",
+  "bundle_chars": 6048,
+  "diff": [
+    ".agents/skills/specctx-run/SKILL.md",
+    "docs/reference.md",
+    "openspec/changes/111-shared-files/specs/skills/spec.md",
+    "skills/specctx-run/SKILL.md",
+    "src/assets.generated.ts",
+    "tests/skills/lanes.test.ts",
+    "tests/skills/plan-lanes.test.ts"
+  ],
+  "files": {
+    ".agents/skills/specctx-run/SKILL.md": "2f6eeff9ec13d036d846813e39c0bd02865f29956f4a65eb0c3fa8cceaddb090",
+    "docs/reference.md": "eb70930fccac6532d1c99b60ab080330106232f2b7d84b45df3d1a1f1ce0a61c",
+    "openspec/changes/111-shared-files/specs/skills/spec.md": "c0166cb99f8b83c748d3fe13b6e1cb336c6e58d6d1665aa24cad5842cd0387e2",
+    "skills/specctx-run/SKILL.md": "2f6eeff9ec13d036d846813e39c0bd02865f29956f4a65eb0c3fa8cceaddb090",
+    "src/assets.generated.ts": "d5a0d43af279f3ab512ef559add0c5ab0072479083191f91809a3fed311fb8e0",
+    "tests/gov/reference-flags.test.ts": "0abfc304e2ebb59511f0c4cbdd1fbbb2c72dd9b9298765e6dca5e2a93de45d8f",
+    "tests/gov/reference-moved.test.ts": "8bc18342a6df736ac1bc6e6f7ecefe202e201b448b458a8ba6130120e8ae019f",
+    "tests/init/drift.test.ts": "3d0f2dee8c6941d677852daa0f0b11c6d4e166fb75236107e9e7396e7dee614f",
+    "tests/skills/lanes.test.ts": "b79fbccfb7ff5241747cbb0a93ff2f743c7c8d66a48af61c827d255767089ae7",
+    "tests/skills/plan-lanes.test.ts": "ee1cd23e67714d03ad8dd6e78a9dbcee2b3685a8dde92178c4d80a37277b7fde"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-SKL-012",
+    "REQ-SKL-010"
+  ],
+  "started_at": "2026-12-27T08:28:29.046Z",
+  "task": "111/1.2",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && node dist/cli.js lint tells --baseline 0 docs/reference.md skills/specctx-run/SKILL.md && bun test tests/skills tests/init/drift.test.ts tests/gov/reference-flags.test.ts tests/gov/reference-moved.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 43 pass\n 0 fail\n 199 expect() calls\nRan 43 tests across 10 files. [98.00ms]",
+    "stdout_sha256": "d21bbcf8272fb400e75e89bc1a422a313f6e561873dc337ff7665ffa729a983f"
+  }
+}
