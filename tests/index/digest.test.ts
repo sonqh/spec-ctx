@@ -1,13 +1,16 @@
 // Covers: REQ-IDX-032
-import { mkdirSync, renameSync } from "node:fs";
+import { mkdirSync, renameSync, rmSync, symlinkSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { loadConfig } from "../../src/config.ts";
+import { buildIndex } from "../../src/index/build.ts";
 import { mtimeMsOf, setMtimeMs } from "../../src/index/clock.ts";
 import { scannedOf, scanner, walk } from "../../src/index/scan.ts";
-import { COVERS, Project } from "../helpers.ts";
+import { COVERS, Project, TAG } from "../helpers.ts";
 
 const REBUILT = "index rebuilt";
 const CHANGES = "openspec/changes";
+/** An mtime in the past, as a restored file has it. */
+const OLD_MS = 1_700_000_000_000;
 let p: Project;
 beforeEach(() => {
   p = new Project();
@@ -64,5 +67,49 @@ describe("the scan digest", () => {
     setMtimeMs(p.path(".ctx/index.json"), at);
     expect((await p.run("query", "x")).err).toContain(REBUILT);
     expect((await p.run("query", "x")).err).not.toContain(REBUILT);
+  });
+
+  test("SCN-IDX-032-4 an older file that arrives at any moment of a build is in the next answer", async () => {
+    const cfg = loadConfig(p.root);
+    const tasks = `${CHANGES}/old-name/tasks.md`;
+    const text = p.read(tasks);
+    /** One build. The older file arrives when the build starts its pass number `at` over the files. Returns the number of passes. */
+    const buildWith = (at: number): number => {
+      p.write(tasks, text);
+      p.write("older.md", text.replace("Write the row", "Write the older row"));
+      setMtimeMs(p.path("older.md"), OLD_MS);
+      const files = walk(scanner(p.root, cfg));
+      let pass = 0;
+      const list = Object.defineProperty([...files], Symbol.iterator, {
+        value: () => {
+          if (++pass === at) renameSync(p.path("older.md"), p.path(tasks));
+          return files.values();
+        },
+      });
+      buildIndex(p.root, cfg, { files: list });
+      return pass;
+    };
+    const passes = buildWith(0);
+    expect(passes).toBeGreaterThan(1);
+    for (let at = 1; at <= passes; at++) {
+      buildWith(at);
+      expect((await p.run("query", "row")).out, `pass ${at} of ${passes}`).toContain("Write the older row");
+    }
+  });
+
+  test("SCN-IDX-032-5 a symlink that points to another file of the same size and mtime gives a new index", async () => {
+    for (const n of ["1", "2"]) {
+      p.write(`notes/${n}.ts`, `${TAG}AAA-00${n}\n`);
+      setMtimeMs(p.path(`notes/${n}.ts`), OLD_MS);
+    }
+    symlinkSync("../notes/1.ts", p.path("src/link.ts"));
+    await p.build();
+    expect((await p.run("related", "REQ-AAA-001")).out).toContain("src/link.ts:1");
+    rmSync(p.path("src/link.ts"));
+    symlinkSync("../notes/2.ts", p.path("src/link.ts"));
+    const r = await p.run("related", "REQ-AAA-001");
+    expect(r.err).toContain(REBUILT);
+    expect(r.out).not.toContain("src/link.ts:1");
+    expect((await p.run("related", "REQ-AAA-002")).out).toContain("src/link.ts:1");
   });
 });

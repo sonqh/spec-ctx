@@ -43,7 +43,7 @@ Refs: REQ-IDX-004, REQ-IDX-031, ADR-003
 ## ADDED Requirements
 
 ### Requirement: REQ-IDX-032 Scan digest
-The `scanned` record SHALL hold a `digest`, the SHA-256 of what decides the entries. That is the `[scan]` table, the task pattern, and the path, size, and mtime of each scanned file. The walk SHALL read no file contents for it. An index with another digest SHALL be stale, as on a mismatch of REQ-IDX-004.
+The `scanned` record SHALL hold a `digest`, the SHA-256 of the `[scan]` table, the task pattern, and the path, size, and mtime of each scanned file. A symlink adds its target. The walk SHALL read no file contents for it. A build SHALL take the record before it reads the first file. An index with another digest SHALL be stale, as on a mismatch of REQ-IDX-004.
 
 Refs: REQ-IDX-002, REQ-IDX-004, REQ-IDX-014
 
@@ -58,3 +58,11 @@ Refs: REQ-IDX-002, REQ-IDX-004, REQ-IDX-014
 #### Scenario: SCN-IDX-032-3 The index of an older version
 - **WHEN** the index holds no `digest`, as one of release 0.8.0
 - **THEN** the next command rebuilds it once, and the command after it prints nothing on stderr
+
+#### Scenario: SCN-IDX-032-4 A change during a build
+- **WHEN** an older file takes the place of a scanned file at any moment of a build
+- **THEN** the next command gives the text of the older file
+
+#### Scenario: SCN-IDX-032-5 Another link target
+- **WHEN** after a build a scanned symlink points to another file with the same size and mtime
+- **THEN** the next `related` prints `index rebuilt` and shows the tags of the other file

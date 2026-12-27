@@ -185,8 +185,8 @@ export function walk(sc: Scanner): ScanFile[] {
 }
 
 /**
- * REQ-IDX-004 REQ-IDX-032 the scan record, from stat calls only. The digest covers what decides the entries: the scan
- * globs, the task pattern, and the path, size, and mtime of each file. So it also sees a renamed folder, a restored old
+ * REQ-IDX-004 REQ-IDX-032 the scan record, from stat calls only. The digest covers the scan globs, the task pattern, and
+ * the path, size, and mtime of each file, with the target of a symlink. So it also sees a renamed folder, a restored old
  * file, and a glob that gives a file another role (110/D1, 110/D2).
  */
 export function scannedOf(root: string, cfg: Config, files: ScanFile[]): Scanned {
@@ -197,7 +197,7 @@ export function scannedOf(root: string, cfg: Config, files: ScanFile[]): Scanned
       const st = statSync(join(root, f.path), { bigint: true });
       const ms = msOf(st.mtimeNs);
       if (ms > newest) newest = ms;
-      facts.push(`${f.path}\0${st.size}\0${ms}`);
+      facts.push([f.path, st.size, ms, f.link ? realpathSync(join(root, f.path)) : ""].join("\0"));
     } catch {
       // a file removed during the walk does not count
     }
