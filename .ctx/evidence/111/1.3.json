@@ -1,24 +1,30 @@
 {
-  "at": "2026-12-27T08:30:34.135Z",
-  "bundle_chars": 7961,
+  "at": "2026-12-27T08:47:55.177Z",
+  "bundle_chars": 7480,
   "diff": [
     "decisions/ADR-016-many-agents-one-repo.md"
   ],
   "files": {
-    "decisions/ADR-016-many-agents-one-repo.md": "7c34ff276ad95437b04a90de5fd017bbe89338e18f68a591efc05c522bd736f7",
-    "tests/lanes/shared.test.ts": "a2ec7c1922330740e8d0a9238f5c17d296e93efada378b26887a73ecec4b1f0f"
+    "decisions/ADR-016-many-agents-one-repo.md": "f935d615e8c1eebbc21435efb6f80d19f0035d8cfc0f7a5e586d02d740ea6fb2",
+    "tests/lanes/shared.test.ts": "1f7f721d86b905befab98d40104a6134c8fecd89a70a6653390979bd2d123be4"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-27T08:47:43.327Z",
+      "reason": "One sentence says that lanes names the files of any two lanes. It names them only for the changes of the worktree."
+    }
+  ],
   "reqs": [
     "REQ-LOOP-043"
   ],
-  "started_at": "2026-12-27T08:29:49.207Z",
+  "started_at": "2026-12-27T08:47:43.799Z",
   "task": "111/1.3",
   "tool_version": "0.8.0",
   "verify": {
     "command": "node dist/cli.js lint tells --baseline 0 decisions/ADR-016-many-agents-one-repo.md && node dist/cli.js lint ste --baseline 0 --disable synonym-rotation decisions/ADR-016-many-agents-one-repo.md && bun test tests/lanes/shared.test.ts",
     "exit": 0,
-    "stderr_tail": "\n 7 pass\n 0 fail\n 32 expect() calls\nRan 7 tests across 1 file. [276.00ms]",
-    "stdout_sha256": "c6685562c19ad9554f4a018b0a7158a15ac73fe177951f94e062f78200b270f6"
+    "stderr_tail": "\n 9 pass\n 0 fail\n 43 expect() calls\nRan 9 tests across 1 file. [303.00ms]",
+    "stdout_sha256": "e603481c88d0c7b3d33e7b319eae87ec3efb2f59628cebe40efe79d24bf75e27"
   }
 }
