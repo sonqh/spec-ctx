@@ -47,7 +47,7 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
    - Is one lane enough? If so, say why.
 5. The CLI scores the plan, and the model improves it. The score names the number of lanes that can start at once, the longest chain, and the files that force a wait. The docs go to one last lane. No lane holds the full CI run. The human sees the lanes at the plan stop and approves the split with the plan.
 6. Overlap also has a check at the level of the spec. Two active changes that modify one requirement need an order between them. `check` reports the pair.
-7. Each agent sees the others with no message. One command, `specctx lanes`, derives the state of each lane from git and the files: waiting, ready, running, done on a branch, or merged. It reads the worktrees of the clone and the branches that git knows. `task start` prints the running lanes and their files. It refuses a task whose lane runs in another worktree or is done on another branch. `next` gives each worktree a free lane, so no lead has to hand them out. It stops an agent once before a new lane when another agent waits for the work that opens it. The stop names the merge. The run journal tells `next` who waits.
+7. Each agent sees the others with no message. One command, `specctx lanes`, derives the state of each lane from git and the files: waiting, ready, running, done on a branch, or merged. It reads the worktrees of the clone and the branches that git knows. For the changes of its own worktree, it also names each file that keeps two lanes from running at the same time, with the tasks. `task start` prints the running lanes and their files. It refuses a task whose lane runs in another worktree or is done on another branch. `next` gives each worktree a free lane, so no lead has to hand them out. It stops an agent once before a new lane when another agent waits for the work that opens it. The stop names the merge. The run journal tells `next` who waits.
 8. The state comes from facts, not from what an agent says. A lane counts as done when each of its tasks has evidence. For an agent on another machine, the facts arrive with a pushed branch and a `git fetch`.
 9. Each writer has its own file. Two branches with unrelated work merge with no hand edit under `.ctx/`, and no ID has two meanings. A question gets a file of its own. The handoff becomes a view that a command rebuilds. A test holds the rule.
 10. `CLAUDE.md` drops "one OpenSpec change at a time". Several changes can be active. The archive runs one change at a time, because it writes the main specs.
@@ -92,8 +92,9 @@ Steps 1 to 9 are complete with change 109.
 7. A question that holds the same work from each worktree of the clone (pull request #90).
 8. One full test run for each change, and a short archive (change 108).
 9. Context without IDs (change 109). `context` finds the requirements of a task in a repository that never ran `adopt`.
-10. Real work on one consumer project. Two agents build two changes at the same time. The trial asks which decision the tool helped with.
-11. Release 0.9.0 as a preview, then 1.0.
+10. Release 0.9.0 as a preview.
+11. Real work on one consumer project with that release. Two agents build two changes at the same time, with no lead. The trial asks which decision the tool helped with.
+12. Release 1.0.
 
 The worker mode, the lead mode, and the trial with a control run are gone. The amendment of change 104 says why.
 
@@ -122,7 +123,7 @@ Version 0.9.0 ships when these hold:
 - A test opens a project that version 0.8.0 left in the middle of its work, and each state reads right. This is `tests/gov/upgrade.test.ts`.
 - On the three pinned external repositories of change 085, with no `adopt`, `context` finds at least 95 percent of the labelled requirements. It changes no file that git tracks.
 - Two changes with separate code merge with no conflict.
-- Two agents built two changes at the same time on one consumer project. Nobody edited a `.ctx/` file by hand.
+- Two agents built two changes at the same time on one consumer project. Nobody edited a `.ctx/` file by hand. The amendment of change 111 has this run.
 
 Version 1.0 leads with context and introduces parallel agents. It ships when these also hold:
 
@@ -135,7 +136,7 @@ Version 1.0 leads with context and introduces parallel agents. It ships when the
 
 | Measure | Today | Target |
 | --- | --- | --- |
-| Overlap between two active changes that `check` finds before the build | None | Each shared requirement and each shared named path |
+| Overlap between two active changes that `check` and `lanes` find before the build | None | Each shared requirement and each shared named path |
 | Hand edits under `.ctx/` in one parallel merge | 1 to 2 files | 0 |
 | Task started twice by two agents | Allowed | Refused when git shows the first start |
 | Share of the task time in the longest lane | 63 percent | At most 45 percent for a plan with three lanes |
@@ -146,7 +147,7 @@ Version 1.0 leads with context and introduces parallel agents. It ships when the
 
 The review of ADR-014 on 2027-01-30 stays. On 2026-12-23 the repository has 3 stars, 1 fork, 23 unique visitors in 14 days, and no visit from openspec.dev. No issue comes from another person.
 
-Stop rule: when step 10 gives no concrete example of such a decision, the lanes get no more features. spec-ctx then stays the tool for context and proof.
+Stop rule: when step 11 gives no concrete example of such a decision, the lanes get no more features. Version 1.0 then introduces no parallel agents, and spec-ctx stays the tool for context and proof.
 
 ## Options
 
@@ -241,5 +242,15 @@ Status: accepted on 2026-12-25. The owner approved it with the proposal of chang
 - **Step 9 meets its condition.** With no `adopt`, `context` finds 706 of 706 labelled requirements in the three external projects. The third project got its result on 2026-12-26, after the merge of this change. The second condition of 0.9.0 is met. `docs/verification/109-context-without-ids.md` has the numbers.
 - **The README promises what the last release does.** Today that is context with IDs. The release of 0.9.0 lets its quickstart start with `context`, with no `init` and no `adopt`, and lets it name several agents.
 - **The figures of the README need no release.** They come from two public projects at a pinned commit. This replaces the rule of change 108 on the numbers in `README.md`.
+
+## Amendment of change 111
+
+Status: accepted on 2026-12-27. The owner approved it in question 208. The text above holds it.
+
+- **The last condition of 0.9.0 is met.** On 2026-12-25 a consumer project built four changes. One change came first. The other three then ran at the same time, each with its own agent, branch, and pull request.
+- **What the project reports.** The first start and the last merge are 92 minutes apart. The times of all agents add up to 147 minutes. No merge had a conflict, and nobody edited a `.ctx/` file by hand. We ran the 12 merges again, and none had a conflict. Git cannot confirm the part about hand edits.
+- **That run does not test the lanes.** The project used release 0.8.0, which has no `lanes`. A lead agent gave out the work, and a one-time script compared the files.
+- **So the trial comes after 0.9.0.** A consumer project gets spec-ctx from npm, and it needs the release first. Two agents then build two changes there with no lead. The result decides whether 1.0 introduces parallel agents.
+- **`lanes` names the shared files.** A rehearsal used two real plans of that project, with one step for each task. Two agents needed 30 steps, the same as one agent. The second one waited for the whole first change, and nothing said so before the start. With the shared tasks in later groups, two agents need 22 steps.
 
 Refs: ADR-003, ADR-006, ADR-007, ADR-010, ADR-011, ADR-014, ADR-015

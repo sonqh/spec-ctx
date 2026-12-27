@@ -1,0 +1,11 @@
+{
+  "n": 208,
+  "asked_at": "2026-12-27T08:22:00.142Z",
+  "task": "111-shared-files",
+  "text": "proposal ready for 111-shared-files. Approve to write the spec and the tasks, and to build?",
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "approved",
+  "answer": "Ok đồng ý, sửa lanes rồi mở PR giúp tôi",
+  "resolved_at": "2026-12-27T08:22:00.274Z"
+}

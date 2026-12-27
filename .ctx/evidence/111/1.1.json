@@ -1,0 +1,51 @@
+{
+  "at": "2026-12-27T08:47:07.301Z",
+  "bundle_chars": 8087,
+  "diff": [
+    "openspec/changes/111-shared-files/design.md",
+    "openspec/changes/111-shared-files/specs/loop/spec.md",
+    "src/check/lanes.ts",
+    "src/cli/commands.ts",
+    "src/cli/help.ts",
+    "src/lanes/plan.ts",
+    "src/lanes/state.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out",
+    "tests/lanes/shared.test.ts"
+  ],
+  "files": {
+    "openspec/changes/111-shared-files/design.md": "d437a0e2cf4619d5777a886d5bef017d57ff163c6ccdd9f2289fe206b0902577",
+    "openspec/changes/111-shared-files/specs/loop/spec.md": "2efa656598e7a6cf0c6b5128ce3d9a0ba3a357db0ddd61d26ff34688667a1232",
+    "src/check/lanes.ts": "14cd649e43d4c1c4acfbfb1838b7578da159be484f02801ea6e11125c311928e",
+    "src/cli/commands.ts": "05897ee3bb1dbbc4a4ae3fdd67663726b7130e406186d8c57e1ffb98c9c54221",
+    "src/cli/help.ts": "f2fa02d90330d4919ed421af9a5f6f1eb8a2a809a0554657990d8972a0ff5153",
+    "src/lanes/plan.ts": "9d6f6c4cb73babf37113a7cef02766d1cc0abc103be51eaba8ce49d2fedfed4e",
+    "src/lanes/state.ts": "d80b33ca3cc40a7f5197f3078747cdf23720272539fb41af3d58f40a31154709",
+    "tests/check/lanes.test.ts": "0fcb21b0c38e41395c519c96294890c9dcadb33662e3feb83d93142e257b6c75",
+    "tests/fixtures/help-golden/help.out": "e7f09b23e9cc289cc6500a340f4d9711e04e6931c5647b528ec685b679c3d375",
+    "tests/fixtures/help-golden/pages.out": "64b100fd639a5558950eca18c983d794ea5e94dced538acec9df6b2efc728c5a",
+    "tests/lanes/plan.test.ts": "79d9ec73da32ad7948a2c6ae5bae86b41dd262d22a5f189c7311d4fb9728f884",
+    "tests/lanes/shared.test.ts": "1f7f721d86b905befab98d40104a6134c8fecd89a70a6653390979bd2d123be4"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-27T08:45:13.682Z",
+      "reason": "The review found two wrong results. The line of a folder joins two tasks that can run at the same time. An order through a closed lane hides two lanes that share a file."
+    }
+  ],
+  "reqs": [
+    "REQ-LOOP-043",
+    "REQ-LOOP-032",
+    "REQ-CHK-028"
+  ],
+  "started_at": "2026-12-27T08:45:14.219Z",
+  "task": "111/1.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/lanes/shared.test.ts tests/lanes/plan.test.ts tests/cli tests/check/lanes.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\nindex rebuilt\n\n 164 pass\n 0 fail\n 905 expect() calls\nRan 164 tests across 23 files. [4.08s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}

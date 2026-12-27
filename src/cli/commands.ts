@@ -305,6 +305,9 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       c.lanes++;
     }
     for (const [change, c] of elsewhere) io.out(`${change}  only in ${c.from}  ${c.lanes} lane${c.lanes === 1 ? "" : "s"}\n`);
+    // REQ-LOOP-043 the plans here decide it, so a change of another place is not in it (111/D3)
+    const { sharedFiles } = await import("../check/lanes.ts");
+    for (const line of sharedFiles(root, cfg, want)) io.out(line + "\n");
     return 0;
   }
   const { data, rebuilt } = loadIndex(root, cfg);

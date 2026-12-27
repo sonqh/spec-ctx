@@ -1,7 +1,8 @@
-// Covers: REQ-SKL-012, SCN-SKL-012-1, SCN-SKL-012-2
+// Covers: REQ-SKL-012, SCN-SKL-012-1, SCN-SKL-012-2, SCN-SKL-012-3
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { parsePlan, waitsFor } from "../../src/lanes/plan.ts";
 import { REPO } from "../helpers.ts";
 
 const read = (rel: string): string => readFileSync(join(REPO, rel), "utf8");
@@ -44,6 +45,15 @@ describe("the division of a plan in specctx-run", () => {
 
   test("SCN-SKL-012-1 the skill stays under 60 lines", () => {
     expect(SKILL.split("\n").length - 1).toBeLessThan(60);
+  });
+
+  test("SCN-SKL-012-3 the tasks.md bullet says what to do with a file of another change", () => {
+    const tasks = bullet("tasks.md");
+    inOrder(tasks, ["Name each file that a task changes in a code span", "any other file without a code span"]);
+    inOrder(tasks, ["`specctx lanes` also lists the files", "another change", "later group", "`After: 1, 005/2`", "own earlier groups", "folder", "`with`"]);
+    // the line replaces the default order, so the example names a group here and a lane of another change
+    const plan = parsePlan("## 1. A\n- [ ] 1.1 a\n## 2. B\nAfter: 1, 005/2\n- [ ] 2.1 b");
+    expect(waitsFor(plan, plan.lanes[1]!)).toEqual([{ kind: "group", group: "1" }, { kind: "lane", change: "005", group: "2" }]);
   });
 
   test("SCN-SKL-012-2 the design template has the section with the four questions", () => {

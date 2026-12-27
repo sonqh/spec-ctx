@@ -526,6 +526,21 @@ Plan 001-search. It has 5 lanes. At most 2 can run at the same time, and 4 of 6 
 - The score counts each task as one step and a merge as nothing. The real build is slower. With minutes for each merge, a few larger lanes beat many small ones.
 - A plan with a circle has no score. `check` reports the circle as `bad-after`.
 
+Two lanes that share a file wait for each other, also when they belong to two changes. `lanes` ends with these files and the tasks that name them:
+
+```text
+Lanes that share a file do not run at the same time. The shared files and their tasks:
+  src/cart.ts  001/1.2, 002/1.1
+Lane 003/1 names no file, so it runs alone.
+```
+
+- Here one agent works on change 001, and the agent for change 002 waits. When you want both to work, move task 002/1.1 into a later group of 002. Give that group the line `After: 1, 001/1`. The `1` is there because an `After:` line replaces the default order. The file then leaves the list, because the plan has an order.
+- When the wait does no harm, leave the plan as it is. `next` and `task start` keep the two lanes apart.
+- A folder has one line, such as `src  004/1.1 with 001/1.1, 002/1.1`. Here task 004/1.1 names the whole folder, as in `src/**`. The tasks after `with` name files in it. Each of them meets 004/1.1, and this line does not keep them apart from each other.
+- Each path in a code span counts, also in "Do not edit `src/cart.ts`". Write such a name without a code span.
+- The list compares the changes of this worktree. A change that only another place has is not in it.
+- An empty list does not prove that a merge has no conflict. A task can change a file that its line does not name.
+
 What the agents do with the lanes:
 
 - `next` gives each worktree a free lane. With none, it returns `stop` with `state: lanes_busy`. The reason names each worktree, and each `git merge` command to run. This is no failure. When the change is only in another worktree, `next` says to commit it there.

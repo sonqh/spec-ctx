@@ -38,7 +38,7 @@ Example:
   `specctx next --json`
 
 == lanes
-specctx lanes: Show each lane of the active changes, its state, and who holds it. Write nothing.
+specctx lanes: Show each lane of the active changes, its state, who holds it, and the files that two lanes share. Write nothing.
 
 Usage:
   `specctx lanes [flags]`

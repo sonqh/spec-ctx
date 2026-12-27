@@ -5,7 +5,7 @@ Usage: specctx <command> [flags]
 Read:
   `status`                     Show the active changes, the current task, and the open questions.
   `next`                       Name the next action of the loop from the files on disk. Write nothing.
-  `lanes`                      Show each lane of the active changes, its state, and who holds it. Write nothing.
+  `lanes`                      Show each lane of the active changes, its state, who holds it, and the files that two lanes share. Write nothing.
   `query [term...]`            Rank the entries that contain all terms with BM25. When none do, rank the entries that contain some. With --change and no term, list every entry of that change.
   `context <task|ID|path|change>`
                                Print what an agent needs before it edits a task, an ID, a file, or a change.

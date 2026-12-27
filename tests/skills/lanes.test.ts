@@ -16,7 +16,7 @@ describe("lanes in specctx-run", () => {
     expect(bullet("stop")).toContain("`lanes_busy`");
     expect(bullet("stop")).toContain("no failure");
     expect(bullet("tasks.md")).toContain("`After: 1`");
-    // users learn group numbers only. The reference holds the other forms.
+    // group numbers only, and one lane of another change for a shared file (REQ-SKL-012). The reference holds the other forms.
     expect(bullet("tasks.md")).not.toMatch(/After: \d*\/|After: none/);
   });
 
