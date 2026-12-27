@@ -66,11 +66,11 @@ The pre-commit hook runs `check --strict` and both linters on the staged markdow
 
 A change does not edit `CHANGELOG.md` or `docs/metrics/`. So two open pull requests have no conflict there. A release brings these files up to date. Release only on the word of the owner.
 
-1. List the changes since the last tag, here `v0.8.0`. The first command prints the archived proposals. The second one prints the merged pull requests, also those of a bug fix with no change folder.
+1. List the changes since the last tag, here `v0.9.0`. The first command prints the archived proposals. The second one prints the merged pull requests, also those of a bug fix with no change folder.
 
    ```bash
-   git diff --name-only --diff-filter=A v0.8.0 HEAD -- 'openspec/changes/archive/*/proposal.md'
-   git log --merges --grep '^Merge pull request' --oneline v0.8.0..HEAD
+   git diff --name-only --diff-filter=A v0.9.0 HEAD -- 'openspec/changes/archive/*/proposal.md'
+   git log --merges --grep '^Merge pull request' --oneline v0.9.0..HEAD
    ```
 
 2. Write one entry for each under `## Unreleased` in `CHANGELOG.md`. Start with the steps that a user must take after the upgrade. The pull request names them.

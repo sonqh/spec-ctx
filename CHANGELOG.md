@@ -2,7 +2,46 @@
 
 This file lists the notable changes in each release of `spec-ctx`. Versions follow semver.
 
-## Unreleased
+## 0.9.0
+
+**After the upgrade from 0.8.0:**
+
+1. Upgrade each clone, the CI, and a pinned version at the same time. Version 0.8.0 does not see the new question files, so its `next` can pass an open question or a rejection.
+2. Run `specctx init`. It adds `.ctx/handoff.md` to `.gitignore` and keeps your other files.
+3. Run `specctx init --skills --force`. The older `specctx-run` skill does not know each new answer of `next`.
+4. When git tracks the handoff, run `git rm --cached .ctx/handoff.md`. Then commit.
+
+You can delete the folders `specctx-bootstrap`, `specctx-next`, and `specctx-done` in `.claude/skills/` and `.agents/skills/`. The first command builds the index again and prints `index rebuilt` once.
+
+**What is new:**
+
+- `context` works in a project with no IDs and no setup. It changes no file that git tracks.
+- Several agents can work in one project at the same time. This part is a preview. `lanes` shows who works on what, `next` gives each agent a free part of the plan, and `task start` refuses a part that another agent has.
+- You approve the proposal alone. A later question holds only the work that needs the answer.
+- Work that 0.8.0 started goes on in 0.9.0. A test records such a project at 21 moments.
+
+**What behaves in another way:**
+
+- `task done` refuses a Verify that names test files when none of them covers a cited requirement. Before, it gave a warning. `task done --json` has no key `warnings`.
+- `task start` refuses a task of another group when it shares a file with your current task, or when one of the two groups names no file. Finish the current task first, or add `--here`.
+- `next --json` can return the new action `skill`, and `stop` with the new states `lanes_busy` and `merge_first`. The plan question comes after `proposal.md`.
+- The note of a task that cites no requirement has new words. Change a script that looks for the old ones.
+
+The entries below tell more, with the newest change first.
+
+The README and the review roles, with no change folder. The quickstart of the README now starts with `context` and needs no setup. A new section shows two agents at work, as a preview. A test runs each command of the quickstart and compares both examples with the real output. The `architect` role now names the trials that find a wrong result. The first one is a trial in two worktrees that differ. The `product-manager` role reads a proposal with no plan.
+
+Three bug fixes with no change folder. Coordination (ADR-016). The first two faults are in no release. `lanes` and `next` read the files of a task when `task_pattern` holds a group of its own, such as `'\d+(\.\d+)+'` (REQ-LOOP-030). Without the fix, each lane of such a project runs alone. The hint of `shared-req` asks for `After:` under the first group of the later change only (REQ-CHK-028). A line under each group removes the order between the groups. The `specctx-run` skill keeps a file of another change out of a task commit. Before, a proposal that waits for its approval went in.
+
+Change 111-shared-files. Coordination (ADR-016), from a rehearsal with two real plans of one consumer project. `lanes` now ends with the files that keep open lanes apart, and with the tasks that name them (REQ-LOOP-043). Two lanes with an order are not in the list. A folder gets a line of its own, and so does a lane that names no file. `next`, `task start`, `check`, and `lanes --json` do not change. The `specctx-run` skill reads the list before the proposal and after the tasks (REQ-SKL-010, REQ-SKL-012). In the rehearsal, two agents needed 30 steps with the old plans, the same as one agent. With the plans that follow the list they need 22.
+
+Change 110-ready-for-0-9. Context and Proof (ADR-016), the last checks before 0.9.0. `context` now sees a renamed change folder at once, and also an edit of `[scan]` or of the task pattern (REQ-IDX-002, REQ-IDX-014, REQ-IDX-032). Before, it read the old index and could stop with an internal error. `tests/gov/upgrade.test.ts` opens a project that the real 0.8.0 left in the middle of its work, at 21 moments (REQ-GOV-035). `init` installs only the `specctx-run` skill, and it deletes no older one (REQ-SKL-001, REQ-SKL-002). The guide and the README tell of the same online shop (REQ-GOV-006, REQ-GOV-012). In a project with no IDs, `task start` says to run `adopt` first. Two rules of `check` no longer skip a capability with the name `archive`.
+
+Change 109-context-without-ids. Context (ADR-016, job 1). `context`, `query`, `related`, and `bundle` now read a requirement with no ID, by a name such as `user-auth#session-timeout` (REQ-IDX-029, REQ-QRY-042). In three public projects with no IDs, `context` finds 706 of 706 labelled requirements. Version 0.8.0 finds none. When a task cites no requirement, the ones that share words with it print first. A note calls this order a guess (REQ-QRY-022, REQ-QRY-036, REQ-QRY-043). In 14 of 16 open tasks with hand labels, the first one was a needed one. A task reads the text of its own change, also when two open changes modify one requirement (REQ-QRY-044). A new version builds the index again (REQ-IDX-030). In a project that never ran `init`, the index goes to `.ctx/local/`, which git ignores (REQ-IDX-031). The README is new, for a reader who knows nothing yet (REQ-GOV-006, REQ-GOV-016, REQ-GOV-019). The record is `docs/verification/109-context-without-ids.md`.
+
+Change 108-one-full-run. Proof (ADR-016, job 3). A change gets one full test run on the machine, after the archive (REQ-SKL-016). Before, the `specctx-run` skill put the full run into the last task. So each change ran everything several times. `check --strict` and `gate` accept a change that has only its proposal, and `archive` still refuses it (REQ-CHK-018, REQ-CHK-029). In this repository, `CHANGELOG.md` and `docs/metrics/` change only for a release, so two open pull requests have no conflict there (REQ-GOV-009).
+
+Change 107-record-files. Context (ADR-016, job 1), from a project that keeps one record in each file. The scan skips YAML front matter above a title (REQ-IDX-026). An ID kind takes the key `code`, off by default. With `code = true`, each code or test file that names the ID links to it (REQ-IDX-027). `Refs: none` gives no finding (REQ-IDX-028). On a copy of that project, 1,085 of 1,085 records resolve, and 53 did before.
 
 A bug fix with no change folder. Coordination (ADR-016), from the review in pull request #89. An open question now holds the same work from each worktree of the clone (REQ-LOOP-041). Before, `next` saw the question of another worktree in 3 of 14 tested states of an agent. In the other states it told the agent to go on with work that waited for your answer. An answer in one worktree now also releases the work in the others, and the reason of `next` gives its text until the merge. `task done` and `task reverify` read the same answers, so they no longer print `blocked:` for an answered question. A plan or an archive question still counts only in its own worktree, so one approval starts one agent. The reason of `next` names each worktree whose questions it cannot read. One table in `tests/lanes/question.test.ts` holds each state and each place. A question on a branch that has no worktree here still counts only after the merge.
 

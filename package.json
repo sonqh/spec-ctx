@@ -1,6 +1,6 @@
 {
   "name": "spec-ctx",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "One command gives your coding agent the OpenSpec requirements, code, and tests of its task.",
   "type": "module",
   "license": "MIT",
