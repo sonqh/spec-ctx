@@ -1,7 +1,7 @@
 {
   "name": "spec-ctx",
   "version": "0.8.0",
-  "description": "Stable IDs for your OpenSpec requirements, and one command that gives your agent only the specs, code, and tests that one task touches.",
+  "description": "One command gives your coding agent the OpenSpec requirements, code, and tests of its task.",
   "type": "module",
   "license": "MIT",
   "bin": {

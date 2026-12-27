@@ -576,7 +576,7 @@ What the agents do with the lanes:
 ### Move an existing project
 
 1. Upgrade spec-ctx everywhere at the same time: each clone, the CI, and a pinned `npx` version. Version 0.8.0 and older do not see the new question files. Their `next` can then pass an open question or a rejection.
-2. Run `specctx init`. It adds `.ctx/handoff.md` to `.gitignore` and keeps your other files.
+2. Run `specctx init`. It adds `.ctx/handoff.md` to `.gitignore` and keeps your other files. When you use the `specctx-run` skill, also run `specctx init --skills --force`. An older skill does not know each new answer of `next`.
 3. Run `git rm --cached .ctx/handoff.md` and commit. `status` prints a note until a commit holds this.
 4. Leave `.ctx/questions.json` as it is. spec-ctx reads it and adds no question to it.
 
