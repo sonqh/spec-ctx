@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-27T08:28:21.199Z",
+  "bundle_chars": 7962,
+  "diff": [
+    "src/check/lanes.ts",
+    "src/cli/commands.ts",
+    "src/cli/help.ts",
+    "src/lanes/plan.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out",
+    "tests/lanes/shared.test.ts"
+  ],
+  "files": {
+    "src/check/lanes.ts": "3d5ed95921692d1633bdecc787ae74d381b0f273585268b2da841c8d8b3d927d",
+    "src/cli/commands.ts": "05897ee3bb1dbbc4a4ae3fdd67663726b7130e406186d8c57e1ffb98c9c54221",
+    "src/cli/help.ts": "f2fa02d90330d4919ed421af9a5f6f1eb8a2a809a0554657990d8972a0ff5153",
+    "src/lanes/plan.ts": "9d6f6c4cb73babf37113a7cef02766d1cc0abc103be51eaba8ce49d2fedfed4e",
+    "tests/check/lanes.test.ts": "0fcb21b0c38e41395c519c96294890c9dcadb33662e3feb83d93142e257b6c75",
+    "tests/fixtures/help-golden/help.out": "e7f09b23e9cc289cc6500a340f4d9711e04e6931c5647b528ec685b679c3d375",
+    "tests/fixtures/help-golden/pages.out": "64b100fd639a5558950eca18c983d794ea5e94dced538acec9df6b2efc728c5a",
+    "tests/lanes/plan.test.ts": "79d9ec73da32ad7948a2c6ae5bae86b41dd262d22a5f189c7311d4fb9728f884",
+    "tests/lanes/shared.test.ts": "a2ec7c1922330740e8d0a9238f5c17d296e93efada378b26887a73ecec4b1f0f"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-043",
+    "REQ-LOOP-032",
+    "REQ-CHK-028"
+  ],
+  "started_at": "2026-12-27T08:25:21.232Z",
+  "task": "111/1.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/lanes/shared.test.ts tests/lanes/plan.test.ts tests/cli tests/check/lanes.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\nindex rebuilt\n\n 162 pass\n 0 fail\n 894 expect() calls\nRan 162 tests across 23 files. [4.86s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}

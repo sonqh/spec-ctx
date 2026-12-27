@@ -52,7 +52,7 @@ export const TABLE: CommandHelp[] = [
   },
   // REQ-LOOP-032 the lanes of the active changes (095/D6)
   {
-    name: "lanes", group: "Read", args: "", summary: "Show each lane of the active changes, its state, and who holds it. Write nothing.",
+    name: "lanes", group: "Read", args: "", summary: "Show each lane of the active changes, its state, who holds it, and the files that two lanes share. Write nothing.",
     flags: [["--change <name>", "Show only this change. The key or the full folder name works."]],
     exit: PLAIN, example: "specctx lanes --json",
   },

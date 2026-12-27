@@ -14,6 +14,8 @@ export interface PlanTask {
   reqs: string[];
   /** the text after the number */
   body: string;
+  /** the paths that the line names, in its order. `.` is the whole project. */
+  files: string[];
 }
 
 export type AfterItem =
@@ -133,12 +135,12 @@ export function parsePlan(text: string, taskPattern: string = DEFAULT_TASK_PATTE
     let lane = lanes.get(group);
     if (!lane) lanes.set(group, (lane = { group, title: "", tasks: [], files: [], after: null }));
     const reqs = [...body.matchAll(REQS)].flatMap((g) => g[1]!.split(",").map((r) => r.trim()));
-    lane.tasks.push({ num, group, line: i + 1, done: box.toLowerCase() === "x", reqs, body: body.trim() });
+    lane.tasks.push({ num, group, line: i + 1, done: box.toLowerCase() === "x", reqs, body: body.trim(), files: pathsOf(body) });
   });
   for (const l of lanes.values()) {
     l.title = titles.get(l.group) ?? "";
     l.after = afters.get(l.group) ?? null;
-    l.files = [...new Set(l.tasks.flatMap((t) => pathsOf(t.body)))].sort(cmpStr);
+    l.files = [...new Set(l.tasks.flatMap((t) => t.files))].sort(cmpStr);
   }
   return { lanes: [...lanes.values()], afterLines };
 }
@@ -150,6 +152,9 @@ export function waitsFor(plan: Plan, lane: PlanLane): AfterItem[] {
 }
 
 const under = (folder: string, path: string): boolean => folder === "." || path === folder || path.startsWith(`${folder}/`);
+
+/** REQ-LOOP-043 the paths that make the files of two tasks overlap. Of a folder and a path in it, it takes the folder (111/D4). */
+export const commonPaths = (a: string[], b: string[]): string[] => a.flatMap((x) => b.flatMap((y) => (under(x, y) ? [x] : under(y, x) ? [y] : [])));
 
 /**
  * REQ-LOOP-030 what two lanes share, from the files of each. Null when they share nothing.

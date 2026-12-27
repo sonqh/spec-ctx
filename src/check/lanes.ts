@@ -1,11 +1,11 @@
-// REQ-CHK-027 REQ-CHK-028 the order and the overlap of the lanes (095/D2, 095/D3).
+// REQ-CHK-027 REQ-CHK-028 REQ-LOOP-043 the order and the overlap of the lanes (095/D2, 095/D3, 111/D3).
 // It reads the files of this worktree only. It reads no git.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../config.ts";
 import { changeKey, matchesChange } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
-import { overlapOf, parsePlan, waitsFor, type AfterItem, type Plan, type PlanLane } from "../lanes/plan.ts";
+import { commonPaths, overlapOf, parsePlan, waitsFor, type AfterItem, type Plan, type PlanLane, type PlanTask } from "../lanes/plan.ts";
 import { cmpStr } from "../util/pystr.ts";
 import type { Finding } from "./check.ts";
 
@@ -153,20 +153,52 @@ function unseenWarnings(g: Graph): string[] {
   return out;
 }
 
+/** The pairs of open lanes with no order between them, in the order of the plans. */
+function unorderedPairs(g: Graph): [Node, Node][] {
+  const open = g.nodes.filter((n) => n.lane.tasks.some((t) => !t.done));
+  const before = new Map(open.map((n) => [n, waited(n)]));
+  return open.flatMap((a, i) => open.slice(i + 1).filter((b) => !before.get(a)!.has(b) && !before.get(b)!.has(a)).map((b): [Node, Node] => [a, b]));
+}
+
 /** REQ-CHK-028 lane-overlap: two open lanes of one change with no order between them name a common path. */
 function laneOverlaps(g: Graph): string[] {
   const out: string[] = [];
-  const open = g.nodes.filter((n) => n.lane.tasks.some((t) => !t.done));
-  const before = new Map(open.map((n) => [n, waited(n)]));
-  open.forEach((a, i) => {
-    for (const b of open.slice(i + 1)) {
-      if (a.change !== b.change || before.get(a)!.has(b) || before.get(b)!.has(a)) continue;
-      // an empty list means that one lane names no path, so the two name no common path
-      const shared = overlapOf(a.lane.files, b.lane.files);
-      if (!shared?.length) continue;
-      out.push(`lane-overlap ${a.id},${b.id} ${b.file}:${b.lane.tasks.find((t) => !t.done)!.line} share ${shared.join(", ")}`);
+  for (const [a, b] of unorderedPairs(g)) {
+    if (a.change !== b.change) continue;
+    // an empty list means that one lane names no path, so the two name no common path
+    const shared = overlapOf(a.lane.files, b.lane.files);
+    if (!shared?.length) continue;
+    out.push(`lane-overlap ${a.id},${b.id} ${b.file}:${b.lane.tasks.find((t) => !t.done)!.line} share ${shared.join(", ")}`);
+  }
+  return out;
+}
+
+/**
+ * REQ-LOOP-043 the text of `lanes` on the files that keep two open lanes here from running at the same time: one line for
+ * each file, with the tasks that name it (111/D1). With `change`, one of the two lanes is in it. No such lanes give no line.
+ */
+export function sharedFiles(root: string, cfg: Config, change?: string): string[] {
+  const g = readGraph(root, cfg);
+  const named = new Map<string, Set<PlanTask>>();
+  const alone = new Set<Node>();
+  for (const [a, b] of unorderedPairs(g)) {
+    if (change !== undefined && !matchesChange(a.change, change) && !matchesChange(b.change, change)) continue;
+    for (const n of [a, b]) if (!n.lane.files.length) alone.add(n);
+    for (const t of a.lane.tasks) {
+      for (const u of b.lane.tasks) {
+        for (const path of commonPaths(t.files, u.files)) named.set(path, (named.get(path) ?? new Set<PlanTask>()).add(t).add(u));
+      }
     }
-  });
+  }
+  const out: string[] = [];
+  if (named.size) out.push("Lanes that share a file do not run at the same time. The shared files and their tasks:");
+  for (const path of [...named.keys()].sort(cmpStr)) {
+    const ids = g.nodes.flatMap((n) => n.lane.tasks.filter((t) => named.get(path)!.has(t)).map((t) => `${changeKey(n.change)}/${t.num}`));
+    out.push(`  ${path === "." ? "the whole project" : path}  ${ids.join(", ")}`);
+  }
+  const ids = g.nodes.filter((n) => alone.has(n)).map((n) => n.id);
+  if (ids.length === 1) out.push(`Lane ${ids[0]} names no file, so it runs alone.`);
+  if (ids.length > 1) out.push(`Lanes ${ids.join(", ")} name no file, so each one runs alone.`);
   return out;
 }
 
