@@ -23,7 +23,7 @@ Refs: ADR-002
 - **THEN** no entry has a `file` under `tests/fixtures/`
 
 ### Requirement: REQ-IDX-002 Record shape
-Each entry SHALL have `id`, `kind` (`req`, `scn`, `adr`, `decision`, `task`, `code`, `test`), `file`, `line`, `title`, `text`, `change`, `status`, `canonical`, `refs`. `status` SHALL be one of `active`, `modified`, `removed`, `archived`, `done`, `open`. `text` SHALL hold the lower-cased body for req, scn, and decision and be empty otherwise. The file SHALL be JSON sorted by `id` then `file`, two-space indent, trailing newline, with a `scanned` record (`count`, `newest_mtime_ms`).
+Each entry SHALL have `id`, `kind` (`req`, `scn`, `adr`, `decision`, `task`, `code`, `test`), `file`, `line`, `title`, `text`, `change`, `status`, `canonical`, `refs`. `status` SHALL be one of `active`, `modified`, `removed`, `archived`, `done`, `open`. `text` SHALL hold the lower-cased body for req, scn, and decision and be empty otherwise. The file SHALL be JSON sorted by `id` then `file`, two-space indent, trailing newline, with a `scanned` record (`count`, `digest`, `newest_mtime_ms`).
 
 #### Scenario: SCN-IDX-002-1 Deterministic output
 - **WHEN** `specctx build` runs twice without file changes
@@ -226,7 +226,7 @@ Refs: REQ-IDX-004, REQ-IDX-031, ADR-003
 
 #### Scenario: SCN-IDX-014-3 Restored mtimes
 - **WHEN** a file is restored with an old mtime and the file count stays the same
-- **THEN** the load does not rebuild, and a changed count still does
+- **THEN** the load rebuilds, because the digest differs (REQ-IDX-032), and a changed count rebuilds too
 
 #### Scenario: SCN-IDX-014-4 Index mtime is the reading of the build
 - **WHEN** `build` runs on a tree whose files are older than the clock
@@ -458,3 +458,28 @@ Refs: REQ-IDX-001, REQ-JRN-003
 #### Scenario: SCN-IDX-031-3 Archive with no spec to write
 - **WHEN** `archive` moves a change whose delta the main specs already hold
 - **THEN** the next command rebuilds the index, and no output names the old folder
+
+### Requirement: REQ-IDX-032 Scan digest
+The `scanned` record SHALL hold a `digest`, the SHA-256 of the `[scan]` table, the task pattern, and the path, size, and mtime of each scanned file. A symlink adds its target. The walk SHALL read no file contents for it. A build SHALL take the record before it reads the first file. An index with another digest SHALL be stale, as on a mismatch of REQ-IDX-004.
+
+Refs: REQ-IDX-002, REQ-IDX-004, REQ-IDX-014
+
+#### Scenario: SCN-IDX-032-1 A renamed or moved folder
+- **WHEN** after a build a change folder gets another name, or moves into the archive, and each file keeps its mtime
+- **THEN** the next `context` prints `index rebuilt`. A task of the new name gives its answer, and a task of the old name is an unknown ID with exit 2
+
+#### Scenario: SCN-IDX-032-2 An edit of the scan globs
+- **WHEN** after a build only `[scan] tests` changes, to name `src/**/*.spec.ts`, and `src/**` already matched that file
+- **THEN** the next `related` prints `index rebuilt` and lists the `Covers:` line of the file as a test
+
+#### Scenario: SCN-IDX-032-3 The index of an older version
+- **WHEN** the index holds no `digest`, as one of release 0.8.0
+- **THEN** the next command rebuilds it once, and the command after it prints nothing on stderr
+
+#### Scenario: SCN-IDX-032-4 A change during a build
+- **WHEN** an older file takes the place of a scanned file at any moment of a build
+- **THEN** the next command gives the text of the older file
+
+#### Scenario: SCN-IDX-032-5 Another link target
+- **WHEN** after a build a scanned symlink points to another file with the same size and mtime
+- **THEN** the next `related` prints `index rebuilt` and shows the tags of the other file

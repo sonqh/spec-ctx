@@ -19,7 +19,7 @@
     "src/cli/help.ts": "cc3b1947e90e67128c007ec666589c48ebf1e30f3617f86703804365c0b71e18",
     "tests/fixtures/help-golden/help.out": "5c7bab64c5468cc77e59dbfe0242fb0a23fa4ff1fd2aa6966792b61072f8d9f3",
     "tests/fixtures/help-golden/pages.out": "cb5033ba610071effa2a683c591a69afb9956e447bafce629d21356214903543",
-    "tests/gov/readme.test.ts": "813fde4542293c02a5cdea9a0fb4787c905ae4bbe7fac72ddf406ae76a558340",
+    "tests/gov/readme.test.ts": "d4e6849e556aa51c8d0d55022997f9df5ad9ab0451289120d718f364511a8c4a",
     "tests/gov/reference-moved.test.ts": "8bc18342a6df736ac1bc6e6f7ecefe202e201b448b458a8ba6130120e8ae019f",
     "tests/init/drift.test.ts": "3d0f2dee8c6941d677852daa0f0b11c6d4e166fb75236107e9e7396e7dee614f",
     "tests/init/init.test.ts": "dd5dd4f12f43acb11d8d384523cc814cc739097725cc4c01095ac238d252c593",
@@ -35,10 +35,11 @@
   "started_at": "2026-12-27T03:06:44.538Z",
   "task": "110/1.3",
   "tool_version": "0.8.0",
+  "verified_at": "2026-12-27T03:39:34.592Z",
   "verify": {
     "command": "bun run build && bun test tests/skills tests/init tests/cli tests/gov/reference-moved.test.ts tests/gov/readme.test.ts",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 221 pass\n 0 fail\n 1363 expect() calls\nRan 221 tests across 38 files. [5.84s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\nindex rebuilt\n\n 221 pass\n 0 fail\n 1363 expect() calls\nRan 221 tests across 38 files. [6.15s]",
     "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
   }
 }
