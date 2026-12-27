@@ -1,4 +1,4 @@
-// REQ-IDX-001 REQ-IDX-002 REQ-IDX-004 REQ-IDX-014 REQ-IDX-029 REQ-IDX-030 REQ-IDX-031 build, write, and load the index.
+// REQ-IDX-001 REQ-IDX-002 REQ-IDX-004 REQ-IDX-014 REQ-IDX-029 REQ-IDX-030 REQ-IDX-031 REQ-IDX-032 build, write, and load the index.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fsNowMs, mtimeMsOf, pause, setMtimeMs } from "./clock.ts";
 import { join } from "node:path";
@@ -43,7 +43,7 @@ export function buildIndex(root: string, cfg: Config, o: BuildOptions = {}): Ind
   const s = o.sc ?? scanner(root, cfg);
   let at = o.t0 ?? fsNowMs(root);
   const list = o.files ?? walk(s);
-  const newest = scannedOf(root, list).newest_mtime_ms;
+  const newest = scannedOf(root, cfg, list).newest_mtime_ms;
   if (newest >= at && newest - at <= TICK_MS) {
     for (let i = 0; i < MAX_PAUSES; i++) {
       at = fsNowMs(root);
@@ -77,7 +77,7 @@ function buildOnce(root: string, cfg: Config, list: ScanFile[], s: Scanner, t0: 
     engine: VERSION,
     entries,
     problems: probs,
-    scanned: scannedOf(root, list),
+    scanned: scannedOf(root, cfg, list),
     scn_named: [...scnNamed].sort(cmpStr),
   };
   if (names.length) {
@@ -113,10 +113,9 @@ export function loadIndex(root: string, cfg: Config): Loaded {
       data = null;
     }
   }
-  const fresh = scannedOf(root, files);
+  const fresh = scannedOf(root, cfg, files);
   const key = kindsKey(cfg, sc, files);
-  if (data === null || data.engine !== VERSION || !data.scanned || data.scanned.count !== fresh.count
-    || data.scanned.newest_mtime_ms !== fresh.newest_mtime_ms || Object.keys(data.scanned).length !== 2
+  if (data === null || data.engine !== VERSION || dumps(data.scanned ?? null) !== dumps(fresh)
     || fresh.newest_mtime_ms >= (mtimeMsOf(p) ?? 0)
     || dumps(data.kinds ?? null) !== dumps(key ?? null)) {
     return { data: buildIndex(root, cfg, { files, sc, t0, path }), rebuilt: true };

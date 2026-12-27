@@ -48,13 +48,14 @@ describe("stale detection", () => {
     const fs = await import("node:fs");
     const { loadConfig } = await import("../../src/config.ts");
     const { scanner, walk, scannedOf } = await import("../../src/index/scan.ts");
-    const sc = scanner(p.root, loadConfig(p.root));
+    const cfg = loadConfig(p.root);
+    const sc = scanner(p.root, cfg);
     // the walk and the scanned record use readdir and stat only. Unreadable files still count.
     fs.chmodSync(p.path("src/a.ts"), 0o000);
     try {
       const files = walk(sc);
       expect(files.map((f) => f.path)).toContain("src/a.ts");
-      expect(scannedOf(p.root, files).count).toBe(files.length);
+      expect(scannedOf(p.root, cfg, files).count).toBe(files.length);
     } finally {
       fs.chmodSync(p.path("src/a.ts"), 0o644);
     }

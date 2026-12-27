@@ -8,7 +8,7 @@
 
 ## Decisions
 
-- D1 One digest in the `scanned` record covers what decides the entries. `loadIndex` compares the whole record, so the two old conditions go. `archive` no longer drops the index after a move, because the digest sees it. ADR-003 forbids a watcher, and ADR-008 forbids an answer that looks more current than it is.
+- D1 One digest in the `scanned` record covers what decides the entries. `loadIndex` compares the whole record, so the two old conditions go. ADR-003 forbids a watcher, and ADR-008 forbids an answer that looks more current than it is.
 - D2 The digest holds the `[scan]` table and the task pattern too. The proposal did not name them. The cause and the line of code are the same (ADR-008).
 - D3 The recorded project is the output of `git fast-export`. It is text, git gives back the same commits, and equal files take their place once. The state of a started task names a commit, so the commits must stay the same. Each moment is a commit on `refs/moments/`. It holds the whole work tree with the ignored files, but not the index. Its message holds the values of `next`. It creates no ADR.
 - D4 The test acts on `next` as the `specctx-run` skill does, `handoff write` included. It takes the code of the change from the last moment, so the test holds no copy of it. ADR-016 asks for this test.

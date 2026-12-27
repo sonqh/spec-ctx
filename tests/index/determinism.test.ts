@@ -39,7 +39,7 @@ describe("record shape", () => {
       if (!["req", "scn", "decision", "task"].includes(e.kind)) expect(e.text).toBe("");
       expect(Object.keys(e)).toEqual([...Object.keys(e)].sort());
     }
-    expect(Object.keys(idx.scanned).sort()).toEqual(["count", "newest_mtime_ms"]);
+    expect(Object.keys(idx.scanned)).toEqual(["count", "digest", "newest_mtime_ms"]);
     expect(idx.scanned.count).toBeGreaterThan(0);
     const order = idx.entries.map((e: any) => [e.id, e.file]);
     const sorted = [...order].sort((a: string[], b: string[]) => (a[0]! < b[0]! ? -1 : a[0]! > b[0]! ? 1 : a[1]! < b[1]! ? -1 : a[1]! > b[1]! ? 1 : 0));

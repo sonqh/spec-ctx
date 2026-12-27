@@ -29,6 +29,8 @@ export type Problem = [string, number, string, string];
 
 export interface Scanned {
   count: number;
+  /** REQ-IDX-032 one digest of what decides the entries */
+  digest: string;
   newest_mtime_ms: number;
 }
 

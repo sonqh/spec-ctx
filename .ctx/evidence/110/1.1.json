@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-27T03:02:09.461Z",
+  "bundle_chars": 8175,
+  "diff": [
+    "openspec/changes/110-ready-for-0-9/design.md",
+    "src/archive/apply.ts",
+    "src/index/build.ts",
+    "src/index/scan.ts",
+    "src/index/types.ts",
+    "tests/fixtures/parity-golden/index.json",
+    "tests/index/determinism.test.ts",
+    "tests/index/digest.test.ts",
+    "tests/index/same-tick.test.ts",
+    "tests/index/stale.test.ts"
+  ],
+  "files": {
+    "openspec/changes/110-ready-for-0-9/design.md": "6f6e24e9386cacb9a9cda43a76b418a6b81d16cf63a493179fee121b1a554124",
+    "src/archive/apply.ts": "97a1f89ce2dfdcad9c5762874a3ebb796098cdb51d1ad83a50d8fbee78a7028a",
+    "src/index/build.ts": "dc7a6ac0e34a4b6b41dd86df292efeedfe1311f5a7047acc429c56c83f2674c4",
+    "src/index/scan.ts": "e29a9a98d9ebf4c500939705af398f7a310d45f695357172d3702fd39bed5813",
+    "src/index/types.ts": "a9db350302396033d4bc37a02106f935ac9aa17400218c1a0a30384dfc3a9e09",
+    "tests/fixtures/parity-golden/index.json": "3218117f0139196cbe6434899bc65628719b2728fc103be88f96e1173b843d4c",
+    "tests/index/determinism.test.ts": "fb1c7b901662f1d6b076afb1f16ebf379977b6d3fd25cdaa7e2182476a33557b",
+    "tests/index/digest.test.ts": "7e7f85b21f6da09263bff29dbe02095fb9d9d9d3b57144dd5291af31e69a3498",
+    "tests/index/same-tick.test.ts": "24570fbaf4398dec7aebccbacfbf9b53d45d54677b66338c9a4c9260466dba96",
+    "tests/index/stale.test.ts": "204ece3da519db222f753449eec5b23d7a20f06950b93a430b3e84faa551433b",
+    "tests/parity/run.sh": "17ef9c6aba054ba538abd52f4654b83a96bd586cf8adb356cb110529ce22c3c3"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-IDX-032",
+    "REQ-IDX-002",
+    "REQ-IDX-014"
+  ],
+  "started_at": "2026-12-27T02:59:55.281Z",
+  "task": "110/1.1",
+  "tool_version": "0.8.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/index tests/archive && bash tests/parity/run.sh",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 177 pass\n 0 fail\n 1191 expect() calls\nRan 177 tests across 27 files. [3.10s]",
+    "stdout_sha256": "f429f1d5758472151f05733182c332cab61fcf66cd72929bcda3fa4fb54d8993"
+  }
+}
