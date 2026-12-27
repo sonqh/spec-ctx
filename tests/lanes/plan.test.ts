@@ -96,6 +96,14 @@ describe("files of a lane", () => {
     }
   });
 
+  test("REQ-LOOP-030 a task pattern with groups of its own keeps the files and the requirements of a task", () => {
+    const text = group(1, null, task("1.1.1", "Edit `src/a.ts` [REQ-AAA-001] Verify: `true`"));
+    for (const pattern of ["\\d+(\\.\\d+)+", "(\\d+)\\.(\\d+)\\.(\\d+)", "\\d+(?:\\.\\d+)+"]) {
+      const t = parsePlan(text, pattern).lanes[0]!.tasks[0]!;
+      expect([t.num, t.files, t.reqs], pattern).toEqual(["1.1.1", ["src/a.ts"], ["REQ-AAA-001"]]);
+    }
+  });
+
   test("the files of all tasks of a lane, sorted, with no Verify command", () => {
     expect(files(task("1.1", "`src/b.ts` and `docs/x*.md` Verify: `bun test tests/c.test.ts`"), task("1.2", "`src/a.ts`, `src/b.ts`"))).toEqual(["docs", "src/a.ts", "src/b.ts"]);
   });

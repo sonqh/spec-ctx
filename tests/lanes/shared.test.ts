@@ -68,6 +68,10 @@ describe("files that keep lanes apart", () => {
     expect(await lanes()).toMatchObject({ first: "2 lanes can start now.", list: [HEAD, "  src/cart.ts  001/2.1, 002/2.1"] });
     plan("002-pay", group(1, null, task("1.1", "src/pay.ts")), group(2, "001/2", task("2.1", "src/cart.ts")));
     expect(await lanes()).toMatchObject({ first: "2 lanes can start now.", list: [] });
+    // the first change can also wait for the second one
+    plan("001-shop", group(1, "002/1", task("1.1", "src/cart.ts")));
+    plan("002-pay", group(1, null, task("1.1", "src/cart.ts")));
+    expect(await lanes()).toMatchObject({ first: "1 lane can start now.", list: [] });
   });
 
   test("SCN-LOOP-043-3 a folder, and the whole project", async () => {
