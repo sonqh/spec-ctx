@@ -8,6 +8,8 @@ import { runVerify, type RunResult } from "./run.ts";
 export interface TestedRun extends RunResult {
   /** why a run with exit 0 still counts as a failed Verify, or null */
   refused: string | null;
+  /** the project names reports, the run passed, and it wrote none of them */
+  unreported: boolean;
 }
 
 /** 112/D3 what a write to a file changes, with no clock of our own */
@@ -43,9 +45,9 @@ export async function runTested(root: string, cfg: Config, command: string, dir:
   const globs = cfg.verify.junit;
   const before = stamps(root, globs);
   const r = await runVerify(command, dir, cfg.verify.timeout_s);
-  if (!globs.length || r.exit !== 0) return { ...r, refused: null };
+  if (!globs.length || r.exit !== 0) return { ...r, refused: null, unreported: false };
   const written = [...stamps(root, globs)].filter(([f, s]) => before.get(f) !== s).map(([f]) => f);
-  return { ...r, refused: refusal(root, written) };
+  return { ...r, refused: refusal(root, written), unreported: !written.length };
 }
 
 /** The tail of a refused run ends with a line that `next` quotes as the reason (REQ-LOOP-006). */

@@ -19,7 +19,7 @@ Refs: ADR-004, ADR-016, REQ-TASK-003, REQ-TASK-021, REQ-VER-018, REQ-LOOP-002
 
 #### Scenario: SCN-TASK-024-4 An old report
 - **WHEN** a report with only skipped tests exists before the run, and the Verify is a build that writes no report
-- **THEN** `task done` closes the task
+- **THEN** `task done` closes the task, and stderr has one note that the run wrote no report
 
 #### Scenario: SCN-TASK-024-5 Reverify
 - **WHEN** a done task is stale, and its Verify now skips every test
@@ -45,3 +45,7 @@ Refs: ADR-015, REQ-TASK-004, REQ-TASK-009, REQ-TASK-021
 #### Scenario: SCN-TASK-025-2 Evidence from before the key
 - **WHEN** older evidence records `out/junit.xml`, the key now matches it, and `task reverify` runs a Verify that rewrites it
 - **THEN** the command exits 0, and the new evidence does not hold the file
+
+#### Scenario: SCN-TASK-025-3 The task commit
+- **WHEN** `[loop] commit` is `task`, and the Verify changes a tracked report and adds a new one
+- **THEN** no warning of `task done` names a report as a file that the commit left out

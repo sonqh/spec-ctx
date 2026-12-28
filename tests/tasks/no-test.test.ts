@@ -1,4 +1,4 @@
-// Covers: REQ-TASK-024, REQ-TASK-025, SCN-TASK-024-1, SCN-TASK-024-2, SCN-TASK-024-3, SCN-TASK-024-4, SCN-TASK-024-5, SCN-TASK-024-6, SCN-TASK-024-7, SCN-TASK-025-1, SCN-TASK-025-2
+// Covers: REQ-TASK-024, REQ-TASK-025, SCN-TASK-024-1, SCN-TASK-024-2, SCN-TASK-024-3, SCN-TASK-024-4, SCN-TASK-024-5, SCN-TASK-024-6, SCN-TASK-024-7, SCN-TASK-025-1, SCN-TASK-025-2, SCN-TASK-025-3
 import { spawnSync } from "node:child_process";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { existsSync } from "node:fs";
@@ -80,6 +80,7 @@ describe("a run with no executed test", () => {
     task("echo built");
     const r = await done();
     expect(r.code, r.out + r.err).toBe(0);
+    expect(r.err).toContain("note: this run wrote no report that [verify] junit names");
   });
 
   test("SCN-TASK-024-4 the same bytes written again are a report of the run", async () => {
@@ -107,7 +108,9 @@ describe("a run with no executed test", () => {
   test("SCN-TASK-024-6 no key", async () => {
     p.write("spec-ctx.toml", "");
     task(run("skipped"));
-    expect((await done()).code).toBe(0);
+    const r = await done();
+    expect(r.code).toBe(0);
+    expect(r.err).not.toContain("junit");
   });
 
   test("SCN-TASK-024-7 half a report", async () => {
@@ -141,6 +144,23 @@ describe("reports are no input", () => {
     // the report of a later run leaves the task fresh
     p.write("out/junit.xml", SKIPPED);
     expect(JSON.parse((await p.run("task", "reverify", "002-t", "--json")).out).outcome).toBe("nothing");
+  });
+
+  test("SCN-TASK-025-3 the task commit does not ask for a report", async () => {
+    p.write("spec-ctx.toml", '[verify]\njunit = ["out/*.xml"]\n\n[loop]\ncommit = "task"\n');
+    p.write("out/junit.xml", EMPTY);
+    task(`${run("passed")} && ${run("passed", "new")}`);
+    git("init", "-q");
+    git("config", "user.name", "t");
+    git("config", "user.email", "t@t");
+    git("add", "-A");
+    git("commit", "-qm", "base");
+    p.write("left.txt", "x\n");
+    const r = await done();
+    expect(r.code, r.out + r.err).toBe(0);
+    expect(r.out).toContain("commit: ");
+    expect(r.err).toContain("left.txt");
+    expect(r.err).not.toContain("out/");
   });
 
   test("SCN-TASK-025-2 evidence from before the key", async () => {

@@ -243,6 +243,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       }
       // REQ-TASK-024 a run whose reports show no executed test counts as a failed Verify
       const r = await runTested(c.root, c.cfg, t.verify.command, dir);
+      // REQ-TASK-024 a runner that cannot write its report can still exit 0, so the user sees that nothing was read
+      if (r.unreported) c.io.err("note: this run wrote no report that [verify] junit names, so only its exit code counts.\n");
       const outTail = withCause(tail(r.output), r.refused);
       // REQ-TASK-011 task done keeps the full output of the last run in .ctx/local/, which git never sees. task verify writes nothing.
       let log: string | null = null;
@@ -538,8 +540,11 @@ async function taskCommit(c: Ctx, t: { id: string; text: string; reqs: string[];
       const list = left.slice(0, 5).join(", ") + (left.length > 5 ? ` and ${left.length - 5} more` : "");
       c.io.err(`warning: ${what} files left out of the commit: ${list}. Name each in the task line, then run task reopen ${t.id} "<why>" and task done ${t.id}.\n`);
     };
-    warn("untracked", untrackedLeft(c.root));
-    warn("changed", changedLeft(c.root));
+    // REQ-TASK-025 no task line can add a report to the commit
+    const { reportMatcher } = await import("../verify/junit.ts");
+    const isReport = reportMatcher(c.cfg.verify.junit);
+    warn("untracked", untrackedLeft(c.root).filter((p) => !isReport(p)));
+    warn("changed", changedLeft(c.root).filter((p) => !isReport(p)));
   }
   if (r.kind === "committed") return { sha: r.sha, line: `commit: ${r.sha.slice(0, 7)}\n` };
   if (r.kind === "nothing") return { sha: null, line: "commit: nothing to commit\n" };
