@@ -78,3 +78,7 @@ Refs: ADR-016, REQ-VER-018, REQ-VER-019
 #### Scenario: SCN-VER-020-6 No key
 - **WHEN** `spec-ctx.toml` has no `junit` key
 - **THEN** `results` exits 2, and the line names `[verify] junit`
+
+#### Scenario: SCN-VER-020-7 A renamed and a removed requirement
+- **WHEN** the argument is a change that renames one requirement and removes another
+- **THEN** the renamed one has its rows, and the removed one has one line that says so and counts in no total

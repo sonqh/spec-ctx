@@ -1,4 +1,4 @@
-// Covers: REQ-VER-020, SCN-VER-020-1, SCN-VER-020-2, SCN-VER-020-3, SCN-VER-020-4, SCN-VER-020-5, SCN-VER-020-6
+// Covers: REQ-VER-020, SCN-VER-020-1, SCN-VER-020-2, SCN-VER-020-3, SCN-VER-020-4, SCN-VER-020-5, SCN-VER-020-6, SCN-VER-020-7
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { existsSync, utimesSync } from "node:fs";
 import { Project } from "../helpers.ts";
@@ -83,7 +83,7 @@ describe("results", () => {
     expect(r.code, r.err).toBe(0);
     expect(r.out).toContain(`${RQ}002  Lockout\n  ${SC}002-1  passed`);
     expect(r.out).not.toContain("Old title");
-    expect((await p.run("results", "004")).out).toContain(`${RQ}004  no longer in the specs`);
+    expect((await p.run("results", "004")).out).toContain(`${RQ}004  not in the specs`);
     expect((await p.run("results")).out).not.toContain(`${RQ}004`);
   });
 
@@ -92,6 +92,19 @@ describe("results", () => {
     change("005-two", "002", "Lockout of two");
     expect((await p.run("results", "005")).out).toContain(`${RQ}002  Lockout of two`);
     expect((await p.run("results", "003")).out).toContain(`${RQ}002  Lockout of one`);
+  });
+
+  test("SCN-VER-020-7 a renamed and a removed requirement of a change", async () => {
+    const to = `## RENAMED Requirements\n\n- FROM: \`### Requirement: ${RQ}001 Secret\`\n- TO: \`### Requirement: ${RQ}001 Password\`\n`;
+    p.write("openspec/changes/003-edit/proposal.md", "## Why\n\nA test change.\n");
+    p.write("openspec/changes/003-edit/specs/login/spec.md", `${to}\n## REMOVED Requirements\n\n### Requirement: ${RQ}002 Lockout\n**Reason**: gone.\n`);
+    p.write("openspec/changes/archive/2026-01-01-002-name/proposal.md", "## Why\n\nA test change.\n");
+    p.write("openspec/changes/archive/2026-01-01-002-name/specs/login/spec.md", to);
+    const r = await p.run("results", "003");
+    expect(r.code, r.err).toBe(0);
+    expect(r.out.split("\n")[0]).toBe(`${RQ}001  Password`);
+    expect(r.out).toContain(`${RQ}002  removed by this change\n2 scenarios:`);
+    expect((await p.run("results", "002")).out).toContain(`${RQ}001  Password\n`);
   });
 
   test("SCN-VER-020-3 a report that is older than a test", async () => {
