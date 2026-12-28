@@ -90,6 +90,12 @@ export const TABLE: CommandHelp[] = [
     exit: [OK, ["2", "A usage error, or a path that is not a file in the repository. It takes one file."], INTERNAL], example: "specctx impact src/graph/bundle.ts",
   },
   {
+    // REQ-VER-020 the table from the JUnit reports (112/D1)
+    name: "results", group: "Read", args: "[change|ID]", summary: "Show each requirement, its scenarios, and their test results. Read the JUnit reports that the `junit` key of the config names. A test gives its result to the scenario that its name holds. Write nothing.",
+    flags: [],
+    exit: [OK, ["1", "A report cannot be read."], ["2", "A usage error, an unknown change or ID, or no `junit` key."], INTERNAL], example: "specctx results 008",
+  },
+  {
     name: "bundle", group: "Read", args: "<ID|path|change...>", summary: "Print the spec text for the IDs, files, or changes and their links.",
     flags: [
       ["--budget <n>", "Keep the blocks to n characters. Each entry prints its card first. A card ends with its trust labels: the provenance and the evidence state. A card can end with | body omitted. Run bundle with its ID to get the body. A requested block always prints, also when it is longer. Then the over budget line gives the size. The truncated line names the entries that have no card. It is not in this limit. The default is 8000."],

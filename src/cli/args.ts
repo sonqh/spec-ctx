@@ -15,6 +15,7 @@ export const COMMAND_FLAGS: Record<string, FlagSpec> = {
   query: { kind: "string", change: "string", all: "bool", limit: "int", exact: "bool" },
   related: { depth: "int", all: "bool" },
   impact: { archived: "bool", all: "bool" },
+  results: {},
   bundle: { budget: "int", depth: "int", all: "bool", block: "bool" },
   context: { budget: "int", depth: "int", "direct-only": "bool" },
   check: { strict: "bool" },

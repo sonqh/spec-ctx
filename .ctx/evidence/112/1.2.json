@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-28T15:51:13.462Z",
+  "bundle_chars": 7534,
+  "diff": [
+    "src/cli/args.ts",
+    "src/cli/commands.ts",
+    "src/cli/help.ts",
+    "src/verify/results.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out",
+    "tests/verify/results.test.ts"
+  ],
+  "files": {
+    "src/cli/args.ts": "6646e8b9d1ba614fa20dcc8b3d4a9c6b5b2c59d1f2d7ae53fd1151334715f649",
+    "src/cli/commands.ts": "ff3c07d29e1a59b123f0de613d7caf14f32b7a4224ba068466ddce1fa8bcb49f",
+    "src/cli/help.ts": "bf5538d66819d6338876c32f0a014c13e439d1efec7f601e9fb805efb42ef7a3",
+    "src/verify/results.ts": "638f28fb42835ebea426f30f6fdffaa0d7caa1d4f4fdd57155bc42217862fff6",
+    "tests/fixtures/help-golden/help.out": "d8d7d736b14270ac44e2bcd246b5da23b07319d634b4bbe77457a301b62a1655",
+    "tests/fixtures/help-golden/pages.out": "8b4bc2fe817d90f59c0f88d4dc2fc69b1fddbbf4461bf630cb35e676fb546c96",
+    "tests/verify/results.test.ts": "bb54c71b67cbbb8a702981e7c454784a592ed0eed7ca37515b1788e36ed64f30"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-VER-020"
+  ],
+  "started_at": "2026-12-28T15:49:05.419Z",
+  "task": "112/1.2",
+  "tool_version": "0.9.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/verify/results.test.ts tests/cli",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\nindex rebuilt\n\n 139 pass\n 0 fail\n 832 expect() calls\nRan 139 tests across 21 files. [16.36s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}

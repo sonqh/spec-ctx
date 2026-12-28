@@ -145,6 +145,26 @@ Exit codes:
 Example:
   `specctx impact src/graph/bundle.ts`
 
+== results
+specctx results: Show each requirement, its scenarios, and their test results. Read the JUnit reports that the `junit` key of the config names. A test gives its result to the scenario that its name holds. Write nothing.
+
+Usage:
+  `specctx results [change|ID] [flags]`
+
+Flags:
+  `--root <path>`              Use this project root.
+  `--json`                     Print one JSON document.
+  `--help`                     Show this help.
+
+Exit codes:
+  `0` Success.
+  `1` A report cannot be read.
+  `2` A usage error, an unknown change or ID, or no `junit` key.
+  `3` An internal error.
+
+Example:
+  `specctx results 008`
+
 == bundle
 specctx bundle: Print the spec text for the IDs, files, or changes and their links.
 
