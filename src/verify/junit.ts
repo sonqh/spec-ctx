@@ -10,7 +10,7 @@ export type TestState = "passed" | "failed" | "skipped";
 export interface TestResult {
   name: string;
   state: TestState;
-  /** REQ-VER-019 the scenarios that the test, its class, or a suite around it names */
+  /** REQ-VER-019 the scenarios that the name of the test or of its class holds */
   scenarios: string[];
 }
 
@@ -92,7 +92,7 @@ function walkXml(text: string, open: OnOpen, close: () => void): void {
 }
 
 // REQ-VER-019 one separator for the whole ID, so SCN_UA_004_2 counts and a mix does not
-const FORMS = ["-", "_"].map((sep) => new RegExp(`(?<![A-Z0-9])${SCN_PARTS.replace(/-(?=\()/g, sep)}(?!\\d)`, "g"));
+const FORMS = ["-", "_"].map((sep) => new RegExp(`(?<![A-Z0-9])${SCN_PARTS.replace(/-(?=\()/g, sep)}`, "g"));
 
 /** REQ-VER-019 the scenario IDs in a name, with `-` */
 export function scenarioIds(name: string): string[] {
@@ -104,28 +104,27 @@ export function scenarioIds(name: string): string[] {
 /** REQ-VER-018 the tests of one JUnit text. It throws when the text is no report. */
 export function parseJunit(text: string): TestResult[] {
   const tests: TestResult[] = [];
-  const path: { el: string; names: string[] }[] = [];
+  const path: string[] = [];
   let cur: TestResult | null = null;
   walkXml(
     text,
     (el, attrs) => {
       if (!path.length && el !== "testsuites" && el !== "testsuite") throw new XmlError(`the root is <${el}>, not <testsuites>`);
       const parent = path.at(-1);
-      const names = [...(parent?.names ?? [])];
-      if (el === "testsuite" || el === "testsuites") names.push(attrs.name ?? "");
       if (el === "testcase") {
         const off = attrs.status === "notrun" || attrs.status === "disabled";
-        const all = [...names, attrs.classname ?? "", attrs.name ?? ""];
+        // no suite name: node writes a failed parent test as a suite with no failure, and its passed steps would hide that
+        const all = [attrs.classname ?? "", attrs.name ?? ""];
         cur = { name: attrs.name ?? "", state: off ? "skipped" : "passed", scenarios: [...new Set(all.flatMap(scenarioIds))] };
         tests.push(cur);
-      } else if (cur && parent?.el === "testcase") {
+      } else if (cur && parent === "testcase") {
         if (el === "failure" || el === "error") cur.state = "failed";
         else if (el === "skipped" && cur.state !== "failed") cur.state = "skipped";
       }
-      path.push({ el, names });
+      path.push(el);
     },
     () => {
-      if (path.pop()?.el === "testcase") cur = null;
+      if (path.pop() === "testcase") cur = null;
     },
   );
   return tests;
@@ -133,7 +132,7 @@ export function parseJunit(text: string): TestResult[] {
 
 const SKIP_DIRS = new Set(["node_modules", ".git"]);
 
-/** REQ-VER-018 the files that match the globs, sorted, with `/`. It follows no link to a folder. */
+/** REQ-VER-018 the files that match the globs, sorted, with `/`. It follows no link to a folder, and it enters no other checkout. */
 export function reportFiles(root: string, globs: readonly string[]): string[] {
   const out = new Set<string>();
   for (const g of globs.map(cleanGlob)) {
@@ -147,6 +146,8 @@ export function reportFiles(root: string, globs: readonly string[]): string[] {
       } catch {
         return;
       }
+      // a worktree below the root has its own agent and its own reports (ADR-016)
+      if (rel && list.some((d) => d.name === ".git")) return;
       for (const d of list) {
         const p = rel ? `${rel}/${d.name}` : d.name;
         if (d.isDirectory()) {

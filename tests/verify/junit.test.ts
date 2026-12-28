@@ -1,9 +1,10 @@
-// Covers: REQ-VER-018, REQ-VER-019, SCN-VER-018-1, SCN-VER-018-2, SCN-VER-018-3, SCN-VER-018-4, SCN-VER-019-1, SCN-VER-019-2, SCN-VER-019-3, SCN-VER-019-4
+// Covers: REQ-VER-018, REQ-VER-019, SCN-VER-018-1, SCN-VER-018-2, SCN-VER-018-3, SCN-VER-018-4, SCN-VER-018-5, SCN-VER-019-1, SCN-VER-019-2, SCN-VER-019-3, SCN-VER-019-4, SCN-VER-019-5
 import { afterEach, describe, expect, test } from "vitest";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseJunit, readReport, reportFiles, scenarioIds, worst } from "../../src/verify/junit.ts";
-import { Project, REPO } from "../helpers.ts";
+import { Project, REPO, cleanEnv } from "../helpers.ts";
 
 let p: Project | undefined;
 afterEach(() => {
@@ -70,13 +71,18 @@ describe("JUnit reader", () => {
     }
   });
 
-  test("REQ-VER-018 the globs find the reports and skip node_modules", () => {
+  test("SCN-VER-018-5 the globs find the reports, and skip node_modules and another checkout", () => {
     p = new Project(null);
     for (const f of ["out/a.xml", "out/deep/b.xml", "out/c.txt", "pkg/x/reports/d.xml", "node_modules/m/reports/e.xml", "top.xml"]) p.write(f, "");
     expect(reportFiles(p.root, ["out/*.xml"])).toEqual(["out/a.xml"]);
     expect(reportFiles(p.root, ["./out/**/*.xml", "out/a.xml"])).toEqual(["out/a.xml", "out/deep/b.xml"]);
     expect(reportFiles(p.root, ["**/reports/*.xml", "top.xml"])).toEqual(["pkg/x/reports/d.xml", "top.xml"]);
     expect(reportFiles(p.root, ["none/*.xml"])).toEqual([]);
+    // a worktree has a .git file, and a nested clone has a .git folder
+    p.write(".git/HEAD", "x");
+    p.write(".claude/worktrees/w2/.git", "gitdir: x");
+    p.write(".claude/worktrees/w2/reports/f.xml", "");
+    expect(reportFiles(p.root, ["**/reports/*.xml"])).toEqual(["pkg/x/reports/d.xml"]);
   });
 });
 
@@ -89,13 +95,25 @@ describe("scenario of a test", () => {
     expect(scenarioIds("SC" + "N_UA-004_2")).toEqual([]);
   });
 
-  test("SCN-VER-019-1 the name of a class or a suite counts", () => {
+  test("SCN-VER-019-1 the name of a class counts", () => {
     const t = parseJunit(`<testsuites><testsuite name="${ID("1")}"><testsuite name="inner"><testcase name="a" classname="${ID("2")}"/></testsuite></testsuite><testsuite name="other"><testcase name="b"/></testsuite></testsuites>`);
-    expect(t.map((x) => x.scenarios)).toEqual([[ID("1"), ID("2")], []]);
+    expect(t.map((x) => x.scenarios)).toEqual([[ID("2")], []]);
+  });
+
+  test("SCN-VER-019-5 a failed parent test of node, with a passed step", () => {
+    p = new Project(null);
+    p.write("a.test.mjs", `import { test } from "node:test";\ntest("${ID("1")} parent", async (t) => { await t.test("step", () => {}); throw new Error("no"); });\n`);
+    const r = spawnSync("node", ["--test", "--test-reporter=junit", "a.test.mjs"], { cwd: p.root, env: cleanEnv(), encoding: "utf8" });
+    expect(r.status).toBe(1);
+    const tests = parseJunit(r.stdout);
+    expect(tests.length).toBeGreaterThan(0);
+    expect(tests.flatMap((t) => t.scenarios)).toEqual([]);
   });
 
   test("SCN-VER-019-2 a longer number is another scenario", () => {
     expect(scenarioIds(`${ID("12")} lockout`)).toEqual([ID("12")]);
+    // four digits are no requirement number, and no shorter ID hides in them
+    expect(scenarioIds("SC" + "N-UA-0041-1")).toEqual([]);
     expect(scenarioIds("X" + ID("1"))).toEqual([]);
   });
 

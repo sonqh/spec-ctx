@@ -21,8 +21,12 @@ Refs: ADR-001, ADR-016, REQ-DIST-002
 - **WHEN** `junit` is `["../out.xml"]`, `["/tmp/out.xml"]`, or `5`
 - **THEN** the command exits 2 with one line that names `verify.junit`
 
+#### Scenario: SCN-VER-018-5 Another checkout
+- **WHEN** a glob with `**` also reaches `node_modules` and a git worktree below the root
+- **THEN** the reader takes no report from them
+
 ### Requirement: REQ-VER-019 Result of a scenario
-A test SHALL belong to a scenario when a name holds the ID. The name is the one of the test, of its class, or of a suite around it. The form with `_` for each `-` SHALL count too. A `Covers:` tag SHALL give no result. With several tests, the worst state SHALL win: `failed`, then `skipped`, then `passed`. A scenario with no test in a report SHALL have the state `no result`.
+A test SHALL belong to a scenario when a name holds the ID. The name is the one of the test or of its class, not of a suite around it. The form with `_` for each `-` SHALL count too. A `Covers:` tag SHALL give no result. With several tests, the worst state SHALL win: `failed`, then `skipped`, then `passed`. A scenario with no test in a report SHALL have the state `no result`.
 
 Refs: ADR-002, REQ-VER-018
 
@@ -41,6 +45,10 @@ Refs: ADR-002, REQ-VER-018
 #### Scenario: SCN-VER-019-4 A tag is no result
 - **WHEN** a test file has a `Covers:` tag for SCN-UA-004-2, and no test name holds that ID
 - **THEN** the state is `no result`
+
+#### Scenario: SCN-VER-019-5 A failed parent test
+- **WHEN** a `node --test` parent names SCN-UA-004-1 and fails after a passed step, so its report shows a suite with no failure
+- **THEN** SCN-UA-004-1 has the state `no result`, not `passed`
 
 ### Requirement: REQ-VER-020 Results command
 `specctx results [change|ID]` SHALL print each requirement, its scenarios with their states, the totals, and each report with its number of tests. With no argument it SHALL print the main specs and the active changes. It SHALL mark a report, and each result from it, as old when a code or test file is newer. It SHALL write nothing and run no test. An unreadable report SHALL give exit 1. No `junit` key SHALL give exit 2. `--json` SHALL hold the same facts.
