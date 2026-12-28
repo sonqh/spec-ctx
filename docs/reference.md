@@ -239,6 +239,7 @@ A task reaches the same delta entries and the design decisions that its line nam
 | `context <task\|ID\|path\|change>` | The spec text, code lines, and test lines that relate to one input, in a budget. `task start` prints the same answer. Flags: `--budget`, `--depth`, `--direct-only`. See [Only what the task cites](#only-what-the-task-cites). |
 | `related <ID\|path\|change>` | Linked entries with the reason for each link. A file path or a change works too. Flags: `--depth`, `--all`. |
 | `impact <path>` | The requirements that a file touches, the tasks that cite them with their state, and the `Verify:` commands as a plan. Flags: `--archived`, `--all`. |
+| `results [change\|ID]` | Each requirement, its scenarios, and their test results from your JUnit reports. It runs no test. See [Test results](#test-results). |
 | `bundle <ID\|path\|change...>` | The answer of `context` for several inputs. Flags: `--budget`, `--depth`, `--all`, `--block`. |
 | `check` | ID and link integrity. `--strict` adds test coverage and evidence. For an active change, the coverage rules start when the change has a task and no open task. While a task is open, or when the change has no task, `--strict` prints `deferred: <change>  <n> untested delta items, <k> open tasks` for the delta items that have no test yet. A count of 1 is singular. `--strict --json` holds the same in a `deferred` array. A clean result with a `deferred:` line does not show that the tests are complete. A change with no task shows `0 open tasks`. `retitle-needs-renamed` names a retitled delta header that needs a RENAMED pair before `specctx archive`. `--strict` reports `delta-without-purpose` for a delta of a new capability with no `## Purpose` text, because `specctx archive` copies that section into the new main spec. `check` warns `placeholder-purpose` for a main spec whose Purpose reads as `TBD`, `TODO`, or the archive placeholder. `--strict` reports `spec-length` for a delta requirement over 500 characters, at the line of its header, with the count and the limit. `--strict` reports `verify-misses-req` for a ticked task of an active change. It fires when the Verify names test files and none of them has a `Covers:` tag for a cited REQ. A path, a folder above the file, or a glob names a test file. A Verify that names no test file, such as `npm test`, gives no finding. Plain `check` prints it as a warning. `bad-after`, `unseen-after`, `lane-overlap`, and `shared-req` check the [lanes](#lanes). |
 | `id new`, `id retire` | Allocate and retire IDs. |
@@ -294,6 +295,7 @@ depth = 1
 
 [verify]
 timeout_s = 600
+junit = []                              # globs of the JUnit reports of your tests. Empty means off.
 
 [gate]
 markdown = []                           # globs that gate lints. Empty means no lint. This repo opts in.
@@ -382,6 +384,41 @@ npx -y spec-ctx handoff write           # the state of the work for the next ses
 `status` prints a `next:` line that asks for plan approval with `handoff ask --plan`. The skill handles that step.
 
 A later edit can break a task that passed. `check --strict` names each task whose files changed after its Verify passed. While a change has an open task or no task, it prints a `deferred:` line for the delta items it did not test yet.
+
+## Test results
+
+A `Covers:` tag says which test belongs to a requirement. It does not say that the test ran. For that, spec-ctx reads the JUnit reports of your test runner.
+
+1. Let your test runner write a JUnit report into the project, and let git ignore it. For Bun, put `junit = "reports/junit.xml"` under `[test.reporter]` in `bunfig.toml`. For pytest, add `--junitxml=reports/junit.xml` to `addopts`. For `node --test`, use `--test-reporter=junit` with `--test-reporter-destination=reports/junit.xml`.
+2. Name the reports in `spec-ctx.toml`:
+
+```toml
+[verify]
+junit = ["reports/**/*.xml"]
+```
+
+3. Put the scenario ID into the name of the test, such as `SCN-UA-004-1 valid code`. In a language with no dash in a name, write `test_SCN_UA_004_1_valid_code`. The name of a class or a suite around the test counts too. A `Covers:` tag gives no result.
+
+`specctx results` then prints the table. `specctx results <change>` prints the requirements of one change, and an ID prints one requirement.
+
+```text
+REQ-UA-004  Second factor
+  SCN-UA-004-1  passed     Valid code
+  SCN-UA-004-2  skipped    Expired code
+2 scenarios: 1 passed, 0 failed, 1 skipped, 0 with no result
+report: reports/junit.xml  14 tests
+```
+
+- With several tests for one scenario, the worst result counts: failed, then skipped, then passed.
+- `no result` means that no test in a report names the scenario.
+- A result ends with `(old report)` when a code or test file is newer than the report. After a merge, run the tests again first.
+- The exit code is 0, also with a failed test. It is 1 when a report cannot be read.
+
+With the key set, `task done`, `task verify`, and `task reverify` also read each report that the `Verify:` command wrote. When every test skipped, when no test ran, or when a report cannot be read, the run counts as a failed Verify. The task stays open. A command that writes no report, such as a build, counts by its exit code alone. A test that needs a device closes its task only on a machine where it runs.
+
+Evidence never records a report, so the next run makes no closed task stale. `gate --rerun` compares exit codes only and reads no report.
+
+Two cases stay open. `node --test` reports a file as one passed test when no test in it matches the filter. When two commands of one `Verify:` write the same report, only the last one counts.
 
 ## Questions
 
