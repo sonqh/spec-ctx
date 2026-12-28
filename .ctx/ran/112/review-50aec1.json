@@ -1,0 +1,7 @@
+{
+  "at": "2026-12-28T16:04:59.871Z",
+  "change": "112-scenario-results",
+  "moment": "review",
+  "name": "architect",
+  "result": "5 faults, all repaired: the documented setup with no report folder, reports of a nested worktree, advice for a tracked report, a failed parent test of node, renamed and removed requirements"
+}

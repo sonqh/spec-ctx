@@ -12,7 +12,7 @@
     "tests/verify/junit.test.ts"
   ],
   "files": {
-    "openspec/changes/112-scenario-results/specs/verify-runner/spec.md": "35c154e70b92f143d1848960e174da55f55e80e707790c1dacb2015971655797",
+    "openspec/changes/112-scenario-results/specs/verify-runner/spec.md": "809a9e5e4c4b66692c7a196b91f264d5f9b435daf486ce020070fd9835ec72d1",
     "src/config.ts": "2fd4b388b2918baedf101d31437437d22c24fec3770a1100b3d846d58f7b0216",
     "src/verify/junit.ts": "7f32dd0ec3653da320435e3d6f07131c88c2c90bb3a96a6b661fc7729d0c5066",
     "tests/config.test.ts": "b65e60b10de1aba5f45f88354ee1627426b0d829eb2f19be06497d64864a4ab2",
@@ -36,10 +36,11 @@
   "started_at": "2026-12-28T16:00:56.595Z",
   "task": "112/1.1",
   "tool_version": "0.9.0",
+  "verified_at": "2026-12-28T16:05:19.484Z",
   "verify": {
     "command": "bun run typecheck && bun test tests/verify/junit.test.ts tests/config.test.ts tests/init",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 81 pass\n 0 fail\n 752 expect() calls\nRan 81 tests across 11 files. [1152.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 81 pass\n 0 fail\n 752 expect() calls\nRan 81 tests across 11 files. [1295.00ms]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }
