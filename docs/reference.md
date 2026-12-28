@@ -389,7 +389,7 @@ A later edit can break a task that passed. `check --strict` names each task whos
 
 A `Covers:` tag says which test belongs to a requirement. It does not say that the test ran. For that, spec-ctx reads the JUnit reports of your test runner.
 
-1. Let your test runner write a JUnit report into the project, and let git ignore it. For Bun, put `junit = "reports/junit.xml"` under `[test.reporter]` in `bunfig.toml`. For pytest, add `--junitxml=reports/junit.xml` to `addopts`. For `node --test`, use `--test-reporter=junit` with `--test-reporter-destination=reports/junit.xml`.
+1. Let your test runner write a JUnit report into the project. Bun and Node do not create the folder of the report, and Bun then still exits 0. So keep the folder in git, with a `reports/.gitignore` that holds the two lines `*` and `!.gitignore`. For Bun, put `junit = "reports/junit.xml"` under `[test.reporter]` in `bunfig.toml`. For pytest, add `--junitxml=reports/junit.xml` to `addopts`. For `node --test`, use `--test-reporter=junit` with `--test-reporter-destination=reports/junit.xml`.
 2. Name the reports in `spec-ctx.toml`:
 
 ```toml
@@ -397,7 +397,7 @@ A `Covers:` tag says which test belongs to a requirement. It does not say that t
 junit = ["reports/**/*.xml"]
 ```
 
-3. Put the scenario ID into the name of the test, such as `SCN-UA-004-1 valid code`. In a language with no dash in a name, write `test_SCN_UA_004_1_valid_code`. The name of a class or a suite around the test counts too. A `Covers:` tag gives no result.
+3. Put the scenario ID into the name of the test, such as `SCN-UA-004-1 valid code`. In a language with no dash in a name, write `test_SCN_UA_004_1_valid_code`. The name of the class counts too. For Bun that is the `describe` block. The name of a suite in the report does not count, because Node writes a failed parent test as a suite with no failure. A `Covers:` tag gives no result.
 
 `specctx results` then prints the table. `specctx results <change>` prints the requirements of one change, and an ID prints one requirement.
 
@@ -412,9 +412,11 @@ report: reports/junit.xml  14 tests
 - With several tests for one scenario, the worst result counts: failed, then skipped, then passed.
 - `no result` means that no test in a report names the scenario.
 - A result ends with `(old report)` when a code or test file is newer than the report. After a merge, run the tests again first.
+- A requirement that the change removes gets one line and counts in no total.
+- A git worktree below the project root keeps its own reports. The table leaves them out.
 - The exit code is 0, also with a failed test. It is 1 when a report cannot be read.
 
-With the key set, `task done`, `task verify`, and `task reverify` also read each report that the `Verify:` command wrote. When every test skipped, when no test ran, or when a report cannot be read, the run counts as a failed Verify. The task stays open. A command that writes no report, such as a build, counts by its exit code alone. A test that needs a device closes its task only on a machine where it runs.
+With the key set, `task done`, `task verify`, and `task reverify` also read each report that the `Verify:` command wrote. When every test skipped, when no test ran, or when a report cannot be read, the run counts as a failed Verify. The task stays open. A command that writes no report, such as a build, counts by its exit code alone, and `task done` prints a note. A test that needs a device closes its task only on a machine where it runs.
 
 Evidence never records a report, so the next run makes no closed task stale. `gate --rerun` compares exit codes only and reads no report.
 
