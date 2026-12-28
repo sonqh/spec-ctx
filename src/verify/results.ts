@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { Config } from "../config.ts";
 import { changeFolder, changeRules } from "../index/changepath.ts";
 import { canon, ownChangeFirst, tier } from "../index/canonical.ts";
-import { REQ } from "../ids/grammar.ts";
+import { REQ, SCN_PARTS } from "../ids/grammar.ts";
 import { changeKey, readText, resolveChange, scanner, walk } from "../index/scan.ts";
 import type { Entry } from "../index/types.ts";
 import { cmpStr, splitLines } from "../util/pystr.ts";
@@ -43,6 +43,7 @@ interface Selected {
   removed: string[];
 }
 
+const SCENARIO = new RegExp(`^${SCN_PARTS}$`);
 const TO_LINE = new RegExp(`^\\s*[-*+]?\\s*TO:.*?\\b(${REQ})\\b`);
 
 /** The new names of the RENAMED sections of a change. The index has no entry for such a line. */
@@ -65,7 +66,8 @@ function select(root: string, cfg: Config, entries: Entry[], input: string | und
   const live = (m: Map<string, Entry>): Entry[] => [...m.values()].filter((e) => e.kind === "req" && tier(e) !== 2);
   const ids = canon(entries);
   if (input === undefined) return { reqs: live(ids), ids, gone: [], removed: [] };
-  const id = input.replace(/^SCN-(.+)-\d+$/, "REQ-$1");
+  const scn = SCENARIO.exec(input);
+  const id = scn ? `REQ-${scn[1]}-${scn[2]}` : input;
   if (ids.has(input) && ids.get(id)?.kind === "req") return { reqs: live(ids).filter((e) => e.id === id), ids, gone: live(ids).some((e) => e.id === id) ? [] : [id], removed: [] };
   const folder = resolveChange(entries, input);
   if (folder === undefined) return null;
