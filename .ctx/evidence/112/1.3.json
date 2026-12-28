@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-28T15:56:32.666Z",
+  "bundle_chars": 7351,
+  "diff": [
+    "src/cli/workflow.ts",
+    "src/tasks/files.ts",
+    "src/tasks/reverify.ts",
+    "src/verify/tested.ts",
+    "tests/tasks/no-test.test.ts"
+  ],
+  "files": {
+    "src/cli/workflow.ts": "5399c1b36c20454a44a5d4e15794fa8a750ae758c39a83dd9e8b8f48aec9ba9c",
+    "src/tasks/files.ts": "6b4aa489ead482d477e17a504d9c25bc794899e03f9c56bd4b2700bf1688f8e2",
+    "src/tasks/reverify.ts": "2a9bb95009eb96a4b0962a40130dd65a617a6c58ae1b8fe90b1714b9afeeeea5",
+    "src/verify/tested.ts": "028cc52e55d84bf8d18f1c20cddd7bebcd06f15facd5386a3d2bab69e2e5c7f7",
+    "tests/tasks/done.test.ts": "a27e492ec4d30d51e6e22b2983c78fd5efc8c33641c5a08a2f2672e587b99ce0",
+    "tests/tasks/evidence.test.ts": "f263395e2fb3e6dc335298c827f93ef6561f5be2a0e636a6ceab2fca08a813b5",
+    "tests/tasks/files.test.ts": "9cd64e1a1ae7a490efc0d514ebdc263008267be4be928a619e073601c79f22b7",
+    "tests/tasks/no-test.test.ts": "e5c65118a20388f6aaf3cc105b3f517268a6bf9fb64ae7cda6774fd528057cab",
+    "tests/tasks/reverify.test.ts": "1c0e1e6cad9e96dd643ca5249cd5b2267a510008a99a4d79a98fdf00e2ff518f",
+    "tests/tasks/verify-log.test.ts": "4043d1a9de68d5f29162b8a2f097bfda693e01e254b74a26f9577af3fac6c217"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-TASK-024",
+    "REQ-TASK-025"
+  ],
+  "started_at": "2026-12-28T15:56:04.502Z",
+  "task": "112/1.3",
+  "tool_version": "0.9.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/tasks/no-test.test.ts tests/tasks/done.test.ts tests/tasks/reverify.test.ts tests/tasks/files.test.ts tests/tasks/evidence.test.ts tests/tasks/verify-log.test.ts tests/verify --timeout 30000",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 115 pass\n 0 fail\n 716 expect() calls\nRan 115 tests across 12 files. [19.75s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}
