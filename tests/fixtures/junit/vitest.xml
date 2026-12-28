@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="3" failures="1" errors="0" time="0.010672483">
+    <testsuite name="v/a.test.ts" timestamp="2026-12-28T15:48:35.098Z" tests="3" failures="1" errors="0" skipped="1" time="0.010672483">
+        <testcase classname="v/a.test.ts" name="login &gt; SCN-UA-004-1 valid code" time="0.002370795">
+        </testcase>
+        <testcase classname="v/a.test.ts" name="login &gt; SCN-UA-004-2 expired code" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="v/a.test.ts" name="login &gt; bad" time="0.006390639">
+            <failure message="expected +0 to be 1 // Object.is equality" type="AssertionError">
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ v/a.test.ts:5:27
+            </failure>
+        </testcase>
+    </testsuite>
+</testsuites>

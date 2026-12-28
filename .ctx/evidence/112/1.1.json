@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-28T15:49:01.275Z",
+  "bundle_chars": 6526,
+  "diff": [
+    "src/config.ts",
+    "src/verify/junit.ts",
+    "tests/fixtures/junit/bun.xml",
+    "tests/fixtures/junit/node.xml",
+    "tests/fixtures/junit/pytest.xml",
+    "tests/fixtures/junit/vitest.xml",
+    "tests/verify/junit.test.ts"
+  ],
+  "files": {
+    "src/config.ts": "2fd4b388b2918baedf101d31437437d22c24fec3770a1100b3d846d58f7b0216",
+    "src/verify/junit.ts": "46239a88e406995dfe03f301b59d10028a47be2de52635db65c9cb8bf2628fa8",
+    "tests/config.test.ts": "b65e60b10de1aba5f45f88354ee1627426b0d829eb2f19be06497d64864a4ab2",
+    "tests/fixtures/junit/bun.xml": "99040d9e6cf08cddef2641217f05137f818f264ede2a4d9e9340c46a46d086d7",
+    "tests/fixtures/junit/node.xml": "affd5250de39be8cdcbdc645ff3bae16eab54e15e35dce4c2e0821fa8d4defe2",
+    "tests/fixtures/junit/pytest.xml": "93fe0d47144d663cb7b7100428873318428247c9ecb9dfaac5dee32e7e1b7605",
+    "tests/fixtures/junit/vitest.xml": "2d6bcff64cef6ebbaefb7151d0d8060aea6c9dbc285b2ffedd98e9c56dce1d59",
+    "tests/verify/junit.test.ts": "0e16aad5eff6499af90018fc61a3341e3074628652f648eca17749678467f70b"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-VER-018",
+    "REQ-VER-019"
+  ],
+  "started_at": "2026-12-28T15:47:42.653Z",
+  "task": "112/1.1",
+  "tool_version": "0.9.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/verify/junit.test.ts tests/config.test.ts tests/init",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 80 pass\n 0 fail\n 747 expect() calls\nRan 80 tests across 11 files. [958.00ms]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}
