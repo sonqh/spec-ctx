@@ -241,6 +241,11 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     need(1, "one file");
     if (p.positional.length > 1) throw new UsageExit("impact takes one file");
   }
+  if (cmd === "results") {
+    // REQ-VER-020 with no key the table would show an empty state that says nothing about the tests
+    if (p.positional.length > 1) throw new UsageExit("results takes one change or ID");
+    if (!cfg.verify.junit.length) throw new UsageExit('results needs [verify] junit in spec-ctx.toml, such as junit = ["reports/**/*.xml"]');
+  }
   if (cmd === "bundle") need(1, "at least one ID, path, or change");
   if (cmd === "context") {
     need(1, "one task, ID, path, or change");
@@ -415,6 +420,14 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       else if (!i.requirements.length && !i.tasks.length && !i.archived.tasks) io.out(`no links: ${r.rel}\n`);
       else io.out(impactLines(i).map((l) => l + "\n").join(""));
       return 0;
+    }
+    case "results": {
+      const { resultsOf, resultsLines } = await import("../verify/results.ts");
+      const r = resultsOf(root, cfg, entries, p.positional[0]);
+      if (!r) throw new UsageExit(`no change or ID ${p.positional[0]}`);
+      if (json) print(r);
+      else io.out(resultsLines(r, cfg.verify.junit).map((l) => l + "\n").join(""));
+      return r.reports.some((x) => x.error !== null) ? 1 : 0;
     }
     case "context":
     case "bundle": {

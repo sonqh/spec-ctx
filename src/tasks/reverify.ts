@@ -14,7 +14,9 @@ import { observe, recorded, sha256, type Observation } from "../util/hash.ts";
 import { dumps } from "../util/json.ts";
 import { redactPaths } from "../util/redact.ts";
 import { isoNow } from "../util/time.ts";
-import { runVerify, tail } from "../verify/run.ts";
+import { reportMatcher } from "../verify/junit.ts";
+import { tail } from "../verify/run.ts";
+import { runTested, withCause } from "../verify/tested.ts";
 import { namedFiles, verifyFiles } from "./files.ts";
 import { evidenceRel, toTask, type Task } from "./tasks.ts";
 
@@ -24,9 +26,14 @@ export interface GroupResult {
   tasks: string[];
   exit: number | null;
   timed_out: boolean;
+  /** REQ-TASK-024 the reports of the run show no executed test. The text says why, or null. */
+  refused: string | null;
   duration_ms: number;
   tail: string;
 }
+
+/** A group with another exit than 0, a timeout, or no executed test. */
+export const groupFailed = (g: GroupResult): boolean => g.timed_out || g.exit !== 0 || g.refused !== null;
 
 export interface ReverifyResult {
   change: string;
@@ -89,6 +96,7 @@ export async function reverify(root: string, cfg: Config, entries: Entry[], fold
   // REQ-TASK-021 step 3: P, the paths of every done task. Each task keeps its own target paths.
   const all: { task: Task; rel: string; ev: Record<string, unknown>; dir: string; targets: string[] }[] = [];
   const P = new Set<string>();
+  const isReport = reportMatcher(cfg.verify.junit);
   for (const t of tasks) {
     const rel = evidenceRel(t);
     const ev = JSON.parse(readFileSync(join(root, rel), "utf8")) as Record<string, unknown>;
@@ -97,9 +105,10 @@ export async function reverify(root: string, cfg: Config, entries: Entry[], fold
     const keys = Object.keys(ev.files as Record<string, unknown>);
     const named = namedFiles(root, t.entry.paths ?? []);
     const vf = t.verify.command ? verifyFiles(root, dir, t.verify.command) : [];
-    const targets = [...new Set([...keys, ...named, ...vf])].sort();
-    for (const p of targets) P.add(p);
-    all.push({ task: t, rel, ev, dir, targets });
+    const paths = [...new Set([...keys, ...named, ...vf])].sort();
+    for (const p of paths) P.add(p);
+    // REQ-TASK-025 old evidence can still name a report. It counts for the selection, and the new evidence drops it.
+    all.push({ task: t, rel, ev, dir, targets: paths.filter((p) => !isReport(p)) });
   }
   // REQ-TASK-021 step 4: S0. An unreadable path stops the run before any Verify.
   const readAll = (): Map<string, Observation> => new Map([...P].sort().map((p) => [p, observe(join(root, p))]));
@@ -125,12 +134,14 @@ export async function reverify(root: string, cfg: Config, entries: Entry[], fold
     const dir = runDir(root, g.cwd);
     let exit: number | null = null;
     let timedOut = false;
+    let refused: string | null = null;
     let output = "";
     if (dir === null) output = `cwd ${g.cwd} is outside the project root\n`;
     else if (!existsSync(dir)) output = `cwd does not exist: ${g.cwd}\n`;
     else {
       try {
-        const r = await runVerify(g.command, dir, cfg.verify.timeout_s);
+        const r = await runTested(root, cfg, g.command, dir);
+        refused = r.refused;
         exit = r.exit;
         timedOut = r.timedOut;
         output = r.output;
@@ -139,12 +150,13 @@ export async function reverify(root: string, cfg: Config, entries: Entry[], fold
         output = `spawn failed: ${e instanceof Error ? e.message : String(e)}\n`;
       }
     }
-    if (timedOut || exit !== 0) failed = true;
-    res.groups.push({ command: g.command, cwd: g.cwd, tasks: g.members.map((m) => m.id), exit, timed_out: timedOut, duration_ms: Date.now() - t0, tail: redactPaths(tail(output), root) });
+    const done: GroupResult = { command: g.command, cwd: g.cwd, tasks: g.members.map((m) => m.id), exit, timed_out: timedOut, refused, duration_ms: Date.now() - t0, tail: redactPaths(withCause(tail(output), refused), root) };
+    if (groupFailed(done)) failed = true;
+    res.groups.push(done);
   }
   // REQ-TASK-021 step 8: S1 over the same P. Any difference means a Verify changed an input.
   const s1 = readAll();
-  res.paths = [...P].sort().filter((p) => JSON.stringify(s0.get(p)) !== JSON.stringify(s1.get(p)));
+  res.paths = [...P].sort().filter((p) => !isReport(p) && JSON.stringify(s0.get(p)) !== JSON.stringify(s1.get(p)));
   if (res.paths.length) return finish("verify-mutated");
   if (failed) return finish("group-failed");
   // REQ-TASK-021 step 9: write each evidence file from S0, by a temp file that no reader takes for evidence
@@ -175,10 +187,10 @@ export function summary(r: ReverifyResult): Record<string, unknown> {
     change: r.change,
     duration_ms: r.duration_ms,
     executions: r.groups.length,
-    failed: r.groups.filter((g) => g.timed_out || g.exit !== 0).length,
+    failed: r.groups.filter(groupFailed).length,
     groups: r.groups.length,
     outcome: r.outcome,
-    passed: r.groups.filter((g) => !g.timed_out && g.exit === 0).length,
+    passed: r.groups.filter((g) => !groupFailed(g)).length,
     selected: r.selected.length,
     ...(r.paths.length ? { paths: r.paths } : {}),
     ...(r.integrity.length ? { integrity: r.integrity.map((i) => `${i.finding.rule} ${i.finding.detail}`) } : {}),

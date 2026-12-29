@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="bun test" tests="3" assertions="2" failures="1" skipped="1" time="0.066920763">
+  <testsuite name="b/a.test.ts" file="b/a.test.ts" tests="3" assertions="2" failures="1" skipped="1" time="0.031524473">
+    <testsuite name="login" file="b/a.test.ts" line="2" tests="3" assertions="2" failures="1" skipped="1" time="0.003">
+      <testcase name="SCN-UA-004-1 valid code" classname="login" time="0.000229" file="b/a.test.ts" line="3" assertions="1" />
+      <testcase name="SCN-UA-004-2 expired code" classname="login" time="0" file="b/a.test.ts" line="4" assertions="0">
+        <skipped />
+      </testcase>
+      <testcase name="bad" classname="login" time="0.003081" file="b/a.test.ts" line="5" assertions="1">
+        <failure type="AssertionError" message="expect(received).toBe(expected)&#10;&#10;Expected: 1&#10;Received: 0&#10;">AssertionError: expect(received).toBe(expected)&#10;&#10;Expected: 1&#10;Received: 0&#10;&#10;      at b/a.test.ts:5:27&#10;</failure>
+      </testcase>
+    </testsuite>
+  </testsuite>
+</testsuites>

@@ -11,6 +11,7 @@ Read:
                                Print what an agent needs before it edits a task, an ID, a file, or a change.
   `related <ID|path|change>`   Show the entries that link to an ID, a file, or a change.
   `impact <path>`              Print the requirements a file touches, the tasks that cite them, and the commands that check them.
+  `results [change|ID]`        Show each requirement, its scenarios, and their test results. Read the JUnit reports that the `junit` key of the config names. A test gives its result to the scenario that its name holds. Write nothing.
   `bundle <ID|path|change...>` Print the spec text for the IDs, files, or changes and their links.
   `check`                      Find ID and link errors.
   `gate`                       Run `check`, the baseline against the merge base of [gate] base, the markdown linters, the spec rules of OpenSpec 2.2.0, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. With [gate] openspec set, it also runs that command on the specs and names each difference. Stop at the first failure.

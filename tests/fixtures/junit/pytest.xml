@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="1" tests="3" time="0.050" timestamp="2026-12-28T15:48:35.730704+00:00"><testcase classname="test_b.TestLogin" name="test_SCN_UA_004_1_valid" time="0.001" /><testcase classname="test_b.TestLogin" name="test_SCN_UA_004_2_expired" time="0.000"><skipped type="pytest.skip" message="unconditional skip">/repo/test_b.py:4: unconditional skip</skipped></testcase><testcase classname="test_b.TestLogin" name="test_bad" time="0.001"><failure message="AssertionError: assert 0 == '&lt;x&gt;'">self = &lt;test_b.TestLogin object at 0x7fbc52ccdcd0&gt;
+
+&gt;   def test_bad(self): assert 0 == "&lt;x&gt;"
+                        ^^^^^^^^^^^^^^^^^
+E   AssertionError: assert 0 == '&lt;x&gt;'
+
+test_b.py:6: AssertionError</failure></testcase></testsuite></testsuites>

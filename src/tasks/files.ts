@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { childEnv, GIT_REPO_VARS } from "../util/env.ts";
 import { fileSha256 } from "../util/hash.ts";
+import { reportMatcher } from "../verify/junit.ts";
 import { readRecord } from "./evidence.ts";
 import { evidenceRel, type Task } from "./tasks.ts";
 
@@ -229,7 +230,8 @@ function carried(root: string, t: { id: string }): string[] {
 }
 
 /** REQ-TASK-004 REQ-TASK-009 REQ-TASK-010 the `files` and `diff` of the evidence of a task, and the note for a missing base. */
-export function taskFiles(root: string, t: Pick<Task, "id" | "entry" | "verify">, dir: string, cur: Cur | null): TaskFiles {
+export function taskFiles(root: string, t: Pick<Task, "id" | "entry" | "verify">, dir: string, cur: Cur | null, reports: readonly string[] = []): TaskFiles {
+  const isReport = reportMatcher(reports);
   let diff: string[] = [];
   let cause: string | null = null;
   // REQ-TASK-019 the base of task start wins. Else the base that task reopen kept in its record (086/D4).
@@ -245,8 +247,9 @@ export function taskFiles(root: string, t: Pick<Task, "id" | "entry" | "verify">
   }
   // REQ-TASK-010 the record diff carries with any base. Old reopened copies carry only with no base.
   const carry = rec || cause ? carried(root, t) : [];
-  diff = [...new Set([...diff, ...carry])];
-  const paths = [...namedFiles(root, t.entry.paths ?? []), ...(t.verify.command ? verifyFiles(root, dir, t.verify.command) : []), ...diff];
+  // REQ-TASK-025 the report of a later run must not make the task stale
+  diff = [...new Set([...diff, ...carry])].filter((p) => !isReport(p));
+  const paths = [...namedFiles(root, t.entry.paths ?? []), ...(t.verify.command ? verifyFiles(root, dir, t.verify.command) : []), ...diff].filter((p) => !isReport(p));
   const files = digests(root, [...new Set(paths)].sort());
   const note = cause
     ? `note: no diff base for ${t.id} (${cause}). Evidence files hold the ${carry.length ? "named, Verify, and carried diff" : "named and Verify"} files only.`

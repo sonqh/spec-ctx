@@ -1,0 +1,11 @@
+{
+  "n": 209,
+  "asked_at": "2026-12-28T15:42:49.109Z",
+  "task": "112-scenario-results",
+  "text": "proposal ready for 112-scenario-results. Approve to write the spec and the tasks, and to build?",
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "approved",
+  "answer": "Son approved the proposal on 2026-12-28 with option A for both choices: the test name holds the scenario ID, and an empty or skipped run stops the close.",
+  "resolved_at": "2026-12-28T15:45:50.432Z"
+}

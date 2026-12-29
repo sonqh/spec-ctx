@@ -1,6 +1,6 @@
 // REQ-DIST-002 spec-ctx.toml with defaults from REQ-IDX-001 and REQ-QRY-003.
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import { parse } from "smol-toml";
 
 /** REQ-IDX-016 one declared ID kind: a name, the pattern of the whole ID, and where the one defining site lives. */
@@ -33,7 +33,7 @@ export interface Config {
   /** REQ-ADOPT-010 `brackets` picks the header form that adopt and id new write (027/D2). */
   ids: { caps: string[]; task_pattern: string; paths: Record<string, string>; brackets: boolean; /** REQ-IDX-016 the ID kinds that the project declares with `[[ids.kind]]`. */ kinds: IdKind[] };
   bundle: { budget: number; depth: number };
-  verify: { timeout_s: number };
+  verify: { timeout_s: number; /** REQ-VER-018 globs of the JUnit reports. Empty is off. */ junit: string[] };
   gate: { markdown: string[]; base: string; /** REQ-DIST-024 the opt in command of the upstream validate. An empty string is off. */ openspec: string };
   /** REQ-LOOP-003 the Verify failure cap and the archive stop (024/D6, ADR-006 item 4). */
   /** REQ-LOOP-020 `commit` opts in to one git commit per task (ADR-012). */
@@ -59,7 +59,7 @@ export function defaults(): Config {
     },
     ids: { caps: [], task_pattern: "\\d+\\.\\d+", paths: {}, brackets: false, kinds: [] },
     bundle: { budget: 8000, depth: 1 },
-    verify: { timeout_s: 600 },
+    verify: { timeout_s: 600, junit: [] },
     // REQ-DIST-002 the gate lints nothing unless the project opts in (022/D1, ADR-006 item 9)
     gate: { markdown: [], base: "origin/main", openspec: "" },
     loop: { max_attempts: 3, archive: "ask", commit: "off" },
@@ -214,6 +214,14 @@ export function loadConfig(root: string): Config {
     if (typeof v !== "number" || !(v > 0)) throw new ConfigError(`${CONFIG_FILE}: verify.timeout_s must be a number above 0.`);
     cfg.verify.timeout_s = v;
   }
+  // REQ-VER-018 a report lives in the project, so a glob that leaves it is a mistake
+  if ("junit" in verify) {
+    const globs = strList(verify.junit, "verify.junit");
+    for (const g of globs) {
+      if (!g.trim() || isAbsolute(g) || g.split(/[\\/]/).includes("..")) throw new ConfigError(`${CONFIG_FILE}: verify.junit holds ${JSON.stringify(g)}. Use a path or glob inside the project.`);
+    }
+    cfg.verify.junit = globs;
+  }
   // REQ-DIST-002 the globs that gate lints
   const gate = sec("gate");
   if ("markdown" in gate) cfg.gate.markdown = strList(gate.markdown, "gate.markdown");
@@ -299,6 +307,9 @@ depth = 1
 [verify]
 # Seconds before task done stops a Verify command.
 timeout_s = 600
+# JUnit reports that your tests write. The results command reads them. task done refuses a run that skips every test.
+# To turn it on, remove the comment sign of the next line and write your path. Let git ignore the reports.
+# junit = ["reports/**/*.xml"]
 
 [gate]
 # Markdown globs that gate lints with the tells and STE linters. Empty means no lint.

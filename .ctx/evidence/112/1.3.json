@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-28T16:04:35.582Z",
+  "bundle_chars": 7788,
+  "diff": [
+    "openspec/changes/112-scenario-results/specs/task-workflow/spec.md",
+    "src/cli/workflow.ts",
+    "src/tasks/files.ts",
+    "src/tasks/reverify.ts",
+    "src/verify/tested.ts",
+    "tests/tasks/no-test.test.ts"
+  ],
+  "files": {
+    "openspec/changes/112-scenario-results/specs/task-workflow/spec.md": "94437b29b837b2172ebfcbe2ea0f8d68574aa9e1f4bd3a3336c524490f859b6f",
+    "src/cli/workflow.ts": "77826c976ae1fcfb849d46ab094f41ddca114d2cb23231c76608577fa2e8b64a",
+    "src/tasks/files.ts": "6b4aa489ead482d477e17a504d9c25bc794899e03f9c56bd4b2700bf1688f8e2",
+    "src/tasks/reverify.ts": "2a9bb95009eb96a4b0962a40130dd65a617a6c58ae1b8fe90b1714b9afeeeea5",
+    "src/verify/tested.ts": "8517de840a23655d9e43f00b34c6cea9c09fa72a6c25b9b0ebd6fa88286c1066",
+    "tests/tasks/done.test.ts": "a27e492ec4d30d51e6e22b2983c78fd5efc8c33641c5a08a2f2672e587b99ce0",
+    "tests/tasks/evidence.test.ts": "f263395e2fb3e6dc335298c827f93ef6561f5be2a0e636a6ceab2fca08a813b5",
+    "tests/tasks/files.test.ts": "9cd64e1a1ae7a490efc0d514ebdc263008267be4be928a619e073601c79f22b7",
+    "tests/tasks/no-test.test.ts": "6c3f7d821e61ef96272d34b691cf015948681b0d7ad3ac198ad35b95a6725a7a",
+    "tests/tasks/reverify.test.ts": "1c0e1e6cad9e96dd643ca5249cd5b2267a510008a99a4d79a98fdf00e2ff518f",
+    "tests/tasks/verify-log.test.ts": "4043d1a9de68d5f29162b8a2f097bfda693e01e254b74a26f9577af3fac6c217"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-28T16:02:51.123Z",
+      "reason": "review: a missing report folder hid a skipped run, and a tracked report gave advice that never works"
+    }
+  ],
+  "reqs": [
+    "REQ-TASK-024",
+    "REQ-TASK-025"
+  ],
+  "started_at": "2026-12-28T16:02:52.808Z",
+  "task": "112/1.3",
+  "tool_version": "0.9.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/tasks/no-test.test.ts tests/tasks/done.test.ts tests/tasks/reverify.test.ts tests/tasks/files.test.ts tests/tasks/evidence.test.ts tests/tasks/verify-log.test.ts tests/verify --timeout 30000",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 118 pass\n 0 fail\n 736 expect() calls\nRan 118 tests across 12 files. [23.73s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

@@ -189,7 +189,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         if (await elsewhere()) return 1;
         const { writeEvidence } = await import("../tasks/evidence.ts");
         const { taskFiles } = await import("../tasks/files.ts");
-        const tf = taskFiles(c.root, t, c.root, readCurrent(c.root));
+        const tf = taskFiles(c.root, t, c.root, readCurrent(c.root), c.cfg.verify.junit);
         if (tf.note) c.io.err(tf.note + "\n");
         const rel = writeEvidence(c.root, t, tf, { command: null, exit: null, stdout_sha256: null, stderr_tail: "" }, "manual", manual.trim());
         if (!t.done) setBox(c.root, t, true);
@@ -229,7 +229,8 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         }
       }
       if (await elsewhere()) return 1;
-      const { runVerify, tail } = await import("../verify/run.ts");
+      const { tail } = await import("../verify/run.ts");
+      const { runTested, withCause } = await import("../verify/tested.ts");
       const { resolve: resolvePath, relative, isAbsolute } = await import("node:path");
       let dir = c.root;
       if (t.verify.cwd !== undefined) {
@@ -240,8 +241,11 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         const { existsSync: exists } = await import("node:fs");
         if (!exists(dir)) throw new UsageExit(`the Verify cwd ${t.verify.cwd} does not exist`);
       }
-      const r = await runVerify(t.verify.command, dir, c.cfg.verify.timeout_s);
-      const outTail = tail(r.output);
+      // REQ-TASK-024 a run whose reports show no executed test counts as a failed Verify
+      const r = await runTested(c.root, c.cfg, t.verify.command, dir);
+      // REQ-TASK-024 a runner that cannot write its report can still exit 0, so the user sees that nothing was read
+      if (r.unreported) c.io.err("note: this run wrote no report that [verify] junit names, so only its exit code counts.\n");
+      const outTail = withCause(tail(r.output), r.refused);
       // REQ-TASK-011 task done keeps the full output of the last run in .ctx/local/, which git never sees. task verify writes nothing.
       let log: string | null = null;
       if (!dry) {
@@ -254,12 +258,12 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         }
       }
       if (dry) {
-        if (c.json) print(c, { command: t.verify.command, exit: r.exit, tail: outTail, timed_out: r.timedOut });
+        if (c.json) print(c, { command: t.verify.command, exit: r.exit, ...(r.refused ? { refused: r.refused } : {}), tail: outTail, timed_out: r.timedOut });
         else c.io.out(`${outTail ? outTail + "\n" : ""}exit ${r.timedOut ? "timeout" : r.exit}\n`);
-        return r.exit === 0 ? 0 : 1;
+        return r.exit === 0 && r.refused === null ? 0 : 1;
       }
-      if (r.timedOut || r.exit !== 0) {
-        const msg = r.timedOut ? `verify timed out after ${c.cfg.verify.timeout_s}s` : `verify failed with exit ${r.exit}`;
+      if (r.timedOut || r.exit !== 0 || r.refused !== null) {
+        const msg = r.timedOut ? `verify timed out after ${c.cfg.verify.timeout_s}s` : r.refused ? `verify failed: ${r.refused}` : `verify failed with exit ${r.exit}`;
         // REQ-LOOP-002 the fail file is the retry record. At the cap, one question stops the loop (024/D4, 024/D5).
         const { writeFail, capQuestion, blockedLine } = await import("../loop/fails.ts");
         const { addQuestion, printName, readQuestions } = await import("../handoff/questions.ts");
@@ -281,7 +285,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         // REQ-VER-003 a timeout keeps its own line on stderr
         if (r.timedOut) c.io.err(`specctx: ${msg}. Task ${t.id} stays open.\n`);
         // REQ-TASK-003 the refusal is the last line of the output. REQ-CLI-008 it is red on a TTY.
-        else if (!c.json) c.io.out(paint("fail", `Verify failed (exit ${r.exit}). The task stays open.\n`, c.io.tty));
+        else if (!c.json) c.io.out(paint("fail", `Verify failed (${r.refused ?? `exit ${r.exit}`}). The task stays open.\n`, c.io.tty));
         // REQ-LOOP-002 the blocked line comes after the failure text, so the last line names the way out
         // REQ-HND-005 a command for a double number names the question by its key
         if (!c.json && asked !== null) c.io.out(blockedLine(printName(asked, readQuestions(c.root)), c.cfg.cli.run) + "\n");
@@ -293,7 +297,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       const { writeEvidence } = await import("../tasks/evidence.ts");
       // REQ-TASK-004 the digests come from the tree after the run, because Verify can change files
       const { taskFiles } = await import("../tasks/files.ts");
-      const tf = taskFiles(c.root, t, dir, readCurrent(c.root));
+      const tf = taskFiles(c.root, t, dir, readCurrent(c.root), c.cfg.verify.junit);
       // REQ-TASK-009 one note on stderr when no diff base matches
       if (tf.note) c.io.err(tf.note + "\n");
       // REQ-TASK-008 the stderr tail holds no machine path. verify.command stays as the task line has it (056/D5, 056/D6).
@@ -318,7 +322,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
     }
     case "task reverify": {
       // REQ-TASK-020 REQ-TASK-021 never reopens a task, ticks a box, or commits (089/D5)
-      const { reverify, reverifyChange, summary } = await import("../tasks/reverify.ts");
+      const { groupFailed, reverify, reverifyChange, summary } = await import("../tasks/reverify.ts");
       const folder = reverifyChange(entries, arg(c, 0, "a change"));
       noMore(c, 1);
       const r = await reverify(c.root, c.cfg, entries, folder);
@@ -334,7 +338,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         const { writeReverifyFail, reverifyCapQuestion, blockedLine } = await import("../loop/fails.ts");
         const { addQuestion, printName, readQuestions } = await import("../handoff/questions.ts");
         const { changeKey } = await import("../index/scan.ts");
-        const bad = r.groups.filter((g) => g.timed_out || g.exit !== 0);
+        const bad = r.groups.filter(groupFailed);
         const last = bad.at(-1)?.tail ?? r.paths.map((p) => `${r.outcome} ${p}`).join("\n");
         const written = writeReverifyFail(c.root, changeKey(folder), folder, {
           groups: bad.map((g) => ({ command: g.command, cwd: g.cwd, exit: g.exit, tasks: g.tasks, timed_out: g.timed_out })),
@@ -536,8 +540,11 @@ async function taskCommit(c: Ctx, t: { id: string; text: string; reqs: string[];
       const list = left.slice(0, 5).join(", ") + (left.length > 5 ? ` and ${left.length - 5} more` : "");
       c.io.err(`warning: ${what} files left out of the commit: ${list}. Name each in the task line, then run task reopen ${t.id} "<why>" and task done ${t.id}.\n`);
     };
-    warn("untracked", untrackedLeft(c.root));
-    warn("changed", changedLeft(c.root));
+    // REQ-TASK-025 no task line can add a report to the commit
+    const { reportMatcher } = await import("../verify/junit.ts");
+    const isReport = reportMatcher(c.cfg.verify.junit);
+    warn("untracked", untrackedLeft(c.root).filter((p) => !isReport(p)));
+    warn("changed", changedLeft(c.root).filter((p) => !isReport(p)));
   }
   if (r.kind === "committed") return { sha: r.sha, line: `commit: ${r.sha.slice(0, 7)}\n` };
   if (r.kind === "nothing") return { sha: null, line: "commit: nothing to commit\n" };
@@ -646,11 +653,11 @@ function reverifyText(r: import("../tasks/reverify.ts").ReverifyResult): string 
   if (r.outcome === "input-unreadable") out.push(...r.paths.map((p) => `input-unreadable ${p}`), "reverify: a recorded file cannot be read. No Verify runs.");
   if (r.outcome === "nothing") out.push(r.selected.length ? "" : "reverify: nothing to run");
   for (const g of r.groups) {
-    const ok = !g.timed_out && g.exit === 0;
+    const ok = !g.timed_out && g.exit === 0 && g.refused === null;
     out.push(`${ok ? "pass" : "fail"} ${g.command}${g.cwd !== "." ? ` (cwd ${g.cwd})` : ""}: ${g.tasks.join(", ")}`);
     if (!ok) {
       if (g.tail) out.push(g.tail);
-      out.push(g.timed_out ? "verify timed out" : `exit ${g.exit ?? "none"}`);
+      out.push(g.timed_out ? "verify timed out" : g.refused ?? `exit ${g.exit ?? "none"}`);
     }
   }
   if (r.outcome === "verify-mutated") out.push(...r.paths.map((p) => `verify-mutated ${p}`), "reverify: a Verify changed a recorded file. No evidence changes.");

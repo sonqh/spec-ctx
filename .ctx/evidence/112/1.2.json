@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-28T16:02:48.141Z",
+  "bundle_chars": 6627,
+  "diff": [
+    "openspec/changes/112-scenario-results/specs/verify-runner/spec.md",
+    "src/cli/args.ts",
+    "src/cli/commands.ts",
+    "src/cli/help.ts",
+    "src/verify/results.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out",
+    "tests/verify/results.test.ts"
+  ],
+  "files": {
+    "openspec/changes/112-scenario-results/specs/verify-runner/spec.md": "809a9e5e4c4b66692c7a196b91f264d5f9b435daf486ce020070fd9835ec72d1",
+    "src/cli/args.ts": "6646e8b9d1ba614fa20dcc8b3d4a9c6b5b2c59d1f2d7ae53fd1151334715f649",
+    "src/cli/commands.ts": "ff3c07d29e1a59b123f0de613d7caf14f32b7a4224ba068466ddce1fa8bcb49f",
+    "src/cli/help.ts": "bf5538d66819d6338876c32f0a014c13e439d1efec7f601e9fb805efb42ef7a3",
+    "src/verify/results.ts": "70b72ee635f6fee9ddaa487aa3bc840a3d65f61b67ed391634bbbcc39af52ceb",
+    "tests/fixtures/help-golden/help.out": "d8d7d736b14270ac44e2bcd246b5da23b07319d634b4bbe77457a301b62a1655",
+    "tests/fixtures/help-golden/pages.out": "8b4bc2fe817d90f59c0f88d4dc2fc69b1fddbbf4461bf630cb35e676fb546c96",
+    "tests/verify/results.test.ts": "ee8349d6c4abc149a1ca3729ec8ec2ec6781f4cb69e8dfa9ab893fc1965da0fc"
+  },
+  "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-28T16:01:29.438Z",
+      "reason": "review: a change with a renamed or removed requirement gave a wrong table"
+    }
+  ],
+  "reqs": [
+    "REQ-VER-020"
+  ],
+  "started_at": "2026-12-28T16:01:30.976Z",
+  "task": "112/1.2",
+  "tool_version": "0.9.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/verify/results.test.ts tests/cli",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\nindex rebuilt\n\n 140 pass\n 0 fail\n 836 expect() calls\nRan 140 tests across 21 files. [17.55s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}
