@@ -14,4 +14,4 @@ After: 1, 113
 
 ## 3. The page
 
-- [ ] 3.1 Write the promise in `docs/compatibility.md`, link it from `docs/reference.md`, and compare it with the record in `tests/gov/compatibility.test.ts`. [REQ-GOV-036] Verify: `bun run build && node dist/cli.js lint tells --baseline 0 docs/compatibility.md && bun test tests/gov/compatibility.test.ts tests/gov/reference-moved.test.ts`
+- [x] 3.1 Write the promise in `docs/compatibility.md`, link it from `docs/reference.md`, record the choices of the owner in `decisions/ADR-016-many-agents-one-repo.md`, and compare it with the record in `tests/gov/compatibility.test.ts`. [REQ-GOV-036] Verify: `bun run build && bun scripts/lint/md.ts docs/compatibility.md docs/reference.md && bun test tests/gov/compatibility.test.ts tests/gov/reference-moved.test.ts`

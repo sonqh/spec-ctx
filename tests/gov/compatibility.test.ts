@@ -1,4 +1,4 @@
-// Covers: REQ-GOV-037, SCN-GOV-037-2, SCN-GOV-037-3, SCN-GOV-037-4, SCN-GOV-037-5
+// Covers: REQ-GOV-036, REQ-GOV-037, SCN-GOV-036-1, SCN-GOV-036-2, SCN-GOV-037-2, SCN-GOV-037-3, SCN-GOV-037-4, SCN-GOV-037-5
 // The record holds the promise of docs/compatibility.md. An edit of the record is an edit of the promise.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -101,5 +101,41 @@ describe("compatibility record", () => {
 
   test("SCN-GOV-037-5 with no line, a group has no items and waits for all groups before it", () => {
     expect(plan("").lanes[1]!.after).toBeNull();
+  });
+});
+
+describe("docs/compatibility.md", () => {
+  const page = readFileSync(join(REPO, "docs/compatibility.md"), "utf8");
+  /** the text under one heading */
+  const section = (title: string): string => {
+    const at = page.indexOf(`\n## ${title}\n`);
+    expect(at, title).toBeGreaterThan(-1);
+    return page.slice(at + 4).split("\n## ")[0]!;
+  };
+  const rows = (text: string): string[][] => text.split("\n").filter((l) => l.startsWith("| ")).slice(2).map((l) => l.split("|").slice(1, -1).map((c) => c.trim()));
+  const spans = (text: string): string[] => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
+
+  test("SCN-GOV-036-1 the page names the first version and the commands of the record", () => {
+    expect(page).toContain("This promise starts with version 1.0.0");
+    const text = section("Commands");
+    const table = rows(text);
+    expect(table.map(([c]) => spans(c!)[0]!).sort()).toEqual(Object.keys(RECORD.commands).sort());
+    for (const [c, form] of table) {
+      const json = RECORD.commands[spans(c!)[0]!]!.json;
+      expect(form!.startsWith(json === null ? "None" : json.$ === "array" ? "A list" : "One object"), c).toBe(true);
+    }
+    expect(spans(text.split("\n").find((l) => l.startsWith("The promise leaves out"))!).sort()).toEqual([...RECORD.left_out].sort());
+    expect(spans(text.split("\n").find((l) => l.startsWith("It also leaves out"))!).sort()).toEqual([...RECORD.no_effect].sort());
+  });
+
+  test("SCN-GOV-036-1 the config keys, the actions, and the After: lines of the record", () => {
+    const keys = rows(section("Config keys")).flatMap(([sec, names]) => spans(names!).map((k) => `${spans(sec!)[0]!.slice(1, -1)}.${k}`));
+    expect(keys.sort()).toEqual(Object.keys(RECORD.config).sort());
+    expect(spans(section("The actions of `next`").split("\n").find((l) => l.startsWith("`plan`"))!.split(". ")[0]!)).toEqual(RECORD.actions);
+    for (const line of spans(section("The `After:` line")).filter((x) => /^After: /.test(x))) expect(Object.keys(RECORD.after.valid)).toContain(line);
+  });
+
+  test("SCN-GOV-036-2 the reference links to the page", () => {
+    expect(readFileSync(join(REPO, "docs/reference.md"), "utf8")).toContain("docs/compatibility.md)");
   });
 });

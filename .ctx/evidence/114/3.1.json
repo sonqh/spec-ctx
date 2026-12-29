@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-29T08:22:06.693Z",
+  "bundle_chars": 4860,
+  "diff": [
+    "decisions/ADR-016-many-agents-one-repo.md",
+    "docs/compatibility.md",
+    "docs/reference.md",
+    "tests/gov/compatibility.test.ts"
+  ],
+  "files": {
+    "decisions/ADR-016-many-agents-one-repo.md": "93119b0955bc628c7896f40cc70e1ea67e7c9a9a1968d5c52d19c3c3d6d826c8",
+    "docs/compatibility.md": "6d65485fda126f1c096ef983ecaa552350877fc8c3295c57f03dd28b8ee3978b",
+    "docs/reference.md": "fcafd5cb8fc0fb0fba9fb9fbeb81c3dbec5d73e90a0b14b6287e958ef6bcc647",
+    "scripts/lint/md.ts": "16a1883a23fb44576938b59f5198b191283f7aa8ae2aeda82ff9f43ebfc41c38",
+    "tests/gov/compatibility.test.ts": "17b3020945439093a41eeb18ce1e26fc2e4813b442ee8e5fe78c062080314ef9",
+    "tests/gov/reference-moved.test.ts": "8bc18342a6df736ac1bc6e6f7ecefe202e201b448b458a8ba6130120e8ae019f"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-036"
+  ],
+  "started_at": "2026-12-29T08:22:03.435Z",
+  "task": "114/3.1",
+  "tool_version": "0.9.0",
+  "verify": {
+    "command": "bun run build && bun scripts/lint/md.ts docs/compatibility.md docs/reference.md && bun test tests/gov/compatibility.test.ts tests/gov/reference-moved.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 54 pass\n 0 fail\n 208 expect() calls\nRan 54 tests across 2 files. [36.00ms]",
+    "stdout_sha256": "70881c42ea0ad736b5955249685bfa1fee104a755fa3078ab012486a1571504a"
+  }
+}
