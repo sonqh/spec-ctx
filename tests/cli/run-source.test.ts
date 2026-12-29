@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { REPO } from "../helpers.ts";
 
 // Files that name the tool in help or usage text or in a report, not as a command to paste (043/D2).
-const ALLOWED = ["src/cli/help.ts", "src/stats/write.ts", "src/adopt/write.ts", "src/runcmd.ts", "src/assets.generated.ts", "src/cli/root.ts"];
+const ALLOWED = ["src/cli/help.ts", "src/adopt/write.ts", "src/runcmd.ts", "src/assets.generated.ts", "src/cli/root.ts"];
 // src/cli/root.ts: the no-project message of REQ-CLI-018 comes before any config load, so no run prefix exists to read (076).
 const BARE = /specctx [a-z-]/;
 

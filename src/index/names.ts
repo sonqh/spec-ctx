@@ -42,7 +42,7 @@ export function splitNames(names: Entry[]): void {
 }
 
 /**
- * REQ-QRY-042 the entries of the index with the requirements that have no ID, for retrieval only. `check`, `stats`,
+ * REQ-QRY-042 the entries of the index with the requirements that have no ID, for retrieval only. `check`,
  * `next`, `impact`, and the gate read `entries`, because no task, tag, or evidence can cite a name.
  */
 export function withNames(data: Index): Entry[] {

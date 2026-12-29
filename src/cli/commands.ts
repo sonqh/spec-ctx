@@ -495,25 +495,6 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       else io.out(b.text);
       return 0;
     }
-    case "stats": {
-      if (p.positional.length) throw new UsageExit("stats takes no arguments");
-      const { check } = await import("../check/check.ts");
-      const { manualWarnings } = await import("../check/evidence.ts");
-      const { listEvidence } = await import("../tasks/evidence.ts");
-      const { computeStats, statsTable } = await import("../stats/stats.ts");
-      const { dayChars, writeStats } = await import("../stats/write.ts");
-      // REQ-STAT-009 a write on a day that has a file uses the size of that file
-      const s = computeStats(root, entries, check(root, cfg, data, true), manualWarnings(root, entries, listEvidence(root)), f.change as string | undefined, f.write ? dayChars(root) : null);
-      if (f.write) {
-        // under --change the file and the README keep the whole repository: the rows come from every change (067/D5)
-        const whole = f.change ? computeStats(root, entries, check(root, cfg, data, true), manualWarnings(root, entries, listEvidence(root)), undefined, dayChars(root)) : s;
-        const rel = writeStats(root, whole, !f.change, (m) => io.err(m));
-        if (!json) io.out(`wrote ${rel}\n`);
-      }
-      if (json) print(s);
-      else io.out(statsTable(s).map((l) => l + "\n").join(""));
-      return 0;
-    }
     case "check": {
       const r = await runCheck(root, cfg, data, !!f.strict);
       // REQ-CHK-004 REQ-CHK-006 the JSON keeps its shape. A finding hint is for the human form only (031/D6).

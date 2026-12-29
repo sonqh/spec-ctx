@@ -76,8 +76,8 @@ export function isCapQuestion(q: Question, task: string): boolean {
 
 /**
  * REQ-LOOP-018 a failed run with no current.json for the task opens its window first (056/D4). The file has only
- * `started_at` and `task`: no `verify`, so a later Verify edit is not refused, and no `bundle_chars`, so stats keeps
- * cycle time for runs that began with task start. Returns false when the write fails.
+ * `started_at` and `task`: no `verify`, so a later Verify edit is not refused, and no `bundle_chars`, so the evidence
+ * gets a start time only from a run that began with task start. Returns false when the write fails.
  */
 export function openWindow(root: string, task: string): boolean {
   try {

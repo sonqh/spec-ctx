@@ -35,6 +35,21 @@ describe("help", () => {
     }
   });
 
+  test("SCN-CLI-001-6 stats and lint are gone from the help and the commands", async () => {
+    const p = new Project();
+    try {
+      p.write("a.md", "The tool reads the file.\n");
+      expect((await p.run("--help")).out).not.toMatch(/`(stats|lint)/);
+      for (const args of [["stats"], ["lint", "tells", "a.md"], ["lint", "ste", "a.md"]]) {
+        const r = await p.run(...args);
+        expect([r.code, r.out], args.join(" ")).toEqual([2, ""]);
+        expect(r.err).toContain(`specctx: unknown command: ${args[0]}\ncommands: build, `);
+      }
+    } finally {
+      p.cleanup();
+    }
+  });
+
   test("SCN-CLI-001-8 next appears under Read with its flag, has its own page, and is in the command list", async () => {
     const p = new Project(null);
     try {

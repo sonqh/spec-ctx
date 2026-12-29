@@ -121,11 +121,6 @@ export const TABLE: CommandHelp[] = [
     flags: [], exit: [["0", "The command passed."], ["1", "The command failed."], USAGE, INTERNAL], example: "specctx task verify 008/1.1",
   },
   {
-    name: "stats", group: "Read", args: "", summary: "Show five metrics for each change and the gate runs.",
-    flags: [["--change <name>", "Show only this change."], ["--write", "Also write docs/metrics/<date>.md."]],
-    exit: PLAIN, example: "specctx stats --write",
-  },
-  {
     name: "report", group: "Read", args: "", summary: "Print a bug report from the run journal in .ctx/local. Review it, then file it with `gh issue create`. Write nothing.",
     flags: [],
     exit: [OK, ["2", "A usage error. The command has no JSON output."], INTERNAL], example: "specctx report > report.md",

@@ -20,7 +20,6 @@ export const COMMAND_FLAGS: Record<string, FlagSpec> = {
   context: { budget: "int", depth: "int", "direct-only": "bool" },
   check: { strict: "bool" },
   report: {},
-  stats: { change: "string", write: "bool" },
   // REQ-CLI-004 markdown is an old flag with no effect. The help does not name it (113/D2).
   gate: { strict: "bool", markdown: "string", rerun: "bool", base: "string" },
   "id new": { for: "string", count: "int" },
