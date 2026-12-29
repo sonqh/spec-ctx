@@ -285,13 +285,19 @@ async function nulls(): Promise<void> {
   await json(p, 0, "related", "cap/mail");
 }
 
+// A rerun of this suite sets SPECCTX_RERUN for its children, and then gate --rerun would skip its work.
+const guard = process.env.SPECCTX_RERUN;
 beforeAll(async () => {
+  delete process.env.SPECCTX_RERUN;
   await loop();
   await aside();
   await rerun();
   await nulls();
 }, 120_000);
-afterAll(() => projects.forEach((p) => p.cleanup()));
+afterAll(() => {
+  if (guard !== undefined) process.env.SPECCTX_RERUN = guard;
+  projects.forEach((p) => p.cleanup());
+});
 
 describe("compatibility record of the JSON output", () => {
   const recorded = new Map<string, Record<string, string>>();
