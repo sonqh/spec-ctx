@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-29T08:21:17.290Z",
+  "bundle_chars": 5152,
+  "diff": [],
+  "files": {
+    "src/cli/gate.ts": "7e5764c06e0bc3c36646feaef077b7a26f7746a4e1365d2e1270371cb6df8a2c",
+    "tests/cli/gate-json.test.ts": "be5b4df356ab88a91c5cdc10fb9576c4632b6b51464e79bcba78aa8def9955ea",
+    "tests/cli/gate.test.ts": "a2c907f75ed04fbe13a720b078c8f8f5d350c866381b1f9c6e3f3e4c0fbeb396",
+    "tests/fixtures/compatibility/record.json": "add9c6e983f9713ec90d384e542ec102925ed52b1420940378d82f288dfb4b22",
+    "tests/gov/compatibility-json.test.ts": "5ed6a16cab59625b751b999395ebe1c72f070aa1979ad94b74822c57d94de7e9"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CLI-021",
+    "REQ-GOV-037"
+  ],
+  "started_at": "2026-12-29T08:20:57.264Z",
+  "task": "114/2.1",
+  "tool_version": "0.9.0",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/cli/gate-json.test.ts tests/cli/gate.test.ts tests/gov/compatibility-json.test.ts --timeout 60000",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 60 pass\n 0 fail\n 142 expect() calls\nRan 60 tests across 3 files. [14.96s]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

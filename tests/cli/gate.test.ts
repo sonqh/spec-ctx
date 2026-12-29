@@ -171,7 +171,7 @@ describe("gate baseline step", () => {
     expect(lines.at(-1)).toBe("... 10 more line(s)");
     expect(lines).toHaveLength(53);
     const j = await p.run("gate", "--json");
-    expect(j.out.trimEnd().split("\n")).toHaveLength(62);
+    expect(JSON.parse(j.out).steps[1].lines).toHaveLength(61);
   });
 
   test("SCN-ADOPT-008-2 a baseline: subject passes, from the commit or from the env var", async () => {

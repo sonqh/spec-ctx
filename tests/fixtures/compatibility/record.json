@@ -179,11 +179,42 @@
       ],
       "flags": {
         "strict": "bool",
-        "markdown": "string",
         "rerun": "bool",
         "base": "string"
       },
-      "json": null
+      "json": {
+        "$": "object",
+        "$.failed_step": "null or string",
+        "$.ok": "boolean",
+        "$.steps": "array",
+        "$.steps[]": "object",
+        "$.steps[].lines": "array",
+        "$.steps[].lines[]": "string",
+        "$.steps[].name": "string",
+        "$.steps[].state": "string",
+        "$.strict": "boolean"
+      },
+      "json_rerun": {
+        "$": "object",
+        "$.base": "string, optional",
+        "$.error": "string, optional",
+        "$.merge_base": "null or string, optional",
+        "$.ok": "boolean",
+        "$.skipped": "string, optional",
+        "$.tasks": "array, optional",
+        "$.tasks[]": "object",
+        "$.tasks[].actual_exit": "null or number, optional",
+        "$.tasks[].detail": "string, optional",
+        "$.tasks[].evidence": "string",
+        "$.tasks[].expected_exit": "number, optional",
+        "$.tasks[].file": "string",
+        "$.tasks[].id": "string",
+        "$.tasks[].kind": "string",
+        "$.tasks[].line": "number",
+        "$.tasks[].status": "string",
+        "$.tasks[].timed_out": "boolean, optional",
+        "$.warning": "string, optional"
+      }
     },
     "handoff ask": {
       "exit": [
@@ -687,9 +718,150 @@
     "baseline write",
     "build",
     "init",
-    "report",
-    "stats"
+    "report"
   ],
+  "no_effect": [
+    "gate --markdown",
+    "[gate] markdown"
+  ],
+  "config": {
+    "scan.specs": {
+      "default": [
+        "openspec/specs/**/*.md"
+      ],
+      "example": [
+        "a/*.md"
+      ]
+    },
+    "scan.changes": {
+      "default": [
+        "openspec/changes/**/*.md"
+      ],
+      "example": [
+        "b/*.md"
+      ]
+    },
+    "scan.decisions": {
+      "default": [
+        "decisions/*.md"
+      ],
+      "example": [
+        "c/*.md"
+      ]
+    },
+    "scan.code": {
+      "default": [
+        "src/**"
+      ],
+      "example": [
+        "lib/**"
+      ]
+    },
+    "scan.tests": {
+      "default": [
+        "tests/**"
+      ],
+      "example": [
+        "spec/**"
+      ]
+    },
+    "scan.ignore": {
+      "default": [],
+      "example": [
+        "d/**"
+      ]
+    },
+    "ids.caps": {
+      "default": [],
+      "example": [
+        "UA"
+      ]
+    },
+    "ids.task_pattern": {
+      "default": "\\d+\\.\\d+",
+      "example": "\\d+"
+    },
+    "ids.paths": {
+      "default": {},
+      "example": {
+        "UA": "user-auth"
+      }
+    },
+    "ids.brackets": {
+      "default": false,
+      "example": true
+    },
+    "ids.kind": {
+      "default": [],
+      "example": [
+        {
+          "name": "rule",
+          "pattern": "RULE-\\d+",
+          "site": "heading",
+          "level": 2,
+          "label": "Rule",
+          "files": [
+            "docs/*.md"
+          ],
+          "code": true
+        }
+      ]
+    },
+    "bundle.budget": {
+      "default": 8000,
+      "example": 4000
+    },
+    "bundle.depth": {
+      "default": 1,
+      "example": 2
+    },
+    "verify.timeout_s": {
+      "default": 600,
+      "example": 30
+    },
+    "verify.junit": {
+      "default": [],
+      "example": [
+        "out/*.xml"
+      ]
+    },
+    "gate.base": {
+      "default": "origin/main",
+      "example": "origin/dev"
+    },
+    "gate.openspec": {
+      "default": "",
+      "example": "openspec"
+    },
+    "loop.max_attempts": {
+      "default": 3,
+      "example": 5
+    },
+    "loop.archive": {
+      "default": "ask",
+      "example": "auto"
+    },
+    "loop.commit": {
+      "default": "off",
+      "example": "task"
+    },
+    "cli.run": {
+      "default": "specctx",
+      "example": "npx spec-ctx"
+    },
+    "skills.plan": {
+      "default": [],
+      "example": [
+        "a"
+      ]
+    },
+    "skills.review": {
+      "default": [],
+      "example": [
+        "b"
+      ]
+    }
+  },
   "actions": [
     "plan",
     "cite",

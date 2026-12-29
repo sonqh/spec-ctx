@@ -9,6 +9,8 @@ import { cleanEnv, COVERS, Project, REPO, TAG } from "../helpers.ts";
 
 interface Recorded {
   json: Record<string, string> | null;
+  /** the document of gate --rerun */
+  json_rerun?: Record<string, string>;
 }
 const RECORD = JSON.parse(readFileSync(join(REPO, "tests/fixtures/compatibility/record.json"), "utf8")) as { commands: Record<string, Recorded> };
 
@@ -48,7 +50,8 @@ function fields(s: Seen): Record<string, string> {
 
 /** Run a command with --json. The exit code is a part of each step. A run with no document prints nothing on stdout. */
 async function json(p: Project, code: number, ...args: string[]): Promise<any> {
-  const name = args[1] !== undefined && RECORD.commands[`${args[0]} ${args[1]}`] ? `${args[0]} ${args[1]}` : args[0]!;
+  // gate --rerun runs another step and prints another document
+  const name = args.includes("--rerun") ? "gate --rerun" : args[1] !== undefined && RECORD.commands[`${args[0]} ${args[1]}`] ? `${args[0]} ${args[1]}` : args[0]!;
   const r = await p.run(...args, "--json");
   expect(r.code, `${args.join(" ")}\n${r.err}${r.out}`).toBe(code);
   const v: unknown = JSON.parse(r.out);
@@ -164,7 +167,7 @@ async function loop(): Promise<void> {
   for (const x of ["001/1.1", `${RQ}002`, "src/b.ts", "001"]) await json(p, 0, "related", x);
   await json(p, 0, "query", "--change", "001", "--all", "--limit", "0");
   await json(p, 0, "query", "--change", "main", "--all", "--limit", "0");
-  await p.run("gate", "--strict");
+  await json(p, 0, "gate", "--strict");
   await json(p, 0, "next");
   const tasks = p.read(`${DIR}/tasks.md`);
   p.write(`${DIR}/tasks.md`, tasks.replace("test -f docs/b.md", "test -s docs/b.md"));
@@ -192,6 +195,7 @@ async function aside(): Promise<void> {
   p.write("tests/skip.xml", REPORT("<skipped/>"));
   p.write(`${DIR}/tasks.md`, `# Tasks\n\n## 1. Code\n\n${task("1.1", "Read it.")}${task("1.2", "Edit `src/c.ts`.", "sh tests/skip.sh")}\n## 2. Free\n\nAfter: none\n\n${task("2.1", "Edit `src/c.ts`.", "cd src && true")}`);
   await json(p, 1, "check");
+  await json(p, 1, "gate");
   await json(p, 1, "check", "--strict");
   for (const x of ["plan", "archive", "task"]) await json(p, 0, "commit", x, "001");
   await json(p, 0, "task", "done", "001/1.1", "--manual", "read");
@@ -211,6 +215,33 @@ async function aside(): Promise<void> {
   await json(p, 0, "handoff", "ask", "--task", "001/2.1", "two?");
   await json(p, 0, "handoff", "resolve", "1", "yes");
   await json(p, 0, "handoff", "write");
+}
+
+/** The rerun of a closed task, and each way in which it has nothing to compare. */
+async function rerun(): Promise<void> {
+  const p = project("");
+  const line = (box: string, id: string, verify: string): string => `- [${box}] ${id} Edit it. [${RQ}001] Verify: \`${verify}\`\n`;
+  const plan = (box: string): string => `# Tasks\n\n## 1. Code\n\n${line(box, "1.1", "exit 0")}${line(box, "1.2", "exit 3")}${line(box, "1.3", "exit 0")}${line(box, "1.4", "cwd=gone exit 0")}`;
+  p.write(`${DIR}/tasks.md`, plan(" "));
+  git(p, "add", "-A");
+  git(p, "commit", "-q", "-m", "plan");
+  git(p, "checkout", "-q", "-b", "work");
+  p.write(`${DIR}/tasks.md`, plan("x"));
+  for (const [id, command] of [["1.1", "exit 0"], ["1.2", "exit 3"], ["1.4", "exit 0"]]) {
+    p.write(`.ctx/evidence/001/${id}.json`, JSON.stringify({ kind: "command", task: `001/${id}`, verify: { command, exit: 0 }, ...(id === "1.4" ? { cwd: "gone" } : {}) }) + "\n");
+  }
+  p.write(".ctx/evidence/001/1.3.json", JSON.stringify({ kind: "manual", task: "001/1.3", verify: { command: null, exit: null } }) + "\n");
+  git(p, "add", "-A");
+  git(p, "commit", "-q", "-m", "close");
+  await json(p, 1, "gate", "--rerun", "--base", "main");
+  await json(p, 0, "gate", "--rerun", "--base", "HEAD");
+  await json(p, 1, "gate", "--rerun", "--base", "nope");
+  process.env.SPECCTX_RERUN = "1";
+  try {
+    await json(p, 0, "gate", "--rerun");
+  } finally {
+    delete process.env.SPECCTX_RERUN;
+  }
 }
 
 /** Null values: a run that hits the time limit, a task with no Verify, and a project with no ID. */
@@ -249,20 +280,25 @@ async function nulls(): Promise<void> {
 beforeAll(async () => {
   await loop();
   await aside();
+  await rerun();
   await nulls();
 }, 120_000);
 afterAll(() => projects.forEach((p) => p.cleanup()));
 
 describe("compatibility record of the JSON output", () => {
-  const printing = Object.keys(RECORD.commands).filter((c) => RECORD.commands[c]!.json !== null);
+  const recorded = new Map<string, Record<string, string>>();
+  for (const [c, r] of Object.entries(RECORD.commands)) {
+    if (r.json) recorded.set(c, r.json);
+    if (r.json_rerun) recorded.set(`${c} --rerun`, r.json_rerun);
+  }
 
   test("SCN-GOV-037-1 the runs cover each recorded command and no other", () => {
-    expect([...seen.keys()].sort()).toEqual([...printing].sort());
+    expect([...seen.keys()].sort()).toEqual([...recorded.keys()].sort());
   });
 
-  for (const c of printing) {
+  for (const [c, want] of recorded) {
     test(`SCN-GOV-037-1 the fields of ${c}`, () => {
-      expect(fields(seen.get(c)!)).toEqual(RECORD.commands[c]!.json!);
+      expect(fields(seen.get(c)!)).toEqual(want);
     });
   }
 
