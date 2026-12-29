@@ -262,4 +262,13 @@ Status: accepted on 2026-12-29. The owner approved it with the proposal of chang
 - **The linters stay here.** They move to `scripts/lint/`, and the CI of this repository runs them (ADR-005).
 - **No new file in `docs/metrics/`.** The old files stay as history. `body_recall` still comes from `scripts/recall.sh`.
 
+## Amendment of change 114
+
+Status: accepted on 2026-12-29. The owner approved it with the proposal of change 114, in question 210. `docs/compatibility.md` holds the promise. It meets the last item of the 1.0 condition when 1.0.0 ships.
+
+- **The version is the package version.** No output gets a version field, because some commands print a list.
+- **The promise covers the commands of the loop and the read commands.** `init`, `adopt`, `baseline`, and `build` stay out. We can add them later.
+- **A new rule that fails `check` or `gate` waits for 2.0.** In 1.x it starts as a warning. A rule of upstream OpenSpec is the exception.
+- **A new `action` of `next` needs a config key that is off by default.** An orchestrator stops on an action that it does not know.
+
 Refs: ADR-003, ADR-006, ADR-007, ADR-010, ADR-011, ADR-014, ADR-015

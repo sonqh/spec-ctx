@@ -1,4 +1,4 @@
-// REQ-LOOP-011 REQ-CLI-020 REQ-CLI-009 REQ-CLI-004 specctx gate: check, the baseline against the merge base, the native validate, the opt in upstream validate, spec length. Stops at the first failure.
+// REQ-LOOP-011 REQ-CLI-020 REQ-CLI-021 REQ-CLI-009 REQ-CLI-004 specctx gate: check, the baseline against the merge base, the native validate, the opt in upstream validate, spec length. Stops at the first failure.
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import type { Io } from "../main.ts";
@@ -10,7 +10,7 @@ import { longRequirements } from "../check/length.ts";
 
 export interface GateOpts {
   strict: boolean;
-  /** With --json the detail of the baseline step is not cut at DETAIL_CAP. */
+  /** REQ-CLI-021 one JSON object in place of the text. The detail of the baseline step is not cut at DETAIL_CAP then. */
   json?: boolean;
   /** REQ-ADOPT-008 the ref whose merge base with HEAD holds the baseline to compare with, from [gate] base (020/D2). */
   base: string;
@@ -38,31 +38,47 @@ export function appendGateLog(root: string, line: { at: string; ok: boolean; fai
   appendFileSync(join(root, GATE_LOG), JSON.stringify(sorted) + "\n");
 }
 
+/** REQ-CLI-021 one step of `gate --json`. `lines` holds the text of the step without --json. */
+interface StepReport {
+  name: Step;
+  state: "ok" | "skipped" | "fail";
+  lines: string[];
+}
+
 export async function runGate(root: string, o: GateOpts, io: Io): Promise<number> {
   const start = Date.now();
   const ran: Step[] = [];
-  const r = await gateSteps(root, o, io, ran);
+  const steps: StepReport[] = [];
+  const report: Report = (name, state, text) => {
+    if (o.json) steps.push({ name, state, lines: text.replace(/\x1b\[\d+m/g, "").replace(/\n$/, "").split("\n") });
+    else io.out(text);
+  };
+  const r = await gateSteps(root, o, report, ran);
   const { isoNow } = await import("../util/time.ts");
   appendGateLog(root, { at: isoNow(), ok: r === null, failed_step: r, duration_s: Math.round((Date.now() - start) / 1000), steps: [...ran], strict: o.strict });
+  // the document comes after the log line, so a failed write leaves stdout empty
+  if (o.json) io.out((await import("../util/json.ts")).dumps({ failed_step: r, ok: r === null, steps, strict: o.strict }) + "\n");
   return r === null ? 0 : 1;
 }
 
+type Report = (name: Step, state: StepReport["state"], text: string) => void;
+
 /** The gate steps. Returns null when every step passed, else the name of the failed step. */
-async function gateSteps(root: string, o: GateOpts, io: Io, ran: Step[]): Promise<Step | null> {
+async function gateSteps(root: string, o: GateOpts, report: Report, ran: Step[]): Promise<Step | null> {
   // gate 1: build and check
   ran.push("check");
   const c = await o.check();
   if (c.code !== 0) {
-    io.out("check: fail\n" + c.out);
+    report("check", "fail", "check: fail\n" + c.out);
     return "check";
   }
-  io.out(`check: ok${o.strict ? " (strict)" : ""}\n`);
+  report("check", "ok", `check: ok${o.strict ? " (strict)" : ""}\n`);
 
   // gate 2: REQ-ADOPT-008 the baseline may not gain entries against the merge base (020/D1 to D4)
   ran.push("baseline");
   const b = await baselineStep(root, o);
-  io.out(b.text);
-  if (!b.ok) return "baseline";
+  report("baseline", b.state, b.text);
+  if (b.state === "fail") return "baseline";
 
   ran.push("validate");
   // gate 3: REQ-CLI-004 the native validator. It starts no OpenSpec process. The opt in upstream step follows it (082/D2).
@@ -70,18 +86,18 @@ async function gateSteps(root: string, o: GateOpts, io: Io, ran: Step[]): Promis
   if (!o.strict) {
     const bad = await validateErrors(root);
     if (bad.length) {
-      io.out("validate: fail\n" + bad.map((f) => `${f.file}:${f.line}  ${f.rule}  ${f.id}  ${f.detail}\n`).join(""));
+      report("validate", "fail", "validate: fail\n" + bad.map((f) => `${f.file}:${f.line}  ${f.rule}  ${f.id}  ${f.detail}\n`).join(""));
       return "validate";
     }
   }
-  io.out(`validate: ok${o.strict ? " (strict)" : ""}\n`);
+  report("validate", "ok", `validate: ok${o.strict ? " (strict)" : ""}\n`);
 
   // gate 3b: REQ-DIST-022 REQ-DIST-023 the opt in upstream validate. It runs only when every native step before it passed (082/D2).
   if (o.upstream) {
     ran.push("upstream");
     const { upstreamStep } = await import("./upstream.ts");
     const u = upstreamStep(root, o.upstream, o.strict);
-    io.out(u.text);
+    report("upstream", u.ok ? "ok" : "fail", u.text);
     if (!u.ok) return "upstream";
   }
 
@@ -89,10 +105,10 @@ async function gateSteps(root: string, o: GateOpts, io: Io, ran: Step[]): Promis
   // gate 4: the length of every requirement in the deltas of active changes
   const long = longRequirements(root);
   if (long.length) {
-    io.out(long.map((l) => `spec-length: fail ${l.id} ${l.chars} chars\n`).join(""));
+    report("spec-length", "fail", long.map((l) => `spec-length: fail ${l.id} ${l.chars} chars\n`).join(""));
     return "spec-length";
   }
-  io.out("spec-length: ok\n");
+  report("spec-length", "ok", "spec-length: ok\n");
   return null;
 }
 
@@ -105,20 +121,20 @@ async function validateErrors(root: string): Promise<import("../check/check.ts")
 }
 
 /** REQ-ADOPT-008 the baseline step: skipped, ok, or fail with the new entries (020/D3). */
-async function baselineStep(root: string, o: GateOpts): Promise<{ ok: boolean; text: string }> {
+async function baselineStep(root: string, o: GateOpts): Promise<Pick<StepReport, "state"> & { text: string }> {
   const { baseAtMergeBase, headSubjects, isBaselineSubject, newEntries } = await import("../baseline/ratchet.ts");
   const { readBaseline } = await import("../baseline/baseline.ts");
   const subjects = o.baselineSubject !== undefined ? [o.baselineSubject] : headSubjects(root);
-  if (subjects.some(isBaselineSubject)) return { ok: true, text: "baseline: ok (baseline: commit)\n" };
+  if (subjects.some(isBaselineSubject)) return { state: "ok", text: "baseline: ok (baseline: commit)\n" };
   const base = baseAtMergeBase(root, o.base);
-  if ("skip" in base) return { ok: true, text: `baseline: skipped (${base.skip})\n` };
+  if ("skip" in base) return { state: "skipped", text: `baseline: skipped (${base.skip})\n` };
   const current = [...readBaseline(root) ?? []];
   const fresh = newEntries(current, base.lines);
-  if (!fresh.length) return { ok: true, text: "baseline: ok\n" };
+  if (!fresh.length) return { state: "ok", text: "baseline: ok\n" };
   const shown = o.json ? fresh : fresh.slice(0, DETAIL_CAP);
   const more = fresh.length - shown.length;
   return {
-    ok: false,
+    state: "fail",
     text: `baseline: fail, ${fresh.length} new entr${fresh.length === 1 ? "y" : "ies"}\n` + shown.map((l) => l + "\n").join("") + (more ? `... ${more} more line(s)\n` : ""),
   };
 }
@@ -164,27 +180,34 @@ export async function runRerun(root: string, cfg: import("../config.ts").Config,
   const { evidenceRel } = await import("../tasks/tasks.ts");
   const { runVerify } = await import("../verify/run.ts");
   const { isoNow } = await import("../util/time.ts");
+  // REQ-CLI-021 the document comes after the log line, so a failed write leaves stdout empty
+  let doc = "";
+  const say = (text: string): void => {
+    if (o.json) doc += text;
+    else io.out(text);
+  };
   const finish = (ok: boolean): number => {
     appendGateLog(root, { at: isoNow(), ok, failed_step: ok ? null : "rerun", duration_s: Math.round((Date.now() - start) / 1000), steps: ["rerun"], strict: o.strict });
+    if (doc) io.out(doc);
     return ok ? 0 : 1;
   };
   // REQ-VER-013 a zero base passes and a base that this clone lacks fails, before any merge base (042/D3)
   const { baseProblem } = await import("../gate/rerun.ts");
   const bp = baseProblem(root, o.base);
   if (bp) {
-    io.out(o.json ? dumps({ base: o.base, ...(bp.ok ? { warning: bp.line } : { error: bp.line }), merge_base: null, ok: bp.ok, tasks: [] }) + "\n" : bp.line + "\n");
+    say(o.json ? dumps({ base: o.base, ...(bp.ok ? { warning: bp.line } : { error: bp.line }), merge_base: null, ok: bp.ok, tasks: [] }) + "\n" : bp.line + "\n");
     return finish(bp.ok);
   }
   const { data } = loadIndex(root, cfg);
   const closed = closedTasks(root, o.base, data.entries, scanner(root, cfg).taskRe);
   if (!closed.ok) {
-    io.out(o.json ? dumps({ base: o.base, error: closed.line, merge_base: null, ok: false, tasks: [] }) + "\n" : closed.line + "\n");
+    say(o.json ? dumps({ base: o.base, error: closed.line, merge_base: null, ok: false, tasks: [] }) + "\n" : closed.line + "\n");
     return finish(false);
   }
   // REQ-VER-010 a merge base at HEAD compares nothing. Say so and pass (041/D4).
   const { headSha, HEAD_BASE_LINE } = await import("../gate/rerun.ts");
   if (closed.mergeBase === headSha(root)) {
-    io.out(o.json ? dumps({ base: o.base, merge_base: closed.mergeBase, ok: true, tasks: [], warning: HEAD_BASE_LINE }) + "\n" : HEAD_BASE_LINE + "\n");
+    say(o.json ? dumps({ base: o.base, merge_base: closed.mergeBase, ok: true, tasks: [], warning: HEAD_BASE_LINE }) + "\n" : HEAD_BASE_LINE + "\n");
     return finish(true);
   }
   const lines: RerunLine[] = [];
@@ -240,7 +263,7 @@ export async function runRerun(root: string, cfg: import("../config.ts").Config,
   const failed = lines.filter((l) => l.kind === "fail");
   const ok = failed.length === 0;
   if (o.json) {
-    io.out(dumps({
+    say(dumps({
       base: o.base,
       merge_base: closed.mergeBase,
       ok,
@@ -251,12 +274,12 @@ export async function runRerun(root: string, cfg: import("../config.ts").Config,
       }),
     }) + "\n");
   } else {
-    if (!lines.length) io.out("rerun: no closed tasks\n");
+    if (!lines.length) say("rerun: no closed tasks\n");
     for (const l of lines) {
-      if (l.report) io.out(l.report);
-      else io.out(`${l.id}: ${l.status}${l.detail ? ` (${l.detail})` : ""}\n`);
+      if (l.report) say(l.report);
+      else say(`${l.id}: ${l.status}${l.detail ? ` (${l.detail})` : ""}\n`);
     }
-    if (lines.length) io.out(`rerun: ${lines.length} task(s), ${failed.length} failure(s)\n`);
+    if (lines.length) say(`rerun: ${lines.length} task(s), ${failed.length} failure(s)\n`);
   }
   return finish(ok);
 }

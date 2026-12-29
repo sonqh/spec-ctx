@@ -1,0 +1,1002 @@
+{
+  "global_flags": {
+    "root": "string",
+    "json": "bool",
+    "help": "bool",
+    "version": "bool"
+  },
+  "commands": {
+    "archive": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {
+        "yes": "bool"
+      },
+      "json": {
+        "$": "object",
+        "$.archived": "string",
+        "$.change": "string",
+        "$.specs": "array",
+        "$.specs[]": "object",
+        "$.specs[].added": "number",
+        "$.specs[].capability": "string",
+        "$.specs[].modified": "number",
+        "$.specs[].removed": "number",
+        "$.specs[].renamed": "number",
+        "$.warnings": "array",
+        "$.warnings[]": "string"
+      }
+    },
+    "bundle": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {
+        "budget": "int",
+        "depth": "int",
+        "all": "bool",
+        "block": "bool"
+      },
+      "json": {
+        "$": "object",
+        "$.blocks": "array",
+        "$.blocks[]": "object",
+        "$.blocks[].evidence": "null or string",
+        "$.blocks[].file": "string",
+        "$.blocks[].id": "string",
+        "$.blocks[].line": "number",
+        "$.blocks[].provenance": "string",
+        "$.blocks[].reason": "string",
+        "$.blocks[].status": "string",
+        "$.body_omitted": "array",
+        "$.body_omitted[]": "string",
+        "$.budget": "null or number",
+        "$.chars": "number",
+        "$.complete": "boolean",
+        "$.omitted": "array",
+        "$.omitted[]": "string",
+        "$.text": "string",
+        "$.used": "number"
+      }
+    },
+    "check": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {
+        "strict": "bool"
+      },
+      "json": {
+        "$": "object",
+        "$.baselined": "number",
+        "$.count": "number",
+        "$.deferred": "array, optional",
+        "$.deferred[]": "object",
+        "$.deferred[].change": "string",
+        "$.deferred[].open": "number",
+        "$.deferred[].untested": "number",
+        "$.findings": "array",
+        "$.findings[]": "object",
+        "$.findings[].detail": "string, optional",
+        "$.findings[].file": "string",
+        "$.findings[].id": "string",
+        "$.findings[].line": "number",
+        "$.findings[].rule": "string",
+        "$.warnings": "array",
+        "$.warnings[]": "string"
+      }
+    },
+    "commit archive": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {},
+      "json": {
+        "$": "object",
+        "$.commit": "null or string",
+        "$.left_out": "array, optional",
+        "$.left_out[]": "string",
+        "$.off": "boolean, optional"
+      }
+    },
+    "commit plan": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {},
+      "json": {
+        "$": "object",
+        "$.commit": "null or string",
+        "$.left_out": "array, optional",
+        "$.left_out[]": "string",
+        "$.off": "boolean, optional"
+      }
+    },
+    "commit task": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {},
+      "json": {
+        "$": "object",
+        "$.commit": "null or string",
+        "$.left_out": "array, optional",
+        "$.left_out[]": "string",
+        "$.off": "boolean, optional"
+      }
+    },
+    "context": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {
+        "budget": "int",
+        "depth": "int",
+        "direct-only": "bool"
+      },
+      "json": {
+        "$": "object",
+        "$.blocks": "array",
+        "$.blocks[]": "object",
+        "$.blocks[].evidence": "null or string",
+        "$.blocks[].file": "string",
+        "$.blocks[].id": "string",
+        "$.blocks[].line": "number",
+        "$.blocks[].provenance": "string",
+        "$.blocks[].reason": "string",
+        "$.blocks[].status": "string",
+        "$.body_omitted": "array",
+        "$.body_omitted[]": "string",
+        "$.budget": "number",
+        "$.chars": "number",
+        "$.complete": "boolean",
+        "$.omitted": "array",
+        "$.omitted[]": "string",
+        "$.text": "string",
+        "$.used": "number"
+      }
+    },
+    "gate": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {
+        "strict": "bool",
+        "rerun": "bool",
+        "base": "string"
+      },
+      "json": {
+        "$": "object",
+        "$.failed_step": "null or string",
+        "$.ok": "boolean",
+        "$.steps": "array",
+        "$.steps[]": "object",
+        "$.steps[].lines": "array",
+        "$.steps[].lines[]": "string",
+        "$.steps[].name": "string",
+        "$.steps[].state": "string",
+        "$.strict": "boolean"
+      },
+      "json_rerun": {
+        "$": "object",
+        "$.base": "string, optional",
+        "$.error": "string, optional",
+        "$.merge_base": "null or string, optional",
+        "$.ok": "boolean",
+        "$.skipped": "string, optional",
+        "$.tasks": "array, optional",
+        "$.tasks[]": "object",
+        "$.tasks[].actual_exit": "null or number, optional",
+        "$.tasks[].detail": "string, optional",
+        "$.tasks[].evidence": "string",
+        "$.tasks[].expected_exit": "null or number, optional",
+        "$.tasks[].file": "string",
+        "$.tasks[].id": "string",
+        "$.tasks[].kind": "string",
+        "$.tasks[].line": "number",
+        "$.tasks[].status": "string",
+        "$.tasks[].timed_out": "boolean, optional",
+        "$.warning": "string, optional"
+      }
+    },
+    "handoff ask": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {
+        "change": "string",
+        "plan": "bool",
+        "task": "string"
+      },
+      "json": {
+        "$": "object",
+        "$.open_questions": "array",
+        "$.open_questions[]": "string"
+      }
+    },
+    "handoff resolve": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {
+        "approve": "bool",
+        "reject": "bool"
+      },
+      "json": {
+        "$": "object",
+        "$.open_questions": "array",
+        "$.open_questions[]": "string",
+        "$.resolved": "array",
+        "$.resolved[]": "string"
+      }
+    },
+    "handoff write": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {},
+      "json": {
+        "$": "object",
+        "$.as_of": "string",
+        "$.base": "string",
+        "$.change": "string",
+        "$.current": "string",
+        "$.done": "array",
+        "$.done[]": "string",
+        "$.evidence": "string",
+        "$.migrated": "number, optional",
+        "$.next": "string",
+        "$.open_questions": "array",
+        "$.open_questions[]": "string",
+        "$.reopened": "array",
+        "$.reopened[]": "string",
+        "$.resolved": "array",
+        "$.resolved[]": "string"
+      }
+    },
+    "id new": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {
+        "for": "string",
+        "count": "int"
+      },
+      "json": {
+        "$": "array",
+        "$[]": "string"
+      }
+    },
+    "id retire": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {},
+      "json": {
+        "$": "object",
+        "$.retired": "string",
+        "$.row": "string"
+      }
+    },
+    "impact": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {
+        "archived": "bool",
+        "all": "bool"
+      },
+      "json": {
+        "$": "object",
+        "$.archived": "object",
+        "$.archived.dropped": "number",
+        "$.archived.listed": "boolean",
+        "$.archived.tasks": "number",
+        "$.file": "string",
+        "$.more": "number",
+        "$.requirements": "array",
+        "$.requirements[]": "object",
+        "$.requirements[].id": "string",
+        "$.requirements[].reason": "string",
+        "$.requirements[].state": "string",
+        "$.requirements[].title": "string",
+        "$.tasks": "array",
+        "$.tasks[]": "object",
+        "$.tasks[].archived": "boolean",
+        "$.tasks[].change": "string",
+        "$.tasks[].file": "string",
+        "$.tasks[].id": "string",
+        "$.tasks[].line": "number",
+        "$.tasks[].reqs": "array",
+        "$.tasks[].reqs[]": "string",
+        "$.tasks[].state": "string",
+        "$.tasks[].status": "string",
+        "$.tasks[].title": "string",
+        "$.tasks[].verify": "null or string",
+        "$.verify": "array",
+        "$.verify[]": "object",
+        "$.verify[].command": "string",
+        "$.verify[].cwd": "string, optional",
+        "$.verify[].tasks": "array",
+        "$.verify[].tasks[]": "string"
+      }
+    },
+    "lanes": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {
+        "change": "string"
+      },
+      "json": {
+        "$": "array",
+        "$[]": "object",
+        "$[].after": "array",
+        "$[].after[]": "string",
+        "$[].change": "string",
+        "$[].closed": "number",
+        "$[].files": "array",
+        "$[].files[]": "string",
+        "$[].id": "string",
+        "$[].state": "string",
+        "$[].title": "string",
+        "$[].total": "number",
+        "$[].where": "array",
+        "$[].where[]": "string",
+        "$[].why": "null or string"
+      }
+    },
+    "new change": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {},
+      "json": null
+    },
+    "next": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {
+        "change": "string"
+      },
+      "json": {
+        "$": "object",
+        "$.action": "string",
+        "$.attempt": "number",
+        "$.change": "null or string",
+        "$.command": "null or string",
+        "$.human": "boolean",
+        "$.max_attempts": "number",
+        "$.reason": "null or string",
+        "$.state": "string",
+        "$.task": "null or string",
+        "$.tasks": "array",
+        "$.tasks[]": "string"
+      }
+    },
+    "query": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {
+        "kind": "string",
+        "change": "string",
+        "all": "bool",
+        "limit": "int",
+        "exact": "bool"
+      },
+      "json": {
+        "$": "array",
+        "$[]": "object",
+        "$[].canonical": "boolean",
+        "$[].change": "string",
+        "$[].file": "string",
+        "$[].id": "string",
+        "$[].kind": "string",
+        "$[].line": "number",
+        "$[].links": "array, optional",
+        "$[].links[]": "string",
+        "$[].named": "boolean, optional",
+        "$[].paths": "array, optional",
+        "$[].paths[]": "string",
+        "$[].refs": "array",
+        "$[].refs[]": "string",
+        "$[].scenarios": "array, optional",
+        "$[].scenarios[]": "string",
+        "$[].status": "string",
+        "$[].text": "string",
+        "$[].title": "string"
+      }
+    },
+    "ran": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {
+        "change": "string"
+      },
+      "json": {
+        "$": "object",
+        "$.change": "string",
+        "$.moment": "string",
+        "$.name": "string",
+        "$.path": "string"
+      }
+    },
+    "related": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {
+        "depth": "int",
+        "all": "bool"
+      },
+      "json": {
+        "$": "array",
+        "$[]": "object",
+        "$[].canonical": "boolean",
+        "$[].change": "string",
+        "$[].file": "string",
+        "$[].id": "string",
+        "$[].kind": "string",
+        "$[].line": "number",
+        "$[].links": "array, optional",
+        "$[].links[]": "string",
+        "$[].named": "boolean, optional",
+        "$[].paths": "array, optional",
+        "$[].paths[]": "string",
+        "$[].reason": "string",
+        "$[].refs": "array",
+        "$[].refs[]": "string",
+        "$[].scenarios": "array, optional",
+        "$[].scenarios[]": "string",
+        "$[].status": "string",
+        "$[].text": "string",
+        "$[].title": "string"
+      }
+    },
+    "results": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {},
+      "json": {
+        "$": "object",
+        "$.gone": "array",
+        "$.gone[]": "string",
+        "$.removed": "array",
+        "$.removed[]": "string",
+        "$.reports": "array",
+        "$.reports[]": "object",
+        "$.reports[].error": "null or string",
+        "$.reports[].file": "string",
+        "$.reports[].newer": "null or string",
+        "$.reports[].tests": "number",
+        "$.requirements": "array",
+        "$.requirements[]": "object",
+        "$.requirements[].id": "string",
+        "$.requirements[].scenarios": "array",
+        "$.requirements[].scenarios[]": "object",
+        "$.requirements[].scenarios[].id": "string",
+        "$.requirements[].scenarios[].old": "boolean",
+        "$.requirements[].scenarios[].state": "string",
+        "$.requirements[].scenarios[].tests": "array",
+        "$.requirements[].scenarios[].tests[]": "object",
+        "$.requirements[].scenarios[].tests[].name": "string",
+        "$.requirements[].scenarios[].tests[].report": "string",
+        "$.requirements[].scenarios[].tests[].state": "string",
+        "$.requirements[].scenarios[].title": "string",
+        "$.requirements[].title": "string",
+        "$.totals": "object",
+        "$.totals.failed": "number",
+        "$.totals.no result": "number",
+        "$.totals.passed": "number",
+        "$.totals.skipped": "number"
+      }
+    },
+    "status": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {},
+      "json": {
+        "$": "object",
+        "$.changes": "array",
+        "$.changes[]": "object",
+        "$.changes[].change": "string",
+        "$.changes[].done": "number",
+        "$.changes[].open": "number",
+        "$.current": "null or string",
+        "$.handoff": "boolean",
+        "$.last_archived": "null or string",
+        "$.open_questions": "array",
+        "$.open_questions[]": "string",
+        "$.uncovered": "number"
+      }
+    },
+    "task done": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {
+        "manual": "string"
+      },
+      "json": {
+        "$": "object",
+        "$.attempt": "number, optional",
+        "$.command": "string, optional",
+        "$.commit": "null or string, optional",
+        "$.error": "string, optional",
+        "$.evidence": "string, optional",
+        "$.exit": "null or number, optional",
+        "$.fail": "string, optional",
+        "$.hint": "string, optional",
+        "$.kind": "string, optional",
+        "$.log": "null or string, optional",
+        "$.question": "null or number, optional",
+        "$.reqs": "array, optional",
+        "$.reqs[]": "string",
+        "$.rule": "string, optional",
+        "$.tail": "string, optional",
+        "$.task": "string"
+      }
+    },
+    "task next": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {
+        "change": "string"
+      },
+      "json": {
+        "$": "null or object",
+        "$.bundle_command": "string",
+        "$.change": "string",
+        "$.id": "string",
+        "$.reqs": "array",
+        "$.reqs[]": "string",
+        "$.text": "string",
+        "$.verify": "null or string"
+      }
+    },
+    "task reopen": {
+      "exit": [
+        0,
+        2,
+        3
+      ],
+      "flags": {},
+      "json": {
+        "$": "object",
+        "$.evidence": "null",
+        "$.task": "string"
+      }
+    },
+    "task reverify": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {},
+      "json": {
+        "$": "object",
+        "$.attempt": "null or number, optional",
+        "$.change": "string",
+        "$.duration_ms": "number",
+        "$.executions": "number",
+        "$.fail": "null or string, optional",
+        "$.failed": "number",
+        "$.groups": "number",
+        "$.integrity": "array, optional",
+        "$.integrity[]": "string",
+        "$.outcome": "string",
+        "$.passed": "number",
+        "$.paths": "array, optional",
+        "$.paths[]": "string",
+        "$.question": "null or number, optional",
+        "$.questions": "array, optional",
+        "$.questions[]": "number",
+        "$.selected": "number",
+        "$.tasks": "array",
+        "$.tasks[]": "string",
+        "$.written": "array",
+        "$.written[]": "string"
+      }
+    },
+    "task start": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {
+        "here": "bool"
+      },
+      "json": {
+        "$": "object",
+        "$.bundle": "object",
+        "$.bundle.blocks": "array",
+        "$.bundle.blocks[]": "object",
+        "$.bundle.blocks[].evidence": "null or string",
+        "$.bundle.blocks[].file": "string",
+        "$.bundle.blocks[].id": "string",
+        "$.bundle.blocks[].line": "number",
+        "$.bundle.blocks[].provenance": "string",
+        "$.bundle.blocks[].reason": "string",
+        "$.bundle.blocks[].status": "string",
+        "$.bundle.body_omitted": "array",
+        "$.bundle.body_omitted[]": "string",
+        "$.bundle.budget": "number",
+        "$.bundle.chars": "number",
+        "$.bundle.complete": "boolean",
+        "$.bundle.omitted": "array",
+        "$.bundle.omitted[]": "string",
+        "$.bundle.text": "string",
+        "$.bundle.used": "number",
+        "$.hint": "null or string",
+        "$.task": "string"
+      }
+    },
+    "task verify": {
+      "exit": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "flags": {},
+      "json": {
+        "$": "object",
+        "$.command": "string",
+        "$.exit": "null or number",
+        "$.refused": "string, optional",
+        "$.tail": "string",
+        "$.timed_out": "boolean"
+      }
+    }
+  },
+  "left_out": [
+    "adopt",
+    "baseline prune",
+    "baseline write",
+    "build",
+    "init",
+    "report"
+  ],
+  "no_effect": [
+    "gate --markdown",
+    "[gate] markdown"
+  ],
+  "config": {
+    "scan.specs": {
+      "default": [
+        "openspec/specs/**/*.md"
+      ],
+      "example": [
+        "a/*.md"
+      ]
+    },
+    "scan.changes": {
+      "default": [
+        "openspec/changes/**/*.md"
+      ],
+      "example": [
+        "b/*.md"
+      ]
+    },
+    "scan.decisions": {
+      "default": [
+        "decisions/*.md"
+      ],
+      "example": [
+        "c/*.md"
+      ]
+    },
+    "scan.code": {
+      "default": [
+        "src/**"
+      ],
+      "example": [
+        "lib/**"
+      ]
+    },
+    "scan.tests": {
+      "default": [
+        "tests/**"
+      ],
+      "example": [
+        "spec/**"
+      ]
+    },
+    "scan.ignore": {
+      "default": [],
+      "example": [
+        "d/**"
+      ]
+    },
+    "ids.caps": {
+      "default": [],
+      "example": [
+        "UA"
+      ]
+    },
+    "ids.task_pattern": {
+      "default": "\\d+\\.\\d+",
+      "example": "\\d+"
+    },
+    "ids.paths": {
+      "default": {},
+      "example": {
+        "UA": "user-auth"
+      }
+    },
+    "ids.brackets": {
+      "default": false,
+      "example": true
+    },
+    "ids.kind": {
+      "default": [],
+      "example": [
+        {
+          "name": "rule",
+          "pattern": "RULE-\\d+",
+          "site": "heading",
+          "level": 2,
+          "label": "Rule",
+          "files": [
+            "docs/*.md"
+          ],
+          "code": true
+        }
+      ]
+    },
+    "bundle.budget": {
+      "default": 8000,
+      "example": 4000
+    },
+    "bundle.depth": {
+      "default": 1,
+      "example": 2
+    },
+    "verify.timeout_s": {
+      "default": 600,
+      "example": 30
+    },
+    "verify.junit": {
+      "default": [],
+      "example": [
+        "out/*.xml"
+      ]
+    },
+    "gate.base": {
+      "default": "origin/main",
+      "example": "origin/dev"
+    },
+    "gate.openspec": {
+      "default": "",
+      "example": "openspec"
+    },
+    "loop.max_attempts": {
+      "default": 3,
+      "example": 5
+    },
+    "loop.archive": {
+      "default": "ask",
+      "example": "auto"
+    },
+    "loop.commit": {
+      "default": "off",
+      "example": "task"
+    },
+    "cli.run": {
+      "default": "specctx",
+      "example": "npx spec-ctx"
+    },
+    "skills.plan": {
+      "default": [],
+      "example": [
+        "a"
+      ]
+    },
+    "skills.review": {
+      "default": [],
+      "example": [
+        "b"
+      ]
+    }
+  },
+  "actions": [
+    "plan",
+    "cite",
+    "start",
+    "work",
+    "fix",
+    "repair",
+    "gate",
+    "archive",
+    "ask",
+    "stop",
+    "skill"
+  ],
+  "rules": {
+    "hard": [
+      "bad-after",
+      "bad-ref",
+      "code-tag-no-canonical",
+      "dangling-ref",
+      "delta-without-purpose",
+      "done-without-evidence",
+      "duplicate-change-key",
+      "duplicate-id",
+      "duplicate-task-id",
+      "evidence-invalid",
+      "evidence-without-done",
+      "invalid-spec",
+      "missing-id",
+      "req-without-scn",
+      "retitle-needs-renamed",
+      "reused-id",
+      "scenario-id-mismatch",
+      "scenario-untested",
+      "spec-length",
+      "task-without-req",
+      "task-without-verify",
+      "uncovered",
+      "unknown-cap",
+      "unknown-task-req",
+      "verify-drift"
+    ],
+    "advisory": [
+      "kind-without-entry",
+      "lane-overlap",
+      "manual-evidence",
+      "placeholder-purpose",
+      "shared-req",
+      "stale-evidence",
+      "unseen-after",
+      "verify-misses-req",
+      "weak-verify"
+    ]
+  },
+  "after": {
+    "valid": {
+      "After: 1": [
+        {
+          "kind": "group",
+          "group": "1"
+        }
+      ],
+      "After: 1, 3": [
+        {
+          "kind": "group",
+          "group": "1"
+        },
+        {
+          "kind": "group",
+          "group": "3"
+        }
+      ],
+      "After: none": [],
+      "After: 006/2": [
+        {
+          "kind": "lane",
+          "change": "006",
+          "group": "2"
+        }
+      ],
+      "After: 006": [
+        {
+          "kind": "change",
+          "change": "006"
+        }
+      ],
+      "After: 12": [
+        {
+          "kind": "group",
+          "group": "12"
+        }
+      ],
+      "After: 113": [
+        {
+          "kind": "change",
+          "change": "113"
+        }
+      ],
+      "After: add-mfa": [
+        {
+          "kind": "change",
+          "change": "add-mfa"
+        }
+      ],
+      "After: add-mfa/2": [
+        {
+          "kind": "lane",
+          "change": "add-mfa",
+          "group": "2"
+        }
+      ],
+      "After: 1, 006/2": [
+        {
+          "kind": "group",
+          "group": "1"
+        },
+        {
+          "kind": "lane",
+          "change": "006",
+          "group": "2"
+        }
+      ]
+    },
+    "invalid": [
+      "After:",
+      "after: 1",
+      "After: 1 2",
+      "After: 1, none",
+      " After: 1"
+    ]
+  }
+}

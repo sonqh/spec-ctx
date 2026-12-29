@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-29T08:21:24.064Z",
+  "bundle_chars": 4614,
+  "diff": [],
+  "files": {
+    "tests/fixtures/compatibility/record.json": "73328df9dc3690f4d482fad8fd5c1619f9c64c84ca49ccfb935cffbc2c7c146e",
+    "tests/gov/compatibility.test.ts": "9cd5049641ee0de93f1b9ae72f7ef3d1e1441f9d9a3b8433f12b2423af969a31"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-037"
+  ],
+  "started_at": "2026-12-29T08:21:19.130Z",
+  "task": "114/2.2",
+  "tool_version": "0.9.0",
+  "verified_at": "2026-12-29T08:32:42.460Z",
+  "verify": {
+    "command": "bun run typecheck && bun test tests/gov/compatibility.test.ts",
+    "exit": 0,
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 53 pass\n 0 fail\n 185 expect() calls\nRan 53 tests across 1 file. [41.00ms]",
+    "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
+  }
+}

@@ -246,7 +246,7 @@ Flags:
 
 Exit codes:
   `0` An open task.
-  `1` No open task.
+  `1` No open task can start here. Another place can hold one.
   `2` A usage error.
   `3` An internal error.
 
