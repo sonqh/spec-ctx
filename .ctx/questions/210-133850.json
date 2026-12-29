@@ -3,6 +3,9 @@
   "asked_at": "2026-12-29T06:13:34.917Z",
   "task": "114-compatibility-promise",
   "text": "proposal ready for 114-compatibility-promise. Approve to write the spec and the tasks, and to build?",
-  "status": "open",
-  "stage": "plan"
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "approved",
+  "answer": "Son approved the proposal on 2026-12-29 with option A for all three choices: the promise covers the commands of the loop and the read commands, a new failing rule waits for 2.0, and a new action of next needs a config key that is off by default.",
+  "resolved_at": "2026-12-29T06:28:49.535Z"
 }
