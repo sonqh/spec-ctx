@@ -36,10 +36,10 @@
     "spec-ctx.toml": "938af0215a9c31ef7806cb625a87c942d2398cae7e808c45f7d5c664a2d79524",
     "src/baseline/baseline.ts": "1abc8619e0993bab53e01a46e90c46a39ce21889b2271730a473972f606ec63b",
     "src/baseline/ratchet.ts": "26cf8f7ab3f1cec79e40ded45d4c200e1f352e025c4ca95db0c2ade428147b9c",
-    "src/cli/args.ts": "11353ec9a5061d2272848de894e0487d0aa2cc1f64bf3f0ed3c212caaecbca41",
-    "src/cli/commands.ts": "1d5b4e7dc339139b59bb0bde99cb299c4519d9b151a101be1d961fd91ac7ab12",
+    "src/cli/args.ts": "ddcb454e4b14914aac74869bafe868b3a6ebbc88aa260a1e5facf328ca6983ab",
+    "src/cli/commands.ts": "591242202196e84c793074a40f6457983bb544c08776a2797dfb80bd68bb7aa7",
     "src/cli/gate.ts": "181884b62aa1e31977b2b3856bb0cc7dedcdaa50fb615f384a32e400d5ddc52c",
-    "src/cli/help.ts": "67ca3d2fb868c5bed6b773322e7d5e2605b1b60dcbfbad3d6b914e0870b8c258",
+    "src/cli/help.ts": "f9b6047a4da235ec47677a186d6bcaac527b055118d03ec23ca3a5bf0ce049ed",
     "src/config.ts": "9649bd51588b6e0e029af1cd1f2cbce98695d34ef32ccdf1eaa405f252db737c",
     "tests/action/rerun.sh": "2e6a43289df49d5f85577378d787439cd4fbe82e723d2cf8ab55416d0cad4558",
     "tests/action/selftest.sh": "b36fda676bc2fb0feb793688aa73136fa8a4ac6fc4d767b1ef204a9054603364",
@@ -67,10 +67,11 @@
   "started_at": "2026-12-29T06:33:10.529Z",
   "task": "113/1.1",
   "tool_version": "0.9.0",
+  "verified_at": "2026-12-29T06:49:39.539Z",
   "verify": {
     "command": "bun run build && bun run typecheck && bun test tests/cli/gate.test.ts tests/cli/gate-length.test.ts tests/baseline tests/init/init.test.ts tests/config.test.ts tests/gov/gate-log.test.ts tests/gate/rerun-cli.test.ts tests/loop/gate-strict.test.ts --timeout 30000 && bash tests/action/selftest.sh",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 97 pass\n 0 fail\n 503 expect() calls\nRan 97 tests across 9 files. [6.98s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 97 pass\n 0 fail\n 503 expect() calls\nRan 97 tests across 9 files. [6.69s]",
     "stdout_sha256": "c9522c959aa38438bc73233d1b5cb691866ab2a0f769d5dfed10b33070437b42"
   }
 }

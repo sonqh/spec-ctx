@@ -62,7 +62,7 @@ specctx gate --strict
 - `adopt` gives an ID to every requirement and scenario header without one, in `openspec/specs/` and in the deltas of active changes. A delta header gets the main ID by its text or through its RENAMED line. A delta header that matches neither keeps its text and goes into `adopt-report.md`.
 - `adopt` derives a capability code from each folder name, for example `UA` for `user-auth`. It writes the codes into `spec-ctx.toml`. Rename a code there before the IDs spread.
 - `adopt` runs `check` before and after the write. A finding that the write added undoes every file. A second run prints `nothing to adopt`.
-- `baseline write` records the debt of the day in `.ctx/baseline.json`. The debt has four kinds. Ticked tasks without evidence. Legacy tasks without a citation or a Verify code span. Delta headers that match no main requirement. A finding of the spec rules. `check` hides that debt and prints `baselined: <n>`. New debt still shows.
+- `baseline write` records the debt of the day in `.ctx/baseline.json`. It holds these kinds of debt. Ticked tasks without evidence. Legacy tasks without a citation or a Verify code span. Delta headers that match no main requirement. Requirements and scenarios without a test. A finding of the spec rules. `check` hides that debt and prints `baselined: <n>`. New debt still shows.
 - `gate` compares `.ctx/baseline.json` with the copy at the merge base of `HEAD` and `[gate] base`, default `origin/main`. A new entry fails the `baseline` step. Commit a grown baseline with a subject that starts with `baseline:` to pass once. In CI, check out with `fetch-depth: 0`, so the merge base exists. Without git or a merge base the step prints `skipped`.
 - `gate` lints no markdown. A baseline of 0.9.0 or older can hold lines that start with `lint `. They count as no debt, and `baseline prune` drops them.
 - Legacy tasks stay in the baseline until an agent adds `[REQ-...]` citations and a `Verify:` code span. `specctx baseline prune` then drops them. No command adds a single entry.
@@ -192,6 +192,7 @@ Do not take the output as a full answer when the `truncated:` line or a marker i
 $ specctx related src/util/hash.ts
 adr  ADR-004  active  decisions/ADR-004-tasks-md-is-the-view-evidence-is-the-record.md:1  ref from REQ-TASK-004
 req  REQ-CHK-003  active  openspec/specs/check/spec.md:64  ref to REQ-TASK-004
+req  REQ-STAT-002  active  openspec/specs/metrics/spec.md:19  ref to REQ-TASK-004
 req  REQ-TASK-004  active  openspec/specs/task-workflow/spec.md:89  implements, tag at src/util/hash.ts:1
 req  REQ-VER-004  active  openspec/specs/verify-runner/spec.md:37  ref to REQ-TASK-004
 scn  SCN-TASK-004-1  active  openspec/specs/task-workflow/spec.md:94  scenario of REQ-TASK-004
