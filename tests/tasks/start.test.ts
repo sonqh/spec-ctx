@@ -161,8 +161,6 @@ describe("task start", () => {
     // the fixture is small, so a bundle with its cards can outgrow the spec text (062/D6)
     expect(Number(m)).toBeGreaterThan(0);
     expect(Math.abs(Number(pct) - (100 * Number(n)) / Number(m))).toBeLessThan(0.06);
-    const s = await p.run("stats", "--json");
-    if (s.code === 0 && s.out.trim().startsWith("{")) expect(JSON.parse(s.out).spec_chars).toBe(Number(m));
     const b = await p.run("bundle", "REQ-UA-004");
     expect(b.code).toBe(0);
     expect(b.out).toContain("REQ-UA-004");

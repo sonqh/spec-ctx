@@ -30,13 +30,12 @@ describe("the division of a plan in specctx-run", () => {
     inOrder(bullet("design.md"), ["`## Lanes`", ...QUESTIONS]);
   });
 
-  test("SCN-SKL-012-1 the tasks.md bullet has the last group, the second run of lanes, and the limit", () => {
+  test("SCN-SKL-012-1 the tasks.md bullet has the last group, the second run of lanes, and no score", () => {
     const tasks = bullet("tasks.md");
     const last = tasks.split(". ").find((l) => l.includes("one last group")) ?? "";
     expect(last).toContain("docs");
-    inOrder(tasks, ["After you write `tasks.md`, and after each new split, run `specctx lanes`", "two thirds", "split again", "`## Lanes`"]);
-    // a plan with an order that cannot work has no score
-    expect(tasks).toContain("`bad-after`");
+    inOrder(tasks, ["After you write `tasks.md`, and after each new split, run `specctx lanes`", "`bad-after`", "split again", "`## Lanes`"]);
+    expect(tasks).not.toMatch(/two thirds|longest chain/);
   });
 
   test("SCN-SKL-012-1 the ask bullet shows the lanes with the plan question", () => {

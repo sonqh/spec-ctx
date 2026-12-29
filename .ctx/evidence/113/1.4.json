@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-29T06:40:37.808Z",
+  "bundle_chars": 8647,
+  "diff": [
+    ".agents/skills/specctx-run/SKILL.md",
+    "skills/specctx-run/SKILL.md",
+    "src/assets.generated.ts",
+    "src/cli/commands.ts",
+    "src/loop/next.ts",
+    "tests/cli/lanes.test.ts",
+    "tests/lanes/shared.test.ts",
+    "tests/lanes/worktrees.test.ts",
+    "tests/loop/plan-stop.test.ts",
+    "tests/skills/plan-lanes.test.ts"
+  ],
+  "files": {
+    ".agents/skills/specctx-run/SKILL.md": "0c7c57018ba6745ccfca95a954554900d812fd274856af66e9d8af70970f7a56",
+    "skills/specctx-run/SKILL.md": "0c7c57018ba6745ccfca95a954554900d812fd274856af66e9d8af70970f7a56",
+    "src/assets.generated.ts": "16bed30c9aff23c8e103ded8a6338d048dd1290d15fa132d4bd132b2e51ca7b4",
+    "src/cli/commands.ts": "591242202196e84c793074a40f6457983bb544c08776a2797dfb80bd68bb7aa7",
+    "src/loop/next.ts": "69dca5d8def4cdea3a21c3cc3481b50e117a5b92c4b44645b3529b3a4c09c3d0",
+    "tests/cli/lanes.test.ts": "2dc3befbbafac59077babdaaaaa782c1873b68921e53369cc6e9f8a3c4ea9e69",
+    "tests/init/drift.test.ts": "3d0f2dee8c6941d677852daa0f0b11c6d4e166fb75236107e9e7396e7dee614f",
+    "tests/lanes/shared.test.ts": "30149f6d7bc8d77ef704c7ba655cb4888ebf807aa737401e4c061f07316f709c",
+    "tests/lanes/worktrees.test.ts": "a0ba4f64355e43711b2703e69dcc69cfd26094df619d2880b12ce03447cc3a72",
+    "tests/loop/plan-stop.test.ts": "8b130f4091ba3aff80884c4b517362ba57258d865f7d375d699231965d3f0df3",
+    "tests/skills/plan-lanes.test.ts": "80b7defedc588b2fd215c79e98e7673a8f85ae86996c153ba4f702da86ed780d"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-LOOP-009",
+    "REQ-LOOP-032",
+    "REQ-SKL-012"
+  ],
+  "started_at": "2026-12-29T06:40:25.642Z",
+  "task": "113/1.4",
+  "tool_version": "0.9.0",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/cli/lanes.test.ts tests/lanes/shared.test.ts tests/loop/plan-stop.test.ts tests/skills tests/init/drift.test.ts --timeout 60000",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\n\n 70 pass\n 0 fail\n 329 expect() calls\nRan 70 tests across 11 files. [5.12s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}

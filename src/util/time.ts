@@ -9,7 +9,7 @@ export function isoNow(): string {
   return now().toISOString();
 }
 
-/** REQ-STAT-005 the UTC date, so CI and a local run name a metrics file alike (033/D5). */
+/** The UTC date, so CI and a local run write the same day (033/D5). */
 export function today(): string {
   return isoNow().slice(0, 10);
 }

@@ -1,6 +1,6 @@
 // REQ-CLI-001 REQ-CLI-002 REQ-CLI-006 help text from one table of command records.
 // `specctx --help` renders the three groups. `specctx <cmd> --help` renders one page.
-// Every page passes `specctx lint ste --baseline 0`. Command names stay in backticks, so the lint reads them as code.
+// Every page passes the linter `ste` of scripts/lint/ with baseline 0. Command names stay in backticks, so the lint reads them as code.
 import { COMMANDS, GROUPS } from "./args.ts";
 
 export type Group = "Read" | "Write" | "Setup";
@@ -31,16 +31,6 @@ const GLOBAL: [string, string][] = [
   ["--json", "Print one JSON document."],
   ["--help", "Show this help."],
 ];
-
-const LINT_FLAGS: [string, string][] = [
-  ["--baseline <n>", "Exit 0 when the hard findings are n or fewer. The default is 0."],
-  ["--disable <rules>", "Ignore these rules. Separate them with commas."],
-  ["--json", "Print the findings as JSON."],
-  ["--selftest", "Run the built in tests of the linter."],
-  ["--help", "Show this help."],
-];
-
-const LINT_EXIT: [string, string][] = [["0", "The hard findings are at the baseline or below."], ["1", "The hard findings are over the baseline."], USAGE];
 
 export const TABLE: CommandHelp[] = [
   // Read
@@ -111,12 +101,11 @@ export const TABLE: CommandHelp[] = [
     exit: [["0", "No finding."], ["1", "One finding or more."], USAGE, INTERNAL], example: "specctx check --strict",
   },
   {
-    // REQ-CLI-011 REQ-DIST-022 the summary names the rule that the lint step skips (069/D7)
+    // REQ-DIST-022 the summary names the opt in command
     name: "gate", group: "Read", args: "",
-    summary: "Run `check`, the baseline against the merge base of [gate] base, the markdown linters, the spec rules of OpenSpec 2.2.0, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. With [gate] openspec set, it also runs that command on the specs and names each difference. Stop at the first failure.",
+    summary: "Run `check`, the baseline against the merge base of [gate] base, the spec rules of OpenSpec 2.2.0, and the length check. With [gate] openspec set, it also runs that command on the specs and names each difference. Stop at the first failure.",
     flags: [
       ["--strict", "Run `check` and the spec rules in strict mode."],
-      ["--markdown <globs>", "Lint these markdown globs instead of [gate] markdown. Separate them with spaces."],
       ["--rerun", "Run only the rerun step. Run the command of each task that the range closed. Compare its exit code with the evidence."],
       ["--base <ref>", "With --rerun, take the merge base with this ref. The default is [gate] base."],
     ],
@@ -132,22 +121,9 @@ export const TABLE: CommandHelp[] = [
     flags: [], exit: [["0", "The command passed."], ["1", "The command failed."], USAGE, INTERNAL], example: "specctx task verify 008/1.1",
   },
   {
-    name: "stats", group: "Read", args: "", summary: "Show five metrics for each change and the gate runs.",
-    flags: [["--change <name>", "Show only this change."], ["--write", "Also write docs/metrics/<date>.md."]],
-    exit: PLAIN, example: "specctx stats --write",
-  },
-  {
     name: "report", group: "Read", args: "", summary: "Print a bug report from the run journal in .ctx/local. Review it, then file it with `gh issue create`. Write nothing.",
     flags: [],
     exit: [OK, ["2", "A usage error. The command has no JSON output."], INTERNAL], example: "specctx report > report.md",
-  },
-  {
-    name: "lint tells", group: "Read", args: "<file...>", summary: "Find the AI writing tells in markdown files. Read stdin when no file is given.",
-    flags: LINT_FLAGS, exit: LINT_EXIT, example: "specctx lint tells --baseline 0 README.md",
-  },
-  {
-    name: "lint ste", group: "Read", args: "<file...>", summary: "Find the breaks of the structural STE rules in markdown files. Read stdin when no file is given.",
-    flags: LINT_FLAGS, exit: LINT_EXIT, example: "specctx lint ste --baseline 0 README.md",
   },
   // Write
   { name: "build", group: "Write", args: "", summary: "Write the index to .ctx/index.json.", flags: [], exit: PLAIN, example: "specctx build" },
@@ -276,10 +252,8 @@ function overview(): string {
   }
   out.push("Command flags:");
   for (const c of TABLE) {
-    if (c.name.startsWith("lint ")) continue;
     for (const [flag, text] of c.flags) out.push(row(`${c.name} ${flag}`, text));
   }
-  for (const [flag, text] of LINT_FLAGS.filter(([f]) => f !== "--help")) out.push(row(`lint ${flag}`, text));
   out.push("");
   out.push("Global flags:");
   for (const [flag, text] of GLOBAL) out.push(row(flag, text));
@@ -294,10 +268,9 @@ export const HELP = overview();
 
 /** REQ-CLI-006 the page of one command: Usage, Flags, Exit codes, Example. */
 export function commandPage(c: CommandHelp): string {
-  const lint = c.name.startsWith("lint ");
   // REQ-JRN-008 the report page lists no --json, because report has no JSON output
   const global = c.name === "report" ? GLOBAL.filter(([f]) => f !== "--json") : GLOBAL;
-  const flags = lint ? c.flags : [...c.flags, ...global];
+  const flags = [...c.flags, ...global];
   const out = [
     `specctx ${c.name}: ${c.summary}`,
     "",
@@ -327,15 +300,15 @@ export function findHelp(name: string): CommandHelp | undefined {
 export function helpFor(name: string): string | null {
   const one = findHelp(name);
   if (one) return commandPage(one);
-  if (GROUPS.includes(name) || name === "lint") {
+  if (GROUPS.includes(name)) {
     const subs = TABLE.filter((c) => c.name.startsWith(name + " "));
     if (subs.length) return subs.map(commandPage).join("\n");
   }
   return null;
 }
 
-/** REQ-CLI-002 REQ-CLI-006 the command list of the unknown command error. `help` and `lint` are in it. */
+/** REQ-CLI-002 REQ-CLI-006 the command list of the unknown command error. `help` is in it. */
 export function commandList(): string {
-  const names = [...COMMANDS, "lint", "help"];
+  const names = [...COMMANDS, "help"];
   return `commands: ${names.join(", ")}\n`;
 }

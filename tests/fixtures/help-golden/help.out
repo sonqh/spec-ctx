@@ -14,13 +14,10 @@ Read:
   `results [change|ID]`        Show each requirement, its scenarios, and their test results. Read the JUnit reports that the `junit` key of the config names. A test gives its result to the scenario that its name holds. Write nothing.
   `bundle <ID|path|change...>` Print the spec text for the IDs, files, or changes and their links.
   `check`                      Find ID and link errors.
-  `gate`                       Run `check`, the baseline against the merge base of [gate] base, the markdown linters, the spec rules of OpenSpec 2.2.0, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. With [gate] openspec set, it also runs that command on the specs and names each difference. Stop at the first failure.
+  `gate`                       Run `check`, the baseline against the merge base of [gate] base, the spec rules of OpenSpec 2.2.0, and the length check. With [gate] openspec set, it also runs that command on the specs and names each difference. Stop at the first failure.
   `task next`                  Show the next open task.
   `task verify <task>`         Run the `Verify:` command of a task. Write nothing.
-  `stats`                      Show five metrics for each change and the gate runs.
   `report`                     Print a bug report from the run journal in .ctx/local. Review it, then file it with `gh issue create`. Write nothing.
-  `lint tells <file...>`       Find the AI writing tells in markdown files. Read stdin when no file is given.
-  `lint ste <file...>`         Find the breaks of the structural STE rules in markdown files. Read stdin when no file is given.
 
 Write:
   `build`                      Write the index to .ctx/index.json.
@@ -69,12 +66,9 @@ Command flags:
   `bundle --block`             Print only the requirement block, as it sits in the spec file. Each ID must be a requirement.
   `check --strict`             Also find gaps in tests and evidence, and faults in spec files.
   `gate --strict`              Run `check` and the spec rules in strict mode.
-  `gate --markdown <globs>`    Lint these markdown globs instead of [gate] markdown. Separate them with spaces.
   `gate --rerun`               Run only the rerun step. Run the command of each task that the range closed. Compare its exit code with the evidence.
   `gate --base <ref>`          With --rerun, take the merge base with this ref. The default is [gate] base.
   `task next --change <name>`  Look only in this change. The key or the full folder name works.
-  `stats --change <name>`      Show only this change.
-  `stats --write`              Also write docs/metrics/<date>.md.
   `id new --for <REQ-ID>`      Give the requirement of a new scenario.
   `id new --count <n>`         Print n IDs in sequence. Use it to get several IDs before `build`.
   `task start --here`          Start the task although another place holds its lane. Use it to take over a lane.
@@ -92,10 +86,6 @@ Command flags:
   `init --all`                 Do all three.
   `init --force`               Replace the files that have other content. spec-ctx.toml stays.
   `adopt --dry-run`            Show the ID that each header without an ID gets. Write nothing.
-  `lint --baseline <n>`        Exit 0 when the hard findings are n or fewer. The default is 0.
-  `lint --disable <rules>`     Ignore these rules. Separate them with commas.
-  `lint --json`                Print the findings as JSON.
-  `lint --selftest`            Run the built in tests of the linter.
 
 Global flags:
   `--root <path>`              Use this project root.

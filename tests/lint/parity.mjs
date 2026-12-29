@@ -1,8 +1,8 @@
 // Covers: REQ-LINT-001
-// Runs `specctx lint` in one process on every corpus file and mode, and diffs the output with the goldens.
+// Runs the linters in one process on every corpus file and mode, and diffs the output with the goldens.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { main } from "../../dist/main.js";
+import { runLint } from "../../scripts/lint/cli.ts";
 
 const [corpus, gold] = process.argv.slice(2);
 const MODES = {
@@ -25,7 +25,7 @@ function walk(dir) {
 
 async function run(args) {
   let out = "";
-  const code = await main(["lint", ...args], { cwd: process.cwd(), out: (s) => (out += s), err: () => {} });
+  const code = await runLint(args, { cwd: process.cwd(), out: (s) => (out += s), err: () => {} });
   return `${out}exit: ${code}\n`;
 }
 
@@ -43,7 +43,7 @@ for (const f of walk(corpus)) {
 for (const lint of ["tells", "ste"]) {
   const want = readFileSync(join(gold, `selftest.${lint}.out`), "utf8");
   let out = "";
-  const code = await main(["lint", lint, "--selftest"], { cwd: process.cwd(), out: (s) => (out += s), err: (s) => (out += s) });
+  const code = await runLint([lint, "--selftest"], { cwd: process.cwd(), out: (s) => (out += s), err: (s) => (out += s) });
   if (`${out}exit: ${code}\n` !== want) bad.push(`selftest ${lint}`);
 }
 if (bad.length) {

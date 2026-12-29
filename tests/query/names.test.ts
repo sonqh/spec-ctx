@@ -89,14 +89,14 @@ describe("lookups in a project with no ID", () => {
     }
   });
 
-  test("SCN-QRY-042-5 check reports each header, and check, stats, status, next, and impact print no name", async () => {
+  test("SCN-QRY-042-5 check reports each header, and check, status, next, and impact print no name", async () => {
     p = new Project(NO_ID_FIXTURE);
     p.write("src/login.ts", "// the login form\n");
     const check = await p.run("check");
     expect(check.code).toBe(1);
     const specs = ["specs/user-auth", "specs/profile-schema", "changes/add-mfa/specs/user-auth"].map((d) => p!.read(`openspec/${d}/spec.md`)).join("\n");
     expect(check.out.match(/ {2}missing-id {2}/g)).toHaveLength(specs.match(/^#{3,4} (?:Requirement|Scenario):/gm)!.length);
-    for (const args of [["check"], ["check", "--strict"], ["stats"], ["status"], ["next"], ["impact", "src/login.ts"]]) {
+    for (const args of [["check"], ["check", "--strict"], ["status"], ["next"], ["impact", "src/login.ts"]]) {
       for (const json of [[], ["--json"]]) expect((await p.run(...args, ...json)).out, args.join(" ")).not.toContain("user-auth#");
     }
   });

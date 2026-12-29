@@ -118,7 +118,6 @@ describe("lanes", () => {
 
   test("SCN-LOOP-032-6 a change that only old branches have gets one line", async () => {
     const plan = (groups: number): string => Array.from({ length: groups }, (_, i) => lane(i + 1, null, line(`${i + 1}.1`, `src/${i}.ts`))).join("\n");
-    // a closed task here, so the plan of this worktree has no score
     const { r, lanes } = make(plan(4).replace("- [ ] 1.1", "- [x] 1.1"));
     // two branches with two different changes of one number
     r.branch("old-a", { "openspec/changes/092-rows/tasks.md": plan(5) });
@@ -130,7 +129,6 @@ describe("lanes", () => {
     expect(JSON.parse((await lanes("--json")).out)).toHaveLength(16);
   });
 
-  /** the longest chain is lane 1, lane 2, and lane 5, and only lanes 1 and 2 share a file */
   const FRESH = [
     lane(1, null, line("1.1", "src/one.ts")),
     lane(2, "1", line("2.1", "src/one.ts"), line("2.2", "src/two.ts")),
@@ -139,45 +137,20 @@ describe("lanes", () => {
     lane(5, null, line("5.1", "src/five.ts")),
   ].join("\n");
 
-  test("SCN-LOOP-032-7 a plan that did not start gets its score and its longest chain", async () => {
+  test("SCN-LOOP-032-7 a plan that did not start prints its lanes and no score", async () => {
     const { r, lanes } = make(FRESH);
     put(r.top, "openspec/changes/002-b/tasks.md", lane(1, null, line("1.1", "src/b.ts")));
     const out = (await lanes()).out.split("\n");
-    expect(out.slice(0, 6).map((l) => l.split(/ +/)[0])).toEqual(["0", "001/1", "001/2", "001/3", "001/4", "001/5"]);
-    // the score comes after the lanes of its own change, and before the next change
-    expect(out.slice(6, 10)).toEqual([
-      "Plan 001-a. It has 5 lanes. At most 2 can run at the same time, and 4 of 6 tasks run one after the other.",
-      "  lane 1  starts the longest chain",
-      "  lane 2  shares src/one.ts with lane 1",
-      "  lane 5  waits for lane 2, and they share no file",
-    ]);
-    expect(out[10]).toMatch(/^002\/1 /);
-    expect(out).toHaveLength(12);
-    expect((await lanes("--change", "001")).out).toContain("Plan 001-a. It has 5 lanes.");
+    expect(out.map((l) => l.split(/ +/)[0])).toEqual(["0", "001/1", "001/2", "001/3", "001/4", "001/5", "002/1", ""]);
   });
 
-  test("SCN-LOOP-032-8 no score for one lane, a closed task, a circle, another place, or JSON", async () => {
+  test("SCN-LOOP-032-8 no score for one lane, a closed task, or JSON", async () => {
     const { r, lanes } = make(FRESH);
-    const human = async (plan: string): Promise<string> => {
+    const SCORE = /at the same time|one after the other|longest chain/;
+    for (const plan of [FRESH, FRESH.replace("- [ ] 1.1", "- [x] 1.1"), lane(1, null, line("1.1", "src/one.ts"))]) {
       put(r.top, `${A}/tasks.md`, plan);
-      return (await lanes()).out;
-    };
-    expect(await human(FRESH)).toContain("Plan 001-a.");
-    expect((await lanes("--json")).out).not.toContain("at the same time");
-    expect(JSON.parse((await lanes("--json")).out)).toHaveLength(5);
-    expect(await human(FRESH.replace("- [ ] 1.1", "- [x] 1.1"))).not.toContain("Plan ");
-    expect(await human(lane(1, null, line("1.1", "src/one.ts")))).not.toContain("Plan ");
-    expect(await human([lane(1, "2", line("1.1", "src/a.ts")), lane(2, "1", line("2.1", "src/b.ts"))].join("\n"))).not.toContain("Plan ");
-    // another place closed a task of the plan, and this worktree did not merge it yet
-    await human(FRESH);
-    r.branch("work", { [`${A}/tasks.md`]: FRESH.replace("- [ ] 1.1", "- [x] 1.1"), ".ctx/evidence/001/1.1.json": proof("001/1.1", { at: "2026-01-01T00:00:00Z" }) });
-    expect(await human(FRESH)).not.toContain("Plan ");
-    git(r.top, "branch", "-D", "work");
-    expect(await human(FRESH)).toContain("Plan 001-a.");
-    r.branch("old", { "openspec/changes/092-rows/tasks.md": FRESH });
-    const old = await human(FRESH.replace("- [ ] 1.1", "- [x] 1.1"));
-    expect(old).toContain("092-rows  only in branch old  5 lanes\n");
-    expect(old).not.toContain("Plan ");
+      for (const json of [[], ["--json"]]) expect((await lanes(...json)).out).not.toMatch(SCORE);
+    }
   });
 
   test("SCN-LOOP-032-5 help lists the command and the flag", async () => {

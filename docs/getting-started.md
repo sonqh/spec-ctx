@@ -110,7 +110,6 @@ What this did:
 
 - `spec-ctx.toml` holds the scan globs. It found `code = ["src/**"]` and `tests = ["test/**"]` on its own.
 - `openspec/specs/`, `openspec/changes/archive/`, and `openspec/config.yaml` with `schema: spec-driven` are the OpenSpec layout. `init` makes each one that is missing. spec-ctx runs no OpenSpec program there.
-- `[gate] markdown = []`. The gate lints no markdown until you set the globs.
 - `openspec/config.yaml` keeps `schema: spec-driven`. Its new `rules` tell the agent to take IDs from `specctx id new` and name the templates path. Its `operations.apply` guidance says that a task closes only with `specctx task done`. A `rules` key that existed keeps its items and gains the ones it lacked.
 - `.gitignore` gets `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, `.ctx/gate-log.jsonl`, and `.ctx/handoff.md`. The rest of `.ctx/` is meant for git.
 - The `specctx-run` skill under `.claude/skills/` and `.agents/skills/` runs the loop below.
@@ -228,17 +227,16 @@ A scenario is different. A MODIFIED block keeps every scenario title, because Op
 
 ## The gate
 
-`gate` runs `check --strict`, both markdown linters, the native validate, and a 500 character length check on active deltas. It stops at the first failure.
+`gate` runs `check --strict`, the native validate, and a 500 character length check on active deltas. It stops at the first failure.
 
 ```bash
 $ specctx gate --strict
 check: ok (strict)
-linters: ok (0 file(s))
 validate: ok (strict)
 spec-length: ok
 ```
 
-The linters read the globs in `[gate] markdown`. The default is empty, so `linters: ok (0 file(s))` is the normal line until you opt in. The native validate step starts no process. The archive and the steps after it:
+The native validate step starts no process. The archive and the steps after it:
 
 ```bash
 $ specctx archive add-greeting -y

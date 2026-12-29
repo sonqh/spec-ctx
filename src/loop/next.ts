@@ -17,9 +17,7 @@ import { integrityOf } from "../check/integrity.ts";
 import { currentWork, evidenceRel, hasEvidence, pickTask, tasksOf } from "../tasks/tasks.ts";
 import { cmpStr, cmpTuple } from "../util/pystr.ts";
 import { capQuestion, failLine, failsInWindow, reverifyFailsInWindow } from "./fails.ts";
-import { parsePlan } from "../lanes/plan.ts";
 import { cloneQuestions, inPlace, type CloneQuestion } from "../lanes/questions.ts";
-import { scorePlan, scoreText } from "../lanes/score.ts";
 import { mergeFirst, readLanes, type MergeFirst } from "../lanes/state.ts";
 import { runCommand } from "../runcmd.ts";
 import { parseVerify } from "../verify/parse.ts";
@@ -283,13 +281,6 @@ function mergeReason(cfg: Config, m: MergeFirst): string {
   ].join(" ");
 }
 
-/** REQ-LOOP-009 the plan question. With two or more lanes it holds the score of the plan as it is now (098/D5). */
-function planQuestion(root: string, cfg: Config, folder: string): string {
-  const plan = parsePlan(readFileSync(join(root, "openspec/changes", folder, "tasks.md"), "utf8"), cfg.ids.task_pattern);
-  const score = plan.lanes.length > 1 ? scorePlan(plan, folder) : null;
-  return `plan ready for ${folder}. ${score ? `${scoreText(score)} ` : ""}Approve to start the tasks?`;
-}
-
 function decideChange(root: string, cfg: Config, data: Index, qs: CloneQuestion[], warn: (line: string) => void, want?: string): Decision {
   // REQ-CLI-010 every printed command goes through the run prefix (043/D1)
   const rc = (args: string): string => runCommand(cfg.cli.run, args);
@@ -372,7 +363,7 @@ function decideChange(root: string, cfg: Config, data: Index, qs: CloneQuestion[
   }
 
   // REQ-LOOP-009 step 4b: the plan stop of a complete plan with no answer yet
-  const stop = planStop(() => planQuestion(root, cfg, folder));
+  const stop = planStop(() => `plan ready for ${folder}. Approve to start the tasks?`);
   if (stop) return stop;
   // step 5: a hand tick without evidence gets the repair run
   // REQ-LOOP-013 repair runs Verify, so a ticked task with no Verify command never gets it (044/D2)

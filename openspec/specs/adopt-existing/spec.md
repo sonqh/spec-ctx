@@ -76,7 +76,7 @@ Refs: ADR-002
 - **THEN** the code is `TEL`
 
 ### Requirement: REQ-ADOPT-005 Baseline ratchet
-`specctx baseline write` SHALL record each current finding of `uncovered`, `scenario-untested`, `done-without-evidence`, `manual-evidence`, `task-without-req`, `task-without-verify`, `weak-verify`, and `missing-id` as sorted `rule id` pairs in `.ctx/baseline.json`. A `missing-id` pair has `<file> <title>` as id. `check` SHALL hide a baselined finding in both modes. `baseline prune` SHALL drop entries that no longer fire and print the count. No command SHALL add a single entry.
+`specctx baseline write` SHALL record each current finding of `uncovered`, `scenario-untested`, `done-without-evidence`, `manual-evidence`, `task-without-req`, `task-without-verify`, `weak-verify`, and `missing-id` as sorted `rule id` pairs in `.ctx/baseline.json`. A `missing-id` pair has `<file> <title>` as id. `check` SHALL hide a baselined finding in both modes. `baseline prune` SHALL drop entries that no longer fire and old `lint` lines. No command SHALL add a single entry.
 
 Refs: REQ-CHK-002
 
@@ -100,6 +100,10 @@ Refs: REQ-CHK-002
 - **WHEN** a main spec gains `### Requirement: Rate limit` without an ID after the baseline
 - **THEN** `check` reports `missing-id` for it and for nothing in the baseline
 
+#### Scenario: SCN-ADOPT-005-6 Lint lines of an older release
+- **WHEN** `.ctx/baseline.json` holds `lint docs/notes.md tells:dash 1` and one entry that still fires
+- **THEN** `check --strict` and `gate --strict` exit 0. `baseline prune` prints `pruned 1` and keeps the other entry, and `baseline write` writes no `lint` line
+
 ### Requirement: REQ-ADOPT-006 Two documented paths
 The README SHALL show a fresh path (`specctx init --all`, then `specctx new change`) and an existing path (`init --all`, `adopt`, `context <task>`, then `baseline write` as the gate step). The existing path section SHALL say that legacy tasks stay in the baseline until an agent adds `[REQ-...]` citations and a Verify code span. `baseline prune` then drops them. Each path SHALL have an end to end test in CI that starts from a fixture and ends with `specctx gate --strict` exit 0.
 
@@ -111,39 +115,22 @@ The README SHALL show a fresh path (`specctx init --all`, then `specctx new chan
 - **WHEN** `tests/paths/fresh.sh` runs on an empty dir
 - **THEN** it ends with `gate --strict` exit 0
 
-### Requirement: REQ-ADOPT-007 Lint ratchet
-`baseline write` SHALL record one `lint <file> <rule> <count>` line per file and rule with hard lint findings on the gate globs. `<rule>` is `tells:<name>` or `ste:<name>`. `gate` SHALL fail the lint step when a count rises above its line. The detail has one line per risen key, worst first, at most 50 lines, then `... <k> more line(s)`. `baseline prune` SHALL drop a line whose count is 0 and lower a line whose count fell.
-
-Refs: REQ-ADOPT-005, REQ-CLI-004
-
-#### Scenario: SCN-ADOPT-007-1 Day one gate on dirty prose
-- **WHEN** the no-ID fixture holds a `docs/notes.md` with one dash and one semicolon, and the existing path runs
-- **THEN** `.ctx/baseline.json` holds `lint docs/notes.md tells:dash 1` and `lint docs/notes.md ste:semicolon 1`, and `gate --strict` exits 0
-
-#### Scenario: SCN-ADOPT-007-2 A rise fails the gate
-- **WHEN** `docs/notes.md` gains a second dash after the baseline
-- **THEN** `gate` prints `linters: fail, 1 new finding(s) in 1 file(s)` and `docs/notes.md  tells:dash  2 (baseline 1)`, and exits 1
-
-#### Scenario: SCN-ADOPT-007-3 Prune lowers and drops
-- **WHEN** the semicolon leaves `docs/notes.md` and one of two baselined dashes leaves, and `baseline prune` runs
-- **THEN** it prints `pruned 2`, the `ste:semicolon` line is gone, and the `tells:dash` line reads `1`
-
 ### Requirement: REQ-ADOPT-008 Baseline against the merge base
-`gate` SHALL run a `baseline` step after `check`. It reads `.ctx/baseline.json` at the merge base of HEAD and `[gate] base` (default `origin/main`). A line that the merge base lacks, or a `lint` line with a higher count, is new debt. New debt fails the step with `baseline: fail, <n> new entr(y|ies)` and one line per entry, at most 50. A `baseline:` HEAD subject passes. Without git, a merge base, or the file there, the step prints `baseline: skipped (<reason>)`.
+`gate` SHALL run a `baseline` step after `check`. It reads `.ctx/baseline.json` at the merge base of HEAD and `[gate] base` (default `origin/main`). A line that the merge base lacks is new debt. An old `lint` line never is. New debt fails the step with `baseline: fail, <n> new entr(y|ies)` and one line per entry, at most 50. A `baseline:` HEAD subject passes. Without git, a merge base, or the file there, the step prints `baseline: skipped (<reason>)`.
 
 Refs: REQ-GOV-007
 
 #### Scenario: SCN-ADOPT-008-1 A new entry fails the gate
 - **WHEN** the merge base holds `["uncovered REQ-UA-001"]` and the working file holds that line and `uncovered REQ-UA-002`
-- **THEN** `gate` prints `baseline: fail, 1 new entry`, then `uncovered REQ-UA-002`, runs no linter, and exits 1
+- **THEN** `gate` prints `baseline: fail, 1 new entry`, then `uncovered REQ-UA-002`, runs no later step, and exits 1
 
 #### Scenario: SCN-ADOPT-008-2 A baseline commit passes
 - **WHEN** the same two files exist and the subject of HEAD is `baseline: adopt day one`, or `SPECCTX_BASELINE_SUBJECT` holds that text
-- **THEN** `gate` prints `baseline: ok (baseline: commit)` and goes on to the linters
+- **THEN** `gate` prints `baseline: ok (baseline: commit)` and goes on to `validate`
 
 #### Scenario: SCN-ADOPT-008-3 No base skips the step
 - **WHEN** the project has no `.git`, or `[gate] base` names a ref with no merge base, or the merge base has no `.ctx/baseline.json`
-- **THEN** `gate` prints one `baseline: skipped (<reason>)` line with `no git repository`, `no merge base with <base>`, or `no .ctx/baseline.json at <sha>`, and goes on to the linters
+- **THEN** `gate` prints one `baseline: skipped (<reason>)` line with `no git repository`, `no merge base with <base>`, or `no .ctx/baseline.json at <sha>`, and goes on to `validate`
 
 ### Requirement: REQ-ADOPT-009 Paths without the OpenSpec CLI
 The path tests SHALL start no OpenSpec process and need no network for OpenSpec. `tests/paths/fresh.sh` SHALL create its change with `specctx new change`, write the artifacts from the templates of the schema bundle, and close the tasks with `task done`. It SHALL end with `gate --strict` exit 0 and no edit of `spec-ctx.toml` after `init --all`. `docs/getting-started.md` SHALL show that path, and the README SHALL link it.

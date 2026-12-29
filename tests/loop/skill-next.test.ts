@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { rmSync } from "node:fs";
 import { fullName, addQuestion, resolveQuestion, type QuestionStage, type Verdict } from "../../src/handoff/questions.ts";
 import { type Moment, writeRan } from "../../src/loop/ran.ts";
-import { lintSte } from "../../src/lint/ste.ts";
+import { lintSte } from "../../scripts/lint/ste.ts";
 import { Project } from "../helpers.ts";
 import { asked } from "../handoff/asked.ts";
 

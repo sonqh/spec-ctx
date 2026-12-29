@@ -31,14 +31,6 @@ describe("newEntries", () => {
     expect(newEntries(["uncovered REQ-A-001"], [])).toEqual(["uncovered REQ-A-001"]);
   });
 
-  test("a lint line compares by count and names the base count when it rose", () => {
-    const base = ["lint docs/a.md tells:dash 2", "lint docs/b.md ste:semicolon 1"];
-    expect(newEntries(["lint docs/a.md tells:dash 2", "lint docs/b.md ste:semicolon 1"], base)).toEqual([]);
-    expect(newEntries(["lint docs/a.md tells:dash 1"], base)).toEqual([]);
-    expect(newEntries(["lint docs/a.md tells:dash 3"], base)).toEqual(["lint docs/a.md tells:dash 3 (base 2)"]);
-    expect(newEntries(["lint docs/c.md tells:dash 1"], base)).toEqual(["lint docs/c.md tells:dash 1"]);
-  });
-
   test("the result is sorted and unique", () => {
     expect(newEntries(["b x", "a y", "b x"], [])).toEqual(["a y", "b x"]);
   });

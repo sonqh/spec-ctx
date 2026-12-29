@@ -15,6 +15,6 @@ Every markdown file in this repo (specs, proposals, designs, ADRs, README, CLAUD
 
 - No semicolons and no dashes in prose. One instruction per sentence. Bullets for parallel parts.
 - Technical terms stay as the field uses them, in any language.
-- `specctx lint tells` and `specctx lint ste`, the TypeScript port of the skill linters, run in CI on `openspec/**/*.md` and `decisions/*.md` with `--baseline 0`.
+- `scripts/lint/md.ts` runs the TypeScript port of both skill linters in CI, on all markdown of this repository with baseline 0. Change 113 took them out of the package.
 
 Refs: REQ-GOV-003
