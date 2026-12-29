@@ -2,7 +2,7 @@
 
 ## 1. The record
 
-- [ ] 1.1 Write the scenarios of the flags, the exit codes, the actions, the rules, and the `After:` line in `tests/gov/compatibility.test.ts`, with the record in `tests/fixtures/compatibility/record.json`. [REQ-GOV-037] Verify: `bun run typecheck && bun test tests/gov/compatibility.test.ts`
+- [x] 1.1 Write the scenarios of the flags, the exit codes, the actions, the rules, and the `After:` line in `tests/gov/compatibility.test.ts`, with the record in `tests/fixtures/compatibility/record.json`. [REQ-GOV-037] Verify: `bun run typecheck && bun test tests/gov/compatibility.test.ts`
 - [ ] 1.2 Record the JSON fields of each covered command but `gate` in `tests/fixtures/compatibility/record.json`, and compare them with real runs in `tests/gov/compatibility-json.test.ts`. [REQ-GOV-037] Verify: `bun run typecheck && bun test tests/gov/compatibility-json.test.ts --timeout 60000`
 
 ## 2. After change 113
