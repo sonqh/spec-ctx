@@ -1,4 +1,5 @@
 // Covers: REQ-CLI-021, SCN-CLI-021-1, SCN-CLI-021-2
+import { mkdirSync, rmSync } from "node:fs";
 import { afterEach, describe, expect, test } from "vitest";
 import { Project } from "../helpers.ts";
 
@@ -37,6 +38,26 @@ describe("gate --json", () => {
     expect(j.steps).toEqual([{ name: "check", state: "fail", lines: text.out.trimEnd().split("\n") }]);
     expect(j.steps[0].lines.join("\n")).toContain("dangling-ref  REQ-NOPE-001");
     expect(log()).toMatchObject({ ok: false, failed_step: "check" });
+  });
+
+  test("the lines hold no color, and a log that cannot be written leaves stdout empty", async () => {
+    p = new Project();
+    p.append("openspec/specs/alpha/spec.md", "\nRefs: REQ-NOPE-001\n");
+    const [force, no] = [process.env.FORCE_COLOR, process.env.NO_COLOR];
+    process.env.FORCE_COLOR = "1";
+    delete process.env.NO_COLOR;
+    try {
+      expect((await p.run("gate")).out).toContain("\x1b[");
+      expect((await p.run("gate", "--json")).out).not.toContain("\\u001b");
+    } finally {
+      if (force === undefined) delete process.env.FORCE_COLOR;
+      else process.env.FORCE_COLOR = force;
+      if (no !== undefined) process.env.NO_COLOR = no;
+    }
+    rmSync(p.path(".ctx/gate-log.jsonl"));
+    mkdirSync(p.path(".ctx/gate-log.jsonl"));
+    const r = await p.run("gate", "--json");
+    expect([r.code, r.out]).toEqual([3, ""]);
   });
 
   test("a step after check can fail", async () => {

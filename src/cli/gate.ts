@@ -50,13 +50,14 @@ export async function runGate(root: string, o: GateOpts, io: Io): Promise<number
   const ran: Step[] = [];
   const steps: StepReport[] = [];
   const report: Report = (name, state, text) => {
-    if (o.json) steps.push({ name, state, lines: text.replace(/\n$/, "").split("\n") });
+    if (o.json) steps.push({ name, state, lines: text.replace(/\x1b\[\d+m/g, "").replace(/\n$/, "").split("\n") });
     else io.out(text);
   };
   const r = await gateSteps(root, o, report, ran);
-  if (o.json) io.out((await import("../util/json.ts")).dumps({ failed_step: r, ok: r === null, steps, strict: o.strict }) + "\n");
   const { isoNow } = await import("../util/time.ts");
   appendGateLog(root, { at: isoNow(), ok: r === null, failed_step: r, duration_s: Math.round((Date.now() - start) / 1000), steps: [...ran], strict: o.strict });
+  // the document comes after the log line, so a failed write leaves stdout empty
+  if (o.json) io.out((await import("../util/json.ts")).dumps({ failed_step: r, ok: r === null, steps, strict: o.strict }) + "\n");
   return r === null ? 0 : 1;
 }
 
@@ -179,27 +180,34 @@ export async function runRerun(root: string, cfg: import("../config.ts").Config,
   const { evidenceRel } = await import("../tasks/tasks.ts");
   const { runVerify } = await import("../verify/run.ts");
   const { isoNow } = await import("../util/time.ts");
+  // REQ-CLI-021 the document comes after the log line, so a failed write leaves stdout empty
+  let doc = "";
+  const say = (text: string): void => {
+    if (o.json) doc += text;
+    else io.out(text);
+  };
   const finish = (ok: boolean): number => {
     appendGateLog(root, { at: isoNow(), ok, failed_step: ok ? null : "rerun", duration_s: Math.round((Date.now() - start) / 1000), steps: ["rerun"], strict: o.strict });
+    if (doc) io.out(doc);
     return ok ? 0 : 1;
   };
   // REQ-VER-013 a zero base passes and a base that this clone lacks fails, before any merge base (042/D3)
   const { baseProblem } = await import("../gate/rerun.ts");
   const bp = baseProblem(root, o.base);
   if (bp) {
-    io.out(o.json ? dumps({ base: o.base, ...(bp.ok ? { warning: bp.line } : { error: bp.line }), merge_base: null, ok: bp.ok, tasks: [] }) + "\n" : bp.line + "\n");
+    say(o.json ? dumps({ base: o.base, ...(bp.ok ? { warning: bp.line } : { error: bp.line }), merge_base: null, ok: bp.ok, tasks: [] }) + "\n" : bp.line + "\n");
     return finish(bp.ok);
   }
   const { data } = loadIndex(root, cfg);
   const closed = closedTasks(root, o.base, data.entries, scanner(root, cfg).taskRe);
   if (!closed.ok) {
-    io.out(o.json ? dumps({ base: o.base, error: closed.line, merge_base: null, ok: false, tasks: [] }) + "\n" : closed.line + "\n");
+    say(o.json ? dumps({ base: o.base, error: closed.line, merge_base: null, ok: false, tasks: [] }) + "\n" : closed.line + "\n");
     return finish(false);
   }
   // REQ-VER-010 a merge base at HEAD compares nothing. Say so and pass (041/D4).
   const { headSha, HEAD_BASE_LINE } = await import("../gate/rerun.ts");
   if (closed.mergeBase === headSha(root)) {
-    io.out(o.json ? dumps({ base: o.base, merge_base: closed.mergeBase, ok: true, tasks: [], warning: HEAD_BASE_LINE }) + "\n" : HEAD_BASE_LINE + "\n");
+    say(o.json ? dumps({ base: o.base, merge_base: closed.mergeBase, ok: true, tasks: [], warning: HEAD_BASE_LINE }) + "\n" : HEAD_BASE_LINE + "\n");
     return finish(true);
   }
   const lines: RerunLine[] = [];
@@ -255,7 +263,7 @@ export async function runRerun(root: string, cfg: import("../config.ts").Config,
   const failed = lines.filter((l) => l.kind === "fail");
   const ok = failed.length === 0;
   if (o.json) {
-    io.out(dumps({
+    say(dumps({
       base: o.base,
       merge_base: closed.mergeBase,
       ok,
@@ -266,12 +274,12 @@ export async function runRerun(root: string, cfg: import("../config.ts").Config,
       }),
     }) + "\n");
   } else {
-    if (!lines.length) io.out("rerun: no closed tasks\n");
+    if (!lines.length) say("rerun: no closed tasks\n");
     for (const l of lines) {
-      if (l.report) io.out(l.report);
-      else io.out(`${l.id}: ${l.status}${l.detail ? ` (${l.detail})` : ""}\n`);
+      if (l.report) say(l.report);
+      else say(`${l.id}: ${l.status}${l.detail ? ` (${l.detail})` : ""}\n`);
     }
-    if (lines.length) io.out(`rerun: ${lines.length} task(s), ${failed.length} failure(s)\n`);
+    if (lines.length) say(`rerun: ${lines.length} task(s), ${failed.length} failure(s)\n`);
   }
   return finish(ok);
 }

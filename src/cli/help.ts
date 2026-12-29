@@ -114,7 +114,7 @@ export const TABLE: CommandHelp[] = [
   {
     name: "task next", group: "Read", args: "", summary: "Show the next open task.",
     flags: [["--change <name>", "Look only in this change. The key or the full folder name works."]],
-    exit: [["0", "An open task."], ["1", "No open task."], USAGE, INTERNAL], example: "specctx task next --change 008",
+    exit: [["0", "An open task."], ["1", "No open task can start here. Another place can hold one."], USAGE, INTERNAL], example: "specctx task next --change 008",
   },
   {
     name: "task verify", group: "Read", args: "<task>", summary: "Run the `Verify:` command of a task. Write nothing.",
