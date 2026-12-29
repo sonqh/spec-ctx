@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-29T06:43:40.338Z",
+  "bundle_chars": 8572,
+  "diff": [
+    "CLAUDE.md",
+    "DELEGATION.md",
+    "decisions/ADR-005-writing-style.md",
+    "decisions/ADR-016-many-agents-one-repo.md",
+    "docs/CONTRIBUTING.md",
+    "docs/getting-started.md",
+    "docs/reference.md",
+    "openspec/specs/linters/spec.md",
+    "openspec/specs/metrics/spec.md",
+    "tests/gov/archive-guidance.test.ts"
+  ],
+  "files": {
+    "CLAUDE.md": "5865f296e5e0b6629ff76559c4e28aff42bda221a5fa26f124f6f31be3d21c93",
+    "DELEGATION.md": "a7f812481c7276492a0be33a9539ed6816b753ef9881d7cc8f5a1ec63ee5b58d",
+    "decisions/ADR-005-writing-style.md": "ece264e931ea5adb9ff0b4d9f5f8cde317dab56b522c0e1686c87e046c8b1bbe",
+    "decisions/ADR-016-many-agents-one-repo.md": "4f7f386e2ee4100b20c9c8ae356561e3d1c5704487afaceb756d02a0ef2fa924",
+    "docs/CONTRIBUTING.md": "3aceb791a857686c3206976f5b4e6de642f4034a8f585dc3a65d6e5d821fb0cc",
+    "docs/getting-started.md": "9ac89ffb23867891111fbd1f2f808f87fe9679169a14f1466b09fd10be1d2166",
+    "docs/reference.md": "626a9445d8a9720ec3d525732011e051cbdb6a9b98893abf3807f1e091cd3793",
+    "openspec/specs/linters/spec.md": "e042b1f8218b20e584b132dffba6494e59c5d9e927d46010cc8b767b48218dd9",
+    "openspec/specs/metrics/spec.md": "2c546fb8cada63a805e7bdb1f18fa33b8f500b41ae05da01b7473c63c1987e9d",
+    "scripts/lint/md.ts": "16a1883a23fb44576938b59f5198b191283f7aa8ae2aeda82ff9f43ebfc41c38",
+    "tests/gov/archive-guidance.test.ts": "0df7480d80b0bdba650857942c8acecc3e6801fae07712647dcfa01d14275abc"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-GOV-003",
+    "REQ-GOV-009"
+  ],
+  "started_at": "2026-12-29T06:40:39.738Z",
+  "task": "113/1.5",
+  "tool_version": "0.9.0",
+  "verify": {
+    "command": "bun run build && bun scripts/lint/md.ts && bun test tests/gov --timeout 30000",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 145 pass\n 0 fail\n 1070 expect() calls\nRan 145 tests across 31 files. [47.23s]",
+    "stdout_sha256": "802cef78f4a9eb54fdd73f0c09ea5d94abac75426e64d314d749c8a04b6298ad"
+  }
+}

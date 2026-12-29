@@ -1,7 +1,7 @@
 # linters Specification
 
 ## Purpose
-The two markdown linters from the ste-humanize skill, inside the package, so `gate` needs no Python.
+The two markdown linters from the ste-humanize skill, which check the writing style of this repository. The package does not hold them.
 
 ## Requirements
 

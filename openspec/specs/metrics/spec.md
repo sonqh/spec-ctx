@@ -1,7 +1,7 @@
 # metrics Specification
 
 ## Purpose
-What spec-ctx did for a project, in five numbers, from files the repo already has.
+What the evidence keeps for a measurement, and the benchmark that measures how much of the needed context a task gets.
 
 ## Requirements
 

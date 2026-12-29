@@ -45,7 +45,7 @@ So lanes from file scopes are not new. These parts are open for an OpenSpec proj
    - Which lanes are independent?
    - Which shared file can one lane own, or can we split it?
    - Is one lane enough? If so, say why.
-5. The CLI scores the plan, and the model improves it. The score names the number of lanes that can start at once, the longest chain, and the files that force a wait. The docs go to one last lane. No lane holds the full CI run. The human sees the lanes at the plan stop and approves the split with the plan.
+5. The CLI shows the lanes of the plan and the files that force a wait, and the model improves the split. The docs go to one last lane. No lane holds the full CI run. The human sees the lanes at the plan stop and approves the split with the plan.
 6. Overlap also has a check at the level of the spec. Two active changes that modify one requirement need an order between them. `check` reports the pair.
 7. Each agent sees the others with no message. One command, `specctx lanes`, derives the state of each lane from git and the files: waiting, ready, running, done on a branch, or merged. It reads the worktrees of the clone and the branches that git knows. For the changes of its own worktree, it also names each file that keeps two lanes from running at the same time, with the tasks. `task start` prints the running lanes and their files. It refuses a task whose lane runs in another worktree or is done on another branch. `next` gives each worktree a free lane, so no lead has to hand them out. It stops an agent once before a new lane when another agent waits for the work that opens it. The stop names the merge. The run journal tells `next` who waits.
 8. The state comes from facts, not from what an agent says. A lane counts as done when each of its tasks has evidence. For an agent on another machine, the facts arrive with a pushed branch and a `git fetch`.
@@ -86,7 +86,7 @@ Steps 1 to 9 are complete with change 109.
 2. State that is safe across branches: IDs, change numbers, questions, and the handoff. Issue #81 leaves this out today, and it must come first.
 3. Lanes that agents can see: the line `After:`, the rules in `check`, `specctx lanes`, the free lane in `next`, and the guard in `task start`. In issue #81 the command is `task ready`. Here `lanes` shows the state in each line, so users learn one command.
    After step 3 comes change 096. `next` names the skills to run, and one step for each change learns from its faults (ADR-017). Then comes change 097, one stop for a merge before a new lane. It is an exception to design decision D12 of change 096, which put the planner first after a missed target. A better plan cannot remove that fault.
-4. A planner that divides the work: the four questions in `specctx-run` and the templates, and the score of the plan.
+4. A planner that divides the work: the four questions in `specctx-run` and the templates. The score of the plan came with it, and change 113 took it out.
 5. Questions that hold only what waits for them, and one approval on the proposal (change 104).
 6. Real work here. Two agents build issues #61 and #80 at the same time, each as a whole change with its own pull request (changes 105 and 106).
 7. A question that holds the same work from each worktree of the clone (pull request #90).
@@ -252,5 +252,14 @@ Status: accepted on 2026-12-27. The owner approved it in question 208. The text 
 - **That run does not test the lanes.** The project used release 0.8.0, which has no `lanes`. A lead agent gave out the work, and a one-time script compared the files.
 - **So the trial comes after 0.9.0.** A consumer project gets spec-ctx from npm, and it needs the release first. Two agents then build two changes there with no lead. The result decides whether 1.0 introduces parallel agents.
 - **`lanes` names the shared files.** A rehearsal used two real plans of that project, with one step for each task. Two agents needed 30 steps, the same as one agent. The second one waited for the whole first change, and nothing said so before the start. With the shared tasks in later groups, two agents need 22 steps.
+
+## Amendment of change 113
+
+Status: accepted on 2026-12-29. The owner approved it with the proposal of change 113, in question 210. The text above holds it. It meets the condition of 1.0 on `lint`, `stats`, and the score.
+
+- **The commands are gone.** `lint tells`, `lint ste`, and `stats` leave the CLI, and so does the score in `lanes` and in the plan question.
+- **The gate lints no markdown.** The owner chose this over a gate that keeps the lint. A config with `[gate] markdown` and an Action of an older tag still run, with one note.
+- **The linters stay here.** They move to `scripts/lint/`, and the CI of this repository runs them (ADR-005).
+- **No new file in `docs/metrics/`.** The old files stay as history. `body_recall` still comes from `scripts/recall.sh`.
 
 Refs: ADR-003, ADR-006, ADR-007, ADR-010, ADR-011, ADR-014, ADR-015

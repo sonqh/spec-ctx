@@ -1,6 +1,6 @@
 # spec-ctx reference
 
-The README tells the story. This page holds the details: install, the two paths, every command, the config file, the linters, and the GitHub Action.
+The README tells the story. This page holds the details: install, the two paths, every command, the config file, and the GitHub Action.
 
 The examples use `specctx`. With `npx`, write `npx -y spec-ctx` in its place.
 
@@ -62,9 +62,9 @@ specctx gate --strict
 - `adopt` gives an ID to every requirement and scenario header without one, in `openspec/specs/` and in the deltas of active changes. A delta header gets the main ID by its text or through its RENAMED line. A delta header that matches neither keeps its text and goes into `adopt-report.md`.
 - `adopt` derives a capability code from each folder name, for example `UA` for `user-auth`. It writes the codes into `spec-ctx.toml`. Rename a code there before the IDs spread.
 - `adopt` runs `check` before and after the write. A finding that the write added undoes every file. A second run prints `nothing to adopt`.
-- `baseline write` records the debt of the day in `.ctx/baseline.json`. The debt has five kinds. Ticked tasks without evidence. Legacy tasks without a citation or a Verify code span. Delta headers that match no main requirement. Hard lint findings per file and rule on the gate globs. `check` hides that debt and prints `baselined: <n>`. `gate` fails the lint step only when a count rises. New debt still shows.
+- `baseline write` records the debt of the day in `.ctx/baseline.json`. The debt has four kinds. Ticked tasks without evidence. Legacy tasks without a citation or a Verify code span. Delta headers that match no main requirement. A finding of the spec rules. `check` hides that debt and prints `baselined: <n>`. New debt still shows.
 - `gate` compares `.ctx/baseline.json` with the copy at the merge base of `HEAD` and `[gate] base`, default `origin/main`. A new entry fails the `baseline` step. Commit a grown baseline with a subject that starts with `baseline:` to pass once. In CI, check out with `fetch-depth: 0`, so the merge base exists. Without git or a merge base the step prints `skipped`.
-- `[gate] markdown` in `spec-ctx.toml` names the markdown globs that `gate` lints. `init` writes `[]`, so the gate lints nothing until you opt in.
+- `gate` lints no markdown. A baseline of 0.9.0 or older can hold lines that start with `lint `. They count as no debt, and `baseline prune` drops them.
 - Legacy tasks stay in the baseline until an agent adds `[REQ-...]` citations and a `Verify:` code span. `specctx baseline prune` then drops them. No command adds a single entry.
 
 Both paths have an end to end test on upstream OpenSpec: `tests/paths/fresh.sh` and `tests/paths/existing.sh`. `tests/paths/rules-only.sh` shows that the merged `rules` reach the stock `spec-driven` schema.
@@ -137,7 +137,7 @@ add-mfa/1.2  task  done  openspec/changes/add-mfa/tasks.md:6  Shorten the sessio
 - A name follows its title. After a new title, the old name is an unknown ID.
 - A long title gives a name of at most 40 characters, then `~` and four hex digits. Two titles that differ only in signs, such as `Support C` and `Support C++`, get the digits too.
 - No file of the project holds a name. Each build of the index makes the names again.
-- Citations, evidence, `check`, `stats`, `next`, and the gate need IDs. `adopt` writes them.
+- Citations, evidence, `check`, `next`, and the gate need IDs. `adopt` writes them.
 
 ### A task with no citation
 
@@ -192,7 +192,6 @@ Do not take the output as a full answer when the `truncated:` line or a marker i
 $ specctx related src/util/hash.ts
 adr  ADR-004  active  decisions/ADR-004-tasks-md-is-the-view-evidence-is-the-record.md:1  ref from REQ-TASK-004
 req  REQ-CHK-003  active  openspec/specs/check/spec.md:64  ref to REQ-TASK-004
-req  REQ-STAT-002  active  openspec/specs/metrics/spec.md:19  ref to REQ-TASK-004
 req  REQ-TASK-004  active  openspec/specs/task-workflow/spec.md:89  implements, tag at src/util/hash.ts:1
 req  REQ-VER-004  active  openspec/specs/verify-runner/spec.md:37  ref to REQ-TASK-004
 scn  SCN-TASK-004-1  active  openspec/specs/task-workflow/spec.md:94  scenario of REQ-TASK-004
@@ -210,14 +209,18 @@ A path that is not a file in the repository exits 2. A file with no links prints
 - `verify` is the plan. It holds the `Verify:` commands of those tasks and of archived tasks, once each. Active tasks come first. A command whose path names a missing file stays out. The plan shows 10 commands. `--all` shows the rest. `--archived` lists the archived tasks. `--json` prints the same facts.
 
 ```text
-$ specctx impact src/stats/write.ts
-impact src/stats/write.ts
+$ specctx impact src/check/length.ts
+impact src/check/length.ts
 requirements (3)
-  REQ-STAT-005  verified  implements, tag at src/stats/write.ts:1  Gate log and series
+  REQ-CHK-012  verified  implements, tag at src/check/length.ts:1  Spec length rule
+  REQ-CHK-015  verified  implements, tag at src/check/length.ts:11  Main spec rules
+  REQ-CLI-005  verified  implements, tag at src/check/length.ts:1  Spec length check in gate
 tasks (0)
-verify (8)
-  bun run build && bun test tests/stats
-archived: 9 tasks, 1 Verify commands dropped. Use --archived to list the tasks.
+verify (3)
+  bun run build && bun test tests/check tests/gate tests/cli && bun run typecheck && bash tests/parity/run.sh
+  bun run build && bun test tests/validate/main-spec.test.ts tests/check && bun run typecheck
+  bun test tests/cli/gate-length.test.ts
+archived: 3 tasks, 0 Verify commands dropped. Use --archived to list the tasks.
 ```
 
 `related` lists every neighbor to a depth, with no state and no command. `impact` stops at the direct edges and adds the state and the plan. A path that is not a file exits 2. A file with no links prints `no links: <path>` and exits 0.
@@ -254,9 +257,7 @@ A task reaches the same delta entries and the design decisions that its line nam
 | `new change <name>` | Create `openspec/changes/<name>/` with `.openspec.yaml` (`schema: spec-driven` and the local date), as OpenSpec 2.2.0 does. Add `openspec/specs/`, `openspec/changes/archive/`, and a one line config when none exists. It exits 1 for a bad name, an existing change, or a schema other than `spec-driven`, and writes nothing. It has no `--json`. |
 | `archive <change>` | Merge the delta specs of `openspec/changes/<change>/` into `openspec/specs/`, then move the change to `openspec/changes/archive/YYYY-MM-DD-<name>/` with the local date. The merge applies RENAMED, REMOVED, MODIFIED, then ADDED, by requirement name. A new capability takes the `## Purpose` of its delta, or the OpenSpec placeholder. It runs the native merge. It refuses and writes nothing in these cases. A RENAMED line has no pair. A name repeats, or it sits in two sections. MODIFIED or RENAMED names a missing spec. A scenario drops. A change has no delta and no `skip_specs`. The target spec has a structure fault. A rebuilt spec has a validator error. An open task refuses without `-y`. The proposal rules (`## Why` of 50 to 1000 characters, `## What Changes` not empty) print as warnings. Flag: `-y`, `--yes`, `--json`. `--json` prints one object: `change`, `archived` (the folder name), `specs` (one `{capability, added, modified, removed, renamed}` per written spec), and `warnings`. |
 | `commit task`, `plan`, `archive` | One git commit for one scope of work, with `[loop] commit = "task"`. With `"off"` each prints `commit: off`. See [One commit per task](#one-commit-per-task). |
-| `gate` | `check`, the baseline against the merge base, both markdown linters, the native spec rules, and the 500 character length check on active deltas. The native `validate` step runs no OpenSpec process. With `[gate] openspec` set, the `upstream` step then runs that command and compares the verdicts. With `--strict` it prints `ok` from the `check` step. Without `--strict` it fails on an error of the native rules that the baseline does not hold. A change that has only its `proposal.md` passes, because `next` stops there for the owner. With a `tasks.md` or a markdown file under `specs/`, a missing delta is an error again. The lint step skips the rule `synonym-rotation` of `lint ste`, so a file that fails `lint ste` on that rule alone still passes the gate. |
-| `lint tells`, `lint ste` | The two markdown linters. Flags: `--baseline`, `--disable`, `--json`, `--selftest`. |
-| `stats` | The metrics of this repository. `--write` saves them to `docs/metrics/`. A second write on the same day keeps the old change rows and the gate rows, adds rows for new changes, and recomputes the total. It also sets the path and the total row under `## Measured` in `README.md`, when that section has both. ADR-015 deprecates the column `stale_catches`. `task reverify` reopens no task, so the column stops growing. |
+| `gate` | `check`, the baseline against the merge base, the native spec rules, and the 500 character length check on active deltas. The native `validate` step runs no OpenSpec process. With `[gate] openspec` set, the `upstream` step then runs that command and compares the verdicts. With `--strict` it prints `ok` from the `check` step. Without `--strict` it fails on an error of the native rules that the baseline does not hold. A change that has only its `proposal.md` passes, because `next` stops there for the owner. With a `tasks.md` or a markdown file under `specs/`, a missing delta is an error again. It lints no markdown. A glob in `[gate] markdown` of an older config, or the old flag `--markdown`, gives one note and has no effect. |
 | `help <command>` | The page of one command. `specctx <command> --help` prints the same page. |
 
 Every command takes `--root <path>` and `--json`. A task ID takes the change key, such as `008/1.1` or `add-mfa/1.1`, or the full folder name. A number without a key, such as `1.1`, works when one active change holds that task. Outside an OpenSpec project every command but `init` exits 2.
@@ -298,7 +299,6 @@ timeout_s = 600
 junit = []                              # globs of the JUnit reports of your tests. Empty means off.
 
 [gate]
-markdown = []                           # globs that gate lints. Empty means no lint. This repo opts in.
 base = "origin/main"  # the ref whose merge base holds the baseline that gate compares with
 openspec = ""                           # opt in: the command of the upstream validate. Empty means off.
 
@@ -550,21 +550,6 @@ An item that names another change waits for proof, not only for ticks. Each clos
 | `waiting` | It waits for an approval, another lane, or a shared file. |
 | `done` | This worktree has all of its tasks closed. |
 
-While a plan with two or more lanes has no closed task in any place, `lanes` also prints its score:
-
-```text
-Plan 001-search. It has 5 lanes. At most 2 can run at the same time, and 4 of 6 tasks run one after the other.
-  lane 1  starts the longest chain
-  lane 2  shares src/one.ts with lane 1
-  lane 5  waits for lane 2, and they share no file
-```
-
-- The first number says how many agents the plan can use. More agents than that wait.
-- The other lines are the longest chain. Look there to split the plan. A lane that waits and shares no file may not need its order.
-- The question of a finished plan holds the same sentence. An approval of the proposal comes before the lanes exist, so run `specctx lanes` to see them. The score never blocks a plan.
-- The score counts each task as one step and a merge as nothing. The real build is slower. With minutes for each merge, a few larger lanes beat many small ones.
-- A plan with a circle has no score. `check` reports the circle as `bad-after`.
-
 Two lanes that share a file wait for each other, also when they belong to two changes. `lanes` ends with these files and the tasks that name them:
 
 ```text
@@ -621,19 +606,6 @@ What the agents do with the lanes:
 
 When `git pull` of that commit stops on local edits of the handoff, run `git checkout -- .ctx/handoff.md` and pull again. Then run `specctx handoff write`.
 
-## Markdown linters
-
-`specctx lint tells` and `specctx lint ste` replace `scripts/tells-lint.py` and `scripts/ste-lint.py` from the ste-humanize skill. They take the same flags and give the same output and exit codes as the scripts at one commit of ste-humanize-skill. `ORACLE_SHA` in `tests/lint/parity.sh` names that commit, `60bc25a`. Later versions of the skill added rules that the port does not hold, such as the three advisory shape rules `long-paragraph`, `inline-list`, and `buried-sequence`. So the two tools can give different advisory findings for one file. The exit codes still match, because those rules are advisory. They need Node only.
-
-```bash
-# before
-python3 scripts/tells-lint.py --baseline 0 README.md
-python3 scripts/ste-lint.py --baseline 0 --disable synonym-rotation README.md
-# after
-npx spec-ctx lint tells --baseline 0 README.md
-npx spec-ctx lint ste --baseline 0 --disable synonym-rotation README.md
-```
-
 ## GitHub Action rerun
 
 ```yaml
@@ -668,7 +640,7 @@ With `rerun: true` the action runs `specctx gate --rerun` and no other step. It 
     strict: true
 ```
 
-The action runs `specctx gate`: `check --strict`, both markdown linters, the native validate, and the length check. By default the action runs no OpenSpec program, so an offline machine needs nothing. When `[gate] openspec` or `SPECCTX_OPENSPEC` holds a command, the action runs the upstream validate after the native one.
+The action runs `specctx gate`: `check --strict`, the native validate, and the length check. By default the action runs no OpenSpec program, so an offline machine needs nothing. When `[gate] openspec` or `SPECCTX_OPENSPEC` holds a command, the action runs the upstream validate after the native one.
 
 ### The security boundary of rerun
 
