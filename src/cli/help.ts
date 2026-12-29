@@ -111,12 +111,11 @@ export const TABLE: CommandHelp[] = [
     exit: [["0", "No finding."], ["1", "One finding or more."], USAGE, INTERNAL], example: "specctx check --strict",
   },
   {
-    // REQ-CLI-011 REQ-DIST-022 the summary names the rule that the lint step skips (069/D7)
+    // REQ-DIST-022 the summary names the opt in command
     name: "gate", group: "Read", args: "",
-    summary: "Run `check`, the baseline against the merge base of [gate] base, the markdown linters, the spec rules of OpenSpec 2.2.0, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. With [gate] openspec set, it also runs that command on the specs and names each difference. Stop at the first failure.",
+    summary: "Run `check`, the baseline against the merge base of [gate] base, the spec rules of OpenSpec 2.2.0, and the length check. With [gate] openspec set, it also runs that command on the specs and names each difference. Stop at the first failure.",
     flags: [
       ["--strict", "Run `check` and the spec rules in strict mode."],
-      ["--markdown <globs>", "Lint these markdown globs instead of [gate] markdown. Separate them with spaces."],
       ["--rerun", "Run only the rerun step. Run the command of each task that the range closed. Compare its exit code with the evidence."],
       ["--base <ref>", "With --rerun, take the merge base with this ref. The default is [gate] base."],
     ],

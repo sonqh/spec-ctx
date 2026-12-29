@@ -1,4 +1,4 @@
-// Covers: REQ-LOOP-011, SCN-LOOP-011-3
+// Covers: REQ-LOOP-011, REQ-CLI-020, SCN-LOOP-011-3
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { chmodSync } from "node:fs";
 import { NO_ID_FIXTURE, Project } from "../helpers.ts";
@@ -54,6 +54,11 @@ describe("only a strict gate line counts", () => {
 
   test("SCN-LOOP-011-3 a passing strict line moves next to archive", async () => {
     p.write(".ctx/gate-log.jsonl", line({ strict: true }));
+    expect(await action()).toBe("archive");
+  });
+
+  test("SCN-CLI-020-4 a line of an older release with the lint steps counts", async () => {
+    p.write(".ctx/gate-log.jsonl", line({ strict: true, steps: ["check", "baseline", "lint tells", "lint ste", "validate", "spec-length"] }));
     expect(await action()).toBe("archive");
   });
 });

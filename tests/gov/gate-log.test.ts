@@ -1,4 +1,4 @@
-// Covers: REQ-STAT-005
+// Covers: REQ-CLI-020
 import { afterEach, describe, expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -23,9 +23,9 @@ function runLocal(steps: string[]): { code: number; out: string } {
 const log = (): Record<string, unknown>[] => readFileSync(p.path(".ctx/gate-log.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
 
 describe("gate log through ci-local", () => {
-  test("SCN-STAT-005-4 one passing ci-local run grows the log by exactly one line", () => {
+  test("SCN-CLI-020-2 one passing ci-local run grows the log by exactly one line", () => {
     p = new Project();
-    const r = runLocal(["true", `node ${CLI} gate --strict --markdown "openspec/**/*.md"`, "true"]);
+    const r = runLocal(["true", `node ${CLI} gate --strict`, "true"]);
     expect(r.code, r.out).toBe(0);
     expect(log()).toHaveLength(1);
     expect(log()[0]).toMatchObject({ ok: true, failed_step: null });

@@ -39,7 +39,7 @@ Refs: ADR-001, ADR-006, REQ-SCH-003, REQ-SKL-002
 
 #### Scenario: SCN-DIST-002-11 Loop keys
 - **WHEN** `spec-ctx.toml` has no `[loop]` section, or `init` writes the file
-- **THEN** `loadConfig` gives `max_attempts: 3` and `archive: "ask"`. The written file has both keys under `[loop]` with a comment above each, and 14 keys in all
+- **THEN** `loadConfig` gives `max_attempts: 3` and `archive: "ask"`. The written file has both keys under `[loop]` with a comment above each, and 16 keys in all
 
 #### Scenario: SCN-DIST-002-12 No OpenSpec command
 - **WHEN** `init` writes `spec-ctx.toml` in an empty project, `SPECCTX_OPENSPEC` is unset, and `gate` runs

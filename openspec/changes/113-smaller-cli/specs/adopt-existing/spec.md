@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: REQ-ADOPT-005 Baseline ratchet
-`specctx baseline write` SHALL record each current finding of `uncovered`, `scenario-untested`, `done-without-evidence`, `manual-evidence`, `task-without-req`, `task-without-verify`, `weak-verify`, and `missing-id` as sorted `rule id` pairs in `.ctx/baseline.json`. A `missing-id` pair has `<file> <title>` as id. `check` SHALL hide a baselined finding in both modes. `baseline prune` SHALL drop entries that no longer fire, and old `lint` lines. No command SHALL add a single entry.
+`specctx baseline write` SHALL record each current finding of `uncovered`, `scenario-untested`, `done-without-evidence`, `manual-evidence`, `task-without-req`, `task-without-verify`, `weak-verify`, and `missing-id` as sorted `rule id` pairs in `.ctx/baseline.json`. A `missing-id` pair has `<file> <title>` as id. `check` SHALL hide a baselined finding in both modes. `baseline prune` SHALL drop entries that no longer fire and old `lint` lines. No command SHALL add a single entry.
 
 Refs: REQ-CHK-002
 

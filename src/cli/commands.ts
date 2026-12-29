@@ -178,15 +178,12 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     const data = buildIndex(root, cfg);
     const findings = check(root, cfg, data, true);
     const warnings = manualWarnings(root, data.entries, listEvidence(root));
-    // REQ-ADOPT-007 the lint debt of the gate globs joins the baseline
-    const { lintCounts } = await import("../lint/counts.ts");
-    const lint = lintCounts(root, cfg.gate.markdown.join(" ")).counts;
     if (cmd === "baseline write") {
-      const list = writeBaseline(root, findings, warnings, lint);
+      const list = writeBaseline(root, findings, warnings);
       if (json) print({ baseline: BASELINE_PATH, entries: list.length });
       else io.out(`wrote ${BASELINE_PATH} with ${list.length} entr${list.length === 1 ? "y" : "ies"}\n`);
     } else {
-      const n = pruneBaseline(root, findings, warnings, lint);
+      const n = pruneBaseline(root, findings, warnings);
       if (json) print({ pruned: n });
       else io.out(`pruned ${n}\n`);
     }
@@ -204,9 +201,10 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     // REQ-DIST-022 the opt in upstream validate. The variable wins over the key, and an empty value is off (082/D8).
     const { resolveUpstream } = await import("./upstream.ts");
     const strict = !!f.strict;
+    // REQ-CLI-004 the Action of 0.9.0 passes --markdown to the newest package, so the old flag still parses (113/D2)
+    if (cfg.gate.oldMarkdown || f.markdown !== undefined) io.err("note: gate lints no markdown. [gate] markdown and --markdown have no effect.\n");
     return runGate(root, {
       strict,
-      markdown: (f.markdown as string | undefined) ?? cfg.gate.markdown.join(" "),
       // REQ-ADOPT-008 the ref for the merge base, and the subject override for tests (020/D4)
       base: cfg.gate.base,
       baselineSubject: process.env.SPECCTX_BASELINE_SUBJECT,

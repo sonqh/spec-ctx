@@ -34,7 +34,7 @@ export interface Config {
   ids: { caps: string[]; task_pattern: string; paths: Record<string, string>; brackets: boolean; /** REQ-IDX-016 the ID kinds that the project declares with `[[ids.kind]]`. */ kinds: IdKind[] };
   bundle: { budget: number; depth: number };
   verify: { timeout_s: number; /** REQ-VER-018 globs of the JUnit reports. Empty is off. */ junit: string[] };
-  gate: { markdown: string[]; base: string; /** REQ-DIST-024 the opt in command of the upstream validate. An empty string is off. */ openspec: string };
+  gate: { /** REQ-CLI-004 an older file names globs to lint. The gate prints a note and lints nothing (113/D2). */ oldMarkdown: boolean; base: string; /** REQ-DIST-024 the opt in command of the upstream validate. An empty string is off. */ openspec: string };
   /** REQ-LOOP-003 the Verify failure cap and the archive stop (024/D6, ADR-006 item 4). */
   /** REQ-LOOP-020 `commit` opts in to one git commit per task (ADR-012). */
   loop: { max_attempts: number; archive: "ask" | "auto"; commit: "off" | "task" };
@@ -60,8 +60,7 @@ export function defaults(): Config {
     ids: { caps: [], task_pattern: "\\d+\\.\\d+", paths: {}, brackets: false, kinds: [] },
     bundle: { budget: 8000, depth: 1 },
     verify: { timeout_s: 600, junit: [] },
-    // REQ-DIST-002 the gate lints nothing unless the project opts in (022/D1, ADR-006 item 9)
-    gate: { markdown: [], base: "origin/main", openspec: "" },
+    gate: { oldMarkdown: false, base: "origin/main", openspec: "" },
     loop: { max_attempts: 3, archive: "ask", commit: "off" },
     cli: { run: "specctx" },
     skills: { plan: [], review: [] },
@@ -222,9 +221,9 @@ export function loadConfig(root: string): Config {
     }
     cfg.verify.junit = globs;
   }
-  // REQ-DIST-002 the globs that gate lints
   const gate = sec("gate");
-  if ("markdown" in gate) cfg.gate.markdown = strList(gate.markdown, "gate.markdown");
+  // REQ-CLI-004 init wrote an empty list before 113, so only a list with a glob counts
+  cfg.gate.oldMarkdown = (typeof gate.markdown === "string" || Array.isArray(gate.markdown)) && gate.markdown.length > 0;
   // REQ-DIST-024 the key [gate] openspec is a command string. An empty string is off. Any other type is a config error (082/D8).
   if ("openspec" in gate) {
     if (typeof gate.openspec !== "string") throw new ConfigError(`${CONFIG_FILE}: gate.openspec must be a string.`);
@@ -312,9 +311,6 @@ timeout_s = 600
 # junit = ["reports/**/*.xml"]
 
 [gate]
-# Markdown globs that gate lints with the tells and STE linters. Empty means no lint.
-# To turn it on, set markdown = ["openspec/**/*.md", "decisions/*.md", "docs/**/*.md", "*.md"]. The spec-ctx repository opts in.
-markdown = []
 # The ref whose merge base with HEAD holds the baseline that gate compares with. New entries fail the gate.
 base = "origin/main"
 
