@@ -48,13 +48,13 @@ describe("tasks in kebab-case changes", () => {
     expect(existsSync(p.path(".ctx/evidence/003/3.3.json"))).toBe(true);
   });
 
-  test("SCN-IDX-005-2 stats and id new take a kebab-case change", async () => {
+  test("SCN-IDX-005-2 lanes and id new take a kebab-case change", async () => {
     p = new Project(KEBAB_FIXTURE);
     await p.run("task", "done", "add-mfa/1.1");
-    const s = await p.run("stats", "--change", "add-mfa");
-    expect(s.code).toBe(0);
-    expect(s.out).toMatch(/^add-mfa /m);
-    expect(s.out).not.toMatch(/^add-sso /m);
+    const s = await p.run("lanes", "--change", "add-mfa", "--json");
+    expect(s.code, s.err).toBe(0);
+    expect(s.out).toContain('"add-mfa/1"');
+    expect(s.out).not.toContain("add-sso");
     const dec = await p.run("id", "new", "DEC", "add-mfa");
     expect(dec.out).toBe("add-mfa/D2\n");
   });
