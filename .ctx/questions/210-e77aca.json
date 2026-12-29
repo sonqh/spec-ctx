@@ -3,6 +3,9 @@
   "asked_at": "2026-12-29T06:12:23.771Z",
   "task": "113-smaller-cli",
   "text": "proposal ready for 113-smaller-cli. Approve to write the spec and the tasks, and to build?",
-  "status": "open",
-  "stage": "plan"
+  "status": "resolved",
+  "stage": "plan",
+  "verdict": "approved",
+  "answer": "Son approved on the decision card on 2026-12-29: approved, and the gate also loses the lint",
+  "resolved_at": "2026-12-29T06:28:47.376Z"
 }
