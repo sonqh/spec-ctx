@@ -19,7 +19,7 @@ interface Shop {
   r: Repo;
   /** write the plan of one change, with its approval */
   plan: (change: string, ...groups: string[]) => void;
-  /** the first line of `lanes`, and what follows the lines of the lanes, their changes, and their scores */
+  /** the first line of `lanes`, and what follows the lines of the lanes and their changes */
   lanes: (...args: string[]) => Promise<{ first: string; list: string[]; out: string }>;
   /** the lines of `check --strict` on the overlap of two lanes */
   overlaps: () => Promise<string[]>;

@@ -31,26 +31,16 @@ describe("config", () => {
     expect(c.ids).toEqual(defaults().ids);
   });
 
-  test("SCN-DIST-002-5 gate.markdown is a list and the default is empty (022/D1)", async () => {
+  test("SCN-DIST-002-5 init writes no markdown key, and an older file with the key loads", async () => {
     p = new Project();
-    expect(loadConfig(p.root).gate.markdown).toEqual([]);
-    p.write("spec-ctx.toml", '[gate]\nmarkdown = ["docs/*.md"]\n');
-    expect(loadConfig(p.root).gate.markdown).toEqual(["docs/*.md"]);
-    // a project without the key lints no file
-    p.write("spec-ctx.toml", "");
-    const r = await p.run("gate");
-    expect(r.code, r.out).toBe(0);
-    expect(r.out).toContain("linters: ok (0 file(s))\n");
-    // init writes the empty list with a comment that says how to turn the lint on
+    for (const [value, old] of [["[]", false], ['["docs/*.md"]', true]] as const) {
+      p.write("spec-ctx.toml", `[gate]\nmarkdown = ${value}\n`);
+      expect(loadConfig(p.root).gate.oldMarkdown, value).toBe(old);
+    }
     p.cleanup();
     p = new Project(null);
     expect((await p.run("init")).code).toBe(0);
-    const text = p.read("spec-ctx.toml");
-    expect(text).toContain("\nmarkdown = []\n");
-    const i = text.indexOf("\nmarkdown = []\n");
-    const above = text.slice(0, i).split("\n").at(-1)!;
-    expect(above.startsWith("#")).toBe(true);
-    expect(text).toContain("spec-ctx repository");
+    expect(p.read("spec-ctx.toml")).not.toMatch(/markdown =/);
   });
 
   test("SCN-DIST-024-3 the 0.6.0 value loads and init writes no openspec key", async () => {
@@ -111,7 +101,7 @@ describe("config", () => {
         expect(lines[i - 1]!.startsWith("#"), l).toBe(true);
       }
     });
-    expect(keys).toBe(17);
+    expect(keys).toBe(16);
     // the written file parses to the defaults
     expect(loadConfig(p.root)).toEqual(defaults());
   });

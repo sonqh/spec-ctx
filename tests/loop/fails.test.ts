@@ -112,15 +112,14 @@ describe("fail files", () => {
     expect(asked(p)).toHaveLength(1);
   });
 
-  test("SCN-LOOP-002-4 a fail file is not evidence for check, stats, or handoff, and a pass keeps it", async () => {
+  test("SCN-LOOP-002-4 a fail file is not evidence for check, status, or handoff, and a pass keeps it", async () => {
     p = setup();
     await p.run("task", "done", "002/2.2");
     expect(existsSync(p.path(".ctx/evidence/002/2.2.fail-1.json"))).toBe(true);
     const c = await p.run("check", "--strict");
     expect(c.out).not.toContain("evidence-without-done");
     expect(c.out).not.toContain("fail-1");
-    const s = JSON.parse((await p.run("stats", "--json")).out);
-    expect(s.rows.find((r: { change: string }) => r.change === "002-t")).toBeUndefined();
+    expect((await p.run("status")).out).toContain("002-t  done 0  open 2\n");
     const h = await p.run("handoff", "write");
     expect(h.code).toBe(0);
     // REQ-LOOP-018 the failed run opened the window, so 2.2 is the current task, never done (056/D4)
@@ -133,6 +132,6 @@ describe("fail files", () => {
     expect(existsSync(p.path(".ctx/evidence/002/2.2.json"))).toBe(true);
     expect(existsSync(p.path(".ctx/evidence/002/2.2.fail-1.json"))).toBe(true);
     expect((await p.run("check", "--strict")).out).not.toContain("evidence-without-done");
-    expect(JSON.parse((await p.run("stats", "--json")).out).rows.find((r: { change: string }) => r.change === "002-t").evidence_ratio.n).toBe(1);
+    expect((await p.run("status")).out).toContain("002-t  done 1  open 1\n");
   });
 });

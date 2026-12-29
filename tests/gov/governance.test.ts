@@ -77,29 +77,26 @@ describe("spec governance", () => {
     expect(r.code, r.out).toBe(0);
   });
 
-  test("SCN-GOV-003-1 a markdown file with a semicolon fails the lint that CI runs", () => {
+  test("SCN-GOV-003-1 a markdown file with a semicolon fails the lint that CI and the hook run", () => {
     p = new Project(null);
     p.write("openspec/bad.md", "# Bad\n\nThe tool reads the file; it writes the index.\n");
-    const r = spawnSync(process.execPath, [join(REPO, "dist/cli.js"), "lint", "ste", "--baseline", "0", "--disable", "synonym-rotation", p.path("openspec/bad.md")]);
+    const r = spawnSync("bun", [join(REPO, "scripts/lint/md.ts")], { cwd: p.root, encoding: "utf8" });
+    expect(r.stdout).toContain("openspec/bad.md:3: ste:semicolon");
     expect(r.status).toBe(1);
     const ci = readFileSync(join(REPO, ".github/workflows/ci.yml"), "utf8");
-    const specs = ci.slice(ci.indexOf("\n  specs:\n"), ci.indexOf("\n  code:\n"));
-    // specctx gate runs check, both linters, and openspec validate (REQ-CLI-004)
-    expect(specs).toContain("node dist/cli.js gate --strict --markdown");
-    for (const g of ["openspec/**/*.md", "decisions/*.md", "docs/**/*.md", "skills/**/*.md", "schemas/**/*.md", "*.md"]) expect(specs).toContain(g);
+    const specs = ci.slice(ci.indexOf("\n  specs:\n"), ci.indexOf("\n  code:\n") + 1);
+    expect(specs).toContain("run: bun scripts/lint/md.ts\n");
+    expect(specs).toContain("run: node dist/cli.js gate --strict\n");
     const hook = readFileSync(join(REPO, ".githooks/pre-commit"), "utf8");
-    for (const s of ["check --strict", "lint tells --baseline 0", "lint ste --baseline 0 --disable synonym-rotation"]) expect(hook).toContain(s);
+    for (const s of ["check --strict", "bun scripts/lint/md.ts"]) expect(hook).toContain(s);
     expect(hook).not.toContain("python3");
-    // the gate lints through src/lint/counts.ts since 016
-    expect(readFileSync(join(REPO, "src/cli/gate.ts"), "utf8")).toContain("lintCounts");
-    expect(readFileSync(join(REPO, "src/lint/counts.ts"), "utf8")).toContain("lintTells");
   });
 
   test("SCN-GOV-003-2 the pre-commit hook accepts a commit with only a proposal, and starts no OpenSpec CLI", () => {
     p = new Project();
     p.write("openspec/changes/002-ids/.openspec.yaml", "schema: spec-driven\ncreated: 2026-12-25\n");
     p.write("openspec/changes/002-ids/proposal.md", "## Why\n\nA test change.\n");
-    symlinkSync(join(REPO, "dist"), p.path("dist"));
+    for (const d of ["dist", "scripts"]) symlinkSync(join(REPO, d), p.path(d));
     const bin = join(dirname(p.root), "bin");
     mkdirSync(bin);
     for (const name of ["npx", "openspec"]) {

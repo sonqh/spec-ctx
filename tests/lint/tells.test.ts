@@ -1,6 +1,6 @@
 // Covers: REQ-LINT-001, REQ-LINT-002
 import { describe, expect, test } from "vitest";
-import { lintTells, TELLS_IDS, TELLS_RULES } from "../../src/lint/tells.ts";
+import { lintTells, TELLS_IDS, TELLS_RULES } from "../../scripts/lint/tells.ts";
 
 // One line that the rule flags and one that it does not. The lines come from the
 // Python selftest where it has one. The rest were checked against scripts/tells-lint.py.

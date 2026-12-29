@@ -136,7 +136,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
       const { CURRENT_PATH } = await import("../handoff/handoff.ts");
       mkdirSync(join(c.root, ".ctx"), { recursive: true });
       const { cpLen } = await import("../util/pystr.ts");
-      // REQ-STAT-002 the bundle size goes next to the current task, so stats can compute the context ratio
+      // REQ-STAT-002 the bundle size goes next to the current task, and task done copies it into the evidence
       // REQ-TASK-002 the Verify command is frozen here, so task done can refuse a changed one (019/D3)
       // REQ-TASK-009 the diff base: the HEAD commit and the digest of each changed file. A project with no git has none.
       const { carryBase, snapshotBase } = await import("../tasks/files.ts");
@@ -169,7 +169,7 @@ export async function runWorkflow(c: Ctx): Promise<number> {
         ? `task ${t.id} cites no REQ, and no requirement of ${t.change} has an ID. Run ${rc(c, "adopt")} to write the IDs. Then run ${list} and add the ID to the task line.`
         : `task ${t.id} cites no REQ. Run ${list} to list its requirements, then add [REQ-<CAP>-NNN] to the task line.`;
       if (c.json) print(c, { bundle: b, hint, task: t.id });
-      else c.io.out(b.text + (hint ? hint + "\n" : "") + footer(cpLen(b.text), (await import("../stats/stats.ts")).specCharsOf(all)));
+      else c.io.out(b.text + (hint ? hint + "\n" : "") + footer(cpLen(b.text), (await import("../graph/size.ts")).specCharsOf(all)));
       return 0;
     }
     case "task verify":

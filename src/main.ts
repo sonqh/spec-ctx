@@ -16,7 +16,6 @@ export interface Io {
 }
 
 export async function main(argv: string[], io: Io): Promise<number> {
-  // REQ-LINT-001 the linters keep the argument rules of the Python scripts, so they skip this parser
   // REQ-CLI-006 `specctx help <cmd>` prints the page of one command
   if (argv[0] === "help") {
     const { HELP, helpFor, commandList } = await import("./cli/help.ts");
@@ -32,10 +31,6 @@ export async function main(argv: string[], io: Io): Promise<number> {
     }
     io.out(page);
     return 0;
-  }
-  if (argv[0] === "lint") {
-    const { runLint } = await import("./lint/cli.ts");
-    return runLint(argv.slice(1), io);
   }
   let parsed;
   try {

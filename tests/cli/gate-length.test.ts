@@ -21,11 +21,11 @@ describe("gate spec length", () => {
   test("SCN-CLI-005-1 a requirement of 535 characters fails the fourth step", async () => {
     p = new Project();
     p.write(DELTA, delta(535));
-    const r = await p.run("gate", "--markdown", "decisions/*.md");
+    const r = await p.run("gate");
     expect(r.out).toContain("validate: ok\nspec-length: fail REQ-AAA-009 535 chars\n");
     expect(r.code).toBe(1);
     // REQ-CHK-012 the strict gate stops at check, which reports the same requirement (069/D6)
-    const s = await p.run("gate", "--strict", "--markdown", "decisions/*.md");
+    const s = await p.run("gate", "--strict");
     expect(s.code).toBe(1);
     expect(s.out).toContain("check: fail");
     expect(s.out).toContain("spec-length  REQ-AAA-009  535 chars (limit 500)");
@@ -35,7 +35,7 @@ describe("gate spec length", () => {
   test("SCN-CLI-005-2 requirements of at most 500 characters pass", async () => {
     p = new Project();
     p.write(DELTA, delta(500));
-    const r = await p.run("gate", "--markdown", "decisions/*.md");
+    const r = await p.run("gate");
     expect(r.out).toMatch(/validate: ok\nspec-length: ok\n$/);
     expect(r.code).toBe(0);
   });
@@ -50,6 +50,6 @@ describe("gate spec length", () => {
   test("an archived change is not read", async () => {
     p = new Project();
     p.write("openspec/changes/archive/2026-01-01-old/specs/alpha/spec.md", delta(600));
-    expect((await p.run("gate", "--markdown", "decisions/*.md")).out).toContain("spec-length: ok\n");
+    expect((await p.run("gate")).out).toContain("spec-length: ok\n");
   });
 });

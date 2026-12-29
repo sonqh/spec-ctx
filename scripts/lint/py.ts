@@ -1,6 +1,6 @@
 // REQ-LINT-001 Python `re`, `str`, and `json` behavior that the two linters depend on.
 // Python patterns are Unicode aware. JavaScript `\w`, `\b`, `\s`, and `\d` are not, so the ports use these classes.
-import { cpLen, pyStrip } from "../util/pystr.ts";
+import { cpLen, pyStrip } from "../../src/util/pystr.ts";
 
 export { cpLen, pyStrip };
 

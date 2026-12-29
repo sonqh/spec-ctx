@@ -670,7 +670,7 @@ Refs: REQ-QRY-015, REQ-QRY-022
 - **AND** the output has no other `note:` line, `omitted` is empty, and `complete` is true when the selected blocks fit
 
 ### Requirement: REQ-QRY-042 Retrieval without IDs
-`query`, `related`, `bundle`, `context`, and `task start` SHALL read the names of REQ-IDX-029 as they read requirement IDs. A name SHALL work as an input. The card of a name SHALL have no evidence state, because no task can cite a name. `check`, `stats`, `status`, `next`, `impact`, and the gate SHALL NOT read names.
+`query`, `related`, `bundle`, `context`, and `task start` SHALL read the names of REQ-IDX-029 as they read requirement IDs. A name SHALL work as an input. The card of a name SHALL have no evidence state, because no task can cite a name. `check`, `status`, `next`, `impact`, and the gate SHALL NOT read names.
 
 Refs: REQ-IDX-029, REQ-QRY-010, REQ-QRY-025
 
@@ -693,7 +693,7 @@ Refs: REQ-IDX-029, REQ-QRY-010, REQ-QRY-025
 - **AND** the same holds for files with CRLF line ends, and for a custom `[scan] specs` folder
 
 #### Scenario: SCN-QRY-042-5 Commands that need an ID
-- **WHEN** `check`, `stats`, `status`, and `next` run on a project with no ID
+- **WHEN** `check`, `status`, and `next` run on a project with no ID
 - **THEN** `check` reports `missing-id` for each header, and no output holds a name
 
 ### Requirement: REQ-QRY-043 Word order for an uncited task

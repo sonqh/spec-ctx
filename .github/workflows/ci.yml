@@ -31,7 +31,9 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run build
-      - run: node dist/cli.js gate --strict --markdown "*.md decisions/*.md openspec/**/*.md docs/**/*.md skills/**/*.md schemas/**/*.md"
+      - run: node dist/cli.js gate --strict
+      # REQ-LINT-005 both linters on the markdown of this repository
+      - run: bun scripts/lint/md.ts
   code:
     needs: changes
     if: needs.changes.outputs.code == 'true'
@@ -53,7 +55,7 @@ jobs:
         if: matrix.runtime == 'bun'
       - run: bun run test:node
         if: matrix.runtime == 'node'
-      - run: node dist/cli.js --help | node dist/cli.js lint ste --baseline 0
+      - run: node dist/cli.js --help | bun scripts/lint/cli.ts ste --baseline 0
       - run: bash tests/parity/run.sh
       - run: bash tests/schema/validate.sh && bash tests/schema/roundtrip.sh
         if: matrix.runtime == 'bun'

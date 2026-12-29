@@ -1,6 +1,5 @@
 // REQ-CLI-001 REQ-CLI-002 REQ-QRY-034 REQ-QRY-035 command actions.
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import type { Io } from "../main.ts";
 import type { Parsed } from "./args.ts";
 import { UsageExit } from "./errors.ts";
@@ -178,15 +177,12 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     const data = buildIndex(root, cfg);
     const findings = check(root, cfg, data, true);
     const warnings = manualWarnings(root, data.entries, listEvidence(root));
-    // REQ-ADOPT-007 the lint debt of the gate globs joins the baseline
-    const { lintCounts } = await import("../lint/counts.ts");
-    const lint = lintCounts(root, cfg.gate.markdown.join(" ")).counts;
     if (cmd === "baseline write") {
-      const list = writeBaseline(root, findings, warnings, lint);
+      const list = writeBaseline(root, findings, warnings);
       if (json) print({ baseline: BASELINE_PATH, entries: list.length });
       else io.out(`wrote ${BASELINE_PATH} with ${list.length} entr${list.length === 1 ? "y" : "ies"}\n`);
     } else {
-      const n = pruneBaseline(root, findings, warnings, lint);
+      const n = pruneBaseline(root, findings, warnings);
       if (json) print({ pruned: n });
       else io.out(`pruned ${n}\n`);
     }
@@ -204,9 +200,10 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     // REQ-DIST-022 the opt in upstream validate. The variable wins over the key, and an empty value is off (082/D8).
     const { resolveUpstream } = await import("./upstream.ts");
     const strict = !!f.strict;
+    // REQ-CLI-004 the Action of 0.9.0 passes --markdown to the newest package, so the old flag still parses (113/D2)
+    if (cfg.gate.oldMarkdown || f.markdown !== undefined) io.err("note: gate lints no markdown. [gate] markdown and --markdown have no effect.\n");
     return runGate(root, {
       strict,
-      markdown: (f.markdown as string | undefined) ?? cfg.gate.markdown.join(" "),
       // REQ-ADOPT-008 the ref for the merge base, and the subject override for tests (020/D4)
       base: cfg.gate.base,
       baselineSubject: process.env.SPECCTX_BASELINE_SUBJECT,
@@ -285,22 +282,10 @@ export async function run(p: Parsed, io: Io): Promise<number> {
     const here = rows.filter((r) => r.lane.only === null);
     const width = Math.max(...here.map((r) => r.lane.id.length));
     io.out(`${free.length} lane${free.length === 1 ? "" : "s"} can start now.\n`);
-    // REQ-LOOP-032 the score of a plan here with no closed task, here or in another place. After the start, the states say more (098/D6).
-    const { linkText, scorePlan, scoreText } = await import("../lanes/score.ts");
-    const { parsePlan } = await import("../lanes/plan.ts");
-    const scoreLines = (change: string): string[] => {
-      const own = here.filter((r) => r.lane.change === change);
-      if (own.length < 2 || own.some((r) => r.closed > 0 || r.lane.holders.some((h) => h.closed.length > 0))) return [];
-      const text = readFileSync(join(root, "openspec/changes", change, "tasks.md"), "utf8");
-      const score = scorePlan(parsePlan(text, cfg.ids.task_pattern), change);
-      if (!score) return [];
-      return [`Plan ${change}. ${scoreText(score)}`, ...score.chain.map((c) => `  lane ${c.group}  ${linkText(c) ?? "starts the longest chain"}`)];
-    };
-    for (const [i, { lane: l, state, where, why, closed }] of here.entries()) {
+    for (const { lane: l, state, where, why, closed } of here) {
       const what = state === "ready" ? runCommand(cfg.cli.run, `task start ${l.id.slice(0, l.id.lastIndexOf("/"))}/${l.open[0]!.num}`)
         : where.length ? where.join(", ") + (why ? ` (${why})` : "") : (why ?? "");
       io.out([l.id.padEnd(width), state.padEnd(7), `${closed}/${l.tasks.length}`, l.title, what].filter(Boolean).join("  ") + "\n");
-      if (here[i + 1]?.lane.change !== l.change) for (const line of scoreLines(l.change)) io.out(line + "\n");
     }
     const elsewhere = new Map<string, { from: string; lanes: number }>();
     for (const { lane: l } of rows) {
@@ -495,25 +480,6 @@ export async function run(p: Parsed, io: Io): Promise<number> {
       if (json) print(b);
       else if (b.text === "" && wanted.every((w) => paths.has(w))) io.out(wanted.map((w) => `no links: ${w}\n`).join(""));
       else io.out(b.text);
-      return 0;
-    }
-    case "stats": {
-      if (p.positional.length) throw new UsageExit("stats takes no arguments");
-      const { check } = await import("../check/check.ts");
-      const { manualWarnings } = await import("../check/evidence.ts");
-      const { listEvidence } = await import("../tasks/evidence.ts");
-      const { computeStats, statsTable } = await import("../stats/stats.ts");
-      const { dayChars, writeStats } = await import("../stats/write.ts");
-      // REQ-STAT-009 a write on a day that has a file uses the size of that file
-      const s = computeStats(root, entries, check(root, cfg, data, true), manualWarnings(root, entries, listEvidence(root)), f.change as string | undefined, f.write ? dayChars(root) : null);
-      if (f.write) {
-        // under --change the file and the README keep the whole repository: the rows come from every change (067/D5)
-        const whole = f.change ? computeStats(root, entries, check(root, cfg, data, true), manualWarnings(root, entries, listEvidence(root)), undefined, dayChars(root)) : s;
-        const rel = writeStats(root, whole, !f.change, (m) => io.err(m));
-        if (!json) io.out(`wrote ${rel}\n`);
-      }
-      if (json) print(s);
-      else io.out(statsTable(s).map((l) => l + "\n").join(""));
       return 0;
     }
     case "check": {

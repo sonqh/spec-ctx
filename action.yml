@@ -1,5 +1,5 @@
 name: spec-ctx check
-description: Run specctx check, the markdown linters, and the native validate on a spec-ctx project. An opt-in upstream validate runs when [gate] openspec is set.
+description: Run specctx check and the native validate on a spec-ctx project. An opt-in upstream validate runs when [gate] openspec is set.
 branding:
   icon: check-square
   color: blue
@@ -10,9 +10,6 @@ inputs:
   strict:
     description: Run check and validate in strict mode.
     default: "true"
-  markdown:
-    description: Globs of the markdown files that the linters read, separated by spaces.
-    default: "openspec/**/*.md decisions/*.md *.md"
   specctx:
     description: Command that runs specctx. Empty means npx with the version input.
     default: ""
@@ -34,7 +31,6 @@ runs:
       env:
         INPUT_VERSION: ${{ inputs.version }}
         INPUT_STRICT: ${{ inputs.strict }}
-        INPUT_MARKDOWN: ${{ inputs.markdown }}
         INPUT_SPECCTX: ${{ inputs.specctx }}
         INPUT_RERUN: ${{ inputs.rerun }}
         INPUT_BASE: ${{ inputs.base }}

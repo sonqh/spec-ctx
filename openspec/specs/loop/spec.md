@@ -45,7 +45,7 @@ Refs: ADR-006, REQ-TASK-003, REQ-HND-002
 
 #### Scenario: SCN-LOOP-002-4 Fail files are not evidence
 - **WHEN** `.ctx/evidence/002/2.2.fail-1.json` exists and `002/2.2` is open
-- **THEN** `check --strict` reports no `evidence-without-done` for it, `stats` counts no evidence for `002`, and a later passing `task done 002/2.2` writes `2.2.json` and keeps `2.2.fail-1.json`
+- **THEN** `check --strict` reports no `evidence-without-done` for it, `status` counts the task as open, and a later passing `task done 002/2.2` writes `2.2.json` and keeps `2.2.fail-1.json`
 
 #### Scenario: SCN-LOOP-002-5 Cap question quotes the failing line
 - **WHEN** the third failure of `002/2.2` has the tail `$ bun test`, `FAIL two`, `1 fail`
@@ -166,7 +166,7 @@ Refs: REQ-LOOP-001, REQ-CHK-003, REQ-TASK-020, ADR-015
 - **THEN** `next --json` prints `task: 002/1.2`, `tasks: ["002/1.2"]`, the reason `stale-evidence 002/1.2 src/a.ts`, and the command `specctx task reverify 002-ids`
 
 ### Requirement: REQ-LOOP-009 Plan stop in next
-Take a change with planning complete, no `[x]` task, no current task, and no open or approved newest `stage: plan` question (REQ-LOOP-015). After REQ-LEARN-002, `next` SHALL return `ask`, `human: true`, state `plan_stop`, and `specctx handoff ask --change <c> --plan "plan ready for <c>. Approve to start the tasks?"`. With two or more lanes, the text SHALL hold the score (REQ-LOOP-037). A question without `--plan` does not end the stop. No config switch.
+Take a change with planning complete, no `[x]` task, no current task, and no open or approved newest `stage: plan` question (REQ-LOOP-015). After REQ-LEARN-002, `next` SHALL return `ask`, `human: true`, state `plan_stop`, and `specctx handoff ask --change <c> --plan "plan ready for <c>. Approve to start the tasks?"`. A question without `--plan` does not end the stop. No config switch.
 
 Refs: REQ-LOOP-005, REQ-LOOP-015, ADR-006
 
@@ -187,8 +187,8 @@ Refs: REQ-LOOP-005, REQ-LOOP-015, ADR-006
 - **THEN** `next --json` prints `state: plan_stop` with the `--plan` command
 
 #### Scenario: SCN-LOOP-009-5 The split in the question
-- **WHEN** the plan of `002-ids` has five lanes, at most 2 run at the same time, and the longest chain has 4 of 6 tasks
-- **THEN** the question is `plan ready for 002-ids. It has 5 lanes. At most 2 can run at the same time, and 4 of 6 tasks run one after the other. Approve to start the tasks?`. With one lane, or with no score, it has the text of SCN-LOOP-009-1. After a rejection, the new question has the new score
+- **WHEN** the plan of `002-ids` has five lanes
+- **THEN** the question has the text of SCN-LOOP-009-1, also after a rejection
 
 ### Requirement: REQ-LOOP-011 Rerun line is not the gate
 `next` SHALL judge the gate from the last line of `.ctx/gate-log.jsonl` whose `steps` is not exactly `["rerun"]`. The line counts only when `ok` is true and `strict` is true. A line without a `strict` key SHALL not count. A line from `gate --rerun` SHALL never count as a passing gate.
@@ -653,7 +653,7 @@ Refs: REQ-LOOP-030, REQ-LOOP-031
 - **THEN** the lane is `waiting`
 
 ### Requirement: REQ-LOOP-032 Lanes command
-`specctx lanes [--change <c>] [--json]` SHALL print one line for each lane of the active changes: ID, state, task count, title, and what holds it. The first line says how many can start. A `ready` line ends with its start command. A change of other places only gets one line. `--json` has keys `after`, `change`, `closed`, `files`, `id`, `state`, `title`, `total`, `where`, `why`. A plan here with no closed task gets its score (REQ-LOOP-037). An unread place gives a stderr line.
+`specctx lanes [--change <c>] [--json]` SHALL print one line for each lane of the active changes: ID, state, task count, title, and what holds it. The first line says how many can start. A `ready` line ends with its start command. A change of other places only gets one line. `--json` has keys `after`, `change`, `closed`, `files`, `id`, `state`, `title`, `total`, `where`, `why`. An unread place gives a stderr line.
 
 Refs: REQ-LOOP-035
 
@@ -682,8 +682,8 @@ Refs: REQ-LOOP-035
 - **THEN** the human form has the first line, four lane lines, and two lines that name the change, its branch, and its count of lanes. `--json` holds all 16 lanes
 
 #### Scenario: SCN-LOOP-032-7 The score
-- **WHEN** the plan of 001-a has five lanes and no closed task. Its longest chain is lane 1, lane 2, and lane 5, and only lanes 1 and 2 share a file
-- **THEN** one line after the lanes of 001-a gives both numbers. The next lines name the shared file for lane 2, and no common file for lane 5
+- **WHEN** the plan of 001-a has five lanes and no closed task
+- **THEN** the output has the first line, five lane lines, and the shared files of REQ-LOOP-043, and no score
 
 #### Scenario: SCN-LOOP-032-8 No score
 - **WHEN** a plan has one lane, or a task that is closed here or in another place, or `lanes --json` runs
@@ -821,35 +821,6 @@ Refs: ADR-016, REQ-JRN-002, REQ-JRN-005
 #### Scenario: SCN-LOOP-036-8 Work with no commit
 - **WHEN** no commit here holds the closed lane, with any value of `[loop] commit`
 - **THEN** the reason first says to commit it. When a waiting worktree finished a lane with no commit, the reason says to commit there before the merge. On a detached head the merge command takes the short commit
-
-### Requirement: REQ-LOOP-037 Score of a plan
-The score of a plan SHALL give the largest number of lanes that run at the same time, and the tasks of the longest chain. It assumes enough agents, and one step for each task. A lane starts when its order allows it and no running lane shares a file with it. An item of another change counts as done. The chain SHALL name each lane, and a file that it shares with the lane before it. An order that never ends SHALL give no score.
-
-Refs: ADR-016, REQ-LOOP-029, REQ-LOOP-030
-
-#### Scenario: SCN-LOOP-037-1 The plan of 096
-- **WHEN** the score reads the archived plan of change 096
-- **THEN** at most 2 lanes run at the same time, and the longest chain has 11 of 16 tasks
-
-#### Scenario: SCN-LOOP-037-2 No After line
-- **WHEN** a plan has three groups with two tasks each and no `After:` line
-- **THEN** at most 1 lane runs at the same time, and the chain has 6 of 6 tasks and names the three lanes
-
-#### Scenario: SCN-LOOP-037-3 A shared file
-- **WHEN** lanes 2 and 3 wait for lane 1 only, and both name one file
-- **THEN** they run one after the other, and the chain names the file. When two lanes held it back, the chain takes the one with the common file
-
-#### Scenario: SCN-LOOP-037-4 A lane with no file
-- **WHEN** one of two lanes with `After: none` names no file
-- **THEN** at most 1 lane runs at the same time, and the chain says that the lane names no file
-
-#### Scenario: SCN-LOOP-037-5 Another change and a circle
-- **WHEN** a lane of change 001 has `After: 006`, a lane of it has `After: 001/1`, and in another plan two lanes wait for each other
-- **THEN** the item 006 counts as done, 001/1 counts as group 1, and the second plan gets no score
-
-#### Scenario: SCN-LOOP-037-6 The same as next
-- **WHEN** three real worktrees run only `next` on a plan where lanes 2, 3, and 4 wait for lane 1
-- **THEN** three lanes run at the same time, `next` in the main worktree returns `lanes_busy`, and the score is 3
 
 ### Requirement: REQ-LOOP-038 Files of a held lane
 A place that holds a lane SHALL hold its paths in the plan here and those in the plan there, as two lists. A current task in another worktree SHALL hold the paths of its lane there, also when no task here matches it. When the task is closed here, it counts only when it started after the evidence here. In a change archived here it never counts. One overlap is enough. A list with no path overlaps all. REQ-LOOP-035 uses these lists.

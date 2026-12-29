@@ -1,34 +1,12 @@
 // REQ-ADOPT-008 the baseline against the merge base: new entries fail the gate (020/D2).
 import { spawnSync } from "node:child_process";
-import { parseLintLine } from "../lint/counts.ts";
 import { cmpStr } from "../util/pystr.ts";
 import { BASELINE_PATH } from "./baseline.ts";
 
-/**
- * Lines of `current` that are new debt against `base`.
- * A line that the base lacks is new. A `lint <file> <rule> <count>` line with a count above
- * the base line of the same key is new, and reads `lint <file> <rule> <count> (base <n>)`.
- */
+/** Lines of `current` that the base lacks. Each one is new debt. */
 export function newEntries(current: readonly string[], base: readonly string[]): string[] {
-  const baseSet = new Set(base);
-  const baseLint = new Map<string, number>();
-  for (const b of base) {
-    const l = parseLintLine(b);
-    if (l) baseLint.set(l.key, l.count);
-  }
-  const out: string[] = [];
-  for (const c of current) {
-    if (baseSet.has(c)) continue;
-    const l = parseLintLine(c);
-    if (l) {
-      const n = baseLint.get(l.key);
-      if (n === undefined) out.push(c);
-      else if (l.count > n) out.push(`${c} (base ${n})`);
-      continue;
-    }
-    out.push(c);
-  }
-  return [...new Set(out)].sort(cmpStr);
+  const known = new Set(base);
+  return [...new Set(current)].filter((c) => !known.has(c)).sort(cmpStr);
 }
 
 export type BaseResult = { lines: string[]; sha: string } | { skip: string };

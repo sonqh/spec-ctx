@@ -1,4 +1,4 @@
-// Covers: REQ-CLI-009, REQ-VER-007, REQ-VER-006, REQ-CLI-004, REQ-STAT-005
+// Covers: REQ-CLI-009, REQ-VER-007, REQ-VER-006, REQ-CLI-004, REQ-CLI-020
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import type { Project } from "../helpers.ts";

@@ -1,0 +1,58 @@
+{
+  "at": "2026-12-29T06:35:56.546Z",
+  "bundle_chars": 8978,
+  "diff": [
+    "src/cli/args.ts",
+    "src/cli/commands.ts",
+    "src/cli/help.ts",
+    "src/cli/workflow.ts",
+    "src/graph/size.ts",
+    "src/index/names.ts",
+    "src/loop/fails.ts",
+    "src/util/time.ts",
+    "tests/cli/help.test.ts",
+    "tests/cli/root.test.ts",
+    "tests/cli/run-source.test.ts",
+    "tests/fixtures/help-golden/help.out",
+    "tests/fixtures/help-golden/pages.out",
+    "tests/loop/fails.test.ts",
+    "tests/query/names.test.ts"
+  ],
+  "files": {
+    "src/cli/args.ts": "ddcb454e4b14914aac74869bafe868b3a6ebbc88aa260a1e5facf328ca6983ab",
+    "src/cli/commands.ts": "591242202196e84c793074a40f6457983bb544c08776a2797dfb80bd68bb7aa7",
+    "src/cli/help.ts": "f9b6047a4da235ec47677a186d6bcaac527b055118d03ec23ca3a5bf0ce049ed",
+    "src/cli/workflow.ts": "9bc90d6da35802c537df7d0fb355ffeb604d027e021507c4f8f07cbc55793aae",
+    "src/graph/size.ts": "b0efbf9d6a374df4e5f61d78d6159759634998687c890cb5bb008796da9c558a",
+    "src/index/names.ts": "83a67a32fd5009558198ecae3c3609d1fc0ad96241694d55d3a1552581478c18",
+    "src/loop/fails.ts": "13d1b7431019388653f3c877db36ed01b2ac97b5fe11ad1302ec7f576e1af100",
+    "src/util/time.ts": "a91046e04744a79cb4b517ada6c6b2a2353443dbe214c352b3b61bbc24cccd16",
+    "tests/cli/help.test.ts": "ba108a0936c3eb651dcc1edb2c4dcfd674fb73dcce2dc5712e310c4ffb115209",
+    "tests/cli/root.test.ts": "53b58395ed0fa468bc1763cc23a3e8a5fc6e82e3e2c9d1c1b1f1c69122cb0893",
+    "tests/cli/run-source.test.ts": "fe34350252bbd53dc1387bb0f6a12757913148cb2f751bc1c8f3394cc5a9d991",
+    "tests/fixtures/help-golden/help.out": "58684ec0fea0d0c894de16d498e856c4479d2435e3492d81ae431d4e6941a97b",
+    "tests/fixtures/help-golden/pages.out": "f41c4580d04e9183b5f76205b22f96796bcf4cc7e1b4f8b58716ce27dfd81b94",
+    "tests/loop/fails.test.ts": "f326e1e3631aa557cb8c86fae4892f9f6a9b07c9fa18e233619595e5afa030d7",
+    "tests/loop/window.test.ts": "63bbd150a20640e2aa71890628c5ac38b7c74f994c89669815f8264edf15ac1d",
+    "tests/query/names.test.ts": "0eefed440df1b03e8a4a0333534480482702688a63a7a90f385da9e3d48f36cc",
+    "tests/tasks/done.test.ts": "a27e492ec4d30d51e6e22b2983c78fd5efc8c33641c5a08a2f2672e587b99ce0",
+    "tests/tasks/start.test.ts": "08d856b785dd3f38c04cf01a1b376670c577b818425880ea81c620e69a14c776"
+  },
+  "kind": "command",
+  "reqs": [
+    "REQ-CLI-001",
+    "REQ-STAT-002",
+    "REQ-LOOP-002",
+    "REQ-QRY-042"
+  ],
+  "started_at": "2026-12-29T06:35:38.830Z",
+  "task": "113/1.3",
+  "tool_version": "0.9.0",
+  "verified_at": "2026-12-29T06:49:39.539Z",
+  "verify": {
+    "command": "bun run build && bun run typecheck && bun test tests/cli tests/loop/fails.test.ts tests/loop/window.test.ts tests/query/names.test.ts tests/tasks/start.test.ts tests/tasks/done.test.ts --timeout 30000",
+    "exit": 0,
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n$ tsc -p tsconfig.json\nindex rebuilt\n\n 164 pass\n 0 fail\n 1009 expect() calls\nRan 164 tests across 25 files. [10.40s]",
+    "stdout_sha256": "a370bb9a4f7f9eb77ed3dd5c6eecd9855c67889777bf89179953a17799eb4f32"
+  }
+}

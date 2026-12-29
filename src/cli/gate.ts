@@ -1,4 +1,4 @@
-// REQ-LOOP-011 REQ-STAT-005 REQ-CLI-009 REQ-CLI-004 specctx gate: check, the baseline against the merge base, both linters, the opt in upstream validate, spec length. Stops at the first failure.
+// REQ-LOOP-011 REQ-CLI-020 REQ-CLI-009 REQ-CLI-004 specctx gate: check, the baseline against the merge base, the native validate, the opt in upstream validate, spec length. Stops at the first failure.
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import type { Io } from "../main.ts";
@@ -10,8 +10,7 @@ import { longRequirements } from "../check/length.ts";
 
 export interface GateOpts {
   strict: boolean;
-  markdown: string;
-  /** With --json the lint detail is not cut at LINT_DETAIL_CAP. */
+  /** With --json the detail of the baseline step is not cut at DETAIL_CAP. */
   json?: boolean;
   /** REQ-ADOPT-008 the ref whose merge base with HEAD holds the baseline to compare with, from [gate] base (020/D2). */
   base: string;
@@ -24,15 +23,15 @@ export interface GateOpts {
 
 export const GATE_LOG = ".ctx/gate-log.jsonl";
 
-/** REQ-STAT-005 the gate steps in order. The log names the step that failed. */
-/** REQ-CLI-004 the lint detail stops here unless --json asks for every line. */
-export const LINT_DETAIL_CAP = 50;
+/** REQ-ADOPT-008 the detail of the baseline step stops here unless --json asks for every line. */
+export const DETAIL_CAP = 50;
 
-export const GATE_STEPS = ["check", "baseline", "lint tells", "lint ste", "validate", "spec-length"] as const;
-/** REQ-DIST-022 `upstream` joins the log only when it runs, so GATE_STEPS keeps its six names. */
+/** REQ-CLI-020 the gate steps in order. The log names the step that failed. */
+export const GATE_STEPS = ["check", "baseline", "validate", "spec-length"] as const;
+/** REQ-DIST-022 `upstream` joins the log only when it runs, so GATE_STEPS keeps its four names. */
 type Step = (typeof GATE_STEPS)[number] | "upstream";
 
-/** REQ-STAT-005 one JSON line per gate run, after the last step or at the first failure. */
+/** REQ-CLI-020 one JSON line per gate run, after the last step or at the first failure. */
 export function appendGateLog(root: string, line: { at: string; ok: boolean; failed_step: string | null; duration_s: number; steps: string[]; strict: boolean }): void {
   mkdirSync(join(root, ".ctx"), { recursive: true });
   const sorted = { at: line.at, duration_s: line.duration_s, failed_step: line.failed_step, ok: line.ok, steps: line.steps, strict: line.strict };
@@ -65,28 +64,8 @@ async function gateSteps(root: string, o: GateOpts, io: Io, ran: Step[]): Promis
   io.out(b.text);
   if (!b.ok) return "baseline";
 
-  // gate 3: REQ-LINT-003 both linters of this package on the markdown globs. No python3.
-  // REQ-ADOPT-007 the step fails only on a count above its baseline line.
-  const { lintCounts, lintRises } = await import("../lint/counts.ts");
-  const { readBaseline } = await import("../baseline/baseline.ts");
-  ran.push("lint tells", "lint ste");
-  const { counts, files } = lintCounts(root, o.markdown);
-  const base = readBaseline(root);
-  const rises = lintRises(counts, base);
-  const baselined = [...base ?? []].filter((l) => l.startsWith("lint ")).length;
-  if (rises.length) {
-    const newFindings = rises.reduce((a, r) => a + r.current - r.baseline, 0);
-    const inFiles = new Set(rises.map((r) => r.key.split(" ")[1])).size;
-    const lines = rises.map((r) => `${r.key.slice(5).replace(" ", "  ")}  ${r.current} (baseline ${r.baseline})`);
-    const shown = o.json ? lines : lines.slice(0, LINT_DETAIL_CAP);
-    const more = lines.length - shown.length;
-    io.out(`linters: fail, ${newFindings} new finding(s) in ${inFiles} file(s)\n` + shown.map((l) => l + "\n").join("") + (more ? `... ${more} more line(s)\n` : ""));
-    return rises.some((r) => r.key.includes(" tells:")) ? "lint tells" : "lint ste";
-  }
-  io.out(`linters: ok (${files} file(s)${baselined ? `, ${baselined} baselined` : ""})\n`);
-
   ran.push("validate");
-  // gate 4: REQ-CLI-004 the native validator. It starts no OpenSpec process. The opt in upstream step follows it (082/D2).
+  // gate 3: REQ-CLI-004 the native validator. It starts no OpenSpec process. The opt in upstream step follows it (082/D2).
   // In strict mode the check step ran it already and failed on any finding, so this step runs no second pass.
   if (!o.strict) {
     const bad = await validateErrors(root);
@@ -97,7 +76,7 @@ async function gateSteps(root: string, o: GateOpts, io: Io, ran: Step[]): Promis
   }
   io.out(`validate: ok${o.strict ? " (strict)" : ""}\n`);
 
-  // gate 4b: REQ-DIST-022 REQ-DIST-023 the opt in upstream validate. It runs only when every native step before it passed (082/D2).
+  // gate 3b: REQ-DIST-022 REQ-DIST-023 the opt in upstream validate. It runs only when every native step before it passed (082/D2).
   if (o.upstream) {
     ran.push("upstream");
     const { upstreamStep } = await import("./upstream.ts");
@@ -107,7 +86,7 @@ async function gateSteps(root: string, o: GateOpts, io: Io, ran: Step[]): Promis
   }
 
   ran.push("spec-length");
-  // gate 5: the length of every requirement in the deltas of active changes
+  // gate 4: the length of every requirement in the deltas of active changes
   const long = longRequirements(root);
   if (long.length) {
     io.out(long.map((l) => `spec-length: fail ${l.id} ${l.chars} chars\n`).join(""));
@@ -136,7 +115,7 @@ async function baselineStep(root: string, o: GateOpts): Promise<{ ok: boolean; t
   const current = [...readBaseline(root) ?? []];
   const fresh = newEntries(current, base.lines);
   if (!fresh.length) return { ok: true, text: "baseline: ok\n" };
-  const shown = o.json ? fresh : fresh.slice(0, LINT_DETAIL_CAP);
+  const shown = o.json ? fresh : fresh.slice(0, DETAIL_CAP);
   const more = fresh.length - shown.length;
   return {
     ok: false,

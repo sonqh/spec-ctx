@@ -19,7 +19,7 @@ Refs: ADR-001
 - **THEN** there are no matches outside `scripts/`
 
 ### Requirement: REQ-DIST-002 Config file and init
-`spec-ctx.toml` SHALL hold `scan`, `ids`, `bundle`, `verify`, `gate.markdown`, `loop`. Absent keys default. `init` SHALL write a commented default, `test/**` or `lib/**` if only that dir exists, its five `.gitignore` lines, and any missing `openspec/specs/`, `openspec/changes/archive/`, `openspec/config.yaml`. `--schema` adds the schema, `--skills` the skills, `--all` both. It keeps `spec-ctx.toml` and, without `--force`, changed files.
+`spec-ctx.toml` SHALL hold `scan`, `ids`, `bundle`, `verify`, `gate`, `loop`. Absent keys default. `init` SHALL write a commented default, `test/**` or `lib/**` if only that dir exists, its five `.gitignore` lines, and any missing `openspec/specs/`, `openspec/changes/archive/`, `openspec/config.yaml`. `--schema` adds the schema, `--skills` the skills, `--all` both. It keeps `spec-ctx.toml` and, without `--force`, changed files.
 
 Refs: ADR-001, ADR-006, REQ-SCH-003, REQ-SKL-002
 
@@ -40,8 +40,8 @@ Refs: ADR-001, ADR-006, REQ-SCH-003, REQ-SKL-002
 - **THEN** it exits 0, both files keep their bytes, the output lists both as kept, the missing files exist, and the `next:` line names `--force`
 
 #### Scenario: SCN-DIST-002-5 Gate globs
-- **WHEN** `spec-ctx.toml` sets `[gate] markdown = ["docs/*.md"]`
-- **THEN** `gate` lints only the files under `docs/`, and a project without the key lints no file. `init` writes `markdown = []` with a comment that says how to turn the lint on
+- **WHEN** `init` writes `spec-ctx.toml`, or an older file has `markdown = []` or a list of globs under `[gate]`
+- **THEN** the new file has no `markdown` key, and the older file loads with no error
 
 #### Scenario: SCN-DIST-002-6 Gitignore lines
 - **WHEN** `init` runs in a project whose `.gitignore` lacks `.ctx/index.json`, `adopt-report.md`, `.ctx/current.json`, `.ctx/gate-log.jsonl`, and `.ctx/handoff.md`, or has no `.gitignore`
@@ -57,7 +57,7 @@ Refs: ADR-001, ADR-006, REQ-SCH-003, REQ-SKL-002
 
 #### Scenario: SCN-DIST-002-11 Loop keys
 - **WHEN** `spec-ctx.toml` has no `[loop]` section, or `init` writes the file
-- **THEN** `loadConfig` gives `max_attempts: 3` and `archive: "ask"`. The written file has both keys under `[loop]` with a comment above each, and 15 keys in all
+- **THEN** `loadConfig` gives `max_attempts: 3` and `archive: "ask"`. The written file has both keys under `[loop]` with a comment above each, and 16 keys in all
 
 #### Scenario: SCN-DIST-002-12 No OpenSpec command
 - **WHEN** `init` writes `spec-ctx.toml` in an empty project, `SPECCTX_OPENSPEC` is unset, and `gate` runs
@@ -100,13 +100,13 @@ Refs: ADR-001, REQ-GOV-007
 - **THEN** the tags `v0.1.0` and `v0` point at the published commit
 
 ### Requirement: REQ-DIST-005 GitHub Action
-`action.yml` at the repo root SHALL run `specctx gate`, which covers `check`, both linters on the configured markdown paths, and the native validate. Inputs: `version` (default latest), `strict` (default true), `markdown`, `specctx`, `rerun`, `base`. The action SHALL hold no gate logic of its own beyond choosing the `specctx` command and its flags.
+`action.yml` at the repo root SHALL run `specctx gate`, which covers `check` and the native validate. Inputs: `version` (default latest), `strict` (default true), `specctx`, `rerun`, `base`. The action SHALL hold no gate logic of its own beyond choosing the `specctx` command and its flags.
 
 Refs: REQ-GOV-003, REQ-CLI-004, REQ-DIST-010
 
 #### Scenario: SCN-DIST-005-1 Action on agentrc
 - **WHEN** agentrc CI uses `sonqh/spec-ctx@v0`
-- **THEN** the job runs the three checks and passes on a clean tree
+- **THEN** the job runs both checks and passes on a clean tree
 
 ### Requirement: REQ-DIST-006 agentrc migration
 agentrc SHALL run on the published package: `spec-ctx.toml` present, `tools/ctx/` removed, hooks and CI call `specctx`, evidence backfilled with `--manual "migrated"` for archived tasks. `specctx check --strict` SHALL pass there.
@@ -165,7 +165,7 @@ Refs: REQ-DIST-005, REQ-CLI-009
 
 #### Scenario: SCN-DIST-010-2 Default command line
 - **WHEN** `run.sh` runs with `INPUT_RERUN=false` and `INPUT_BASE=origin/main`
-- **THEN** the recorded call is the default gate with `--markdown`, and it has no `--rerun` and no `--base`
+- **THEN** the recorded call is `gate --strict`, and it has no `--markdown`, no `--rerun`, and no `--base`
 
 ### Requirement: REQ-DIST-011 Event guard
 `action/run.sh` SHALL exit 1 with one line and run no `specctx` command when `rerun` is `true` and `GITHUB_EVENT_NAME` is not `pull_request` or `push`. A Verify command is code from the pull request. `rerun` set to `false` SHALL not change for any event.

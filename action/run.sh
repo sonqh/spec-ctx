@@ -29,4 +29,4 @@ if [ "${INPUT_RERUN:-false}" = "true" ]; then
   # shellcheck disable=SC2086
   exec $specctx gate $strict --rerun ${base[@]+"${base[@]}"}
 fi
-$specctx gate $strict --markdown "${INPUT_MARKDOWN:-openspec/**/*.md decisions/*.md *.md}"
+$specctx gate $strict

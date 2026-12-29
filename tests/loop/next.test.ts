@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { chmodSync, existsSync, readdirSync, readFileSync, rmSync, statSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { ACTIONS, KEYS } from "../../src/loop/next.ts";
-import { lintSte } from "../../src/lint/ste.ts";
+import { lintSte } from "../../scripts/lint/ste.ts";
 import { INDEX_FILES, NO_ID_FIXTURE, Project } from "../helpers.ts";
 import { asked } from "../handoff/asked.ts";
 
