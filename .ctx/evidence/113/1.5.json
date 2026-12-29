@@ -20,7 +20,7 @@
     "decisions/ADR-016-many-agents-one-repo.md": "4f7f386e2ee4100b20c9c8ae356561e3d1c5704487afaceb756d02a0ef2fa924",
     "docs/CONTRIBUTING.md": "3aceb791a857686c3206976f5b4e6de642f4034a8f585dc3a65d6e5d821fb0cc",
     "docs/getting-started.md": "9ac89ffb23867891111fbd1f2f808f87fe9679169a14f1466b09fd10be1d2166",
-    "docs/reference.md": "2d5fed5f1fbb17373fe4534033bd1534c58185faa15a72b36b43e4eaf7607209",
+    "docs/reference.md": "d158fdeed67196f3a86ccca23b8374408a605c17c94a6de269a7d7c153d9d182",
     "openspec/specs/linters/spec.md": "e042b1f8218b20e584b132dffba6494e59c5d9e927d46010cc8b767b48218dd9",
     "openspec/specs/metrics/spec.md": "2c546fb8cada63a805e7bdb1f18fa33b8f500b41ae05da01b7473c63c1987e9d",
     "scripts/lint/md.ts": "16a1883a23fb44576938b59f5198b191283f7aa8ae2aeda82ff9f43ebfc41c38",
@@ -34,11 +34,11 @@
   "started_at": "2026-12-29T06:40:39.738Z",
   "task": "113/1.5",
   "tool_version": "0.9.0",
-  "verified_at": "2026-12-29T06:49:39.539Z",
+  "verified_at": "2026-12-29T06:50:40.210Z",
   "verify": {
     "command": "bun run build && bun scripts/lint/md.ts && bun test tests/gov --timeout 30000",
     "exit": 0,
-    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 145 pass\n 0 fail\n 1070 expect() calls\nRan 145 tests across 31 files. [48.44s]",
+    "stderr_tail": "$ bun run prepare\n$ node scripts/gen-assets.mjs && tsc -p tsconfig.build.json && node scripts/chmod-bin.mjs\n\n 145 pass\n 0 fail\n 1070 expect() calls\nRan 145 tests across 31 files. [48.19s]",
     "stdout_sha256": "802cef78f4a9eb54fdd73f0c09ea5d94abac75426e64d314d749c8a04b6298ad"
   }
 }
