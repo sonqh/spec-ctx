@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { RULES } from "../../src/check/hints.ts";
-import { COMMAND_FLAGS, COMMANDS } from "../../src/cli/args.ts";
+import { COMMAND_FLAGS, COMMANDS, GLOBAL_FLAGS } from "../../src/cli/args.ts";
 import { findHelp } from "../../src/cli/help.ts";
 import { loadConfig, type Config } from "../../src/config.ts";
 import { parsePlan } from "../../src/lanes/plan.ts";
@@ -13,6 +13,7 @@ import { Project, REPO } from "../helpers.ts";
 
 interface Record_ {
   commands: Record<string, { exit: number[]; flags: Record<string, string>; json: Record<string, string> | null }>;
+  global_flags: Record<string, string>;
   left_out: string[];
   /** old flags and keys that still parse and have no effect. The promise leaves them out. */
   no_effect: string[];
@@ -39,6 +40,10 @@ function toml(v: unknown): string {
 describe("compatibility record", () => {
   test("SCN-GOV-037-2 each command is in the promise or in the list that it leaves out", () => {
     expect([...Object.keys(RECORD.commands), ...RECORD.left_out].sort()).toEqual([...COMMANDS].sort());
+  });
+
+  test("SCN-GOV-037-2 the flags of every command", () => {
+    expect(GLOBAL_FLAGS).toEqual(RECORD.global_flags);
   });
 
   for (const [name, r] of Object.entries(RECORD.commands)) {

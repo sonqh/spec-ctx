@@ -211,6 +211,12 @@ async function aside(): Promise<void> {
   await json(p, 0, "impact", "src/c.ts");
   await json(p, 0, "id", "new", "REQ", "UA");
   await json(p, 0, "id", "retire", `${RQ}020`, "never used");
+  // the questions of a handoff file that release 0.8.0 or older wrote
+  const old = new Project(null);
+  projects.push(old);
+  old.write("openspec/specs/login/spec.md", spec(req("001", "Password")));
+  old.write(".ctx/handoff.md", ["# Handoff", "change: none", "current: none", "base: none", "as_of: none", "done:", "reopened:", "open_questions:", "- Old? (task none, 2026-10-20)", "resolved:", "next: x", "evidence: x", ""].join("\n"));
+  await json(old, 0, "handoff", "write");
   await json(p, 0, "handoff", "ask", "--task", "001/1.2", "one?");
   await json(p, 0, "handoff", "ask", "--task", "001/2.1", "two?");
   await json(p, 0, "handoff", "resolve", "1", "yes");
@@ -221,7 +227,7 @@ async function aside(): Promise<void> {
 async function rerun(): Promise<void> {
   const p = project("");
   const line = (box: string, id: string, verify: string): string => `- [${box}] ${id} Edit it. [${RQ}001] Verify: \`${verify}\`\n`;
-  const plan = (box: string): string => `# Tasks\n\n## 1. Code\n\n${line(box, "1.1", "exit 0")}${line(box, "1.2", "exit 3")}${line(box, "1.3", "exit 0")}${line(box, "1.4", "cwd=gone exit 0")}`;
+  const plan = (box: string): string => `# Tasks\n\n## 1. Code\n\n${line(box, "1.1", "exit 0")}${line(box, "1.2", "exit 3")}${line(box, "1.3", "exit 0")}${line(box, "1.4", "cwd=gone exit 0")}${line(box, "1.5", "exit 0")}`;
   p.write(`${DIR}/tasks.md`, plan(" "));
   git(p, "add", "-A");
   git(p, "commit", "-q", "-m", "plan");
@@ -231,6 +237,8 @@ async function rerun(): Promise<void> {
     p.write(`.ctx/evidence/001/${id}.json`, JSON.stringify({ kind: "command", task: `001/${id}`, verify: { command, exit: 0 }, ...(id === "1.4" ? { cwd: "gone" } : {}) }) + "\n");
   }
   p.write(".ctx/evidence/001/1.3.json", JSON.stringify({ kind: "manual", task: "001/1.3", verify: { command: null, exit: null } }) + "\n");
+  // evidence with no exit code
+  p.write(".ctx/evidence/001/1.5.json", JSON.stringify({ kind: "command", task: "001/1.5", verify: { command: "exit 0" } }) + "\n");
   git(p, "add", "-A");
   git(p, "commit", "-q", "-m", "close");
   await json(p, 1, "gate", "--rerun", "--base", "main");

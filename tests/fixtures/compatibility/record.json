@@ -1,4 +1,10 @@
 {
+  "global_flags": {
+    "root": "string",
+    "json": "bool",
+    "help": "bool",
+    "version": "bool"
+  },
   "commands": {
     "archive": {
       "exit": [
@@ -206,7 +212,7 @@
         "$.tasks[].actual_exit": "null or number, optional",
         "$.tasks[].detail": "string, optional",
         "$.tasks[].evidence": "string",
-        "$.tasks[].expected_exit": "number, optional",
+        "$.tasks[].expected_exit": "null or number, optional",
         "$.tasks[].file": "string",
         "$.tasks[].id": "string",
         "$.tasks[].kind": "string",
@@ -267,6 +273,7 @@
         "$.done": "array",
         "$.done[]": "string",
         "$.evidence": "string",
+        "$.migrated": "number, optional",
         "$.next": "string",
         "$.open_questions": "array",
         "$.open_questions[]": "string",
@@ -945,6 +952,18 @@
         {
           "kind": "change",
           "change": "006"
+        }
+      ],
+      "After: 12": [
+        {
+          "kind": "group",
+          "group": "12"
+        }
+      ],
+      "After: 113": [
+        {
+          "kind": "change",
+          "change": "113"
         }
       ],
       "After: add-mfa": [

@@ -1,27 +1,33 @@
 {
-  "at": "2026-12-29T06:35:29.151Z",
-  "bundle_chars": 4327,
+  "at": "2026-12-29T08:31:39.703Z",
+  "bundle_chars": 4687,
   "diff": [
     "tests/fixtures/compatibility/record.json",
     "tests/gov/compatibility-json.test.ts",
     "tests/gov/compatibility.test.ts"
   ],
   "files": {
-    "tests/fixtures/compatibility/record.json": "b0aadcaa02a95c17d2037e9cf0ac2299137b679814d74353d3805c969f3f919b",
-    "tests/gov/compatibility-json.test.ts": "b68b480404d70e4bae332452ea93b26a57e673c49e71ddf4c03700d408630c32",
-    "tests/gov/compatibility.test.ts": "4af1a18f4f918ddf781f95a0762627ea5eb52508d4b289a9dcec876f310ae37b"
+    "tests/fixtures/compatibility/record.json": "73328df9dc3690f4d482fad8fd5c1619f9c64c84ca49ccfb935cffbc2c7c146e",
+    "tests/gov/compatibility-json.test.ts": "92f3ea8b625b1814abaa59581443025fdd7616719de109fdda1175f04d51e709",
+    "tests/gov/compatibility.test.ts": "9cd5049641ee0de93f1b9ae72f7ef3d1e1441f9d9a3b8433f12b2423af969a31"
   },
   "kind": "command",
+  "reopens": [
+    {
+      "at": "2026-12-29T08:30:12.667Z",
+      "reason": "the review found a wrong result"
+    }
+  ],
   "reqs": [
     "REQ-GOV-037"
   ],
-  "started_at": "2026-12-29T06:30:03.273Z",
+  "started_at": "2026-12-29T08:31:34.027Z",
   "task": "114/1.1",
   "tool_version": "0.9.0",
   "verify": {
     "command": "bun run typecheck && bun test tests/gov/compatibility.test.ts",
     "exit": 0,
-    "stderr_tail": "$ tsc -p tsconfig.json\n\n 45 pass\n 0 fail\n 86 expect() calls\nRan 45 tests across 1 file. [32.00ms]",
+    "stderr_tail": "$ tsc -p tsconfig.json\n\n 53 pass\n 0 fail\n 185 expect() calls\nRan 53 tests across 1 file. [42.00ms]",
     "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8"
   }
 }
