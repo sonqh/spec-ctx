@@ -27,17 +27,17 @@ Upgrade spec-ctx everywhere at the same time: each clone, the CI, and a pinned `
 
 ## Rules for a client
 
-1. Read the exit code first. When a command exits 2 or 3, stdout holds no JSON. With exit 1, some commands print only a message on stderr, so stdout can be empty.
+1. Read the exit code first. When a command exits 2 or 3, do not read stdout. With exit 1, some commands print only a message on stderr, so stdout can be empty.
 2. Ignore a field that you do not know.
 3. Decide on `action`, and not on `state` or `reason`. Stop on an `action` that you do not know.
-4. Run the text of `command` as it is.
+4. Read `command` before you run it. It can be null. For the action `plan` it can be a sentence that names the file to write. A part in angle brackets, such as `<result>` or `<answer>`, waits for your text. Never run it with the brackets in it.
 
 ## Exit codes
 
 | Code | Meaning |
 | --- | --- |
 | 0 | Success |
-| 1 | A finding, a failed Verify, a refusal, or no open task |
+| 1 | A finding, a failed Verify, a refusal, or no open task that can start here |
 | 2 | A usage error |
 | 3 | An internal error |
 
@@ -45,7 +45,7 @@ Upgrade spec-ctx everywhere at the same time: each clone, the CI, and a pinned `
 
 ## Commands
 
-The promise covers the flags, the exit codes, and the JSON fields of these commands:
+Every command takes `--root`, `--json`, `--help`, and `--version`. The promise covers them too. Only `new change` refuses `--json`, with exit 2. The promise also covers the flags, the exit codes, and the JSON fields of these commands:
 
 | Command | JSON |
 | --- | --- |
@@ -62,7 +62,7 @@ The promise covers the flags, the exit codes, and the JSON fields of these comma
 | `gate` | One object. With `--rerun` it is another object. |
 | `id new` | A list |
 | `id retire` | One object |
-| `task next` | One object, or null when no task is open |
+| `task next` | One object, or null when no open task can start here |
 | `task start` | One object |
 | `task verify` | One object |
 | `task done` | One object |
@@ -114,8 +114,8 @@ It also leaves out `gate --markdown` and the key `[gate] markdown`. They have no
 | `After: 006/2` | Group 2 of change 006 |
 | `After: 006` | All of change 006 |
 
-The line stands under the heading of its group and before the first task. A change key without a number works too, as in `After: add-mfa/2`.
+The line stands under the heading of its group and before the first task. A number of one or two digits is a group, as in `After: 12`. A number with a zero in front or with three digits is a change, as in `After: 113`. A change key without a number works too, as in `After: add-mfa/2`.
 
 ## How we keep it
 
-A change that edits the record changes this promise. The pull request must say so, and the review checks it against the table above. The test cannot see a field that keeps its type and gets a new meaning, so a person must look for that.
+A change that edits the record changes this promise. The pull request must say so, and the review checks it against the table above. The test sees names and types. It cannot see a new meaning or a renamed value, such as a state of `lanes`, so a person must look for that.
