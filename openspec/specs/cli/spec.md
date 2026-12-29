@@ -6,7 +6,7 @@ One binary, `specctx`, with short help in Strict STE and stable exit codes.
 ## Requirements
 
 ### Requirement: REQ-CLI-001 Commands and flags
-`specctx` SHALL expose `build`, `status`, `next`, `query`, `related`, `bundle`, `check`, `id new`, `id retire`, `task next`, `task start`, `task verify`, `task done`, `task reopen`, `handoff write`, `handoff ask`, `handoff resolve`, `init`, `adopt`, `baseline write`, `baseline prune`, `stats`. Global flags: `--root <path>`, `--json`, `--help`, `--version`. Help SHALL group them under `Read`, `Write`, and `Setup`.
+`specctx` SHALL expose `build`, `status`, `next`, `query`, `related`, `bundle`, `check`, `id new`, `id retire`, `task next`, `task start`, `task verify`, `task done`, `task reopen`, `handoff write`, `handoff ask`, `handoff resolve`, `init`, `adopt`, `baseline write`, `baseline prune`. Global flags: `--root <path>`, `--json`, `--help`, `--version`. Help SHALL group them under `Read`, `Write`, and `Setup`.
 
 #### Scenario: SCN-CLI-001-1 Version
 - **WHEN** `specctx --version` runs
@@ -29,8 +29,8 @@ One binary, `specctx`, with short help in Strict STE and stable exit codes.
 - **THEN** `adopt`, `baseline write`, and `baseline prune` appear under `Setup`, and no line names `task backfill`
 
 #### Scenario: SCN-CLI-001-6 Stats under Read
-- **WHEN** `specctx --help` runs
-- **THEN** `stats` appears under `Read`
+- **WHEN** `specctx --help` runs, and then `specctx stats`, `specctx lint tells a.md`, and `specctx lint ste a.md`
+- **THEN** the help names no `stats` and no `lint`, and each of the three commands exits 2 with the command list
 
 #### Scenario: SCN-CLI-001-7 Same day archives
 - **WHEN** 005 and 006 were archived on one day and 005 later than 006
@@ -41,7 +41,7 @@ One binary, `specctx`, with short help in Strict STE and stable exit codes.
 - **THEN** `next` appears under `Read` with the flag `--change <name>`, `specctx next --help` prints that page only, and the unknown command list names `next`
 
 ### Requirement: REQ-CLI-002 Exit codes and output style
-Exit codes: 0 ok, 1 findings or drift, 2 usage or missing input, 3 internal error. Human output SHALL be one line per item, no color when stdout is not a TTY, no emoji. `--json` SHALL print one JSON document on stdout and nothing else. Help text SHALL pass `scripts/ste-lint.py --baseline 0`.
+Exit codes: 0 ok, 1 findings or drift, 2 usage or missing input, 3 internal error. Human output SHALL be one line per item, no color when stdout is not a TTY, no emoji. `--json` SHALL print one JSON document on stdout and nothing else. Help text SHALL pass the linter `ste` of this repository with baseline 0.
 
 #### Scenario: SCN-CLI-002-1 Unknown command
 - **WHEN** `specctx frobnicate` runs
@@ -74,7 +74,7 @@ Refs: REQ-CLI-004
 - **THEN** `gate` prints `spec-length: ok`
 
 ### Requirement: REQ-CLI-006 Per command help
-`specctx <cmd> --help`, `specctx <cmd> <sub> --help`, and `specctx help <cmd>` SHALL print the page of that command only: usage, one line summary, flags, exit codes, one example. `lint tells --help` and `lint ste --help` SHALL use the same layout. All pages SHALL render from one table that also feeds `specctx --help`. Every page SHALL pass `lint ste --baseline 0`. `help` and `lint` SHALL appear in the unknown command list.
+`specctx <cmd> --help`, `specctx <cmd> <sub> --help`, and `specctx help <cmd>` SHALL print the page of that command only: usage, one line summary, flags, exit codes, one example. All pages SHALL render from one table that also feeds `specctx --help`. Every page SHALL pass the linter `ste` of this repository with baseline 0. `help` SHALL appear in the unknown command list.
 
 Refs: REQ-CLI-001
 
@@ -83,12 +83,12 @@ Refs: REQ-CLI-001
 - **THEN** stdout has the `task start` usage line and no line about `adopt`
 
 #### Scenario: SCN-CLI-006-2 Lint in the same style
-- **WHEN** `specctx lint tells --help` and `specctx status --help` run
-- **THEN** both pages have the sections `Usage`, `Flags`, `Exit codes`, `Example` in that order
+- **WHEN** `specctx gate --help` and `specctx status --help` run
+- **THEN** both pages have the sections `Usage`, `Flags`, `Exit codes`, `Example` in that order, and `specctx help lint` exits 2
 
 #### Scenario: SCN-CLI-006-3 Unknown command list
 - **WHEN** `specctx frobnicate` runs
-- **THEN** the printed command list contains `help` and `lint`
+- **THEN** the printed command list contains `help`
 
 ### Requirement: REQ-CLI-007 Next steps and project detection
 Every command except `init`, `--help`, and `--version` SHALL stop as REQ-CLI-018 says in a root that is no project. `status` SHALL end with `next: <command>` from `next`. `task next` and `adopt --dry-run` SHALL end with a `next:` line from a fixed table. `init` follows REQ-DIST-017. `init` with every file equal SHALL print `nothing to do` and exit 0. `adopt` with no header to change SHALL write no `adopt-report.md`.
@@ -124,7 +124,7 @@ Refs: REQ-LOOP-001, REQ-CLI-018
 - **THEN** the last line is `next: none` and `status` exits 0
 
 ### Requirement: REQ-CLI-004 gate command
-`specctx gate [--strict] [--markdown <globs>]` SHALL run in order: `check` after `build`, `baseline` against the merge base, `lint tells` and `lint ste` on `[gate] markdown` (`--markdown` overrides), `validate` (native), `upstream` (opt in, REQ-DIST-022), and the length check. A baselined `invalid-spec` finding does not fail it. The lint step fails only when a count rises above its baseline line. One result line per step. Stop at the first failure, exit 1.
+`specctx gate [--strict]` SHALL run in order: `check` after `build`, `baseline` against the merge base, `validate` (native), `upstream` (opt in, REQ-DIST-022), and the length check. A baselined `invalid-spec` finding does not fail it. One result line per step. Stop at the first failure, exit 1. It SHALL lint no markdown. A `[gate] markdown` with a glob, or the old flag `--markdown`, SHALL give one note on stderr and change nothing else.
 
 Refs: REQ-CHK-001, REQ-ADOPT-008
 
@@ -134,19 +134,19 @@ Refs: REQ-CHK-001, REQ-ADOPT-008
 
 #### Scenario: SCN-CLI-004-2 Stops at first failure
 - **WHEN** a spec has a dangling ref
-- **THEN** `gate` prints `check: fail`, prints the findings, runs no linter, and exits 1
+- **THEN** `gate` prints `check: fail`, prints the findings, runs no later step, and exits 1
 
 #### Scenario: SCN-CLI-004-3 No python
 - **WHEN** `python3` is not on PATH
-- **THEN** `gate --strict` runs both linters and the output has no `skipped` line for them
+- **THEN** `gate --strict` passes on a clean tree
 
 #### Scenario: SCN-CLI-004-4 Lint summary and cap
-- **WHEN** 60 files each gain one new dash and `gate` runs
-- **THEN** the lint step prints `linters: fail, 60 new finding(s) in 60 file(s)`, then 50 detail lines of `<file>  <rule>  <current> (baseline <n>)`, then `... 10 more line(s)`, and `--json` lists all 60
+- **WHEN** 60 files each hold a dash and a semicolon, and `gate` runs
+- **THEN** it exits 0 and prints no `linters:` line
 
 #### Scenario: SCN-CLI-004-5 Globs from config
-- **WHEN** `spec-ctx.toml` sets `[gate] markdown = ["docs/*.md"]` and `decisions/bad.md` has a semicolon
-- **THEN** `gate` prints `linters: ok` for that file set, and `gate --markdown "decisions/*.md"` prints `linters: fail`
+- **WHEN** `spec-ctx.toml` sets `[gate] markdown = ["docs/*.md"]`, or `gate --markdown "docs/*.md"` runs as the Action of 0.9.0 does
+- **THEN** stderr has one line that says that `gate` lints no markdown, and stdout and the exit code are the same as without them. An empty list gives no note, and `help gate` does not name the flag
 
 #### Scenario: SCN-CLI-004-6 Legacy OpenSpec key
 - **WHEN** `spec-ctx.toml` sets `[gate] openspec` to a script that exits 0 and the specs are valid
@@ -154,7 +154,7 @@ Refs: REQ-CHK-001, REQ-ADOPT-008
 
 #### Scenario: SCN-CLI-004-7 Step order with the baseline
 - **WHEN** `gate` runs on a project with no `.git` and passes
-- **THEN** stdout reads `check: ok`, `baseline: skipped (no git repository)`, `linters: ok (...)`, `validate: ok`, `spec-length: ok` in that order, and the gate log line has `steps` equal to `check`, `baseline`, `lint tells`, `lint ste`, `validate`, `spec-length`
+- **THEN** stdout reads `check: ok`, `baseline: skipped (no git repository)`, `validate: ok`, `spec-length: ok` in that order, and the gate log line has `steps` equal to `check`, `baseline`, `validate`, `spec-length`
 
 #### Scenario: SCN-CLI-004-8 Baselined invalid-spec
 - **WHEN** `baseline write` holds an `invalid-spec` finding and `gate --strict` runs
@@ -224,17 +224,8 @@ Refs: REQ-CLI-007, REQ-LOOP-001
 - **THEN** the page still names `specctx`, and the golden pages do not change
 
 #### Scenario: SCN-CLI-010-5 New print cannot skip the function
-- **WHEN** a source file outside the help text, the lint usage text, and the two report texts holds `specctx ` followed by a word in a string
+- **WHEN** a source file outside the help text and the report text of `adopt` holds `specctx ` followed by a word in a string
 - **THEN** the source test fails and names the file and line
-
-### Requirement: REQ-CLI-011 Gate names the skipped lint rule
-The summary of `help gate` and the gate section of `docs/reference.md` SHALL say that the lint step of `gate` skips the rule `ste:synonym-rotation`.
-
-Refs: REQ-CLI-004, REQ-ADOPT-007
-
-#### Scenario: SCN-CLI-011-1 Help names the skip
-- **WHEN** `specctx help gate` runs
-- **THEN** the output holds `synonym-rotation`
 
 ### Requirement: REQ-CLI-013 Archive command
 `specctx archive <change> [-y]` SHALL merge the delta specs of `openspec/changes/<change>/` into `openspec/specs/`. It SHALL move the folder to `openspec/changes/archive/YYYY-MM-DD-<name>/` with the local date. A name with a date prefix keeps it. Every file moves as it is, `.openspec.yaml` included. It SHALL start no OpenSpec process. An open task SHALL refuse without `-y` and warn with it. It SHALL print one line per spec and the new path.
@@ -378,3 +369,24 @@ Refs: REQ-CLI-017, REQ-IDS-008, REQ-CHK-004
 #### Scenario: SCN-CLI-019-3 No number
 - **WHEN** `new change add-auth` runs in the same project
 - **THEN** it exits 0 and prints the output of REQ-CLI-017
+
+### Requirement: REQ-CLI-020 Gate log
+`specctx gate` SHALL append one JSON line to `.ctx/gate-log.jsonl` per run: `at`, `ok`, `failed_step` (or null), `duration_s`, `steps`, `strict`. `scripts/ci-local.sh` SHALL not append a second line. `next` reads the last line. A line of an older release, with the steps `lint tells` and `lint ste`, SHALL still count.
+
+Refs: REQ-CLI-004, REQ-LOOP-011
+
+#### Scenario: SCN-CLI-020-1 Failed step
+- **WHEN** `specctx gate` fails at the `spec-length` step
+- **THEN** the last log line has `ok: false` and `failed_step: "spec-length"`
+
+#### Scenario: SCN-CLI-020-2 One line per run
+- **WHEN** `bash scripts/ci-local.sh` runs once and passes
+- **THEN** `.ctx/gate-log.jsonl` grows by exactly one line
+
+#### Scenario: SCN-CLI-020-3 Strict flag
+- **WHEN** `specctx gate` runs, then `specctx gate --strict` runs
+- **THEN** the first log line has `strict: false` and the second has `strict: true`
+
+#### Scenario: SCN-CLI-020-4 Line of an older release
+- **WHEN** the last line has `ok: true`, `strict: true`, and the two lint steps, and nothing changed after it
+- **THEN** `next` counts the gate as passed

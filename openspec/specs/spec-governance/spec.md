@@ -30,9 +30,9 @@ A removed ID SHALL be added to `decisions/retired-ids.md` with date and reason. 
 - **THEN** `check` reports `reused-id` for it, and none for the main spec or an archived delta
 
 ### Requirement: REQ-GOV-003 Writing style and gates
-Every markdown file SHALL pass `specctx lint tells --baseline 0` and `specctx lint ste --baseline 0 --disable synonym-rotation`. CI SHALL run both through `specctx gate --strict`. The pre-commit hook SHALL run both on each staged file, and `specctx check --strict`, which holds the native validate. It SHALL not start the OpenSpec CLI, because that CLI refuses a change with only its proposal.
+Every markdown file SHALL pass both linters of `scripts/lint/` (REQ-LINT-005). CI SHALL run them on each push. The pre-commit hook SHALL run them on the staged files, and `specctx check --strict`, which holds the native validate. It SHALL not start the OpenSpec CLI, because that CLI refuses a change with only its proposal.
 
-Refs: ADR-005, REQ-CHK-029
+Refs: ADR-005, REQ-CHK-029, REQ-LINT-005
 
 #### Scenario: SCN-GOV-003-1 CI gate
 - **WHEN** a push adds a markdown file with a semicolon
@@ -128,9 +128,9 @@ Refs: REQ-GOV-003, REQ-TASK-002, REQ-TASK-003, REQ-CLI-008
 - **THEN** it links the transcript in `docs/demo/loop.txt`
 
 ### Requirement: REQ-GOV-009 Archive guidance of this repository
-`operations.archive.guidance` in `openspec/config.yaml` of this repository SHALL hold three steps: `check --strict` before the archive, `check --strict` after it, and one `bun run ci:local` before the push. A rule for tasks SHALL say that no Verify holds that run. `CHANGELOG.md` and `docs/metrics/` SHALL change only for a release, as `docs/CONTRIBUTING.md` says. No line SHALL name the OpenSpec CLI.
+`operations.archive.guidance` in `openspec/config.yaml` of this repository SHALL hold three steps: `check --strict` before the archive, `check --strict` after it, and one `bun run ci:local` before the push. A rule for tasks SHALL say that no Verify holds that run. `CHANGELOG.md` SHALL change only for a release, as `docs/CONTRIBUTING.md` says. No line SHALL name the OpenSpec CLI.
 
-Refs: REQ-SKL-003, REQ-SKL-016, REQ-GOV-004, REQ-STAT-010
+Refs: REQ-SKL-003, REQ-SKL-016, REQ-GOV-004
 
 #### Scenario: SCN-GOV-009-1 Guidance names every step
 - **WHEN** the test reads `operations.archive.guidance` in `openspec/config.yaml`
@@ -142,7 +142,7 @@ Refs: REQ-SKL-003, REQ-SKL-016, REQ-GOV-004, REQ-STAT-010
 
 #### Scenario: SCN-GOV-009-3 The release steps
 - **WHEN** the test reads `## Release` in `docs/CONTRIBUTING.md`
-- **THEN** it has a command for the archived proposals and one for the merged pull requests. It names `CHANGELOG.md`, `README.md`, `node dist/cli.js stats --write`, `package.json`, `src/version.ts`, and the subject `release:`. `README.md` has no `Archived:` line
+- **THEN** it has a command for the archived proposals and one for the merged pull requests. It names `CHANGELOG.md`, `README.md`, `package.json`, `src/version.ts`, and the subject `release:`. It names no `stats`. `README.md` has no `Archived:` line
 
 ### Requirement: REQ-GOV-010 CI rerun job
 `.github/workflows/ci.yml` SHALL have a job `rerun` that runs on `pull_request` only, with `permissions: contents: read`. It SHALL check out with `fetch-depth: 0`, install and build, then run the local action with `rerun: true`, `base: origin/${{ github.base_ref }}`, and `specctx: node dist/cli.js`.
