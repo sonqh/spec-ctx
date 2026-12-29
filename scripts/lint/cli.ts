@@ -1,7 +1,8 @@
-// REQ-LINT-001 `specctx lint tells|ste`: the flags, output, and exit codes of scripts/tells-lint.py and scripts/ste-lint.py.
+// REQ-LINT-001 `bun scripts/lint/cli.ts tells|ste`: the flags, output, and exit codes of scripts/tells-lint.py and scripts/ste-lint.py.
 import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
-import type { Io } from "../main.ts";
+import { fileURLToPath } from "node:url";
+import type { Io } from "../../src/main.ts";
 import { PyFloat, pyInt, pyJson, pyStrip, round1 } from "./py.ts";
 import { lintSte, STE_IDS, type SteFinding } from "./ste.ts";
 import { lintTells, TELLS_IDS, type TellsFinding } from "./tells.ts";
@@ -132,24 +133,19 @@ function readStdin(): string {
 }
 
 const USAGE: Record<Linter, string> = {
-  tells: "usage: specctx lint tells [-h] [--json] [--baseline BASELINE] [--disable DISABLE] [--selftest] [files ...]\n",
-  ste: "usage: specctx lint ste [-h] [--json] [--baseline N] [--disable RULES] [--selftest] [FILE ...]\n",
+  tells: "usage: lint tells [-h] [--json] [--baseline BASELINE] [--disable DISABLE] [--selftest] [files ...]\n",
+  ste: "usage: lint ste [-h] [--json] [--baseline N] [--disable RULES] [--selftest] [FILE ...]\n",
 };
 
-/** `specctx lint <linter> ...`. Exit 0, 1 when hard findings exceed the baseline, 2 on a usage error. */
+/** `lint <linter> ...`. Exit 0, 1 when hard findings exceed the baseline, 2 on a usage error. */
 export async function runLint(argv: string[], io: Io): Promise<number> {
   const linter = argv[0];
-  if ((linter === "--help" || linter === "-h") && argv.length === 1) {
-    const { helpFor } = await import("../cli/help.ts");
-    io.out(helpFor("lint")!);
-    return 0;
-  }
   if (linter !== "tells" && linter !== "ste") {
-    io.err(`specctx: lint needs a subcommand: ${LINTERS.join(", ")}\n`);
+    io.err(`lint needs a subcommand: ${LINTERS.join(", ")}\n`);
     return 2;
   }
   const usage = (msg: string): number => {
-    io.err(`${USAGE[linter]}specctx lint ${linter}: error: ${msg}\n`);
+    io.err(`${USAGE[linter]}lint ${linter}: error: ${msg}\n`);
     return 2;
   };
   let a: LintArgs;
@@ -160,9 +156,7 @@ export async function runLint(argv: string[], io: Io): Promise<number> {
     throw e;
   }
   if (a.help) {
-    // REQ-CLI-006 the lint pages render from the help table in the same layout
-    const { helpFor } = await import("../cli/help.ts");
-    io.out(helpFor(`lint ${linter}`)!);
+    io.out(USAGE[linter]);
     return 0;
   }
   if (a.selftest) {
@@ -249,4 +243,8 @@ export function steReport(findings: SteFinding[], words: number, json: boolean, 
   out += `\n${findings.length} violations (${hard} hard, baseline ${baseline}), ${words} words, ${rate} per 100 words\n`;
   out += "Hedges/modality (may, might, could) are never flagged: confidence is content.\n";
   return out;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  process.exitCode = await runLint(process.argv.slice(2), { cwd: process.cwd(), out: (s) => process.stdout.write(s), err: (s) => process.stderr.write(s) });
 }

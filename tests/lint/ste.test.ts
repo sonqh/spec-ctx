@@ -1,7 +1,7 @@
 // Covers: REQ-LINT-001, REQ-LINT-002
 import { describe, expect, test } from "vitest";
-import { lintSte, STE_IDS, STE_RULES } from "../../src/lint/ste.ts";
-import { round1 } from "../../src/lint/py.ts";
+import { lintSte, STE_IDS, STE_RULES } from "../../scripts/lint/ste.ts";
+import { round1 } from "../../scripts/lint/py.ts";
 
 const twenty = Array(20).fill("word").join(" ");
 // One line that the rule flags and one that it does not, both from the Python selftest.

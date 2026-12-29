@@ -2,7 +2,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Io } from "../main.ts";
+import type { Io } from "../../src/main.ts";
 import { checkRules, runLint } from "./cli.ts";
 import { lintSte, type SteFinding } from "./ste.ts";
 import { lintTells } from "./tells.ts";

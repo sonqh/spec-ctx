@@ -10,8 +10,8 @@ Refs: REQ-GOV-003, REQ-GOV-004, ADR-005, ADR-016
 - **THEN** it prints `bad.md:1: ste:semicolon` with the match and exits 1. With no file name it reads the markdown of this repository and exits 0
 
 #### Scenario: SCN-LINT-005-2 Not in the package
-- **WHEN** the test reads `dist/` after a build, and the `files` list of `package.json`
-- **THEN** no file of a linter is in it, and no `.py` file
+- **WHEN** the test reads `src/`, which is all that the build compiles, and the file list of `npm pack`
+- **THEN** no file of a linter is in them, and no `.py` file
 
 ## MODIFIED Requirements
 

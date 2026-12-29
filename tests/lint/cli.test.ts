@@ -4,51 +4,51 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
+import { runLint } from "../../scripts/lint/cli.ts";
 import { Project } from "../helpers.ts";
 
 let p: Project;
 afterEach(() => p?.cleanup());
 
-describe("specctx lint", () => {
+async function lint(...args: string[]): Promise<{ code: number; out: string; err: string }> {
+  let out = "";
+  let err = "";
+  const code = await runLint(args, { cwd: p.root, out: (s) => (out += s), err: (s) => (err += s) });
+  return { code, out, err };
+}
+
+describe("the linters", () => {
   test("SCN-LINT-001-2 both selftests pass and print what the Python scripts print", async () => {
     p = new Project(null);
-    const t = await p.run("lint", "tells", "--selftest");
+    const t = await lint("tells", "--selftest");
     expect([t.code, t.out]).toEqual([0, "selftest ok\n"]);
-    const s = await p.run("lint", "ste", "--selftest");
+    const s = await lint("ste", "--selftest");
     expect([s.code, s.out]).toEqual([0, "selftest OK\n"]);
   });
 
   test("baseline, disable, and json set the exit code and the output", async () => {
     p = new Project(null);
     p.write("a.md", "One; two — three.\n");
-    const t = await p.run("lint", "tells", "a.md");
+    const t = await lint("tells", "a.md");
     expect([t.code, t.out]).toEqual([1, "a.md:1: [hard] dash: —\n1 hard finding(s), baseline 0\n"]);
-    expect((await p.run("lint", "tells", "--baseline", "1", "a.md")).code).toBe(0);
-    expect((await p.run("lint", "tells", "--disable", "dash", "a.md")).code).toBe(0);
-    const s = await p.run("lint", "ste", "a.md", "--json");
+    expect((await lint("tells", "--baseline", "1", "a.md")).code).toBe(0);
+    expect((await lint("tells", "--disable", "dash", "a.md")).code).toBe(0);
+    const s = await lint("ste", "a.md", "--json");
     expect(s.code).toBe(1);
     expect(JSON.parse(s.out)).toMatchObject({ count: 1, hard_count: 1, baseline: 0, words: 4 });
     expect(s.out).toContain('"per_100_words": 25.0\n');
-    expect((await p.run("lint", "ste", "--disable", "semicolon", "a.md")).code).toBe(0);
+    expect((await lint("ste", "--disable", "semicolon", "a.md")).code).toBe(0);
   });
 
   test("a usage error exits 2", async () => {
     p = new Project(null);
     p.write("a.md", "Text.\n");
-    expect((await p.run("lint", "ste", "--disable", "passive", "a.md")).code).toBe(2);
-    expect((await p.run("lint", "tells", "--disable", "nope", "a.md")).code).toBe(2);
-    expect((await p.run("lint", "tells", "a.md", "--json", "a.md")).code).toBe(2);
-    expect((await p.run("lint", "ste", "missing.md")).code).toBe(2);
-    const r = await p.run("lint");
-    expect([r.code, r.err]).toEqual([2, "specctx: lint needs a subcommand: tells, ste\n"]);
-  });
-
-  test("help lists both linters under Read", async () => {
-    p = new Project(null);
-    const help = (await p.run("--help")).out;
-    const read = help.slice(help.indexOf("Read:"), help.indexOf("Write:"));
-    expect(read).toContain("`lint tells <file...>`");
-    expect(read).toContain("`lint ste <file...>`");
+    expect((await lint("ste", "--disable", "passive", "a.md")).code).toBe(2);
+    expect((await lint("tells", "--disable", "nope", "a.md")).code).toBe(2);
+    expect((await lint("tells", "a.md", "--json", "a.md")).code).toBe(2);
+    expect((await lint("ste", "missing.md")).code).toBe(2);
+    const r = await lint();
+    expect([r.code, r.err]).toEqual([2, "lint needs a subcommand: tells, ste\n"]);
   });
 
   test("SCN-LINT-001-3 a record against an oracle at another commit exits 2 with both SHAs", () => {

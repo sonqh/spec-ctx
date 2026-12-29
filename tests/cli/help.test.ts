@@ -1,10 +1,10 @@
-// Covers: REQ-CLI-001, REQ-CLI-006, REQ-CLI-011, REQ-DIST-022
+// Covers: REQ-CLI-001, REQ-CLI-002, REQ-CLI-006, REQ-DIST-022
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { COMMANDS } from "../../src/cli/args.ts";
 import { commandPage, HELP, TABLE } from "../../src/cli/help.ts";
-import { lintSte } from "../../src/lint/ste.ts";
+import { lintSte } from "../../scripts/lint/ste.ts";
 import { Project, REPO } from "../helpers.ts";
 
 // The help golden. SPECCTX_HELP_RECORD=1 rewrites it. A new record needs a note in the pull request.
@@ -82,7 +82,7 @@ describe("per command help", () => {
     const names = TABLE.map((c) => c.name);
     expect(new Set(names).size).toBe(names.length);
     for (const c of COMMANDS) expect(names, c).toContain(c);
-    for (const n of names) expect([...COMMANDS, "lint tells", "lint ste", "help"], n).toContain(n);
+    for (const n of names) expect([...COMMANDS, "help"], n).toContain(n);
   });
 
   test("SCN-CLI-006-1 task start --help prints that page only", async () => {
@@ -99,10 +99,10 @@ describe("per command help", () => {
     }
   });
 
-  test("SCN-CLI-006-2 lint pages and command pages share the sections in order", async () => {
+  test("SCN-CLI-006-2 command pages share the sections in order", async () => {
     const p = new Project(null);
     try {
-      for (const args of [["lint", "tells", "--help"], ["lint", "ste", "--help"], ["status", "--help"]]) {
+      for (const args of [["gate", "--help"], ["status", "--help"]]) {
         const r = await p.run(...args);
         expect(r.code, args.join(" ")).toBe(0);
         const lines = r.out.split("\n");
@@ -110,33 +110,23 @@ describe("per command help", () => {
         expect(at.every((i) => i > 0), args.join(" ")).toBe(true);
         expect([...at].sort((a, b) => a - b)).toEqual(at);
       }
+      expect((await p.run("help", "lint")).code).toBe(2);
     } finally {
       p.cleanup();
     }
   });
 
-  test("SCN-CLI-006-3 the unknown command list names help and lint", async () => {
+  test("SCN-CLI-006-3 the unknown command list names help", async () => {
     const p = new Project(null);
     try {
       const r = await p.run("frobnicate");
       expect(r.code).toBe(2);
       const list = r.err.split("\n").find((l) => l.startsWith("commands: "))!.slice("commands: ".length).split(", ");
       expect(list).toContain("help");
-      expect(list).toContain("lint");
+      expect(list).not.toContain("lint");
       const h = await p.run("help", "frobnicate");
       expect(h.code).toBe(2);
       expect(h.err).toContain("commands: ");
-    } finally {
-      p.cleanup();
-    }
-  });
-
-  test("SCN-CLI-011-1 help gate names the skipped lint rule", async () => {
-    const p = new Project(null);
-    try {
-      const r = await p.run("help", "gate");
-      expect(r.code).toBe(0);
-      expect(r.out.replace(/\s+/g, " ")).toContain("The lint step skips the rule `synonym-rotation` of `lint ste`.");
     } finally {
       p.cleanup();
     }

@@ -210,14 +210,13 @@ Example:
   `specctx check --strict`
 
 == gate
-specctx gate: Run `check`, the baseline against the merge base of [gate] base, the markdown linters, the spec rules of OpenSpec 2.2.0, and the length check. The lint step skips the rule `synonym-rotation` of `lint ste`. With [gate] openspec set, it also runs that command on the specs and names each difference. Stop at the first failure.
+specctx gate: Run `check`, the baseline against the merge base of [gate] base, the spec rules of OpenSpec 2.2.0, and the length check. With [gate] openspec set, it also runs that command on the specs and names each difference. Stop at the first failure.
 
 Usage:
   `specctx gate [flags]`
 
 Flags:
   `--strict`                   Run `check` and the spec rules in strict mode.
-  `--markdown <globs>`         Lint these markdown globs instead of [gate] markdown. Separate them with spaces.
   `--rerun`                    Run only the rerun step. Run the command of each task that the range closed. Compare its exit code with the evidence.
   `--base <ref>`               With --rerun, take the merge base with this ref. The default is [gate] base.
   `--root <path>`              Use this project root.
@@ -312,48 +311,6 @@ Exit codes:
 
 Example:
   `specctx report > report.md`
-
-== lint tells
-specctx lint tells: Find the AI writing tells in markdown files. Read stdin when no file is given.
-
-Usage:
-  `specctx lint tells <file...> [flags]`
-
-Flags:
-  `--baseline <n>`             Exit 0 when the hard findings are n or fewer. The default is 0.
-  `--disable <rules>`          Ignore these rules. Separate them with commas.
-  `--json`                     Print the findings as JSON.
-  `--selftest`                 Run the built in tests of the linter.
-  `--help`                     Show this help.
-
-Exit codes:
-  `0` The hard findings are at the baseline or below.
-  `1` The hard findings are over the baseline.
-  `2` A usage error.
-
-Example:
-  `specctx lint tells --baseline 0 README.md`
-
-== lint ste
-specctx lint ste: Find the breaks of the structural STE rules in markdown files. Read stdin when no file is given.
-
-Usage:
-  `specctx lint ste <file...> [flags]`
-
-Flags:
-  `--baseline <n>`             Exit 0 when the hard findings are n or fewer. The default is 0.
-  `--disable <rules>`          Ignore these rules. Separate them with commas.
-  `--json`                     Print the findings as JSON.
-  `--selftest`                 Run the built in tests of the linter.
-  `--help`                     Show this help.
-
-Exit codes:
-  `0` The hard findings are at the baseline or below.
-  `1` The hard findings are over the baseline.
-  `2` A usage error.
-
-Example:
-  `specctx lint ste --baseline 0 README.md`
 
 == build
 specctx build: Write the index to .ctx/index.json.

@@ -6,11 +6,11 @@ import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { REPO } from "../helpers.ts";
 
-const CLI = join(REPO, "dist/cli.js");
+const CLI = join(REPO, "scripts/lint/cli.ts");
 let tmp = "";
 afterEach(() => tmp && rmSync(tmp, { recursive: true, force: true }));
 
-const lint = (args: string[], input: string) => spawnSync("node", [CLI, "lint", ...args], { input, encoding: "utf8", cwd: tmp || REPO });
+const lint = (args: string[], input: string) => spawnSync("bun", [CLI, ...args], { input, encoding: "utf8", cwd: tmp || REPO });
 
 describe("lint input", () => {
   test("SCN-LINT-004-1 empty stdin is a usage error for both linters", () => {
@@ -18,7 +18,7 @@ describe("lint input", () => {
       for (const input of ["", "  \n\n"]) {
         const r = lint([linter], input);
         expect(r.status, linter).toBe(2);
-        expect(r.stderr).toContain(`specctx lint ${linter}: error: no input. Name a file or pipe text.`);
+        expect(r.stderr).toContain(`lint ${linter}: error: no input. Name a file or pipe text.`);
         expect(r.stdout).toBe("");
       }
     }

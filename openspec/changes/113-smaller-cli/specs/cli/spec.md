@@ -117,7 +117,7 @@ Refs: REQ-CLI-001
 
 #### Scenario: SCN-CLI-006-2 Lint in the same style
 - **WHEN** `specctx gate --help` and `specctx status --help` run
-- **THEN** both pages have the sections `Usage`, `Flags`, `Exit codes`, `Example` in that order, and `specctx lint --help` exits 2
+- **THEN** both pages have the sections `Usage`, `Flags`, `Exit codes`, `Example` in that order, and `specctx help lint` exits 2
 
 #### Scenario: SCN-CLI-006-3 Unknown command list
 - **WHEN** `specctx frobnicate` runs

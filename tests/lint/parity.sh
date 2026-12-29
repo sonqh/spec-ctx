@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Covers: REQ-LINT-001
 # SCN-LINT-001-1 lint parity. The goldens are the output of the Python linters on the corpus.
-#   bash tests/lint/parity.sh            compare `specctx lint` with the goldens
+#   bash tests/lint/parity.sh            compare the linters with the goldens
 #   bash tests/lint/parity.sh --record   write the goldens from the Python scripts
 # The Python scripts left this repository in 006/2.5. A new record needs SPECCTX_LINT_ORACLE,
 # a folder that holds tells-lint.py and ste-lint.py, for example the scripts/ folder of ste-humanize-skill.
@@ -14,8 +14,7 @@ AGENTRC_SHA=79994d7b23dbc818a135d702790f1026258a7fc2
 ORACLE_SHA=60bc25ad7b5bd35f7fa14d5586d5b0e79a08e722
 
 if [ "${1:-}" != "--record" ]; then
-  [ -f dist/cli.js ] || bun run build >/dev/null
-  exec node tests/lint/parity.mjs "$CORPUS" "$GOLD"
+  exec bun tests/lint/parity.mjs "$CORPUS" "$GOLD"
 fi
 
 ORACLE=${SPECCTX_LINT_ORACLE:-scripts}
