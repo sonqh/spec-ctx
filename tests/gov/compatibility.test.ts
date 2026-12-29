@@ -1,23 +1,40 @@
-// Covers: REQ-GOV-037, SCN-GOV-037-2, SCN-GOV-037-3, SCN-GOV-037-5
+// Covers: REQ-GOV-037, SCN-GOV-037-2, SCN-GOV-037-3, SCN-GOV-037-4, SCN-GOV-037-5
 // The record holds the promise of docs/compatibility.md. An edit of the record is an edit of the promise.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { RULES } from "../../src/check/hints.ts";
 import { COMMAND_FLAGS, COMMANDS } from "../../src/cli/args.ts";
 import { findHelp } from "../../src/cli/help.ts";
+import { loadConfig, type Config } from "../../src/config.ts";
 import { parsePlan } from "../../src/lanes/plan.ts";
 import { ACTIONS } from "../../src/loop/next.ts";
-import { REPO } from "../helpers.ts";
+import { Project, REPO } from "../helpers.ts";
 
 interface Record_ {
   commands: Record<string, { exit: number[]; flags: Record<string, string>; json: Record<string, string> | null }>;
   left_out: string[];
+  /** old flags and keys that still parse and have no effect. The promise leaves them out. */
+  no_effect: string[];
+  config: Record<string, { default: unknown; example: unknown }>;
   actions: string[];
   rules: { hard: string[]; advisory: string[] };
   after: { valid: Record<string, unknown[]>; invalid: string[] };
 }
 const RECORD = JSON.parse(readFileSync(join(REPO, "tests/fixtures/compatibility/record.json"), "utf8")) as Record_;
+
+let p: Project | undefined;
+afterEach(() => {
+  p?.cleanup();
+  p = undefined;
+});
+
+/** A value in TOML. A table is an inline table. */
+function toml(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(toml).join(", ")}]`;
+  if (v !== null && typeof v === "object") return `{ ${Object.entries(v).map(([k, x]) => `${k} = ${toml(x)}`).join(", ")} }`;
+  return JSON.stringify(v);
+}
 
 describe("compatibility record", () => {
   test("SCN-GOV-037-2 each command is in the promise or in the list that it leaves out", () => {
@@ -26,7 +43,8 @@ describe("compatibility record", () => {
 
   for (const [name, r] of Object.entries(RECORD.commands)) {
     test(`SCN-GOV-037-2 the flags and exit codes of ${name}`, () => {
-      expect(COMMAND_FLAGS[name]).toEqual(r.flags);
+      const old = Object.keys(COMMAND_FLAGS[name]!).filter((f) => RECORD.no_effect.includes(`${name} --${f}`));
+      expect(Object.fromEntries(Object.entries(COMMAND_FLAGS[name]!).filter(([f]) => !old.includes(f)))).toEqual(r.flags);
       expect(findHelp(name)!.exit.map(([code]) => Number(code))).toEqual(r.exit);
     });
   }
@@ -38,6 +56,29 @@ describe("compatibility record", () => {
   test("SCN-GOV-037-3 the rules of check", () => {
     const of = (level: string): string[] => Object.keys(RULES).filter((r) => RULES[r]!.level === level).sort();
     expect({ hard: of("hard"), advisory: of("advisory") }).toEqual(RECORD.rules);
+  });
+
+  /** The config as one flat table. `kinds` holds the parsed form of `[[ids.kind]]`. */
+  const flat = (cfg: Config): Record<string, unknown> =>
+    Object.fromEntries(Object.entries(cfg).flatMap(([sec, keys]) => Object.entries(keys as object).map(([k, v]) => [`${sec}.${k === "kinds" ? "kind" : k}`, v])).filter(([k]) => k !== "gate.oldMarkdown"));
+
+  test("SCN-GOV-037-4 an empty file gives the recorded defaults, and no key is missing", () => {
+    p = new Project(null);
+    p.write("spec-ctx.toml", "");
+    expect(flat(loadConfig(p.root))).toEqual(Object.fromEntries(Object.entries(RECORD.config).map(([k, v]) => [k, v.default])));
+  });
+
+  test("SCN-GOV-037-4 each recorded key takes a value", () => {
+    p = new Project(null);
+    const sections = new Map<string, string[]>();
+    for (const [key, { example }] of Object.entries(RECORD.config)) {
+      expect(example, key).not.toEqual(RECORD.config[key]!.default);
+      const [sec, k] = key.split(".") as [string, string];
+      sections.set(sec, [...(sections.get(sec) ?? []), `${k} = ${toml(example)}`]);
+    }
+    p.write("spec-ctx.toml", [...sections].map(([sec, lines]) => `[${sec}]\n${lines.join("\n")}\n`).join("\n"));
+    const got = flat(loadConfig(p.root));
+    for (const [key, { example }] of Object.entries(RECORD.config)) expect(got[key], key).toEqual(example);
   });
 
   const plan = (line: string): ReturnType<typeof parsePlan> => parsePlan(`## 1. A\n\n- [ ] 1.1 a\n\n## 2. B\n\n${line}\n\n- [ ] 2.1 b\n`);

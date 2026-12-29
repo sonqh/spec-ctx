@@ -10,7 +10,7 @@
 After: 1, 113
 
 - [x] 2.1 Print one JSON object from `gate --json` in `src/cli/gate.ts`, with the scenarios in `tests/cli/gate-json.test.ts`, and record its fields in `tests/fixtures/compatibility/record.json` and `tests/gov/compatibility-json.test.ts`. [REQ-CLI-021, REQ-GOV-037] Verify: `bun run typecheck && bun test tests/cli/gate-json.test.ts tests/cli/gate.test.ts tests/gov/compatibility-json.test.ts --timeout 60000`
-- [ ] 2.2 Record the config keys in `tests/fixtures/compatibility/record.json`, and compare them in `tests/gov/compatibility.test.ts`. [REQ-GOV-037] Verify: `bun run typecheck && bun test tests/gov/compatibility.test.ts`
+- [x] 2.2 Record the config keys in `tests/fixtures/compatibility/record.json`, and compare them in `tests/gov/compatibility.test.ts`. [REQ-GOV-037] Verify: `bun run typecheck && bun test tests/gov/compatibility.test.ts`
 
 ## 3. The page
 
